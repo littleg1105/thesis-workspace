@@ -1,0 +1,595 @@
+\<#import "/templates/guide.adoc" as tmpl\> \<#import
+"/templates/links.adoc" as links\>
+
+\<@tmpl.guide title="Automating client registration with the CLI"
+priority=110 summary="Use the CLI to automate client registration."\>
+
+The Client Registration CLI is a command-line interface (CLI) tool for
+application developers to configure new clients in a self-service manner
+when integrating with {project_name}. It is specifically designed to
+interact with {project_name} Client Registration REST endpoints.
+
+It is necessary to create or obtain a client configuration for any
+application to be able to use {project_name}. You usually configure a
+new client for each new application hosted on a unique host name. When
+an application interacts with {project_name}, the application identifies
+itself with a client ID so {project_name} can provide a login page,
+single sign-on (SSO) session management, and other services.
+
+You can configure application clients from a command line with the
+Client Registration CLI, and you can use it in shell scripts.
+
+To allow a particular user to use `Client` `Registration` `CLI`, the
+{project_name} administrator typically uses the Admin Console to
+configure a new user with proper roles or to configure a new client and
+client secret to grant access to the Client Registration REST API.
+
+# Configuring a new regular user for use with Client Registration CLI
+
+<div>
+
+<div class="title">
+
+Procedure
+
+</div>
+
+1.  Log in to the Admin Console (for example, <http://localhost:8080>)
+    as `admin`.
+
+2.  Select a realm to administer.
+
+3.  If you want to use an existing user, select that user to edit;
+    otherwise, create a new user.
+
+</div>
+
+1.  Select **Role Mapping**, **Assign role**. From the option list,
+    click **Filter by clients**. In the search bar, type
+    `manage-clients`. Select the role, or if you are in the master
+    realm, select the one with **NAME-realm**, where `NAME` is the name
+    of the target realm. You can grant access to any other realm to
+    users in the master realm.
+
+<!-- -->
+
+1.  Click **Assign** to grant a full set of client management
+    permissions. Another option is to choose **view-clients** for
+    read-only or **create-client** to create new clients.
+
+<!-- -->
+
+1.  Select **Available Roles**, **manage-client** to grant a full set of
+    client management permissions. Another option is to choose
+    **view-clients** for read-only or **create-client** to create new
+    clients.
+
+\+
+
+> [!NOTE]
+> These permissions grant the user the capability to perform operations
+> without the use of Initial Access Token or Registration Access Token
+> (see \<@links.securingapps id="client-registration"
+> anchor="\_authentication" /\> for more information).
+
+It is possible to not assign any `realm-management` roles to a user. In
+that case, a user can still log in with the Client Registration CLI but
+cannot use it without an Initial Access Token. Trying to perform any
+operations without a token results in a **403 Forbidden** error.
+
+The administrator can issue Initial Access Tokens from the Admin Console
+in the Clients area on the **Initial Access Token** tab.
+
+# Configuring a client for use with the Client Registration CLI
+
+By default, the server recognizes the Client Registration CLI as the
+`admin-cli` client, which is configured automatically for every new
+realm. No additional client configuration is necessary when logging in
+with a user name.
+
+<div>
+
+<div class="title">
+
+Procedure
+
+</div>
+
+1.  Create a client (for example, `reg-cli`) if you want to use a
+    separate client configuration for the Client Registration CLI.
+
+2.  Uncheck **Standard Flow Enabled**.
+
+3.  Strengthen the security by toggling **Client authentication** to
+    **On**.
+
+4.  Choose the type of account that you want to use.
+
+    1.  If you want to use a service account associated with the client,
+        check **Service accounts roles**.
+
+    2.  If you prefer to use a regular user account, check **Direct
+        access grants**.
+
+5.  Click **Next**.
+
+6.  Click **Save**.
+
+7.  Click the **Credentials** tab.
+
+    Configure either `Client`<span class="filename" wrapper="1">
+    </span>`Id`<span class="filename" wrapper="1">
+    </span>`and`<span class="filename" wrapper="1"> </span>`Secret` or
+    `Signed`<span class="filename" wrapper="1"> </span>`JWT`.
+
+8.  If you are using service account roles, click the **Service Account
+    Roles** tab.
+
+    Select the roles to configure the access for the service account.
+    For the details on what roles to select, see
+    <a href="#_configuring_a_user_for_client_registration_cli"
+    class="cross-reference">Configuring a new regular user for use with
+    Client Registration CLI</a>.
+
+9.  Click **Save**.
+
+</div>
+
+When you run the `kcreg`<span class="command" wrapper="1">
+</span>`config`<span class="command" wrapper="1"> </span>`credentials`,
+use the `--secret` option to supply the configured secret.
+
+- Specify which `clientId` to use (for example,
+  `--client`<span class="command" wrapper="1"> </span>`reg-cli`) when
+  running `kcreg`<span class="command" wrapper="1">
+  </span>`config`<span class="command" wrapper="1">
+  </span>`credentials`.
+
+- With the service account enabled, you can omit specifying the user
+  when running `kcreg`<span class="command" wrapper="1">
+  </span>`config`<span class="command" wrapper="1"> </span>`credentials`
+  and only provide the client secret or keystore information.
+
+# Installing the Client Registration CLI
+
+The Client Registration CLI is packaged inside the {project_name} Server
+distribution. You can find execution scripts inside the `bin` directory.
+The Linux script is called `kcreg.sh`, and the Windows script is called
+`kcreg.bat`.
+
+Add the {project_name} server directory to your `PATH` when setting up
+the client for use from any location on the file system.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ export PATH=$PATH:$KEYCLOAK_HOME/bin
+  $ kcreg.sh
+  ```
+
+- Windows:
+
+  ```
+  c:\> set PATH=%PATH%;%KEYCLOAK_HOME%\bin
+  c:\> kcreg
+  ```
+
+`KEYCLOAK_HOME` refers to a directory where the {project_name} Server
+distribution was unpacked.
+
+# Using the Client Registration CLI
+
+<div>
+
+<div class="title">
+
+Procedure
+
+</div>
+
+1.  Start an authenticated session by logging in with your credentials.
+
+2.  Run commands on the `Client`<span class="filename" wrapper="1">
+    </span>`Registration`<span class="filename" wrapper="1">
+    </span>`REST` endpoint.
+
+    For example, on:
+
+</div>
+
+- Linux:
+
+  ```
+  $ kcreg.sh config credentials --server http://localhost:8080 --realm demo --user user --client reg-cli
+  $ kcreg.sh create -s clientId=my_client -s 'redirectUris=["http://localhost:8980/myapp/*"]'
+  $ kcreg.sh get my_client
+  ```
+
+- Windows:
+
+  ```
+  c:\> kcreg config credentials --server http://localhost:8080 --realm demo --user user --client reg-cli
+  c:\> kcreg create -s clientId=my_client -s "redirectUris=[\"http://localhost:8980/myapp/*\"]"
+  c:\> kcreg get my_client
+  ```
+
+  > [!NOTE]
+  > In a production environment, {project_name} has to be accessed with
+  > `https:` to avoid exposing tokens to network sniffers.
+
+  1.  If a server’s certificate is not issued by one of the trusted
+      certificate authorities (CAs) that are included in Java’s default
+      certificate truststore, prepare a `truststore.jks` file and
+      instruct the Client Registration CLI to use it.
+
+      For example, on:
+
+<!-- -->
+
+- Linux:
+
+  ```
+  $ kcreg.sh config truststore --trustpass $PASSWORD ~/.keycloak/truststore.jks
+  ```
+
+- Windows:
+
+  ```
+  c:\> kcreg config truststore --trustpass %PASSWORD% %HOMEPATH%\.keycloak\truststore.jks
+  ```
+
+## Logging in
+
+<div>
+
+<div class="title">
+
+Procedure
+
+</div>
+
+1.  Specify a server endpoint URL and a realm when you log in with the
+    Client Registration CLI.
+
+2.  Specify a user name or a client id, which results in a special
+    service account being used. When using a user name, you must use a
+    password for the specified user. When using a client ID, you use a
+    client secret or a `Signed`<span class="filename" wrapper="1">
+    </span>`JWT` instead of a password.
+
+</div>
+
+Regardless of the login method, the account that logs in needs proper
+permissions to be able to perform client registration operations. Keep
+in mind that any account in a non-master realm can only have permissions
+to manage clients within the same realm. If you need to manage different
+realms, you can either configure multiple users in different realms, or
+you can create a single user in the `master` realm and add roles for
+managing clients in different realms.
+
+You cannot configure users with the Client Registration CLI. Use the
+Admin Console web interface or the Admin Client CLI to configure users.
+See [{adminguide_name}]({adminguide_link}) for more details.
+
+When `kcreg` successfully logs in, it receives authorization tokens and
+saves them in a private configuration file so the tokens can be used for
+subsequent invocations. See
+<a href="#_working_with_alternative_configurations"
+class="cross-reference">Working with alternative configurations</a> for
+more information on configuration files.
+
+See the built-in help for more information on using the Client
+Registration CLI.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ kcreg.sh help
+  ```
+
+- Windows:
+
+  ```
+  c:\> kcreg help
+  ```
+
+See `kcreg`<span class="filename" wrapper="1">
+</span>`config`<span class="filename" wrapper="1">
+</span>`credentials`<span class="filename" wrapper="1"> </span>`--help`
+for more information about starting an authenticated session.
+
+## Working with alternative configurations
+
+By default, the Client Registration CLI automatically maintains a
+configuration file at a default location, `./.keycloak/kcreg.config`,
+under the user’s home directory. You can use the `--config` option to
+point to a different file or location to maintain multiple authenticated
+sessions in parallel. It is the safest way to perform operations tied to
+a single configuration file from a single thread.
+
+> [!IMPORTANT]
+> Do not make the configuration file visible to other users on the
+> system. The configuration file contains access tokens and secrets that
+> should be kept private.
+
+You might want to avoid storing secrets inside a configuration file by
+using the `--no-config` option with all of your commands, even though it
+is less convenient and requires more token requests to do so. Specify
+all authentication information with each `kcreg` invocation.
+
+## Initial Access and Registration Access Tokens
+
+Developers who do not have an account configured at the {project_name}
+server they want to use can use the Client Registration CLI. This is
+possible only when the realm administrator issues a developer an Initial
+Access Token. It is up to the realm administrator to decide how and when
+to issue and distribute these tokens. The realm administrator can limit
+the maximum age of the Initial Access Token and the total number of
+clients that can be created with it.
+
+Once a developer has an Initial Access Token, the developer can use it
+to create new clients without authenticating with
+`kcreg`<span class="command" wrapper="1">
+</span>`config`<span class="command" wrapper="1"> </span>`credentials`.
+The Initial Access Token can be stored in the configuration file or
+specified as part of the `kcreg`<span class="command" wrapper="1">
+</span>`create` command.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ kcreg.sh config initial-token $TOKEN
+  $ kcreg.sh create -s clientId=myclient
+  ```
+
+or
+
+```
+$ kcreg.sh create -s clientId=myclient -t $TOKEN
+```
+
+- Windows:
+
+  ```
+  c:\> kcreg config initial-token %TOKEN%
+  c:\> kcreg create -s clientId=myclient
+  ```
+
+or
+
+```
+c:\> kcreg create -s clientId=myclient -t %TOKEN%
+```
+
+When using an Initial Access Token, the server response includes a newly
+issued Registration Access Token. Any subsequent operation for that
+client needs to be performed by authenticating with that token, which is
+only valid for that client.
+
+The Client Registration CLI automatically uses its private configuration
+file to save and use this token with its associated client. As long as
+the same configuration file is used for all client operations, the
+developer does not need to authenticate to read, update, or delete a
+client that was created this way.
+
+See \<@links.securingapps id="client-registration"
+anchor="\_authentication" /\> for more information about Initial Access
+and Registration Access Tokens.
+
+Run the `kcreg`<span class="command" wrapper="1">
+</span>`config`<span class="command" wrapper="1">
+</span>`initial-token`<span class="command" wrapper="1"> </span>`--help`
+and `kcreg`<span class="command" wrapper="1">
+</span>`config`<span class="command" wrapper="1">
+</span>`registration-token`<span class="command" wrapper="1">
+</span>`--help` commands for more information on how to configure tokens
+with the Client Registration CLI.
+
+## Creating a client configuration
+
+The first task after authenticating with credentials or configuring an
+Initial Access Token is usually to create a new client. Often you might
+want to use a prepared JSON file as a template and set or override some
+of the attributes.
+
+The following example shows how to read a JSON file, override any client
+id it may contain, set any other attributes, and print the configuration
+to a standard output after successful creation.
+
+- Linux:
+
+  ```
+  $ kcreg.sh create -f client-template.json -s clientId=myclient -s baseUrl=/myclient -s 'redirectUris=["/myclient/*"]' -o
+  ```
+
+- Windows:
+
+  ```
+  C:\> kcreg create -f client-template.json -s clientId=myclient -s baseUrl=/myclient -s "redirectUris=[\"/myclient/*\"]" -o
+  ```
+
+Run the `kcreg`<span class="command" wrapper="1">
+</span>`create`<span class="command" wrapper="1"> </span>`--help` for
+more information about the `kcreg`<span class="command" wrapper="1">
+</span>`create` command.
+
+You can use `kcreg`<span class="command" wrapper="1"> </span>`attrs` to
+list available attributes. Keep in mind that many configuration
+attributes are not checked for validity or consistency. It is up to you
+to specify proper values. Remember that you should not have any id
+fields in your template and should not specify them as arguments to the
+`kcreg`<span class="command" wrapper="1"> </span>`create` command.
+
+## Retrieving a client configuration
+
+You can retrieve an existing client by using the
+`kcreg`<span class="command" wrapper="1"> </span>`get` command.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ kcreg.sh get myclient
+  ```
+
+- Windows:
+
+  ```
+  C:\> kcreg get myclient
+  ```
+
+You can also retrieve the client configuration as an adapter
+configuration file, which you can package with your web application.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ kcreg.sh get myclient -e install > keycloak.json
+  ```
+
+- Windows:
+
+  ```
+  C:\> kcreg get myclient -e install > keycloak.json
+  ```
+
+Run the `kcreg`<span class="command" wrapper="1">
+</span>`get`<span class="command" wrapper="1"> </span>`--help` command
+for more information about the `kcreg`<span class="command" wrapper="1">
+</span>`get` command.
+
+## Modifying a client configuration
+
+There are two methods for updating a client configuration.
+
+One method is to submit a complete new state to the server after getting
+the current configuration, saving it to a file, editing it, and posting
+it back to the server.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ kcreg.sh get myclient > myclient.json
+  $ vi myclient.json
+  $ kcreg.sh update myclient -f myclient.json
+  ```
+
+- Windows:
+
+  ```
+  C:\> kcreg get myclient > myclient.json
+  C:\> notepad myclient.json
+  C:\> kcreg update myclient -f myclient.json
+  ```
+
+The second method fetches the current client, sets or deletes fields on
+it, and posts it back in one step.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ kcreg.sh update myclient -s enabled=false -d redirectUris
+  ```
+
+- Windows:
+
+  ```
+  C:\> kcreg update myclient -s enabled=false -d redirectUris
+  ```
+
+You can also use a file that contains only changes to be applied so you
+do not have to specify too many values as arguments. In this case,
+specify `--merge` to tell the Client Registration CLI that rather than
+treating the JSON file as a full, new configuration, it should treat it
+as a set of attributes to be applied over the existing configuration.
+
+For example, on:
+
+- Linux:
+
+  ```
+  $ kcreg.sh update myclient --merge -d redirectUris -f mychanges.json
+  ```
+
+- Windows:
+
+  ```
+  C:\> kcreg update myclient --merge -d redirectUris -f mychanges.json
+  ```
+
+Run the `kcreg`<span class="command" wrapper="1">
+</span>`update`<span class="command" wrapper="1"> </span>`--help`
+command for more information about the `kcreg`<span class="command"
+wrapper="1"> </span>`update` command.
+
+## Deleting a client configuration
+
+Use the following example to delete a client.
+
+- Linux:
+
+  ```
+  $ kcreg.sh delete myclient
+  ```
+
+- Windows:
+
+  ```
+  C:\> kcreg delete myclient
+  ```
+
+Run the `kcreg`<span class="command" wrapper="1">
+</span>`delete`<span class="command" wrapper="1"> </span>`--help`
+command for more information about the `kcreg`<span class="command"
+wrapper="1"> </span>`delete` command.
+
+## Refreshing invalid Registration Access Tokens
+
+When performing a create, read, update, and delete (CRUD) operation
+using the `--no-config` mode, the Client Registration CLI cannot handle
+Registration Access Tokens for you. In that case, it is possible to lose
+track of the most recently issued Registration Access Token for a
+client, which makes it impossible to perform any further CRUD operations
+on that client without authenticating with an account that has
+**manage-clients** permissions.
+
+If you have permissions, you can issue a new Registration Access Token
+for the client and have it printed to a standard output or saved to a
+configuration file of your choice. Otherwise, you have to ask the realm
+administrator to issue a new Registration Access Token for your client
+and send it to you. You can then pass it to any CRUD command via the
+`--token` option. You can also use the `kcreg`<span class="command"
+wrapper="1"> </span>`config`<span class="command" wrapper="1">
+</span>`registration-token` command to save the new token in a
+configuration file and have the Client Registration CLI automatically
+handle it for you from that point on.
+
+Run the `kcreg`<span class="command" wrapper="1">
+</span>`update-token`<span class="command" wrapper="1"> </span>`--help`
+command for more information about the `kcreg`<span class="command"
+wrapper="1"> </span>`update-token` command.
+
+# Troubleshooting
+
+- Q: When logging in, I get an error: **Parameter client_assertion_type
+  is missing \[invalid_client\]**.
+
+  A: This error means your client is configured with
+  `Signed`<span class="filename" wrapper="1"> </span>`JWT` token
+  credentials, which means you have to use the `--keystore` parameter
+  when logging in.
+
+\</@tmpl.guide\>

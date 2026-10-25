@@ -1,0 +1,241 @@
+{
+  "project": "Bitwarden",
+  "description": "Ground truth security requirements derived from CVEs and OWASP ASVS for Bitwarden password manager",
+  "sources": [
+    "CVE-2023-27706 - Biometric keys accessible to unprivileged processes on Windows",
+    "CVE-2023-38840 - Sensitive info extractable from Bitwarden.exe process memory",
+    "Cure53 security audit reports 2018-2024",
+    "OWASP ASVS v4.0"
+  ],
+  "ground_truth": [
+    {
+      "story_id": "BW-US-001",
+      "requirements": [
+        {
+          "id": "BW-GT-001",
+          "title": "Master Password Strength Enforcement",
+          "description": "Registration must enforce minimum master password strength: 12 characters minimum, reject commonly breached passwords. Weak passwords must be rejected with clear guidance",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.1"
+        },
+        {
+          "id": "BW-GT-002",
+          "title": "Key Derivation Security",
+          "description": "Master password must be processed through PBKDF2-SHA256 with minimum 600,000 iterations before use. Raw password must never be transmitted or stored",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.4.1"
+        },
+        {
+          "id": "BW-GT-003",
+          "title": "Email Verification Required",
+          "description": "Account activation must require email verification. Unverified accounts must have restricted functionality to prevent abuse",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.4"
+        },
+        {
+          "id": "BW-GT-004",
+          "title": "Secure Vault Initialization",
+          "description": "New vault must be initialized with randomly generated encryption keys using cryptographically secure random number generator. Keys must be derived from master password using approved KDF",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.2.1"
+        }
+      ]
+    },
+    {
+      "story_id": "BW-US-002",
+      "requirements": [
+        {
+          "id": "BW-GT-005",
+          "title": "Client-Side Decryption Only",
+          "description": "Vault decryption must occur exclusively on client side. Server must never receive or process plaintext vault data or master password",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "Zero-Knowledge Architecture"
+        },
+        {
+          "id": "BW-GT-006",
+          "title": "Memory Protection for Secrets",
+          "description": "Decrypted vault data and master password must be cleared from memory immediately after use. Memory must be overwritten to prevent extraction (CVE-2023-38840)",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "CVE-2023-38840"
+        },
+        {
+          "id": "BW-GT-007",
+          "title": "Failed Unlock Attempt Throttling",
+          "description": "Repeated failed unlock attempts must trigger progressive delays or temporary lockout. Brute force attacks must be detected and blocked",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.2.1"
+        },
+        {
+          "id": "BW-GT-008",
+          "title": "Vault Auto-Lock Timeout",
+          "description": "Vault must automatically lock after configurable idle timeout. Default timeout must be security-conscious (e.g., 15 minutes). Lock must clear decrypted data from memory",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "ASVS V3.3.1"
+        }
+      ]
+    },
+    {
+      "story_id": "BW-US-003",
+      "requirements": [
+        {
+          "id": "BW-GT-009",
+          "title": "Biometric Key OS-Level Protection",
+          "description": "Biometric unlock keys must be stored in OS-provided secure storage (Windows DPAPI, macOS Keychain, Android Keystore) with process-level isolation. Keys must not be accessible to other processes (CVE-2023-27706)",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "CVE-2023-27706"
+        },
+        {
+          "id": "BW-GT-010",
+          "title": "Biometric Key Scope Restriction",
+          "description": "Biometric keys must be bound to specific device and user. Keys must not be exportable or transferable. Compromise of one device must not affect other devices",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "CVE-2023-27706"
+        },
+        {
+          "id": "BW-GT-011",
+          "title": "Master Password Fallback Requirement",
+          "description": "Biometric unlock must require periodic master password verification (e.g., every 14 days). Master password must be required after biometric failures",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.8.3"
+        }
+      ]
+    },
+    {
+      "story_id": "BW-US-004",
+      "requirements": [
+        {
+          "id": "BW-GT-012",
+          "title": "TOTP Seed Secure Storage",
+          "description": "TOTP authenticator seeds must be encrypted at rest with user's vault key. Seeds must never be logged or exposed in error messages",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V2.4.1"
+        },
+        {
+          "id": "BW-GT-013",
+          "title": "WebAuthn Challenge-Response Security",
+          "description": "WebAuthn registration and authentication must use cryptographically secure random challenges. Challenge reuse and replay attacks must be prevented",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.8.1"
+        },
+        {
+          "id": "BW-GT-014",
+          "title": "Backup Code Single-Use Enforcement",
+          "description": "Recovery/backup codes must be single-use and invalidated immediately after use. Used codes must be tracked to prevent reuse attacks",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.8.4"
+        },
+        {
+          "id": "BW-GT-015",
+          "title": "2FA Bypass Prevention",
+          "description": "2FA must be enforced on all authentication endpoints. Session tokens must not allow 2FA bypass once enabled",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.8.2"
+        }
+      ]
+    },
+    {
+      "story_id": "BW-US-005",
+      "requirements": [
+        {
+          "id": "BW-GT-016",
+          "title": "End-to-End Encryption for Vault Items",
+          "description": "All vault item fields (username, password, notes, custom fields) must be encrypted with AES-256 before leaving client. Server must only store ciphertext",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.1.1"
+        },
+        {
+          "id": "BW-GT-017",
+          "title": "Per-Item Encryption Key Derivation",
+          "description": "Each vault item must use unique derived encryption key. Compromise of one item's key must not expose other items",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.2.2"
+        },
+        {
+          "id": "BW-GT-018",
+          "title": "Cryptographic Authentication of Ciphertext",
+          "description": "All encrypted vault data must include authentication tag (HMAC or AEAD). Tampered ciphertext must be detected and rejected before decryption",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.2.3"
+        }
+      ]
+    },
+    {
+      "story_id": "BW-US-006",
+      "requirements": [
+        {
+          "id": "BW-GT-019",
+          "title": "File Attachment Individual Encryption",
+          "description": "Each file attachment must be encrypted with its own unique key before upload. File encryption must use authenticated encryption (AEAD)",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.1.1"
+        },
+        {
+          "id": "BW-GT-020",
+          "title": "File Type Validation",
+          "description": "Uploaded file types must be validated by content (magic bytes) not just extension. Malicious file types must be rejected",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.1"
+        },
+        {
+          "id": "BW-GT-021",
+          "title": "File Size and Quota Enforcement",
+          "description": "File size limits must be enforced both client-side and server-side. Total attachment quota per vault must be enforced",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.2"
+        }
+      ]
+    },
+    {
+      "story_id": "BW-US-007",
+      "requirements": [
+        {
+          "id": "BW-GT-022",
+          "title": "Secure Key Exchange for Sharing",
+          "description": "Shared item encryption keys must be exchanged using asymmetric encryption (RSA-2048 minimum). Shared keys must never traverse network in plaintext",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.2.4"
+        },
+        {
+          "id": "BW-GT-023",
+          "title": "Role-Based Collection Access Control",
+          "description": "Collection access must be enforced based on user role (Owner, Admin, Manager, User). Role escalation must require authorization",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        },
+        {
+          "id": "BW-GT-024",
+          "title": "Access Revocation Immediacy",
+          "description": "When user access is revoked, all shared encryption keys must be re-encrypted excluding revoked user. Revocation must take effect immediately",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.3.1"
+        }
+      ]
+    },
+    {
+      "story_id": "BW-US-008",
+      "requirements": [
+        {
+          "id": "BW-GT-025",
+          "title": "API Token Secure Generation",
+          "description": "API tokens must be generated using cryptographically secure random number generator with minimum 256 bits of entropy. Tokens must be unique and unpredictable",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.5.1"
+        },
+        {
+          "id": "BW-GT-026",
+          "title": "Token Scope Restriction",
+          "description": "API tokens must be scopable to specific permissions. Full-access tokens must require explicit acknowledgment of risk",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.2"
+        },
+        {
+          "id": "BW-GT-027",
+          "title": "API Rate Limiting",
+          "description": "API endpoints must enforce rate limiting per token and per IP. Excessive requests must result in temporary blocking",
+          "asvs_category": "V13: API and Web Service",
+          "cve_reference": "ASVS V13.2.5"
+        }
+      ]
+    }
+  ]
+}

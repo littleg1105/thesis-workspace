@@ -1,0 +1,102 @@
+{
+  "project": "Consul",
+  "description": "Auto-extracted user stories for Consul",
+  "user_stories": [
+    {
+      "id": "C-US-001",
+      "title": "Enforce MFA for API Gateway Admin Access",
+      "story": "As a security administrator, I want API Gateway administrative access to require MFA so that unauthorized users cannot gain elevated privileges.",
+      "acceptance_criteria": [
+        "MFA is required for any user attempting to access the API Gateway's administrative endpoints via HTTP API",
+        "MFA challenge is presented after successful username/password authentication",
+        "MFA token expires after 5 minutes if not used",
+        "Failed MFA attempts are logged with user ID and timestamp",
+        "MFA can be configured via Consul's configuration file or environment variable"
+      ]
+    },
+    {
+      "id": "C-US-002",
+      "title": "Encrypt Secrets in Dynamic App Configuration",
+      "story": "As a developer, I want sensitive configuration values stored in Consul to be encrypted at rest so that data is protected if the storage is compromised.",
+      "acceptance_criteria": [
+        "All values stored in the Dynamic App Configuration API are encrypted using AES-256-GCM when persisted to disk",
+        "Encryption keys are managed by Consul's built-in key management system or external KMS (e.g., AWS KMS)",
+        "Decryption occurs only at runtime and never in plaintext in memory",
+        "Encryption is enabled by default when using the configuration store",
+        "Audit logs record every decryption operation with user, timestamp, and key ID"
+      ]
+    },
+    {
+      "id": "C-US-003",
+      "title": "Enforce Session Timeout for UI Access",
+      "story": "As a system operator, I want browser sessions in the Consul UI to expire after inactivity so that unattended terminals are not vulnerable.",
+      "acceptance_criteria": [
+        "UI sessions automatically expire after 15 minutes of inactivity",
+        "Session expiration is enforced server-side via signed JWT tokens",
+        "Users are redirected to login page after timeout with a clear message",
+        "Session tokens are invalidated immediately upon logout",
+        "Timeout duration can be configured via Consul configuration file"
+      ]
+    },
+    {
+      "id": "C-US-004",
+      "title": "Restrict File Uploads to Trusted MIME Types",
+      "story": "As a security engineer, I want file uploads via the API to be restricted to specific MIME types so that malicious files cannot be uploaded.",
+      "acceptance_criteria": [
+        "Only files with MIME types 'application/json', 'text/plain', and 'application/yaml' are allowed",
+        "Uploads are rejected with HTTP 400 if MIME type is not in the allowed list",
+        "File content is scanned for known malicious patterns (e.g., shellcode, base64-encoded payloads)",
+        "Uploads are stored in a sandboxed directory with restricted permissions",
+        "All upload attempts are logged with source IP, user, and file metadata"
+      ]
+    },
+    {
+      "id": "C-US-005",
+      "title": "Validate Access Control Policies Before Enforcement",
+      "story": "As a policy manager, I want to validate access control rules before applying them so that misconfigurations do not inadvertently block legitimate traffic.",
+      "acceptance_criteria": [
+        "Policy validation endpoint returns error details if syntax or logic is invalid",
+        "Validation checks for conflicting rules, unreachable services, and invalid identities",
+        "Validation is performed before policy is applied to the service mesh",
+        "Validation includes simulation of traffic flow based on current service topology",
+        "Validation results are logged and accessible via audit trail"
+      ]
+    },
+    {
+      "id": "C-US-006",
+      "title": "Secure Service Mesh Communication with Mutual TLS",
+      "story": "As a platform engineer, I want all service-to-service communication within the mesh to use mutual TLS so that data in transit is protected.",
+      "acceptance_criteria": [
+        "All service connections in the mesh are automatically encrypted using mTLS",
+        "Certificates are issued by Consul's internal CA and rotated every 24 hours",
+        "Clients must present valid certificates to establish connection",
+        "Unauthorized services are blocked from connecting even if they are in the same network",
+        "mTLS status and certificate details are exposed via health checks and metrics"
+      ]
+    },
+    {
+      "id": "C-US-007",
+      "title": "Protect API Access with Rate Limiting",
+      "story": "As a security analyst, I want API endpoints to enforce rate limiting so that brute-force attacks are mitigated.",
+      "acceptance_criteria": [
+        "API endpoints return HTTP 429 after 100 requests per minute per IP address",
+        "Rate limiting is enforced at the gateway level before reaching backend services",
+        "Rate limit thresholds can be configured via Consul configuration",
+        "Rate limit headers (X-RateLimit-Limit, X-RateLimit-Remaining) are included in responses",
+        "Suspicious IPs are temporarily blocked after 5 consecutive 429 responses"
+      ]
+    },
+    {
+      "id": "C-US-008",
+      "title": "Audit All Configuration Changes",
+      "story": "As a compliance officer, I want all changes to Consul configuration to be audited so that security incidents can be traced.",
+      "acceptance_criteria": [
+        "Every configuration change (create, update, delete) is logged with user, timestamp, and action",
+        "Audit logs are stored in a write-once, append-only format",
+        "Logs are accessible via a dedicated API endpoint with role-based access",
+        "Logs are retained for at least 90 days",
+        "Audit trail includes the previous and new configuration values"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "project": "Weaviate",
+  "description": "Auto-extracted user stories for Weaviate",
+  "user_stories": [
+    {
+      "id": "W-US-001",
+      "title": "Enforce strong password policies during registration",
+      "story": "As a security administrator, I want user registration to enforce minimum password complexity so that weak passwords are not accepted.",
+      "acceptance_criteria": [
+        "Passwords must be at least 12 characters long",
+        "Passwords must include at least one uppercase letter, one lowercase letter, one digit, and one special character",
+        "Passwords must not contain the username or common dictionary words",
+        "The system must reject password attempts that fail complexity checks"
+      ]
+    },
+    {
+      "id": "W-US-002",
+      "title": "Require MFA for admin account login",
+      "story": "As a system administrator, I want to enforce multi-factor authentication for admin account logins so that unauthorized access is prevented even if credentials are compromised.",
+      "acceptance_criteria": [
+        "Admin accounts must enable MFA via TOTP or email-based verification",
+        "Login attempts without MFA must be blocked",
+        "MFA setup must be required during first login for new admin users",
+        "MFA recovery codes must be generated and stored securely"
+      ]
+    },
+    {
+      "id": "W-US-003",
+      "title": "Secure password reset via time-limited tokens",
+      "story": "As a user, I want to reset my password using a time-limited, single-use token so that unauthorized users cannot exploit the reset process.",
+      "acceptance_criteria": [
+        "Password reset links must expire after 15 minutes",
+        "Each reset token can only be used once",
+        "Tokens must be generated using cryptographically secure randomization",
+        "Reset tokens must not be logged or stored in plaintext"
+      ]
+    },
+    {
+      "id": "W-US-004",
+      "title": "Enforce session timeout and invalidation",
+      "story": "As a security engineer, I want active sessions to automatically expire after inactivity so that idle sessions cannot be hijacked.",
+      "acceptance_criteria": [
+        "User sessions must expire after 30 minutes of inactivity",
+        "Sessions must be invalidated upon logout or password change",
+        "Session tokens must be stored securely and not exposed in logs",
+        "The system must support forced session termination via admin interface"
+      ]
+    },
+    {
+      "id": "W-US-005",
+      "title": "Implement role-based access control for data sharing",
+      "story": "As a data owner, I want to control access to my collections using role-based permissions so that only authorized users can read or modify data.",
+      "acceptance_criteria": [
+        "Users must be assigned roles (e.g., viewer, editor, admin) at the collection level",
+        "Access control policies must be enforced at the API layer",
+        "Role assignments must be auditable via logs",
+        "Default access must be restricted to owner only"
+      ]
+    },
+    {
+      "id": "W-US-006",
+      "title": "Encrypt data at rest using AES-256",
+      "story": "As a compliance officer, I want all stored data to be encrypted at rest using AES-256 so that sensitive information remains protected if storage is compromised.",
+      "acceptance_criteria": [
+        "All persistent data (metadata and vectors) must be encrypted using AES-256-GCM",
+        "Encryption keys must be managed via a secure key management system (e.g., HashiCorp Vault)",
+        "Key rotation must be supported and auditable",
+        "Encryption must be enabled by default in production deployments"
+      ]
+    },
+    {
+      "id": "W-US-007",
+      "title": "Validate and sanitize uploaded files",
+      "story": "As a security analyst, I want uploaded files to be validated and sanitized so that malicious content cannot be injected into the system.",
+      "acceptance_criteria": [
+        "File uploads must be restricted to specific MIME types (e.g., .txt, .json)",
+        "All uploaded files must be scanned for malware using a trusted scanner",
+        "File content must be sanitized to remove executable code or scripts",
+        "Uploads must be stored in isolated, non-executable directories"
+      ]
+    },
+    {
+      "id": "W-US-008",
+      "title": "Authenticate and authorize API access via JWT",
+      "story": "As a developer, I want API requests to be authenticated using JWT tokens so that only authorized clients can access protected endpoints.",
+      "acceptance_criteria": [
+        "All API endpoints must require a valid JWT token",
+        "JWT tokens must include expiration and audience claims",
+        "Tokens must be validated against a secure signing key",
+        "Unauthorized requests must return HTTP 401 and not disclose endpoint details"
+      ]
+    }
+  ]
+}

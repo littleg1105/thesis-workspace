@@ -1,0 +1,94 @@
+{
+  "project": "Syncthing",
+  "description": "Auto-extracted user stories for Syncthing",
+  "user_stories": [
+    {
+      "id": "S-US-001",
+      "title": "Secure peer authentication via device IDs",
+      "story": "As a user, I want device authentication to be enforced using unique, cryptographically verified device IDs so that unauthorized devices cannot join my sync network",
+      "acceptance_criteria": [
+        "Device IDs must be generated using a cryptographically secure random number generator",
+        "The device ID must be verified during initial peer handshake using a public key signature",
+        "The system must reject connections from devices with unknown or invalid device IDs",
+        "Device IDs must be displayed and verified via a human-readable fingerprint in the GUI"
+      ]
+    },
+    {
+      "id": "S-US-002",
+      "title": "End-to-end encryption for file transfers",
+      "story": "As a user, I want all file transfers between peers to be encrypted in transit using strong cryptographic protocols so that data cannot be intercepted or modified by third parties",
+      "acceptance_criteria": [
+        "All file transfers must use TLS 1.3 or higher for transport encryption",
+        "File data must be encrypted with AES-256-GCM before transmission",
+        "Encryption keys must be derived from a shared secret established during device handshake",
+        "The system must prevent downgrade attacks by rejecting older TLS versions"
+      ]
+    },
+    {
+      "id": "S-US-003",
+      "title": "Secure configuration via encrypted local storage",
+      "story": "As a user, I want my configuration and private keys to be stored encrypted on disk so that unauthorized access to the device cannot expose sensitive data",
+      "acceptance_criteria": [
+        "Configuration files must be encrypted using AES-256-CBC with a key derived from the user's passphrase",
+        "The encryption key must be stored only in memory during runtime and never written to disk",
+        "The system must prompt for a passphrase at startup if the configuration is encrypted",
+        "Encrypted configuration must be protected against brute-force attacks (e.g., rate limiting)"
+      ]
+    },
+    {
+      "id": "S-US-004",
+      "title": "Mandatory HTTPS for web UI access",
+      "story": "As a user, I want the web interface to only be accessible over HTTPS so that my login and configuration data are protected from eavesdropping",
+      "acceptance_criteria": [
+        "The web UI must only bind to HTTPS by default, with HTTP access disabled",
+        "The system must use a self-signed certificate by default, but allow user-provided certificates",
+        "The browser must display a secure connection indicator (e.g., padlock) when accessing the UI",
+        "The system must enforce HSTS headers to prevent downgrade attacks"
+      ]
+    },
+    {
+      "id": "S-US-005",
+      "title": "Secure file upload with integrity verification",
+      "story": "As a user, I want uploaded files to be verified for integrity and authenticity so that corrupted or tampered files are rejected",
+      "acceptance_criteria": [
+        "Each file must be hashed using SHA-256 before upload",
+        "The hash must be transmitted alongside the file and verified by the receiving peer",
+        "The system must reject files with mismatched hashes",
+        "File integrity must be verified at both upload and download stages"
+      ]
+    },
+    {
+      "id": "S-US-006",
+      "title": "Session management with timeout and revocation",
+      "story": "As a user, I want active sessions to be time-limited and revocable so that compromised sessions cannot be used indefinitely",
+      "acceptance_criteria": [
+        "Web UI sessions must expire after 30 minutes of inactivity",
+        "Sessions must be immediately revoked when the user logs out",
+        "The system must provide a 'Log out all devices' option in the web UI",
+        "Session tokens must be stored securely and not exposed in logs or URLs"
+      ]
+    },
+    {
+      "id": "S-US-007",
+      "title": "Access control for folder sharing",
+      "story": "As a user, I want to control which devices can access specific folders so that sensitive data is not shared with unauthorized peers",
+      "acceptance_criteria": [
+        "Each folder must have a configurable list of allowed device IDs",
+        "The system must prevent access to a folder by any device not explicitly listed",
+        "Changes to folder access permissions must be logged in the activity log",
+        "The system must validate access control rules before syncing any file"
+      ]
+    },
+    {
+      "id": "S-US-008",
+      "title": "Secure API access with token-based authentication",
+      "story": "As a user, I want API endpoints to require authenticated tokens so that unauthorized scripts or tools cannot access my Syncthing instance",
+      "acceptance_criteria": [
+        "API access must require a unique, randomly generated API key",
+        "API keys must be stored encrypted in the configuration",
+        "The system must log all API requests with the source IP and timestamp",
+        "API keys must be revocable via the web UI or API itself"
+      ]
+    }
+  ]
+}

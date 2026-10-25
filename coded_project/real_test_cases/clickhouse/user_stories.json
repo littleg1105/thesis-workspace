@@ -1,0 +1,102 @@
+{
+  "project": "Clickhouse",
+  "description": "Auto-extracted user stories for Clickhouse",
+  "user_stories": [
+    {
+      "id": "C-US-001",
+      "title": "Enforce strong password policies during registration",
+      "story": "As a security administrator, I want to enforce minimum password strength requirements during user registration so that weak passwords cannot be used to compromise the system.",
+      "acceptance_criteria": [
+        "Passwords must be at least 12 characters long",
+        "Passwords must include at least one uppercase letter, one lowercase letter, one digit, and one special character",
+        "Passwords must not contain common patterns like '123456' or 'password'",
+        "The system must reject registration attempts with passwords that fail the strength check",
+        "The system must log failed registration attempts due to weak password"
+      ]
+    },
+    {
+      "id": "C-US-002",
+      "title": "Require MFA for administrative account login",
+      "story": "As a security administrator, I want to require multi-factor authentication (MFA) for all administrative account logins so that unauthorized access is prevented even if credentials are compromised.",
+      "acceptance_criteria": [
+        "Administrative accounts must enable MFA before being able to log in",
+        "Login attempts without a valid MFA token must be rejected",
+        "MFA can be configured via TOTP or authenticator app",
+        "The system must log MFA failure attempts and trigger alerts after 5 consecutive failures",
+        "MFA recovery codes must be generated and stored securely during setup"
+      ]
+    },
+    {
+      "id": "C-US-003",
+      "title": "Secure password reset via time-limited tokens",
+      "story": "As a user, I want to reset my password using a time-limited, single-use token sent via email so that only authorized users can reset their credentials.",
+      "acceptance_criteria": [
+        "Password reset requests must trigger a time-limited token (valid for 15 minutes)",
+        "Tokens must be generated using cryptographically secure randomization",
+        "Tokens must be invalidated after one use or after expiration",
+        "The system must log all password reset requests and token usage",
+        "Emails containing reset links must not expose the user's email address in the URL"
+      ]
+    },
+    {
+      "id": "C-US-004",
+      "title": "Enforce session timeout and logout on inactivity",
+      "story": "As a security administrator, I want to automatically terminate user sessions after 30 minutes of inactivity so that idle sessions cannot be hijacked.",
+      "acceptance_criteria": [
+        "User sessions must be terminated after 30 minutes of inactivity",
+        "The system must track user activity (e.g., query execution, API calls) to detect inactivity",
+        "Session tokens must be invalidated upon timeout",
+        "Users must be prompted to re-authenticate upon next action after timeout",
+        "Session timeout must be configurable via server configuration file"
+      ]
+    },
+    {
+      "id": "C-US-005",
+      "title": "Implement role-based access control for data sharing",
+      "story": "As a data owner, I want to grant read-only access to specific tables for other users based on roles so that sensitive data is not exposed to unauthorized personnel.",
+      "acceptance_criteria": [
+        "Access control must be enforced at the table level",
+        "Users must be assigned roles (e.g., 'analyst', 'admin') with defined permissions",
+        "A user must not be able to query a table unless explicitly granted access",
+        "Role assignments must be auditable and logged",
+        "The system must prevent privilege escalation via role assignment"
+      ]
+    },
+    {
+      "id": "C-US-006",
+      "title": "Encrypt data at rest using AES-256",
+      "story": "As a data protection officer, I want all stored data to be encrypted at rest using AES-256 so that data remains confidential even if storage is compromised.",
+      "acceptance_criteria": [
+        "All data stored on disk must be encrypted using AES-256 in CBC mode",
+        "Encryption keys must be managed via a secure key management system (e.g., HSM or KMS)",
+        "The system must not store encryption keys in plaintext in configuration files",
+        "Data encryption must be enabled by default in production deployments",
+        "Decryption must only occur within the trusted execution environment"
+      ]
+    },
+    {
+      "id": "C-US-007",
+      "title": "Validate and sanitize file uploads",
+      "story": "As a security engineer, I want to validate and sanitize all file uploads so that malicious files cannot be used to exploit the system.",
+      "acceptance_criteria": [
+        "File uploads must be restricted to specific allowed file types (e.g., .csv, .json)",
+        "Uploaded files must be scanned for malware using a trusted scanner",
+        "File paths must be sanitized to prevent directory traversal attacks",
+        "Uploaded files must be stored in a non-executable, isolated directory",
+        "The system must reject uploads that exceed 100MB in size"
+      ]
+    },
+    {
+      "id": "C-US-008",
+      "title": "Authenticate and audit API access with OAuth2",
+      "story": "As a system integrator, I want all API access to be authenticated using OAuth2 so that only authorized applications can interact with the system.",
+      "acceptance_criteria": [
+        "All API endpoints must require valid OAuth2 access tokens",
+        "Tokens must be issued via a secure authorization server and include expiration times",
+        "The system must log all API access attempts with user and IP address",
+        "Token revocation must be supported and immediately invalidate access",
+        "API clients must be registered and approved before receiving tokens"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "project": "Vault",
+  "description": "Auto-extracted user stories for Vault",
+  "user_stories": [
+    {
+      "id": "V-US-001",
+      "title": "Enforce MFA for root user login",
+      "story": "As a security administrator, I want root users to be required to authenticate with MFA so that unauthorized access is prevented even if credentials are compromised.",
+      "acceptance_criteria": [
+        "Root login attempts without MFA are blocked",
+        "MFA challenge is presented immediately after password entry",
+        "MFA token must be validated within 90 seconds of challenge",
+        "MFA failure results in account lockout after 3 attempts",
+        "Audit log records MFA challenge and success/failure"
+      ]
+    },
+    {
+      "id": "V-US-002",
+      "title": "Encrypt secrets at rest with customer-managed keys",
+      "story": "As a data owner, I want secrets to be encrypted at rest using customer-managed keys so that data remains protected even if storage is breached.",
+      "acceptance_criteria": [
+        "Secrets are encrypted using AES-256-GCM with CMKs provided by the user",
+        "Key management is performed exclusively through the user's KMS provider",
+        "Vault refuses to store secrets if CMK is inaccessible or invalid",
+        "Key rotation triggers automatic re-encryption of all stored secrets",
+        "Audit log records key usage and encryption/decryption events"
+      ]
+    },
+    {
+      "id": "V-US-003",
+      "title": "Revoke all secrets associated with a compromised token",
+      "story": "As a security analyst, I want to revoke all secrets issued to a specific token so that compromised credentials cannot be used to access sensitive data.",
+      "acceptance_criteria": [
+        "Revocation of a token immediately invalidates all secrets issued under it",
+        "Revocation applies to all lease types, including dynamic secrets",
+        "Revocation is logged with timestamp, actor, and affected secret paths",
+        "Revocation is atomic and cannot be partially applied",
+        "Revocation is reversible only via explicit re-authorization"
+      ]
+    },
+    {
+      "id": "V-US-004",
+      "title": "Enforce session timeout after inactivity",
+      "story": "As a system operator, I want active sessions to automatically expire after 15 minutes of inactivity so that idle sessions cannot be hijacked.",
+      "acceptance_criteria": [
+        "Session is terminated if no API call is made within 15 minutes",
+        "Session timeout is enforced server-side, not client-side",
+        "User must re-authenticate to resume session",
+        "Timeout is configurable via policy but defaults to 15 minutes",
+        "Audit log records session expiration and reason"
+      ]
+    },
+    {
+      "id": "V-US-005",
+      "title": "Restrict API access by IP range",
+      "story": "As a network security officer, I want to restrict API access to specific IP ranges so that only authorized networks can interact with Vault.",
+      "acceptance_criteria": [
+        "API requests from unauthorized IP ranges are rejected with HTTP 403",
+        "IP allowlist is configurable per authentication method",
+        "Changes to IP allowlist require approval via a second factor",
+        "IP allowlist is enforced at the ingress layer before authentication",
+        "Audit log records IP address and access decision"
+      ]
+    },
+    {
+      "id": "V-US-006",
+      "title": "Validate file uploads for malicious content",
+      "story": "As a security engineer, I want uploaded files to be scanned for malware and forbidden file types so that attackers cannot inject malicious payloads.",
+      "acceptance_criteria": [
+        "Uploads are scanned using a configured malware scanner",
+        "Files with extensions like .exe, .js, .bat are blocked by default",
+        "Uploads exceeding 100MB are rejected",
+        "Malicious file detection triggers alert and blocks upload",
+        "Audit log records file name, size, type, and scan result"
+      ]
+    },
+    {
+      "id": "V-US-007",
+      "title": "Require MFA for password reset",
+      "story": "As a security administrator, I want password reset requests to require MFA so that account takeover is prevented even if the user's email is compromised.",
+      "acceptance_criteria": [
+        "Password reset initiation requires MFA verification",
+        "MFA challenge is sent via configured method (e.g., TOTP, SMS)",
+        "Reset token is valid for only 10 minutes",
+        "Multiple failed MFA attempts lock the reset process for 15 minutes",
+        "Audit log records reset initiation, MFA challenge, and success/failure"
+      ]
+    },
+    {
+      "id": "V-US-008",
+      "title": "Enforce least-privilege access control for secret sharing",
+      "story": "As a team lead, I want to share secrets with team members using role-based access so that users only access secrets necessary for their role.",
+      "acceptance_criteria": [
+        "Secrets can only be shared via predefined roles (e.g., 'dev', 'ops')",
+        "Access is granted only if the user's role is explicitly authorized",
+        "Role-based access is enforced at the API level",
+        "Access logs include user, role, secret path, and timestamp",
+        "Role permissions cannot be escalated without approval"
+      ]
+    }
+  ]
+}

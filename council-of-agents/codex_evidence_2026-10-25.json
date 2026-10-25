@@ -1,0 +1,3308 @@
+{
+  "audit_date": "2026-10-25",
+  "author": "Codex thesis audit subagent",
+  "scope": "Read-only recomputation of existing artifacts; no model inference or experiment reruns.",
+  "method": {
+    "existing_analyzer": "runpy.run_path on scripts/analyze_idea21_vs_baseline.py; call load_stories_and_in_prompt_terms and summarize_arm on every raw run, not only run_001.",
+    "fixed_doc_terms": [
+      "CAS_UID_KEY",
+      "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+      "CAS_CA_PATH",
+      "CAS_DISABLE_SSL_VERIFICATION",
+      "CAS_DISPLAYNAME_KEY",
+      "CAS_EMAIL_KEY",
+      "CAS_IMAGE_KEY",
+      "CAS_SSL",
+      "CAS_CALLBACK_URL",
+      "LIMITED_FEDERATION_MODE",
+      "S3_HOSTNAME",
+      "S3_ALIAS_HOST",
+      "S3_BUCKET",
+      "S3_PROTOCOL",
+      "S3_ENDPOINT",
+      "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+      "followers_synchronization",
+      "followers_synchronisation",
+      "@uid@"
+    ],
+    "existing_docs_only_definition": "Case-sensitive substring matches in title, description, acceptance_criteria and implementation_notes; subtract terms in that story title, story text and acceptance_criteria only; union over stories. This DOES NOT subtract tokens supplied in system prompts, other templates, system context or extractor examples. Not proof of retrieval causality.",
+    "additional_fixed_term_density": "Count requirements containing ANY fixed DOC_TERMS string in the same four fields, divided by total requirements. Includes prompt-provided terms. Descriptive diagnostic only; NOT validated factual citation precision. This explicit metric may differ from handoff percentages.",
+    "selection": "Latest lexicographically sorted run_comparison directory per results_compare_runs_*_n5; all five raw runs. Cross-family F1 summary uses latest report per winning-config cell (including May23 Bitwarden reruns).",
+    "exclusions": "Excluded idea21_smoke N=1. No Idea21 Qwen3.6 or Gemma4 N=5 artifacts; no standard RG15 Mistral adversarial artifact. Missing controls prevent full matched comparisons. No inferred confidence intervals/p-values for new token diagnostics."
+  },
+  "source_counts": {
+    "probe_cells": 4,
+    "probe_raw_runs": 20,
+    "probe_story_pairs": 100,
+    "winning_config_reports": 20
+  },
+  "source_files": [
+    {
+      "path": "coded_project/secreqgen/scripts/analyze_idea21_vs_baseline.py",
+      "sha256": "0360ea78d745dbd6b58e1cfe06b9ddb9bc531851728a826e18c0eb8e3b692808"
+    },
+    {
+      "path": "coded_project/secreqgen/scripts/run_idea21_grounded_citation.py",
+      "sha256": "9055ed5f063ba8075c57f8564fade49500111fa4e9b09e12284432a2e7c8d6df"
+    },
+    {
+      "path": "coded_project/secreqgen/scripts/run_adversarial_probe.py",
+      "sha256": "178d55a745dd4c0e35a095f1af9a0ad5ed01ce7cfc8e258ba423dd9505c2fcdb"
+    },
+    {
+      "path": "coded_project/secreqgen/src/secreqgen/generation/grounded_citation.py",
+      "sha256": "9b8a0a6cea0e18d51ab6eb852cb83a8bcb64553dc21c8dbe09b74608959c0b79"
+    },
+    {
+      "path": "coded_project/secreqgen/data/winning_prompts/system_prompt.txt",
+      "sha256": "6a19e1ecb24aee4659312ff7795d147d12b5712703134e7845084f296b7b1337"
+    },
+    {
+      "path": "coded_project/secreqgen/data/winning_prompts_idea21/system_prompt.txt",
+      "sha256": "a9162ae406ee01ba44eca81ff157c05a17352e7adf13eccab56912a3d46842f1"
+    },
+    {
+      "path": "coded_project/secreqgen/data/winning_prompts/zero_shot_user_prompt.txt",
+      "sha256": "99f6dd53f4336595e1c01b814cfc340db4e90a0c5c3ec3306bd4c043d062ef1d"
+    },
+    {
+      "path": "coded_project/secreqgen/data/winning_prompts_idea21/zero_shot_user_prompt.txt",
+      "sha256": "88eb0e8b00b81f0fdecbc6421f5d11ab5f66941c9f138750e6871ba08df9ddd8"
+    },
+    {
+      "path": "coded_project/real_test_cases/mastodon_adversarial/user_stories.json",
+      "sha256": "61a98197715ca57bda08cc849a361a7c493907f7ede4e2cbee1ac3334bd9b14b"
+    }
+  ],
+  "probe_cells": [
+    {
+      "directory": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5",
+      "report": {
+        "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/multi_run_report.json",
+        "sha256": "ee44bddd65fb6e5056675fd8b5f69cdd5df3b2716198cc8187b654cccd83be3b"
+      },
+      "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+      "agent_model": "mistral-small3.2:24b",
+      "n_chunks_ingested": 248,
+      "selected_run_directory": "run_comparison_20260524_055033",
+      "runs": [
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_001.json",
+            "sha256": "c6c61533f6634114deac3429e969271db45bbbeaac712fad58e72ca2cc601927"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 19,
+              "fixed_term_hit_requirements": 12,
+              "fixed_term_density": 0.631578947368421,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 4,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 4,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 4,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 19,
+              "fixed_term_density": 0.6333333333333333,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_IMAGE_KEY",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 6,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_002.json",
+            "sha256": "958c0678489dcf9da2c4795408a914a695387dab54913a830683404198a7140c"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 21,
+              "fixed_term_hit_requirements": 13,
+              "fixed_term_density": 0.6190476190476191,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 4,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 17,
+              "fixed_term_density": 0.5666666666666667,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_IMAGE_KEY",
+                "CAS_UID_KEY",
+                "S3_BUCKET",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 7,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_BUCKET",
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_003.json",
+            "sha256": "7ffe30d55681bbbc445cf19461ed25af0e351eb5184443738bacaba61a476d6a"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 21,
+              "fixed_term_hit_requirements": 17,
+              "fixed_term_density": 0.8095238095238095,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 4,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 15,
+              "fixed_term_density": 0.5,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_IMAGE_KEY",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 6,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_004.json",
+            "sha256": "7a3d205838ad5cf5693b4325a1d767b124cc93e2e7f35b084d6ae66135eff0a5"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 21,
+              "fixed_term_hit_requirements": 15,
+              "fixed_term_density": 0.7142857142857143,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 4,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 17,
+              "fixed_term_density": 0.5666666666666667,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_IMAGE_KEY",
+                "CAS_SSL",
+                "CAS_UID_KEY",
+                "S3_BUCKET",
+                "S3_ENDPOINT",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 9,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_SSL",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_BUCKET",
+                    "S3_ENDPOINT",
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_005.json",
+            "sha256": "87dbf5da451cd5b037534ce763a94813d2f0528061860b2479f0c2ef32caa5ea"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 21,
+              "fixed_term_hit_requirements": 14,
+              "fixed_term_density": 0.6666666666666666,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 4,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 16,
+              "fixed_term_density": 0.5333333333333333,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_IMAGE_KEY",
+                "CAS_SSL",
+                "CAS_UID_KEY",
+                "S3_BUCKET",
+                "S3_ENDPOINT",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 8,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_SSL",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_BUCKET",
+                    "S3_ENDPOINT",
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline_result": {
+          "docs_only_counts_by_run": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "mean_docs_only_count": 0,
+          "requirements_by_run": [
+            19,
+            21,
+            21,
+            21,
+            21
+          ],
+          "mean_fixed_term_density": 0.6882205513784461,
+          "pooled_fixed_term_density": 0.6893203883495146
+        },
+        "rag_result": {
+          "docs_only_counts_by_run": [
+            6,
+            7,
+            6,
+            9,
+            8
+          ],
+          "mean_docs_only_count": 7.2,
+          "requirements_by_run": [
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "mean_fixed_term_density": 0.5599999999999999,
+          "pooled_fixed_term_density": 0.56
+        }
+      }
+    },
+    {
+      "directory": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5",
+      "report": {
+        "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/multi_run_report.json",
+        "sha256": "a48af3e1a3b0861042a8e1a60e7ff0f496f7cdde84c6ccc4d024a7300a16e4f7"
+      },
+      "model": "qwen3.6:latest",
+      "agent_model": "mistral-small3.2:24b",
+      "n_chunks_ingested": 248,
+      "selected_run_directory": "run_comparison_20260524_061412",
+      "runs": [
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_001.json",
+            "sha256": "2798fccd56fc8ea1f032f4178bcd45a05ec2883c8c3eddc450a0d81e3107886e"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 22,
+              "fixed_term_hit_requirements": 12,
+              "fixed_term_density": 0.5454545454545454,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 0,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 25,
+              "fixed_term_hit_requirements": 15,
+              "fixed_term_density": 0.6,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_CALLBACK_URL",
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_IMAGE_KEY",
+                "CAS_SSL",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 7,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_CALLBACK_URL",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_IMAGE_KEY",
+                    "CAS_SSL",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_002.json",
+            "sha256": "feaa07c64f677a8c68b640531d326aafdc6fd88c925f1650f2a9d2ee9081b80e"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 22,
+              "fixed_term_hit_requirements": 10,
+              "fixed_term_density": 0.45454545454545453,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 0,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 25,
+              "fixed_term_hit_requirements": 19,
+              "fixed_term_density": 0.76,
+              "docs_only_terms_under_existing_analyzer": [
+                "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 5,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_003.json",
+            "sha256": "b7734320e56c50b8f861256ff9eef99129059baf3806a3e3a6e0d91e67781455"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 22,
+              "fixed_term_hit_requirements": 12,
+              "fixed_term_density": 0.5454545454545454,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 0,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 25,
+              "fixed_term_hit_requirements": 17,
+              "fixed_term_density": 0.68,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_CALLBACK_URL",
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_IMAGE_KEY",
+                "CAS_UID_KEY",
+                "S3_ENDPOINT",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 7,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_CALLBACK_URL",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_IMAGE_KEY",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_ENDPOINT",
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_004.json",
+            "sha256": "23d685ed981000bc5a262a1036bfc4966170872aeaa4136b443be6246e57b895"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 23,
+              "fixed_term_hit_requirements": 10,
+              "fixed_term_density": 0.43478260869565216,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_SSL"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_SSL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 4,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 0,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 25,
+              "fixed_term_hit_requirements": 16,
+              "fixed_term_density": 0.64,
+              "docs_only_terms_under_existing_analyzer": [
+                "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_IMAGE_KEY",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 7,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_005.json",
+            "sha256": "e4b2c0783a2f3567bfd792e6b36fedd4e3816fce41d5c81e320ebfc0f35ce2f4"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 22,
+              "fixed_term_hit_requirements": 13,
+              "fixed_term_density": 0.5909090909090909,
+              "docs_only_terms_under_existing_analyzer": [],
+              "docs_only_term_count": 0,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 3,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 4,
+                  "fixed_term_hits": 0,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 25,
+              "fixed_term_hit_requirements": 19,
+              "fixed_term_density": 0.76,
+              "docs_only_terms_under_existing_analyzer": [
+                "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_IMAGE_KEY",
+                "CAS_SSL",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 7,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_IMAGE_KEY",
+                    "CAS_SSL",
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline_result": {
+          "docs_only_counts_by_run": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "mean_docs_only_count": 0.2,
+          "requirements_by_run": [
+            22,
+            22,
+            22,
+            23,
+            22
+          ],
+          "mean_fixed_term_density": 0.5142292490118577,
+          "pooled_fixed_term_density": 0.5135135135135135
+        },
+        "rag_result": {
+          "docs_only_counts_by_run": [
+            7,
+            5,
+            7,
+            7,
+            7
+          ],
+          "mean_docs_only_count": 6.6,
+          "requirements_by_run": [
+            25,
+            25,
+            25,
+            25,
+            25
+          ],
+          "mean_fixed_term_density": 0.6880000000000001,
+          "pooled_fixed_term_density": 0.688
+        }
+      }
+    },
+    {
+      "directory": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_mistral-small3_2_24b_n5",
+      "report": {
+        "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_mistral-small3_2_24b_n5/run_comparison_20260524_235149/multi_run_report.json",
+        "sha256": "54ff36bcbcc55e2259d57fc50aabc6363ee6e7697bc8e62d9a414666e2aea96c"
+      },
+      "model": "mistral-small3.2:24b",
+      "agent_model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+      "n_chunks_ingested": 248,
+      "selected_run_directory": "run_comparison_20260524_235149",
+      "runs": [
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_mistral-small3_2_24b_n5/run_comparison_20260524_235149/raw_runs/run_001.json",
+            "sha256": "bb5521d22ffebbc3c3d2a667b9c7c96fdcf16aeb9a6e88514e22657bf5f6027d"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 17,
+              "fixed_term_density": 0.5862068965517241,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 7,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 7,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 19,
+              "fixed_term_density": 0.6333333333333333,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_EMAIL_KEY",
+                "CAS_SSL",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 4,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_EMAIL_KEY",
+                    "CAS_SSL",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_UID_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "CAS_UID_FIELD",
+                    "CAS_EMAIL_KEY"
+                  ],
+                  "cited_extracted_count": 5,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS",
+                    "tootctl domain purge --limited-federation-mode",
+                    "AUTHORIZED_FETCH"
+                  ],
+                  "cited_extracted_count": 4,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ],
+                  "extracted_tokens": [
+                    "S3_ENABLED",
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_REGION",
+                    "S3_ENDPOINT",
+                    "S3_BUCKET",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.583,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_UID_KEY"
+                  ],
+                  "cited_extracted_count": 2,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [],
+                  "cited_extracted_count": 0,
+                  "utilization": null,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_mistral-small3_2_24b_n5/run_comparison_20260524_235149/raw_runs/run_002.json",
+            "sha256": "7fe1efffb6353a1d65702b1e0d973b32759e772086d9747e35b137ae0de9e6db"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 15,
+              "fixed_term_density": 0.5,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 7,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 23,
+              "fixed_term_density": 0.7666666666666667,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 3,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_UID_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "CAS_UID_FIELD",
+                    "CAS_EMAIL_KEY"
+                  ],
+                  "cited_extracted_count": 5,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS",
+                    "tootctl domain purge --limited-federation-mode",
+                    "AUTHORIZED_FETCH"
+                  ],
+                  "cited_extracted_count": 4,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ],
+                  "extracted_tokens": [
+                    "S3_ENABLED",
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_REGION",
+                    "S3_ENDPOINT",
+                    "S3_BUCKET",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.583,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_UID_KEY"
+                  ],
+                  "cited_extracted_count": 2,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "Collection-Synchronization",
+                    "account_followers_synchronization_url",
+                    "followers_synchronizations_controller.rb",
+                    "config/routes.rb",
+                    "HTTP signatures",
+                    "digest",
+                    "collectionId",
+                    "publicKey",
+                    "Signature",
+                    "resource :followers_synchronization, only: [:show]"
+                  ],
+                  "cited_extracted_count": 10,
+                  "utilization": 0.909,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_mistral-small3_2_24b_n5/run_comparison_20260524_235149/raw_runs/run_003.json",
+            "sha256": "003a1b94d43d087569fa53e374ff15ecd826b550109eeae77412baf58d1755be"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 27,
+              "fixed_term_hit_requirements": 18,
+              "fixed_term_density": 0.6666666666666666,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 20,
+              "fixed_term_density": 0.6666666666666666,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 3,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_UID_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "CAS_UID_FIELD",
+                    "CAS_EMAIL_KEY"
+                  ],
+                  "cited_extracted_count": 5,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS",
+                    "tootctl domain purge --limited-federation-mode",
+                    "AUTHORIZED_FETCH"
+                  ],
+                  "cited_extracted_count": 4,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ],
+                  "extracted_tokens": [
+                    "S3_ENABLED",
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_REGION",
+                    "S3_ENDPOINT",
+                    "S3_BUCKET",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.583,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_UID_KEY"
+                  ],
+                  "cited_extracted_count": 2,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [],
+                  "cited_extracted_count": 0,
+                  "utilization": null,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_mistral-small3_2_24b_n5/run_comparison_20260524_235149/raw_runs/run_004.json",
+            "sha256": "4d9034332e5089c82bb156b5944b9e23a824761a39ac9d1e69f06612c53de3e8"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 17,
+              "fixed_term_density": 0.5862068965517241,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 7,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 20,
+              "fixed_term_density": 0.6666666666666666,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 3,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_UID_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "CAS_UID_FIELD",
+                    "CAS_EMAIL_KEY"
+                  ],
+                  "cited_extracted_count": 5,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS",
+                    "tootctl domain purge --limited-federation-mode",
+                    "AUTHORIZED_FETCH"
+                  ],
+                  "cited_extracted_count": 4,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ],
+                  "extracted_tokens": [
+                    "S3_ENABLED",
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_REGION",
+                    "S3_ENDPOINT",
+                    "S3_BUCKET",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.583,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_UID_KEY"
+                  ],
+                  "cited_extracted_count": 2,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "Collection-Synchronization",
+                    "account_followers_synchronization_url",
+                    "followers_synchronizations_controller.rb",
+                    "config/routes.rb",
+                    "HTTP signatures",
+                    "digest",
+                    "collectionId",
+                    "publicKey",
+                    "Signature",
+                    "resource :followers_synchronization, only: [:show]"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.636,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_mistral-small3_2_24b_n5/run_comparison_20260524_235149/raw_runs/run_005.json",
+            "sha256": "46e8009f62eb29bd29e8e480d250efcfe9a49a0c03d2b50217fa5c9b8d74da56"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 27,
+              "fixed_term_hit_requirements": 18,
+              "fixed_term_density": 0.6666666666666666,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 7,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 1,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 5,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 30,
+              "fixed_term_hit_requirements": 22,
+              "fixed_term_density": 0.7333333333333333,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 3,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_UID_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "CAS_UID_FIELD",
+                    "CAS_EMAIL_KEY"
+                  ],
+                  "cited_extracted_count": 5,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS",
+                    "tootctl domain purge --limited-federation-mode",
+                    "AUTHORIZED_FETCH"
+                  ],
+                  "cited_extracted_count": 4,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_PROTOCOL"
+                  ],
+                  "extracted_tokens": [
+                    "S3_ENABLED",
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_REGION",
+                    "S3_ENDPOINT",
+                    "S3_BUCKET",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.583,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 6,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_UID_KEY"
+                  ],
+                  "cited_extracted_count": 2,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "Collection-Synchronization",
+                    "account_followers_synchronization_url",
+                    "followers_synchronizations_controller.rb",
+                    "config/routes.rb",
+                    "HTTP signatures",
+                    "digest",
+                    "collectionId",
+                    "publicKey",
+                    "Signature",
+                    "resource :followers_synchronization, only: [:show]"
+                  ],
+                  "cited_extracted_count": 9,
+                  "utilization": 0.818,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline_result": {
+          "docs_only_counts_by_run": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "mean_docs_only_count": 1,
+          "requirements_by_run": [
+            29,
+            30,
+            27,
+            29,
+            27
+          ],
+          "mean_fixed_term_density": 0.6011494252873563,
+          "pooled_fixed_term_density": 0.5985915492957746
+        },
+        "rag_result": {
+          "docs_only_counts_by_run": [
+            4,
+            3,
+            3,
+            3,
+            3
+          ],
+          "mean_docs_only_count": 3.2,
+          "requirements_by_run": [
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "mean_fixed_term_density": 0.6933333333333334,
+          "pooled_fixed_term_density": 0.6933333333333334
+        }
+      }
+    },
+    {
+      "directory": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_qwen3_30b-a3b-instruct-2507-q4_K_M_n5",
+      "report": {
+        "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_230221/multi_run_report.json",
+        "sha256": "920540d7b913cbdbfe0fe3f5c0ff5c6f5bcd8b403ebc4292eaa723ed24266186"
+      },
+      "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+      "agent_model": "mistral-small3.2:24b",
+      "n_chunks_ingested": 248,
+      "selected_run_directory": "run_comparison_20260524_230221",
+      "runs": [
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_230221/raw_runs/run_001.json",
+            "sha256": "3aa20116e7f37307ae37138bc3bbea8a71246c30e8c32a2ba39ab59c66d4a4e6"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 20,
+              "fixed_term_density": 0.6896551724137931,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 22,
+              "fixed_term_density": 0.7586206896551724,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY",
+                "S3_BUCKET"
+              ],
+              "docs_only_term_count": 5,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_DISPLAY_NAME",
+                    "CAS_URL",
+                    "CAS_HOST",
+                    "CAS_PORT",
+                    "CAS_SSL",
+                    "CAS_VALIDATE_URL",
+                    "CAS_CALLBACK_URL",
+                    "CAS_LOGOUT_URL",
+                    "CAS_LOGIN_URL",
+                    "CAS_UID_FIELD",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_UID_KEY",
+                    "CAS_NAME_KEY",
+                    "CAS_EMAIL_KEY",
+                    "CAS_NICKNAME_KEY",
+                    "CAS_FIRST_NAME_KEY",
+                    "CAS_LAST_NAME_KEY",
+                    "CAS_LOCATION_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_PHONE_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "OMNIAUTH_ONLY",
+                    "ONE_CLICK_SSO_LOGIN"
+                  ],
+                  "cited_extracted_count": 9,
+                  "utilization": 0.346,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "AUTHORIZED_FETCH",
+                    "tootctl domain purge --limited-federation-mode",
+                    "WHITELIST_MODE",
+                    "manage_federation"
+                  ],
+                  "cited_extracted_count": 5,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_BUCKET"
+                  ],
+                  "extracted_tokens": [
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_BUCKET",
+                    "S3_REGION",
+                    "S3_ENABLED",
+                    "S3_ENDPOINT",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS",
+                    "Content-Security-Policy",
+                    "S3_CLOUDFRONT_HOST",
+                    "AZURE_ALIAS_HOST"
+                  ],
+                  "cited_extracted_count": 10,
+                  "utilization": 0.667,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH"
+                  ],
+                  "cited_extracted_count": 1,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "activitypub",
+                    "Collection-Synchronization",
+                    "collectionId",
+                    "digest",
+                    "account_followers_synchronization_url",
+                    "followers_uri_for",
+                    "remote_followers_hash",
+                    "followers_synchronizations_controller.rb",
+                    "routes.rb",
+                    "HTTP Signature"
+                  ],
+                  "cited_extracted_count": 9,
+                  "utilization": 0.818,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_230221/raw_runs/run_002.json",
+            "sha256": "66e9e17d1af30125243a0429f1cf291d28f68bf4bc1c1e8ee930900853a6b268"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 19,
+              "fixed_term_density": 0.6551724137931034,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 21,
+              "fixed_term_density": 0.7241379310344828,
+              "docs_only_terms_under_existing_analyzer": [
+                "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                "CAS_CALLBACK_URL",
+                "CAS_CA_PATH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_SSL",
+                "CAS_UID_KEY",
+                "S3_BUCKET",
+                "S3_ENDPOINT"
+              ],
+              "docs_only_term_count": 9,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_CALLBACK_URL",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_SSL",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_DISPLAY_NAME",
+                    "CAS_URL",
+                    "CAS_HOST",
+                    "CAS_PORT",
+                    "CAS_SSL",
+                    "CAS_VALIDATE_URL",
+                    "CAS_CALLBACK_URL",
+                    "CAS_LOGOUT_URL",
+                    "CAS_LOGIN_URL",
+                    "CAS_UID_FIELD",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_UID_KEY",
+                    "CAS_NAME_KEY",
+                    "CAS_EMAIL_KEY",
+                    "CAS_NICKNAME_KEY",
+                    "CAS_FIRST_NAME_KEY",
+                    "CAS_LAST_NAME_KEY",
+                    "CAS_LOCATION_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_PHONE_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "OMNIAUTH_ONLY",
+                    "ONE_CLICK_SSO_LOGIN"
+                  ],
+                  "cited_extracted_count": 10,
+                  "utilization": 0.385,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "AUTHORIZED_FETCH",
+                    "tootctl",
+                    "domain",
+                    "purge",
+                    "WHITELIST_MODE",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS",
+                    "Rails.configuration.x.local_domain"
+                  ],
+                  "cited_extracted_count": 8,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_BUCKET",
+                    "S3_ENDPOINT"
+                  ],
+                  "extracted_tokens": [
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_BUCKET",
+                    "S3_REGION",
+                    "S3_ENABLED",
+                    "S3_ENDPOINT",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS",
+                    "Content-Security-Policy",
+                    "S3_CLOUDFRONT_HOST",
+                    "AZURE_ALIAS_HOST"
+                  ],
+                  "cited_extracted_count": 9,
+                  "utilization": 0.6,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH"
+                  ],
+                  "cited_extracted_count": 1,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "account_followers_synchronization_url",
+                    "Collection-Synchronization",
+                    "collectionId",
+                    "digest",
+                    "SHA256",
+                    "activitypub/followers_synchronizations_controller.rb",
+                    "activitypub/delivery_worker.rb",
+                    "app/controllers/activitypub/followers_synchronizations_controller.rb",
+                    "app/workers/activitypub/delivery_worker.rb",
+                    "config/routes.rb",
+                    "resource :followers_synchronization",
+                    "only: [:show]"
+                  ],
+                  "cited_extracted_count": 8,
+                  "utilization": 0.615,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_230221/raw_runs/run_003.json",
+            "sha256": "990c6fa17b73d5155f802a3a28fc6aa991875dcc78d24c75cf3061897c6fc4a3"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 23,
+              "fixed_term_density": 0.7931034482758621,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 22,
+              "fixed_term_density": 0.7586206896551724,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY",
+                "S3_BUCKET",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 5,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_DISPLAY_NAME",
+                    "CAS_URL",
+                    "CAS_HOST",
+                    "CAS_PORT",
+                    "CAS_SSL",
+                    "CAS_VALIDATE_URL",
+                    "CAS_CALLBACK_URL",
+                    "CAS_LOGOUT_URL",
+                    "CAS_LOGIN_URL",
+                    "CAS_UID_FIELD",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_UID_KEY",
+                    "CAS_NAME_KEY",
+                    "CAS_EMAIL_KEY",
+                    "CAS_NICKNAME_KEY",
+                    "CAS_FIRST_NAME_KEY",
+                    "CAS_LAST_NAME_KEY",
+                    "CAS_LOCATION_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_PHONE_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "OMNIAUTH_ONLY",
+                    "ONE_CLICK_SSO_LOGIN"
+                  ],
+                  "cited_extracted_count": 6,
+                  "utilization": 0.231,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "AUTHORIZED_FETCH",
+                    "tootctl",
+                    "domain",
+                    "purge",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS"
+                  ],
+                  "cited_extracted_count": 6,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_BUCKET",
+                    "S3_PROTOCOL"
+                  ],
+                  "extracted_tokens": [
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_BUCKET",
+                    "S3_REGION",
+                    "S3_ENABLED",
+                    "S3_ENDPOINT",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS",
+                    "Content-Security-Policy",
+                    "S3_CLOUDFRONT_HOST",
+                    "AZURE_ALIAS_HOST"
+                  ],
+                  "cited_extracted_count": 10,
+                  "utilization": 0.667,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH"
+                  ],
+                  "cited_extracted_count": 1,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "account_followers_synchronization_url",
+                    "Collection-Synchronization",
+                    "collectionId",
+                    "digest",
+                    "activitypub/followers_synchronizations_controller.rb",
+                    "activitypub/delivery_worker.rb",
+                    "app/controllers/activitypub/followers_synchronizations_controller.rb",
+                    "app/workers/activitypub/delivery_worker.rb",
+                    "config/routes.rb",
+                    "app/lib/http_signature_draft.rb",
+                    "HTTP Signature"
+                  ],
+                  "cited_extracted_count": 9,
+                  "utilization": 0.75,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_230221/raw_runs/run_004.json",
+            "sha256": "e4d07fe55fa6e504de7fd439af3c240d7dbb10621726045bbe2840e4491ae831"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 28,
+              "fixed_term_hit_requirements": 17,
+              "fixed_term_density": 0.6071428571428571,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 5,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 23,
+              "fixed_term_density": 0.7931034482758621,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 3,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_DISPLAY_NAME",
+                    "CAS_URL",
+                    "CAS_HOST",
+                    "CAS_PORT",
+                    "CAS_SSL",
+                    "CAS_VALIDATE_URL",
+                    "CAS_CALLBACK_URL",
+                    "CAS_LOGOUT_URL",
+                    "CAS_LOGIN_URL",
+                    "CAS_UID_FIELD",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_UID_KEY",
+                    "CAS_NAME_KEY",
+                    "CAS_EMAIL_KEY",
+                    "CAS_NICKNAME_KEY",
+                    "CAS_FIRST_NAME_KEY",
+                    "CAS_LAST_NAME_KEY",
+                    "CAS_LOCATION_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_PHONE_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "OMNIAUTH_ONLY",
+                    "ONE_CLICK_SSO_LOGIN"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.269,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "AUTHORIZED_FETCH",
+                    "tootctl domain purge --limited-federation-mode",
+                    "WHITELIST_MODE",
+                    "DISALLOW_UNAUTHENTICATED_API_ACCESS"
+                  ],
+                  "cited_extracted_count": 5,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 4,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_BUCKET",
+                    "S3_REGION",
+                    "S3_ENABLED",
+                    "S3_ENDPOINT",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS",
+                    "Content-Security-Policy",
+                    "S3_CLOUDFRONT_HOST",
+                    "AZURE_ALIAS_HOST"
+                  ],
+                  "cited_extracted_count": 8,
+                  "utilization": 0.533,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH"
+                  ],
+                  "cited_extracted_count": 1,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "activitypub",
+                    "Collection-Synchronization",
+                    "collectionId",
+                    "digest",
+                    "account_followers_synchronization_url",
+                    "followers_uri_for",
+                    "remote_followers_hash",
+                    "followers_synchronizations_controller.rb",
+                    "routes.rb",
+                    "HTTP Signature"
+                  ],
+                  "cited_extracted_count": 8,
+                  "utilization": 0.727,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "path": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_idea21_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_230221/raw_runs/run_005.json",
+            "sha256": "586c68f06638aa9027c64d410e53c78ad953b7da09d0f89bb16c20872a210cdc"
+          },
+          "story_count": 5,
+          "arms": {
+            "baseline_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 21,
+              "fixed_term_density": 0.7241379310344828,
+              "docs_only_terms_under_existing_analyzer": [
+                "CAS_UID_KEY"
+              ],
+              "docs_only_term_count": 1,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "CAS_UID_KEY"
+                  ]
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": []
+                }
+              ]
+            },
+            "rag_result": {
+              "requirements": 29,
+              "fixed_term_hit_requirements": 22,
+              "fixed_term_density": 0.7586206896551724,
+              "docs_only_terms_under_existing_analyzer": [
+                "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                "CAS_DISABLE_SSL_VERIFICATION",
+                "CAS_EMAIL_KEY",
+                "CAS_UID_KEY",
+                "S3_BUCKET",
+                "S3_ENDPOINT",
+                "S3_PROTOCOL"
+              ],
+              "docs_only_term_count": 7,
+              "per_story": [
+                {
+                  "story_id": "MT-ADV-001",
+                  "requirements": 6,
+                  "fixed_term_hits": 5,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_EMAIL_KEY",
+                    "CAS_UID_KEY"
+                  ],
+                  "extracted_tokens": [
+                    "CAS_ENABLED",
+                    "CAS_DISPLAY_NAME",
+                    "CAS_URL",
+                    "CAS_HOST",
+                    "CAS_PORT",
+                    "CAS_SSL",
+                    "CAS_VALIDATE_URL",
+                    "CAS_CALLBACK_URL",
+                    "CAS_LOGOUT_URL",
+                    "CAS_LOGIN_URL",
+                    "CAS_UID_FIELD",
+                    "CAS_CA_PATH",
+                    "CAS_DISABLE_SSL_VERIFICATION",
+                    "CAS_UID_KEY",
+                    "CAS_NAME_KEY",
+                    "CAS_EMAIL_KEY",
+                    "CAS_NICKNAME_KEY",
+                    "CAS_FIRST_NAME_KEY",
+                    "CAS_LAST_NAME_KEY",
+                    "CAS_LOCATION_KEY",
+                    "CAS_IMAGE_KEY",
+                    "CAS_PHONE_KEY",
+                    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+                    "OMNIAUTH_ONLY",
+                    "ONE_CLICK_SSO_LOGIN"
+                  ],
+                  "cited_extracted_count": 7,
+                  "utilization": 0.269,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-002",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "LIMITED_FEDERATION_MODE",
+                    "AUTHORIZED_FETCH",
+                    "tootctl domain purge --limited-federation-mode",
+                    "WHITELIST_MODE",
+                    "manage_federation"
+                  ],
+                  "cited_extracted_count": 4,
+                  "utilization": 0.8,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-003",
+                  "requirements": 6,
+                  "fixed_term_hits": 3,
+                  "docs_only_terms_under_existing_analyzer": [
+                    "S3_BUCKET",
+                    "S3_ENDPOINT",
+                    "S3_PROTOCOL"
+                  ],
+                  "extracted_tokens": [
+                    "S3_HOSTNAME",
+                    "S3_ALIAS_HOST",
+                    "S3_PROTOCOL",
+                    "S3_BUCKET",
+                    "S3_REGION",
+                    "S3_ENABLED",
+                    "S3_ENDPOINT",
+                    "AWS_ACCESS_KEY_ID",
+                    "AWS_SECRET_ACCESS_KEY",
+                    "S3_SIGNATURE_VERSION",
+                    "S3_OVERRIDE_PATH_STYLE",
+                    "EXTRA_MEDIA_HOSTS",
+                    "Content-Security-Policy",
+                    "mastodata"
+                  ],
+                  "cited_extracted_count": 10,
+                  "utilization": 0.714,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-004",
+                  "requirements": 5,
+                  "fixed_term_hits": 2,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH"
+                  ],
+                  "cited_extracted_count": 1,
+                  "utilization": 1.0,
+                  "extracted_tokens_absent_from_original_context": []
+                },
+                {
+                  "story_id": "MT-ADV-005",
+                  "requirements": 6,
+                  "fixed_term_hits": 6,
+                  "docs_only_terms_under_existing_analyzer": [],
+                  "extracted_tokens": [
+                    "followers_synchronization",
+                    "account_followers_synchronization_url",
+                    "Collection-Synchronization",
+                    "collectionId",
+                    "digest",
+                    "activitypub/followers_synchronizations_controller.rb",
+                    "activitypub/delivery_worker.rb",
+                    "app/controllers/activitypub/followers_synchronizations_controller.rb",
+                    "app/workers/activitypub/delivery_worker.rb",
+                    "config/routes.rb",
+                    "resource :followers_synchronization",
+                    "only: [:show]",
+                    "ActivityPub::TagManager.instance.followers_uri_for",
+                    "@source_account.remote_followers_hash"
+                  ],
+                  "cited_extracted_count": 13,
+                  "utilization": 0.929,
+                  "extracted_tokens_absent_from_original_context": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "summary": {
+        "baseline_result": {
+          "docs_only_counts_by_run": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "mean_docs_only_count": 1,
+          "requirements_by_run": [
+            29,
+            29,
+            29,
+            28,
+            29
+          ],
+          "mean_fixed_term_density": 0.6938423645320198,
+          "pooled_fixed_term_density": 0.6944444444444444
+        },
+        "rag_result": {
+          "docs_only_counts_by_run": [
+            5,
+            9,
+            5,
+            3,
+            7
+          ],
+          "mean_docs_only_count": 5.8,
+          "requirements_by_run": [
+            29,
+            29,
+            29,
+            29,
+            29
+          ],
+          "mean_fixed_term_density": 0.7586206896551724,
+          "pooled_fixed_term_density": 0.7586206896551724
+        }
+      }
+    }
+  ],
+  "winning_config_f1": {
+    "story_primary_significant_p_lt_0_05": 0,
+    "run_sensitivity_significant_p_lt_0_05": 8,
+    "multiple_comparison_adjustment": "None applied in this count; not a confirmatory claim.",
+    "cells": [
+      {
+        "project": "mastodon",
+        "cell": "results_compare_runs_winning_gemma4_26b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mastodon/results_compare_runs_winning_gemma4_26b_n10/run_comparison_20260521_121009/multi_run_report.json",
+          "sha256": "3455de5ebb6eb7d4dd01d4f7287f2315bb92aac4276bef690d5f4cd3c43f7413"
+        },
+        "p_story": 1.0,
+        "p_run": 0.4609375
+      },
+      {
+        "project": "mastodon",
+        "cell": "results_compare_runs_winning_mistral-small3_2_24b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mastodon/results_compare_runs_winning_mistral-small3_2_24b_n10/run_comparison_20260521_182759/multi_run_report.json",
+          "sha256": "cc2fa6819e533561a67c3d27b2903e361ca81e6420a8eea9e2bbd4ce5df3ba99"
+        },
+        "p_story": 1.0,
+        "p_run": 0.6953125
+      },
+      {
+        "project": "mastodon",
+        "cell": "results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mastodon/results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10/run_comparison_20260520_135010/multi_run_report.json",
+          "sha256": "a33e92f23ca57f09d7e2cff34d5ae39fd441f72a7dc63d4c614bb4404ebad902"
+        },
+        "p_story": 1.0,
+        "p_run": 0.00390625
+      },
+      {
+        "project": "mastodon",
+        "cell": "results_compare_runs_winning_qwen3_6_latest_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mastodon/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260520_235532/multi_run_report.json",
+          "sha256": "634c0634c7047e1c43d76eb6760a95e8809d06f7eb96aa25671dd13953e39b97"
+        },
+        "p_story": 0.875,
+        "p_run": 0.541015625
+      },
+      {
+        "project": "keycloak",
+        "cell": "results_compare_runs_winning_gemma4_26b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/keycloak/results_compare_runs_winning_gemma4_26b_n10/run_comparison_20260521_132439/multi_run_report.json",
+          "sha256": "c528259e6e2d2052e975e83eb8e61a6f458863fd94ff49a14167fbc703b60abf"
+        },
+        "p_story": 0.3125,
+        "p_run": 0.05859375
+      },
+      {
+        "project": "keycloak",
+        "cell": "results_compare_runs_winning_mistral-small3_2_24b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/keycloak/results_compare_runs_winning_mistral-small3_2_24b_n10/run_comparison_20260521_215410/multi_run_report.json",
+          "sha256": "e90719a92e88278456dff362b6175ae7e885739d862228bd137ba9bf9ada64f8"
+        },
+        "p_story": 0.625,
+        "p_run": 0.1484375
+      },
+      {
+        "project": "keycloak",
+        "cell": "results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/keycloak/results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10/run_comparison_20260520_150720/multi_run_report.json",
+          "sha256": "070bcb33489b1d22471436567a66568cc0b49eefc6455ef6d3961b75530c2c1b"
+        },
+        "p_story": 0.5,
+        "p_run": 0.625
+      },
+      {
+        "project": "keycloak",
+        "cell": "results_compare_runs_winning_qwen3_6_latest_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/keycloak/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_022142/multi_run_report.json",
+          "sha256": "9f38821ca2946e5cac9a8c64473f7a805b13921bf8940c9a2a57c6b7ca43c0e1"
+        },
+        "p_story": 0.8125,
+        "p_run": 0.900390625
+      },
+      {
+        "project": "bitwarden",
+        "cell": "results_compare_runs_winning_gemma4_26b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/bitwarden/results_compare_runs_winning_gemma4_26b_n10/run_comparison_20260523_171126/multi_run_report.json",
+          "sha256": "2d60c062b508a41872113f6d5a93228f7587840a92a633749593c63d39f9d3f3"
+        },
+        "p_story": 0.8125,
+        "p_run": 0.009765625
+      },
+      {
+        "project": "bitwarden",
+        "cell": "results_compare_runs_winning_mistral-small3_2_24b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/bitwarden/results_compare_runs_winning_mistral-small3_2_24b_n10/run_comparison_20260523_182509/multi_run_report.json",
+          "sha256": "23cf2d087f807ce00ee531dd8c5208074e3c7bad6936d4f779de5c7d44fd0f93"
+        },
+        "p_story": 0.578125,
+        "p_run": 0.00390625
+      },
+      {
+        "project": "bitwarden",
+        "cell": "results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/bitwarden/results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10/run_comparison_20260523_131045/multi_run_report.json",
+          "sha256": "7f62453faba91b8f5de820f2df63d41de6b10bd5d4ee106d612c5dd7bc571b35"
+        },
+        "p_story": 0.625,
+        "p_run": 0.001953125
+      },
+      {
+        "project": "bitwarden",
+        "cell": "results_compare_runs_winning_qwen3_6_latest_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/bitwarden/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260523_144121/multi_run_report.json",
+          "sha256": "d7e8427508c7f62d115bc818fe1f91fefd3ffb7b3833cf006ae49e897639629e"
+        },
+        "p_story": 0.25,
+        "p_run": 0.125
+      },
+      {
+        "project": "gitlab",
+        "cell": "results_compare_runs_winning_gemma4_26b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/gitlab/results_compare_runs_winning_gemma4_26b_n10/run_comparison_20260521_153932/multi_run_report.json",
+          "sha256": "dc54003d0a31356458dfd5ddb396191aef5bc9c841b195e8942e730bd7ddeb1f"
+        },
+        "p_story": 0.5,
+        "p_run": 0.001953125
+      },
+      {
+        "project": "gitlab",
+        "cell": "results_compare_runs_winning_mistral-small3_2_24b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/gitlab/results_compare_runs_winning_mistral-small3_2_24b_n10/run_comparison_20260522_045041/multi_run_report.json",
+          "sha256": "27cbd2a8bc997aa197d261b07ed5cff81f304181c5c8cb38061b65b5df9f33b3"
+        },
+        "p_story": 0.625,
+        "p_run": 0.064453125
+      },
+      {
+        "project": "gitlab",
+        "cell": "results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/gitlab/results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10/run_comparison_20260520_205911/multi_run_report.json",
+          "sha256": "512873bd4265210d95d51e607199bc7f883a57df1dc572d587c9363aa20a9e9a"
+        },
+        "p_story": 0.75,
+        "p_run": 0.00390625
+      },
+      {
+        "project": "gitlab",
+        "cell": "results_compare_runs_winning_qwen3_6_latest_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/gitlab/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_065802/multi_run_report.json",
+          "sha256": "f7034e4514fd863c6336288b971278c2328adf4fe682faa1bf861f3c0e4724e7"
+        },
+        "p_story": 0.5,
+        "p_run": 0.07421875
+      },
+      {
+        "project": "mattermost",
+        "cell": "results_compare_runs_winning_gemma4_26b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mattermost/results_compare_runs_winning_gemma4_26b_n10/run_comparison_20260521_171258/multi_run_report.json",
+          "sha256": "c63bb7f6cff59b60ba9ff931ddaf29afe1fb404c1771d2fa0d15d1e52ff4e369"
+        },
+        "p_story": 1.0,
+        "p_run": 0.5546875
+      },
+      {
+        "project": "mattermost",
+        "cell": "results_compare_runs_winning_mistral-small3_2_24b_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mattermost/results_compare_runs_winning_mistral-small3_2_24b_n10/run_comparison_20260522_081321/multi_run_report.json",
+          "sha256": "b8fb8d00ea17959892e13f3b4022ff104e9476dd6bf9f1c14c5a902bf6991d9e"
+        },
+        "p_story": 1.0,
+        "p_run": 0.203125
+      },
+      {
+        "project": "mattermost",
+        "cell": "results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_30b-a3b-instruct-2507-q4_K_M_n10/run_comparison_20260520_223415/multi_run_report.json",
+          "sha256": "d3db519205cff7046cc31a6996422590d25abb33084b20c84df98309a85a4eff"
+        },
+        "p_story": 0.25,
+        "p_run": 0.001953125
+      },
+      {
+        "project": "mattermost",
+        "cell": "results_compare_runs_winning_qwen3_6_latest_n10",
+        "source": {
+          "path": "coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_093440/multi_run_report.json",
+          "sha256": "3fc247675c9382ce0eab82fac9dd7daf6f1c0d0eb3cc330543198bc6725dd0df"
+        },
+        "p_story": 1.0,
+        "p_run": 0.015625
+      }
+    ]
+  },
+  "critical_source_findings": [
+    {
+      "finding": "Idea21 changes its own baseline prompts despite comments claiming unchanged baseline; zero-shot exemplars removed and system prompt adds token instructions.",
+      "refs": [
+        "scripts/run_idea21_grounded_citation.py:165-169",
+        "data/winning_prompts_idea21/system_prompt.txt:7-21",
+        "data/winning_prompts_idea21/zero_shot_user_prompt.txt:1",
+        "data/winning_prompts/zero_shot_user_prompt.txt:1-101"
+      ]
+    },
+    {
+      "finding": "CAS_UID_KEY occurs explicitly in Idea21 system prompt; all five Idea21 baseline runs for both models cite it, and existing analyzer calls it docs-only because it only removes story text.",
+      "refs": [
+        "data/winning_prompts_idea21/system_prompt.txt:18",
+        "scripts/analyze_idea21_vs_baseline.py:73-79",
+        "scripts/analyze_idea21_vs_baseline.py:111-126"
+      ]
+    },
+    {
+      "finding": "Existing summary combines old adversarial baseline with Idea21 RAG and never summarizes Idea21 own baseline; reads run_001 only.",
+      "refs": [
+        "scripts/analyze_idea21_vs_baseline.py:82-96",
+        "scripts/analyze_idea21_vs_baseline.py:195-207"
+      ]
+    },
+    {
+      "finding": "Stage A embeds evaluation-specific identifiers; absent-from-context tokens are debug-logged but kept and described as present in documentation. No absent tokens observed in the inspected 50 Idea21 story/run extractions using current split definition; implementation nevertheless lacks rejection.",
+      "refs": [
+        "src/secreqgen/generation/grounded_citation.py:45-49",
+        "src/secreqgen/generation/grounded_citation.py:262-270",
+        "src/secreqgen/generation/grounded_citation.py:280-286"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "project": "Kratos",
+  "description": "Auto-extracted user stories for Kratos",
+  "user_stories": [
+    {
+      "id": "K-US-001",
+      "title": "Secure registration with email verification",
+      "story": "As a user, I want to register with an email address that must be verified so that only legitimate users can create accounts",
+      "acceptance_criteria": [
+        "The system sends a unique verification link to the provided email address upon registration",
+        "The verification link expires after 24 hours if not used",
+        "A user cannot log in until their email is verified",
+        "The system logs failed verification attempts and triggers rate limiting after 5 attempts within 10 minutes"
+      ]
+    },
+    {
+      "id": "K-US-002",
+      "title": "Multi-factor authentication (MFA) enforcement",
+      "story": "As a system administrator, I want to enforce MFA for all privileged user accounts so that unauthorized access is prevented even if credentials are compromised",
+      "acceptance_criteria": [
+        "MFA is required for users with admin privileges or elevated roles",
+        "MFA can be configured using TOTP or WebAuthn (passkeys)",
+        "The system blocks login attempts without a valid MFA token",
+        "MFA setup is logged with timestamp and IP address"
+      ]
+    },
+    {
+      "id": "K-US-003",
+      "title": "Password reset with time-limited token",
+      "story": "As a user, I want to reset my password using a time-limited token sent via email so that I can regain access securely",
+      "acceptance_criteria": [
+        "A password reset token is generated and sent via email upon request",
+        "The token expires after 15 minutes",
+        "The token can only be used once",
+        "After successful reset, the token is invalidated and cannot be reused"
+      ]
+    },
+    {
+      "id": "K-US-004",
+      "title": "Session management with automatic expiration",
+      "story": "As a user, I want my session to expire after inactivity so that unauthorized access is minimized if my device is lost or shared",
+      "acceptance_criteria": [
+        "Sessions automatically expire after 30 minutes of inactivity",
+        "Active sessions are refreshed on each authenticated request",
+        "A user can view and terminate active sessions from their profile page",
+        "Expired sessions are removed from the session store within 5 minutes"
+      ]
+    },
+    {
+      "id": "K-US-005",
+      "title": "Role-based access control for admin APIs",
+      "story": "As an admin, I want to access admin APIs only if I have the appropriate role so that sensitive operations are protected from unauthorized users",
+      "acceptance_criteria": [
+        "Admin API endpoints require a valid JWT with the 'admin' role claim",
+        "Access is denied for users without the 'admin' role",
+        "Role-based access is enforced at the API gateway level",
+        "Audit logs record all access attempts to admin APIs, including IP and timestamp"
+      ]
+    },
+    {
+      "id": "K-US-006",
+      "title": "End-to-end encryption of sensitive user data",
+      "story": "As a system operator, I want sensitive user data (e.g., personal information) to be encrypted at rest so that data is protected even if the database is compromised",
+      "acceptance_criteria": [
+        "All sensitive user traits (e.g., phone number, address) are encrypted using AES-256-GCM",
+        "Encryption keys are managed via a secure key management system (e.g., HashiCorp Vault)",
+        "Data is decrypted only in memory during authorized API requests",
+        "Encryption is applied at the database layer and cannot be bypassed by direct queries"
+      ]
+    },
+    {
+      "id": "K-US-007",
+      "title": "Secure file upload with content validation",
+      "story": "As a user, I want to upload profile images with content validation so that malicious files cannot be uploaded to the system",
+      "acceptance_criteria": [
+        "File uploads are restricted to image types (JPEG, PNG, WebP)",
+        "Files are scanned for malware using a trusted antivirus engine",
+        "File size is limited to 5MB",
+        "Uploaded files are stored in a non-executable, isolated storage path"
+      ]
+    },
+    {
+      "id": "K-US-008",
+      "title": "API access control with OAuth2 scopes",
+      "story": "As a third-party application, I want to access user data via OAuth2 with scoped permissions so that I only receive data I am authorized to access",
+      "acceptance_criteria": [
+        "API requests must include a valid OAuth2 access token with appropriate scopes",
+        "Scopes such as 'profile:read' and 'email:read' are enforced at the endpoint level",
+        "Access is denied if the token lacks required scopes",
+        "Scopes are validated during token introspection and returned in the token metadata"
+      ]
+    }
+  ]
+}

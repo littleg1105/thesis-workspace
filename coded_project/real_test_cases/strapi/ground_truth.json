@@ -1,0 +1,223 @@
+{
+  "project": "Strapi",
+  "description": "Ground truth security requirements derived from CVEs and OWASP ASVS for Strapi headless CMS",
+  "sources": [
+    "CVE-2023-38507 - Mass assignment in user registration",
+    "CVE-2023-34235 - Private field exposure via t(number) prefix",
+    "CVE-2023-37263 - Rate limiting bypass on admin login",
+    "CVE-2025-3930 - CORS misconfiguration",
+    "OWASP ASVS v4.0"
+  ],
+  "ground_truth": [
+    {
+      "story_id": "ST-US-001",
+      "requirements": [
+        {
+          "id": "ST-GT-001",
+          "title": "Registration Field Whitelist",
+          "description": "The user registration endpoint must only accept explicitly whitelisted fields (email, password, username). All other fields including role, isAdmin, blocked must be rejected (CVE-2023-38507)",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "CVE-2023-38507"
+        },
+        {
+          "id": "ST-GT-002",
+          "title": "Default Role Assignment",
+          "description": "New users must always be assigned the default 'Authenticated' role server-side, never from client input. Role assignment must be explicit in code, not from request body",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2023-38507"
+        },
+        {
+          "id": "ST-GT-003",
+          "title": "Schema Validation on Input",
+          "description": "All API inputs must be validated against a strict JSON schema. Unknown properties must be rejected with 400 Bad Request, not silently ignored",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.1.1"
+        },
+        {
+          "id": "ST-GT-004",
+          "title": "Password Strength Requirements",
+          "description": "Registration must enforce minimum password strength: 8 characters, mixed case, numbers. Weak passwords must be rejected with clear error message",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "ST-US-002",
+      "requirements": [
+        {
+          "id": "ST-GT-005",
+          "title": "Authorization Check Per Request",
+          "description": "Every API request must validate user permissions against the target content type and operation. Authorization must not be cached across requests",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        },
+        {
+          "id": "ST-GT-006",
+          "title": "Private Field Filtering",
+          "description": "Fields marked as 'private' must be stripped from all API responses including error messages. Private fields must never leak via field name enumeration (CVE-2023-34235)",
+          "asvs_category": "V8: Data Protection",
+          "cve_reference": "CVE-2023-34235"
+        },
+        {
+          "id": "ST-GT-007",
+          "title": "Field Name Sanitization",
+          "description": "Input field names must be validated against allowed patterns. Prefixes like t(number) that could expose private fields must be rejected",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "CVE-2023-34235"
+        },
+        {
+          "id": "ST-GT-008",
+          "title": "Consistent Permission Enforcement",
+          "description": "Permission checks must be consistent between GET, POST, PUT, DELETE operations. Restrictions on read must also apply to write operations",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.2.1"
+        }
+      ]
+    },
+    {
+      "story_id": "ST-US-003",
+      "requirements": [
+        {
+          "id": "ST-GT-009",
+          "title": "Admin Login Rate Limiting",
+          "description": "Admin authentication endpoint must enforce strict rate limiting: maximum 5 attempts per IP per minute, with exponential backoff. Rate limiting must not be bypassable (CVE-2023-37263)",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "CVE-2023-37263"
+        },
+        {
+          "id": "ST-GT-010",
+          "title": "Brute Force Detection",
+          "description": "Repeated failed login attempts must trigger account lockout after 5 failures. Lockout duration must increase with repeated lockouts",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.2.1"
+        },
+        {
+          "id": "ST-GT-011",
+          "title": "Admin Session Security",
+          "description": "Admin sessions must have shorter timeout (30 minutes idle), secure/httpOnly cookies, and binding to client IP or user agent",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "ASVS V3.4.1"
+        },
+        {
+          "id": "ST-GT-012",
+          "title": "Failed Login Logging",
+          "description": "Failed admin login attempts must be logged with IP address, timestamp, and username attempted. Logs must be tamper-evident",
+          "asvs_category": "V7: Error Handling and Logging",
+          "cve_reference": "ASVS V7.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "ST-US-004",
+      "requirements": [
+        {
+          "id": "ST-GT-013",
+          "title": "File Type Validation",
+          "description": "Uploaded files must be validated by content (magic bytes) not just extension. Executable files and scripts must be rejected regardless of extension",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.1"
+        },
+        {
+          "id": "ST-GT-014",
+          "title": "Upload Path Restriction",
+          "description": "Uploaded files must be stored outside web root or with execution disabled. Path traversal sequences must be sanitized from filenames",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.5"
+        },
+        {
+          "id": "ST-GT-015",
+          "title": "File Size Limits",
+          "description": "Upload size must be limited both per-file and per-request. Oversized uploads must be rejected early before consuming server resources",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.2"
+        },
+        {
+          "id": "ST-GT-016",
+          "title": "Secure File URLs",
+          "description": "Private file URLs must be time-limited signed URLs or require authentication. Predictable URLs must not expose private files",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.3"
+        }
+      ]
+    },
+    {
+      "story_id": "ST-US-005",
+      "requirements": [
+        {
+          "id": "ST-GT-017",
+          "title": "Private Field Server-Side Enforcement",
+          "description": "Private field marking must be enforced server-side on all API responses. Client-side filtering is insufficient",
+          "asvs_category": "V8: Data Protection",
+          "cve_reference": "CVE-2023-34235"
+        },
+        {
+          "id": "ST-GT-018",
+          "title": "Required Field Validation",
+          "description": "Required fields must be validated on both create and update. Null/empty values for required fields must be rejected",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.1.1"
+        },
+        {
+          "id": "ST-GT-019",
+          "title": "Unique Field Enforcement",
+          "description": "Unique constraints must be enforced at database level with proper indexing. Race conditions in uniqueness checks must be prevented",
+          "asvs_category": "V11: Business Logic",
+          "cve_reference": "ASVS V11.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "ST-US-006",
+      "requirements": [
+        {
+          "id": "ST-GT-020",
+          "title": "Non-Bypassable Rate Limiting",
+          "description": "Rate limiting must be implemented at infrastructure level (proxy/gateway) not just application code. Bypass via header manipulation must be prevented (CVE-2023-37263)",
+          "asvs_category": "V13: API and Web Service",
+          "cve_reference": "CVE-2023-37263"
+        },
+        {
+          "id": "ST-GT-021",
+          "title": "Rate Limit by Identity",
+          "description": "Rate limits for authenticated users must be tracked by user ID, not just IP. Shared IPs must not allow authenticated users to exhaust limits",
+          "asvs_category": "V13: API and Web Service",
+          "cve_reference": "ASVS V13.2.5"
+        },
+        {
+          "id": "ST-GT-022",
+          "title": "CORS Origin Validation",
+          "description": "CORS must not allow wildcard (*) origins for authenticated endpoints. Allowed origins must be explicitly whitelisted (CVE-2025-3930)",
+          "asvs_category": "V14: Configuration",
+          "cve_reference": "CVE-2025-3930"
+        }
+      ]
+    },
+    {
+      "story_id": "ST-US-007",
+      "requirements": [
+        {
+          "id": "ST-GT-023",
+          "title": "Role Assignment Authorization",
+          "description": "Role assignment to users must require admin privileges. Non-admin users must not be able to modify their own or others' roles",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.3.3"
+        },
+        {
+          "id": "ST-GT-024",
+          "title": "Permission Inheritance Safety",
+          "description": "Role permission changes must not allow privilege escalation. Users cannot gain permissions exceeding their grantor's permissions",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.2"
+        },
+        {
+          "id": "ST-GT-025",
+          "title": "Permission Cache Invalidation",
+          "description": "Permission changes must invalidate any cached authorization decisions immediately. Stale permission caches must not allow unauthorized access",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        }
+      ]
+    }
+  ]
+}

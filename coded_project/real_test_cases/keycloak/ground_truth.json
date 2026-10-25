@@ -1,0 +1,242 @@
+{
+  "project": "Keycloak",
+  "description": "Ground truth security requirements derived from CVEs and OWASP ASVS for Keycloak OIDC/OAuth2 features",
+  "sources": [
+    "CVE-2023-6927 - Open redirect via wildcard bypass",
+    "CVE-2023-6291 - Redirect validation bypass via HTTP Basic Auth",
+    "OWASP ASVS v4.0",
+    "RFC 6749 OAuth 2.0",
+    "OpenID Connect Core 1.0"
+  ],
+  "ground_truth": [
+    {
+      "story_id": "KC-US-001",
+      "requirements": [
+        {
+          "id": "KC-GT-001",
+          "title": "Authorization Code PKCE Enforcement",
+          "description": "The authorization code flow must enforce PKCE (Proof Key for Code Exchange) for all public clients to prevent authorization code interception attacks",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.11"
+        },
+        {
+          "id": "KC-GT-002",
+          "title": "State Parameter Validation",
+          "description": "The OAuth2 state parameter must be validated to prevent CSRF attacks during the authorization flow. The state must be cryptographically bound to the user session",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "ASVS V3.5.2"
+        },
+        {
+          "id": "KC-GT-003",
+          "title": "Authorization Code Single Use",
+          "description": "Authorization codes must be single-use and expire within 60 seconds. Reuse of codes must invalidate all tokens issued with that code",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "RFC 6749 Section 4.1.2"
+        }
+      ]
+    },
+    {
+      "story_id": "KC-US-002",
+      "requirements": [
+        {
+          "id": "KC-GT-004",
+          "title": "Exact Redirect URI Matching",
+          "description": "Redirect URIs must be validated using exact string matching. Wildcard patterns in redirect URIs must be rejected or strictly validated to prevent open redirect attacks (CVE-2023-6927)",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "CVE-2023-6927"
+        },
+        {
+          "id": "KC-GT-005",
+          "title": "URL Canonicalization Before Redirect Validation",
+          "description": "Redirect URIs must be canonicalized (URL decoded, normalized) before comparison. HTTP Basic Auth credentials embedded in URIs must be stripped before validation (CVE-2023-6291)",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "CVE-2023-6291"
+        },
+        {
+          "id": "KC-GT-006",
+          "title": "Redirect URI Scheme Restriction",
+          "description": "Redirect URIs must only allow https:// scheme for web applications in production. Custom URI schemes must be validated against a whitelist for native applications",
+          "asvs_category": "V9: Communication",
+          "cve_reference": "ASVS V9.1.1"
+        },
+        {
+          "id": "KC-GT-007",
+          "title": "Localhost Redirect Restriction",
+          "description": "Localhost redirect URIs (127.0.0.1, localhost) must only be allowed for development or explicitly configured native clients, not production web clients",
+          "asvs_category": "V14: Configuration",
+          "cve_reference": "OAuth 2.0 Security BCP"
+        }
+      ]
+    },
+    {
+      "story_id": "KC-US-003",
+      "requirements": [
+        {
+          "id": "KC-GT-008",
+          "title": "Token Signature Verification",
+          "description": "All JWT tokens must have their signatures cryptographically verified before accepting any claims. Unsigned tokens (alg: none) must be rejected",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.2.1"
+        },
+        {
+          "id": "KC-GT-009",
+          "title": "Token Expiration Enforcement",
+          "description": "Token expiration claims (exp) must be validated with clock skew tolerance no greater than 60 seconds. Expired tokens must be rejected immediately",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "ASVS V3.5.3"
+        },
+        {
+          "id": "KC-GT-010",
+          "title": "Token Audience Validation",
+          "description": "The audience (aud) claim must be validated to ensure the token was issued for the validating resource server. Tokens with mismatched audience must be rejected",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "RFC 7519 Section 4.1.3"
+        },
+        {
+          "id": "KC-GT-011",
+          "title": "Token Revocation Propagation",
+          "description": "Token revocation must propagate to all resource servers within 5 minutes. Introspection endpoints must return revocation status accurately",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "RFC 7009"
+        }
+      ]
+    },
+    {
+      "story_id": "KC-US-004",
+      "requirements": [
+        {
+          "id": "KC-GT-012",
+          "title": "MFA Token Rate Limiting",
+          "description": "TOTP and OTP verification must implement rate limiting to prevent brute force attacks. Maximum 5 attempts per minute with exponential backoff",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.4.1"
+        },
+        {
+          "id": "KC-GT-013",
+          "title": "WebAuthn Origin Validation",
+          "description": "WebAuthn authentication must validate the origin matches the relying party ID to prevent phishing attacks",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "WebAuthn Spec"
+        },
+        {
+          "id": "KC-GT-014",
+          "title": "Backup Code Secure Storage",
+          "description": "MFA backup codes must be stored hashed with a per-user salt. Plain text backup codes must never be stored or logged",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V2.4.4"
+        }
+      ]
+    },
+    {
+      "story_id": "KC-US-005",
+      "requirements": [
+        {
+          "id": "KC-GT-015",
+          "title": "LDAP Bind Credential Protection",
+          "description": "LDAP bind credentials must be encrypted at rest using AES-256 or equivalent. Credentials must not appear in logs or error messages",
+          "asvs_category": "V8: Data Protection",
+          "cve_reference": "ASVS V8.3.1"
+        },
+        {
+          "id": "KC-GT-016",
+          "title": "LDAP Injection Prevention",
+          "description": "All user inputs used in LDAP queries must be sanitized to prevent LDAP injection attacks. Special characters must be escaped according to RFC 2254",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.3.7"
+        },
+        {
+          "id": "KC-GT-017",
+          "title": "LDAPS Transport Security",
+          "description": "LDAP connections must use LDAPS (TLS) or StartTLS. Plain LDAP connections must be disabled in production",
+          "asvs_category": "V9: Communication",
+          "cve_reference": "ASVS V9.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "KC-US-006",
+      "requirements": [
+        {
+          "id": "KC-GT-018",
+          "title": "Client Secret Entropy",
+          "description": "Generated client secrets must have at least 256 bits of entropy using a cryptographically secure random number generator",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.3.1"
+        },
+        {
+          "id": "KC-GT-019",
+          "title": "Client Secret Hashing",
+          "description": "Client secrets must be stored hashed using bcrypt, scrypt, or Argon2. Plain text secrets must never be stored in the database",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.4.1"
+        },
+        {
+          "id": "KC-GT-020",
+          "title": "Client Authentication Verification",
+          "description": "Confidential clients must authenticate on every token request. Public clients must not be allowed to use client credentials grant",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "RFC 6749 Section 2.3"
+        }
+      ]
+    },
+    {
+      "story_id": "KC-US-007",
+      "requirements": [
+        {
+          "id": "KC-GT-021",
+          "title": "Algorithm None Rejection",
+          "description": "JWT tokens with algorithm 'none' or empty algorithm must be rejected. Only explicitly configured algorithms must be accepted",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V3.5.3"
+        },
+        {
+          "id": "KC-GT-022",
+          "title": "Minimum RSA Key Size",
+          "description": "RSA signing keys must be at least 2048 bits. Keys smaller than 2048 bits must be rejected during configuration",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.2.5"
+        },
+        {
+          "id": "KC-GT-023",
+          "title": "Key Rotation Without Downtime",
+          "description": "Key rotation must support overlap period where both old and new keys are valid. JWKS endpoint must serve all active keys",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "Best Practice"
+        }
+      ]
+    },
+    {
+      "story_id": "KC-US-008",
+      "requirements": [
+        {
+          "id": "KC-GT-024",
+          "title": "Session Fixation Prevention",
+          "description": "Session identifiers must be regenerated after successful authentication to prevent session fixation attacks",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "ASVS V3.2.1"
+        },
+        {
+          "id": "KC-GT-025",
+          "title": "Session Timeout Configuration",
+          "description": "Session idle timeout and absolute timeout must be configurable. Default idle timeout should not exceed 30 minutes",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "ASVS V3.3.1"
+        },
+        {
+          "id": "KC-GT-026",
+          "title": "Concurrent Session Limits",
+          "description": "Administrators must be able to configure maximum concurrent sessions per user. Exceeding limits must terminate oldest sessions",
+          "asvs_category": "V3: Session Management",
+          "cve_reference": "ASVS V3.7.1"
+        },
+        {
+          "id": "KC-GT-027",
+          "title": "Session Audit Logging",
+          "description": "Session creation, termination, and administrative actions must be logged with user identity, IP address, and timestamp",
+          "asvs_category": "V7: Error Handling and Logging",
+          "cve_reference": "ASVS V7.1.1"
+        }
+      ]
+    }
+  ]
+}

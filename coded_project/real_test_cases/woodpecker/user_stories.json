@@ -1,0 +1,102 @@
+{
+  "project": "Woodpecker",
+  "description": "Auto-extracted user stories for Woodpecker",
+  "user_stories": [
+    {
+      "id": "W-US-001",
+      "title": "Secure registration with email verification",
+      "story": "As a new user, I want to register with an email address that must be verified before access is granted so that unauthorized accounts cannot be created.",
+      "acceptance_criteria": [
+        "Registration requires a valid email format",
+        "A verification email is sent immediately after registration",
+        "Account remains inactive until the email is verified",
+        "Verification link expires after 24 hours",
+        "Multiple failed verification attempts trigger a 15-minute cooldown"
+      ]
+    },
+    {
+      "id": "W-US-002",
+      "title": "Enforce MFA for admin accounts",
+      "story": "As a system administrator, I want MFA to be required for all admin account logins so that compromised credentials cannot grant administrative access.",
+      "acceptance_criteria": [
+        "Admin users must enable MFA before first login",
+        "MFA is required for every login attempt by admin users",
+        "MFA can be configured via TOTP or U2F security keys",
+        "Disabling MFA requires a secondary admin approval",
+        "Failed MFA attempts are logged and trigger alerts after 3 attempts"
+      ]
+    },
+    {
+      "id": "W-US-003",
+      "title": "Password reset with time-limited token",
+      "story": "As a user, I want to reset my password using a time-limited token sent via email so that only the legitimate user can reset access.",
+      "acceptance_criteria": [
+        "Password reset request requires verified email address",
+        "Reset token is valid for 15 minutes only",
+        "Token is single-use and invalidated after use",
+        "Multiple reset requests within 10 minutes trigger rate limiting",
+        "Token is not logged or stored in plaintext"
+      ]
+    },
+    {
+      "id": "W-US-004",
+      "title": "Session timeout and revocation",
+      "story": "As a user, I want my session to automatically expire after inactivity and be revocable on demand so that unauthorized access is minimized.",
+      "acceptance_criteria": [
+        "Sessions expire after 30 minutes of inactivity",
+        "Active sessions can be revoked from the user profile page",
+        "Revoked sessions are immediately invalidated across all devices",
+        "Session tokens are stored securely using encrypted storage",
+        "A session history log is maintained for 7 days"
+      ]
+    },
+    {
+      "id": "W-US-005",
+      "title": "Role-based access control for pipelines",
+      "story": "As a project owner, I want to define granular access permissions for team members so that only authorized users can view or modify pipelines.",
+      "acceptance_criteria": [
+        "Users can be assigned roles: viewer, developer, admin",
+        "Role assignments are enforced at the pipeline level",
+        "Admins can grant or revoke roles via UI or API",
+        "Access is checked on every API call and UI render",
+        "Role changes are logged with timestamp and user ID"
+      ]
+    },
+    {
+      "id": "W-US-006",
+      "title": "Encrypt secrets at rest using AES-256",
+      "story": "As a security officer, I want all secrets stored in the database to be encrypted with AES-256 so that data exposure during a breach is minimized.",
+      "acceptance_criteria": [
+        "All secrets are encrypted before being written to the database",
+        "Encryption uses a unique key per installation (not hardcoded)",
+        "Decryption occurs only in memory during pipeline execution",
+        "Secrets are never logged or exposed in plaintext",
+        "Key management is handled via environment variable or external KMS"
+      ]
+    },
+    {
+      "id": "W-US-007",
+      "title": "Validate and sanitize uploaded files",
+      "story": "As a project maintainer, I want uploaded files (e.g., .woodpecker.yml) to be validated and sanitized so that malicious content cannot be executed.",
+      "acceptance_criteria": [
+        "Uploaded files are scanned for known malicious patterns",
+        "Only allowed file types (e.g., .yml, .yaml) are accepted",
+        "File content is parsed using a safe YAML parser",
+        "No shell commands or script execution is allowed in file content",
+        "Uploads are stored in a sandboxed, non-executable directory"
+      ]
+    },
+    {
+      "id": "W-US-008",
+      "title": "API access with OAuth2 and rate limiting",
+      "story": "As a third-party integrator, I want to access the API using OAuth2 tokens with rate limiting so that unauthorized or abusive access is prevented.",
+      "acceptance_criteria": [
+        "API access requires valid OAuth2 bearer token",
+        "Tokens are issued with scopes and expiration (max 24 hours)",
+        "API endpoints enforce rate limiting (100 requests per minute per token)",
+        "Rate limit exceeded responses return HTTP 429 with retry-after header",
+        "Token revocation is supported via API endpoint"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "project": "Zulip",
+  "description": "Auto-extracted user stories for Zulip",
+  "user_stories": [
+    {
+      "id": "Z-US-001",
+      "title": "Secure user registration with email verification",
+      "story": "As a new user, I want to register with an email address that must be verified before account activation so that unauthorized access is prevented.",
+      "acceptance_criteria": [
+        "The system sends a unique, time-limited verification link to the provided email address upon registration.",
+        "The account remains inactive until the user clicks the verification link.",
+        "The verification link expires after 24 hours if not used.",
+        "The system logs failed verification attempts and blocks further attempts after 5 failures within 1 hour.",
+        "The email verification process uses HTTPS and prevents email spoofing via SPF/DKIM/DMARC checks."
+      ]
+    },
+    {
+      "id": "Z-US-002",
+      "title": "MFA enforcement for admin accounts",
+      "story": "As a system administrator, I want multi-factor authentication (MFA) to be required for all admin account logins so that compromised credentials cannot grant administrative access.",
+      "acceptance_criteria": [
+        "Admin users are prompted to set up MFA during first login after account creation.",
+        "MFA is enforced for all subsequent logins, even from trusted devices.",
+        "The system supports TOTP (Time-based One-Time Password) via authenticator apps.",
+        "Admins can disable MFA only after confirming identity via a secondary channel (e.g., email or SMS with a one-time code).",
+        "MFA setup and usage are logged in the audit trail with timestamp and IP address."
+      ]
+    },
+    {
+      "id": "Z-US-003",
+      "title": "Password reset via secure, time-limited token",
+      "story": "As a user who forgot my password, I want to reset it using a secure, time-limited token sent via email so that only authorized users can regain access.",
+      "acceptance_criteria": [
+        "A password reset request triggers a unique, cryptographically random token sent via email.",
+        "The token is valid for 15 minutes and can only be used once.",
+        "The system prevents brute-force attacks by rate-limiting reset requests to 3 per IP address per hour.",
+        "The token is invalidated immediately after use or expiration.",
+        "The reset form requires re-entering the new password and confirms it matches."
+      ]
+    },
+    {
+      "id": "Z-US-004",
+      "title": "Session timeout and revocation on logout",
+      "story": "As a user, I want my active sessions to be terminated immediately upon logout so that unauthorized access is prevented if my device is compromised.",
+      "acceptance_criteria": [
+        "Logging out from any device invalidates all active sessions for that user.",
+        "The session token is removed from the server-side session store immediately.",
+        "The logout action is logged with timestamp, IP address, and user agent.",
+        "Active sessions are automatically terminated after 30 minutes of inactivity.",
+        "A user can view and revoke active sessions from their account settings."
+      ]
+    },
+    {
+      "id": "Z-US-005",
+      "title": "Role-based access control for organization settings",
+      "story": "As an organization owner, I want to restrict access to sensitive settings based on user roles so that only authorized users can modify critical configurations.",
+      "acceptance_criteria": [
+        "Only users with 'organization owner' or 'administrator' roles can access the organization settings page.",
+        "Role assignments are enforced at the API level and UI level.",
+        "Changing a user's role requires confirmation via email or MFA.",
+        "Audit logs record all changes to user roles and access settings.",
+        "The system prevents escalation of privileges via direct API calls without proper authorization."
+      ]
+    },
+    {
+      "id": "Z-US-006",
+      "title": "End-to-end encryption for private messages",
+      "story": "As a user, I want private messages to be encrypted end-to-end so that even Zulip servers cannot read the content.",
+      "acceptance_criteria": [
+        "Private messages are encrypted using a key derived from the sender and recipient's public keys.",
+        "Encryption is applied before the message is sent to the server.",
+        "Only the intended recipient can decrypt the message using their private key.",
+        "The encryption key is never stored on the server or in logs.",
+        "The system provides a clear UI indicator when a message is end-to-end encrypted."
+      ]
+    },
+    {
+      "id": "Z-US-007",
+      "title": "Secure file upload with content scanning",
+      "story": "As a team member, I want uploaded files to be scanned for malicious content so that malware cannot be introduced into the organization.",
+      "acceptance_criteria": [
+        "All file uploads are scanned for known malware using a trusted antivirus engine.",
+        "Files are rejected if they contain executable code, scripts, or known malicious patterns.",
+        "Uploaded files are stored with randomized filenames and are not accessible via direct URL.",
+        "File metadata (e.g., size, type) is logged, but content is not stored in plaintext.",
+        "The system blocks file uploads larger than 50 MB by default, with configurable limits."
+      ]
+    },
+    {
+      "id": "Z-US-008",
+      "title": "API access with OAuth2 and rate limiting",
+      "story": "As a developer, I want to securely access Zulip's API using OAuth2 tokens so that unauthorized applications cannot impersonate users.",
+      "acceptance_criteria": [
+        "API access requires a valid OAuth2 access token issued after user consent.",
+        "Tokens are short-lived (1 hour) and can be refreshed using a refresh token.",
+        "The system enforces rate limiting: 100 requests per minute per user per IP address.",
+        "API endpoints require proper scope validation and reject requests with insufficient permissions.",
+        "All API access attempts are logged with user ID, IP address, endpoint, and timestamp."
+      ]
+    }
+  ]
+}

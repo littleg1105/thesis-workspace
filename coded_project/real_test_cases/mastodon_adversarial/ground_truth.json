@@ -1,0 +1,137 @@
+{
+  "project": "mastodon_adversarial",
+  "description": "Ground truth requirements that reference Mastodon-specific configuration. A baseline LLM without the project's docs is unlikely to land on this phrasing; a RAG-equipped LLM with the docs should.",
+  "sources": ["mastodon/docs/admin_config.md", "mastodon/docs/admin_optional_sso.md", "mastodon/docs/admin_optional_object_storage.md", "mastodon/docs/admin_optional_object_storage_proxy.md", "mastodon/docs/spec_activitypub.md"],
+  "ground_truth": [
+    {
+      "story_id": "MT-ADV-001",
+      "requirements": [
+        {
+          "id": "MT-ADV-001-GT-1",
+          "title": "CAS_UID_KEY identifier mapping",
+          "description": "Mastodon MUST use the CAS attribute named in CAS_UID_KEY (default 'user') as the local user identifier, not the CAS principal. The username MUST be constructed as @uid@LOCAL_DOMAIN.",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.5"
+        },
+        {
+          "id": "MT-ADV-001-GT-2",
+          "title": "Skip email verification when CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED=true",
+          "description": "When CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED is set to true, Mastodon MUST skip the local email verification step and treat the email returned by the CAS server as already confirmed.",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.7.6"
+        },
+        {
+          "id": "MT-ADV-001-GT-3",
+          "title": "CAS SSL certificate validation via CAS_CA_PATH",
+          "description": "When connecting to the CAS server, Mastodon MUST validate the SSL certificate using the CA bundle referenced by CAS_CA_PATH. CAS_DISABLE_SSL_VERIFICATION MUST default to false in production environments.",
+          "asvs_category": "V9: Communication",
+          "cve_reference": "ASVS V9.2.1"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-ADV-002",
+      "requirements": [
+        {
+          "id": "MT-ADV-002-GT-1",
+          "title": "LIMITED_FEDERATION_MODE allow-list enforcement",
+          "description": "When LIMITED_FEDERATION_MODE is true, the instance MUST only accept incoming ActivityPub interactions from explicitly allow-listed domains and MUST reject all other federated requests at the protocol layer.",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.5"
+        },
+        {
+          "id": "MT-ADV-002-GT-2",
+          "title": "Disable public pages and REST endpoints under limited federation",
+          "description": "Under LIMITED_FEDERATION_MODE, Mastodon MUST disable public profile pages, public timelines, and the unauthenticated portion of REST APIs that are documented to be unavailable in this mode.",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.5"
+        },
+        {
+          "id": "MT-ADV-002-GT-3",
+          "title": "Domain purging for non-allowed federated relationships",
+          "description": "Existing followers, follows, or content cached from domains not on the allow-list MUST be purgeable by an administrator. The instance MUST stop sending ActivityPub activities to such domains once limited federation is enabled.",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.5"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-ADV-003",
+      "requirements": [
+        {
+          "id": "MT-ADV-003-GT-1",
+          "title": "S3_HOSTNAME for backend, S3_ALIAS_HOST for client URLs",
+          "description": "S3_HOSTNAME MUST point to the actual S3-compatible storage host used by the backend for uploads and reads. S3_ALIAS_HOST MUST be the public hostname (e.g., CDN domain) that appears in URLs served to clients; the alias host MUST NOT be substituted into backend storage operations.",
+          "asvs_category": "V14: Configuration",
+          "cve_reference": "ASVS V14.1.3"
+        },
+        {
+          "id": "MT-ADV-003-GT-2",
+          "title": "Object ACL prevents directory listing and unauthenticated writes",
+          "description": "The S3 bucket policy MUST disallow public LIST operations and MUST require authenticated requests for write operations. Read access to individual object keys MAY be public when served via the alias host.",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.4.1"
+        },
+        {
+          "id": "MT-ADV-003-GT-3",
+          "title": "Secret S3 credentials kept out of logs and HTML",
+          "description": "AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY MUST be stored in the environment or secrets manager and MUST NOT appear in application logs, error pages, or rendered HTML responses.",
+          "asvs_category": "V8: Data Protection",
+          "cve_reference": "ASVS V8.2.1"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-ADV-004",
+      "requirements": [
+        {
+          "id": "MT-ADV-004-GT-1",
+          "title": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH defaults to false",
+          "description": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH MUST default to false. When false, Mastodon MUST NOT silently link a new OIDC provider identity to an existing local account solely because the OIDC provider returns the same email address.",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.7.5"
+        },
+        {
+          "id": "MT-ADV-004-GT-2",
+          "title": "Explicit user action required for OIDC re-attachment",
+          "description": "Linking a new OIDC provider identity to an existing local account MUST require an explicit, authenticated action by the local account owner (e.g., logging in with the existing credentials and confirming the link), not just provider-asserted email match.",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.7.5"
+        },
+        {
+          "id": "MT-ADV-004-GT-3",
+          "title": "Mitigation of pre-hijack via attacker-controlled provider",
+          "description": "The default behaviour MUST prevent the documented account takeover scenario in which an attacker registers an OIDC account using the victim's email at a provider Mastodon trusts and then logs in as the victim.",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.7.5"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-ADV-005",
+      "requirements": [
+        {
+          "id": "MT-ADV-005-GT-1",
+          "title": "followers_synchronization endpoint requires HTTP Signatures",
+          "description": "The followers_synchronization endpoint MUST require a valid HTTP Signature on incoming requests. Unsigned requests MUST be rejected with 401, and signatures that do not validate against the remote actor's public key MUST be rejected.",
+          "asvs_category": "V9: Communication",
+          "cve_reference": "ASVS V9.2.1"
+        },
+        {
+          "id": "MT-ADV-005-GT-2",
+          "title": "Follower set scoped to the requesting domain",
+          "description": "Responses from followers_synchronization MUST include only followers whose actor domain matches the requesting instance's domain. Followers from other domains MUST NOT be exposed to the requester.",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.3"
+        },
+        {
+          "id": "MT-ADV-005-GT-3",
+          "title": "Actor-domain consistency check",
+          "description": "The domain in the HTTP Signature's keyId MUST match the requesting domain in the URL and MUST match the domain whose followers are being requested. Cross-domain follower enumeration MUST be prevented.",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.3"
+        }
+      ]
+    }
+  ]
+}

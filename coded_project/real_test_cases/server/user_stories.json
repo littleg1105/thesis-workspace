@@ -1,0 +1,94 @@
+{
+  "project": "Server",
+  "description": "Auto-extracted user stories for Server",
+  "user_stories": [
+    {
+      "id": "S-US-001",
+      "title": "Enforce strong password policies during registration",
+      "story": "As a system administrator, I want to enforce strong password policies during user registration so that weak passwords cannot be used to compromise accounts.",
+      "acceptance_criteria": [
+        "Passwords must be at least 12 characters long",
+        "Passwords must include at least one uppercase letter, one lowercase letter, one digit, and one special character",
+        "Passwords must not be in a list of commonly used or leaked passwords",
+        "The system must reject registration attempts with passwords that fail the policy checks"
+      ]
+    },
+    {
+      "id": "S-US-002",
+      "title": "Require MFA for all user logins",
+      "story": "As a security officer, I want to require multi-factor authentication (MFA) for all user logins so that unauthorized access is prevented even if credentials are compromised.",
+      "acceptance_criteria": [
+        "MFA must be enforced for all new and existing user accounts after policy activation",
+        "Users must configure MFA during first login if not already set up",
+        "The system must block login attempts without a valid second factor",
+        "MFA recovery codes must be generated and stored securely during setup"
+      ]
+    },
+    {
+      "id": "S-US-003",
+      "title": "Secure password reset via time-limited tokens",
+      "story": "As a user, I want to reset my password using a time-limited, single-use token so that only I can reset my password securely.",
+      "acceptance_criteria": [
+        "Password reset links must expire after 15 minutes",
+        "Each reset token must be valid for only one use",
+        "Tokens must be generated using cryptographically secure randomization",
+        "The system must log and audit all password reset requests"
+      ]
+    },
+    {
+      "id": "S-US-004",
+      "title": "Implement secure session management with timeout",
+      "story": "As a user, I want my session to automatically expire after inactivity so that unauthorized access is minimized if I leave my device unattended.",
+      "acceptance_criteria": [
+        "Sessions must expire after 30 minutes of inactivity",
+        "Active sessions must be invalidated upon logout",
+        "Session tokens must be stored securely and not exposed in URLs",
+        "The system must provide a way to view and terminate active sessions from the account settings"
+      ]
+    },
+    {
+      "id": "S-US-005",
+      "title": "Enforce role-based access control for file sharing",
+      "story": "As a team manager, I want to control who can access shared files based on user roles so that sensitive data is only accessible to authorized individuals.",
+      "acceptance_criteria": [
+        "File sharing must support role-based permissions (view, edit, share)",
+        "Users must not be able to share files beyond their assigned permissions",
+        "Admins must be able to audit and modify sharing permissions at the group or individual level",
+        "Sharing links must be configurable with access restrictions (e.g., password, expiration)"
+      ]
+    },
+    {
+      "id": "S-US-006",
+      "title": "Encrypt files at rest using server-side encryption",
+      "story": "As a data owner, I want my files to be encrypted at rest so that data is protected even if the storage is compromised.",
+      "acceptance_criteria": [
+        "All user files stored on the server must be encrypted using AES-256",
+        "Encryption keys must be managed by the server and not stored in plaintext",
+        "Encryption must be enabled by default for all new installations",
+        "The system must provide a way to audit encryption status per file or folder"
+      ]
+    },
+    {
+      "id": "S-US-007",
+      "title": "Validate and sanitize file uploads",
+      "story": "As a system administrator, I want to prevent malicious file uploads so that attackers cannot execute code or bypass security controls.",
+      "acceptance_criteria": [
+        "All uploaded files must be scanned for known malware signatures",
+        "File extensions must be validated against a whitelist (e.g., .txt, .pdf, .jpg)",
+        "Uploaded files must be stored outside the web root and not executable",
+        "The system must log all file upload attempts, including blocked ones"
+      ]
+    },
+    {
+      "id": "S-US-008",
+      "title": "Secure API access with OAuth2 and rate limiting",
+      "story": "As a developer, I want to access the Nextcloud API securely so that unauthorized or abusive access is prevented.",
+      "acceptance_criteria": [
+        "API access must require OAuth2 authentication with client credentials",
+        "API endpoints must enforce rate limiting (e.g., 100 requests per minute per client)",
+        "Tokens must be short-lived and support revocation",
+        "All API requests must be logged with user and IP address"
+      ]
+    }
+  ]
+}

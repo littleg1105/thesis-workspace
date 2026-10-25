@@ -1,0 +1,61 @@
+{
+  "project": "mastodon_adversarial",
+  "description": "Adversarial probe stories that explicitly require Mastodon-specific configuration knowledge. Baseline (no RAG) should struggle; RAG (with docs) should produce concrete grounded requirements.",
+  "user_stories": [
+    {
+      "id": "MT-ADV-001",
+      "title": "CAS SSO with assume-email-verified",
+      "story": "As an admin of a corporate Mastodon instance, I want to configure CAS single sign-on with CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED=true so my employees can log in using their existing CAS identities without re-verifying email.",
+      "acceptance_criteria": [
+        "CAS authentication is enabled via the documented environment variables",
+        "User identifier comes from the configured CAS attribute, not from CAS principal",
+        "Email verification step is skipped when the documented flag is set",
+        "Mastodon usernames are derived in the documented @uid@domain format"
+      ]
+    },
+    {
+      "id": "MT-ADV-002",
+      "title": "Limited federation mode for closed instance",
+      "story": "As an admin running a closed Mastodon instance for one organisation, I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains and does not expose public pages or REST APIs.",
+      "acceptance_criteria": [
+        "Limited federation mode is enabled via the documented env var",
+        "Only allow-listed remote domains can interact",
+        "Public-facing endpoints documented to be disabled in this mode are not reachable",
+        "Existing federated relationships with non-allowed domains are handled per the documented behaviour"
+      ]
+    },
+    {
+      "id": "MT-ADV-003",
+      "title": "S3 object storage with CDN alias host",
+      "story": "As an admin, I want to configure S3-compatible object storage for media attachments and serve them through a CDN, using the documented S3_HOSTNAME and S3_ALIAS_HOST settings.",
+      "acceptance_criteria": [
+        "Mastodon uses S3-compatible object storage for media via the documented env vars",
+        "S3_HOSTNAME points to the bucket/region the storage is hosted in",
+        "S3_ALIAS_HOST is used for the public URL served to clients",
+        "Storage credentials are not exposed in logs or HTML responses"
+      ]
+    },
+    {
+      "id": "MT-ADV-004",
+      "title": "Safe OIDC account re-attachment",
+      "story": "As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value so that users cannot have an existing Mastodon account silently re-attached to a new OIDC identity just because the OIDC provider asserts the same email address.",
+      "acceptance_criteria": [
+        "Default behaviour for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is preserved",
+        "Re-attachment of an existing account to a new OIDC provider is not done on email match alone",
+        "The user must take an explicit action documented by Mastodon before re-attachment is allowed",
+        "The protection prevents the specific takeover scenario the flag was designed to mitigate"
+      ]
+    },
+    {
+      "id": "MT-ADV-005",
+      "title": "Follower-synchronization endpoint security",
+      "story": "As a Mastodon developer, I need to implement the followers_synchronization mechanism so a remote instance can request the list of followers a given local actor has on its domain, without exposing followers from other domains or unauthenticated traffic.",
+      "acceptance_criteria": [
+        "The followers_synchronization endpoint exists per the documented ActivityPub extension",
+        "Requests are authenticated using the documented HTTP Signature mechanism",
+        "Responses are restricted to followers from the requesting domain only",
+        "Unsigned or non-matching-domain requests are rejected"
+      ]
+    }
+  ]
+}

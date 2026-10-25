@@ -1,0 +1,94 @@
+{
+  "project": "Saleor",
+  "description": "Auto-extracted user stories for Saleor",
+  "user_stories": [
+    {
+      "id": "S-US-001",
+      "title": "Secure user registration with email verification",
+      "story": "As a new user, I want to register with an email address that requires verification so that unauthorized accounts cannot be created.",
+      "acceptance_criteria": [
+        "Registration must require email confirmation via a time-limited, one-time link",
+        "The system must reject registration attempts with invalid or malformed email addresses",
+        "The verification link must expire after 24 hours if not used",
+        "The system must prevent reuse of the same email address for multiple accounts"
+      ]
+    },
+    {
+      "id": "S-US-002",
+      "title": "Enforce strong password policies during registration",
+      "story": "As a system administrator, I want to enforce minimum password strength requirements so that weak passwords cannot be used.",
+      "acceptance_criteria": [
+        "Passwords must be at least 12 characters long",
+        "Passwords must include at least one uppercase letter, one lowercase letter, one digit, and one special character",
+        "The system must reject passwords that appear in known breach databases (via integration with Have I Been Pwned)",
+        "Password strength must be validated client-side and server-side"
+      ]
+    },
+    {
+      "id": "S-US-003",
+      "title": "Enable MFA for user login",
+      "story": "As a user, I want to enable multi-factor authentication so that my account remains secure even if my password is compromised.",
+      "acceptance_criteria": [
+        "Users must be able to enable MFA via TOTP (Time-based One-Time Password) during account setup",
+        "The system must generate and display a QR code for scanning with an authenticator app",
+        "Login attempts with valid credentials but without a valid MFA token must be blocked",
+        "Users must be able to disable MFA only after re-authenticating with both password and current MFA token"
+      ]
+    },
+    {
+      "id": "S-US-004",
+      "title": "Secure password reset via time-limited tokens",
+      "story": "As a user, I want to reset my password using a secure, time-limited token so that unauthorized access is prevented.",
+      "acceptance_criteria": [
+        "Password reset requests must trigger an email with a one-time, time-limited token (valid for 15 minutes)",
+        "The token must be cryptographically random and not guessable",
+        "The reset form must require both the token and a new password meeting strength requirements",
+        "Tokens must be invalidated immediately after use or after expiration"
+      ]
+    },
+    {
+      "id": "S-US-005",
+      "title": "Protect session tokens from theft via secure HTTP-only cookies",
+      "story": "As a security engineer, I want to ensure session tokens are stored in HTTP-only, Secure, and SameSite cookies so that they cannot be accessed by client-side scripts.",
+      "acceptance_criteria": [
+        "Session cookies must be marked with the 'HttpOnly' flag",
+        "Session cookies must be marked with the 'Secure' flag (HTTPS only)",
+        "Session cookies must include the 'SameSite=Lax' attribute",
+        "Session tokens must be regenerated after successful login and upon password change"
+      ]
+    },
+    {
+      "id": "S-US-006",
+      "title": "Enforce role-based access control for dashboard resources",
+      "story": "As a store administrator, I want to restrict access to sensitive dashboard features based on user roles so that unauthorized users cannot modify critical settings.",
+      "acceptance_criteria": [
+        "Only users with 'admin' role can access the 'Settings > System' section",
+        "Users with 'manager' role can view but not modify payment gateways",
+        "All API access must be checked against user permissions before execution",
+        "Access control must be enforced at the GraphQL resolver level"
+      ]
+    },
+    {
+      "id": "S-US-007",
+      "title": "Encrypt sensitive data at rest using AES-256",
+      "story": "As a data protection officer, I want all sensitive customer data (e.g., payment info, personal details) to be encrypted at rest so that data exposure is minimized.",
+      "acceptance_criteria": [
+        "All personally identifiable information (PII) stored in the database must be encrypted using AES-256-GCM",
+        "Encryption keys must be managed via a secure key management system (e.g., AWS KMS or HashiCorp Vault)",
+        "Decryption must only occur in memory during authorized operations",
+        "Encryption must be applied to fields such as email, phone, and address in the customer model"
+      ]
+    },
+    {
+      "id": "S-US-008",
+      "title": "Validate and sanitize file uploads to prevent malicious content",
+      "story": "As a security analyst, I want to ensure all file uploads are validated and sanitized so that attackers cannot upload malicious scripts or executables.",
+      "acceptance_criteria": [
+        "File uploads must be restricted to specific MIME types (e.g., image/jpeg, image/png)",
+        "Uploaded files must be scanned for malware using a trusted antivirus engine",
+        "File names must be sanitized to remove special characters and path traversal sequences",
+        "Uploaded files must be stored in a non-executable directory with no direct web access"
+      ]
+    }
+  ]
+}

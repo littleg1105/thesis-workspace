@@ -1,0 +1,94 @@
+{
+  "project": "Authelia",
+  "description": "Auto-extracted user stories for Authelia",
+  "user_stories": [
+    {
+      "id": "A-US-001",
+      "title": "Enforce MFA on login for privileged users",
+      "story": "As a security administrator, I want MFA to be required for all privileged user logins so that unauthorized access is prevented even if credentials are compromised.",
+      "acceptance_criteria": [
+        "MFA is enforced for users with admin privileges upon login",
+        "The system rejects login attempts without valid MFA token",
+        "MFA requirement is configurable per user group in the configuration file",
+        "A failed MFA attempt triggers a 5-minute lockout for the user"
+      ]
+    },
+    {
+      "id": "A-US-002",
+      "title": "Secure password reset via time-limited token",
+      "story": "As a user, I want to reset my password using a time-limited token so that only I can complete the reset even if the token is intercepted.",
+      "acceptance_criteria": [
+        "Password reset tokens are generated with a 15-minute expiry",
+        "Tokens are invalidated after one use",
+        "Tokens are transmitted only via email with HTTPS encryption",
+        "Tokens cannot be reused or guessed through brute force"
+      ]
+    },
+    {
+      "id": "A-US-003",
+      "title": "Protect session tokens with secure HTTP-only cookies",
+      "story": "As a user, I want my session tokens to be stored in secure, HTTP-only cookies so that they cannot be accessed by client-side scripts.",
+      "acceptance_criteria": [
+        "Session cookies are marked with the 'Secure' flag",
+        "Session cookies are marked with the 'HttpOnly' flag",
+        "Session tokens are regenerated after successful login",
+        "Session cookies are invalidated upon logout or timeout"
+      ]
+    },
+    {
+      "id": "A-US-004",
+      "title": "Encrypt sensitive data at rest using AES-256",
+      "story": "As a system operator, I want all sensitive data (e.g., user credentials, secrets) to be encrypted at rest using AES-256 so that data exposure is minimized if storage is compromised.",
+      "acceptance_criteria": [
+        "All sensitive data stored in the database is encrypted using AES-256-GCM",
+        "Encryption keys are managed via a secure key management system",
+        "Decryption only occurs in memory during authorized operations",
+        "Key rotation is supported and enforced every 90 days"
+      ]
+    },
+    {
+      "id": "A-US-005",
+      "title": "Validate and sanitize file uploads",
+      "story": "As a system administrator, I want uploaded files to be validated and sanitized so that malicious files cannot be executed or stored.",
+      "acceptance_criteria": [
+        "File uploads are restricted to specific MIME types (e.g., image/jpeg, application/pdf)",
+        "File extensions are validated against a whitelist",
+        "Uploaded files are scanned for malware using a trusted engine",
+        "Files are stored in a non-executable directory with no direct web access"
+      ]
+    },
+    {
+      "id": "A-US-006",
+      "title": "Enforce API rate limiting to prevent brute force",
+      "story": "As a security engineer, I want API endpoints to be rate-limited so that automated attacks are blocked.",
+      "acceptance_criteria": [
+        "API endpoints return 429 Too Many Requests after 10 failed attempts within 1 minute",
+        "Rate limiting is applied per IP address and per API key",
+        "Rate limit counters are stored in memory with TTL-based expiration",
+        "Rate limiting is configurable via the configuration file"
+      ]
+    },
+    {
+      "id": "A-US-007",
+      "title": "Implement role-based access control for configuration",
+      "story": "As a system administrator, I want to restrict access to configuration changes based on user roles so that only authorized users can modify sensitive settings.",
+      "acceptance_criteria": [
+        "Only users with 'admin' role can modify configuration files",
+        "Configuration changes are logged with user ID and timestamp",
+        "Changes to sensitive settings (e.g., MFA, encryption keys) require MFA confirmation",
+        "Role assignments are enforced at the API level"
+      ]
+    },
+    {
+      "id": "A-US-008",
+      "title": "Secure deployment via SLSA-compliant build pipeline",
+      "story": "As a DevOps engineer, I want the Authelia deployment to be built using SLSA Level 3 practices so that the integrity of the release is verifiable.",
+      "acceptance_criteria": [
+        "Build artifacts are generated in a trusted, isolated environment",
+        "All build steps are reproducible and verifiable via provenance",
+        "Signed build artifacts are required for deployment",
+        "Build logs and provenance are stored in a tamper-proof repository"
+      ]
+    }
+  ]
+}

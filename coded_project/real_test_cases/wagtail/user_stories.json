@@ -1,0 +1,94 @@
+{
+  "project": "Wagtail",
+  "description": "Auto-extracted user stories for Wagtail",
+  "user_stories": [
+    {
+      "id": "W-US-001",
+      "title": "Secure admin login with rate limiting",
+      "story": "As a security administrator, I want failed login attempts to be rate-limited so that brute force attacks are mitigated",
+      "acceptance_criteria": [
+        "After 5 failed login attempts from the same IP, further attempts are blocked for 15 minutes",
+        "Rate limiting is enforced per IP address and does not affect other users",
+        "The login form displays a clear message when rate-limited, including estimated wait time",
+        "Rate limiting is configurable via Django settings (e.g., max_attempts=10, block_duration=300s)"
+      ]
+    },
+    {
+      "id": "W-US-002",
+      "title": "Enforce strong passwords during registration",
+      "story": "As a system administrator, I want new user accounts to require strong passwords so that weak credentials are prevented",
+      "acceptance_criteria": [
+        "Password must be at least 12 characters long",
+        "Password must include at least one uppercase letter, one lowercase letter, one digit, and one special character",
+        "Password must not contain common patterns (e.g., 'password123', '123456')",
+        "Registration form rejects weak passwords with specific feedback"
+      ]
+    },
+    {
+      "id": "W-US-003",
+      "title": "MFA enforcement for superusers",
+      "story": "As a security officer, I want two-factor authentication to be required for superuser accounts so that privileged access is protected",
+      "acceptance_criteria": [
+        "Superuser accounts cannot log in without completing MFA",
+        "MFA can be configured via TOTP (Time-based One-Time Password) or backup codes",
+        "MFA setup is required during first login for new superusers",
+        "MFA can be disabled only by another superuser with MFA enabled"
+      ]
+    },
+    {
+      "id": "W-US-004",
+      "title": "Secure session management with timeout",
+      "story": "As a privacy advocate, I want admin sessions to expire after inactivity so that unauthorized access is minimized",
+      "acceptance_criteria": [
+        "Admin sessions automatically expire after 30 minutes of inactivity",
+        "Session expiration is enforced server-side and cannot be bypassed via client-side manipulation",
+        "Users are prompted to re-authenticate when attempting to access protected pages after timeout",
+        "Session timeout is configurable via Django settings (e.g., SESSION_COOKIE_AGE=1800)"
+      ]
+    },
+    {
+      "id": "W-US-005",
+      "title": "Role-based access control for page editing",
+      "story": "As a content manager, I want to restrict page editing permissions based on user roles so that unauthorized changes are prevented",
+      "acceptance_criteria": [
+        "Only users with 'Editor' or 'Admin' permissions can edit specific pages",
+        "Page-level permissions can be assigned via the Wagtail admin interface",
+        "Users cannot access edit forms for pages they do not have permission to modify",
+        "Permission changes are logged in the audit trail with user and timestamp"
+      ]
+    },
+    {
+      "id": "W-US-006",
+      "title": "Encrypt file uploads at rest",
+      "story": "As a data protection officer, I want uploaded files to be encrypted at rest so that sensitive content is protected",
+      "acceptance_criteria": [
+        "All uploaded files are encrypted using AES-256 before being stored on disk",
+        "Encryption keys are managed via Django's secret key and not stored in plaintext",
+        "Decryption occurs only during authorized access via the application",
+        "File encryption is enabled by default and cannot be disabled without explicit configuration"
+      ]
+    },
+    {
+      "id": "W-US-007",
+      "title": "Secure API access with token authentication",
+      "story": "As a developer, I want API endpoints to require authenticated tokens so that unauthorized access to content is prevented",
+      "acceptance_criteria": [
+        "All API endpoints require a valid API token in the Authorization header",
+        "Tokens are generated via Django admin and have expiration dates",
+        "Tokens are revoked upon user logout or password reset",
+        "Token usage is logged with IP address and timestamp"
+      ]
+    },
+    {
+      "id": "W-US-008",
+      "title": "Secure configuration via environment variables",
+      "story": "As a DevOps engineer, I want sensitive configuration to be loaded from environment variables so that secrets are not exposed in code",
+      "acceptance_criteria": [
+        "Database credentials, secret keys, and API tokens are read from environment variables",
+        "Hardcoded secrets in settings.py are not allowed and trigger a security warning during deployment",
+        "Environment variables are validated at startup and missing required values cause a failure",
+        "Sensitive values are not logged or exposed in error messages"
+      ]
+    }
+  ]
+}

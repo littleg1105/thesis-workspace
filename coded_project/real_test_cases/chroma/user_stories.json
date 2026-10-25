@@ -1,0 +1,102 @@
+{
+  "project": "Chroma",
+  "description": "Auto-extracted user stories for Chroma",
+  "user_stories": [
+    {
+      "id": "C-US-001",
+      "title": "Secure registration with email verification",
+      "story": "As a new user, I want to register with an email address that must be verified before access is granted so that unauthorized accounts cannot be created.",
+      "acceptance_criteria": [
+        "Registration requires a valid email format",
+        "A verification email is sent immediately after registration",
+        "Account remains inactive until the email is verified",
+        "Verification link expires after 24 hours",
+        "Multiple failed verification attempts within 1 hour trigger a temporary lockout"
+      ]
+    },
+    {
+      "id": "C-US-002",
+      "title": "Enforce MFA for privileged operations",
+      "story": "As a user with admin privileges, I want to be required to authenticate via MFA before performing sensitive actions so that account compromise is prevented.",
+      "acceptance_criteria": [
+        "MFA is required when creating or deleting collections",
+        "MFA is required when modifying user roles or permissions",
+        "MFA can be configured via TOTP or authenticator app",
+        "MFA is enforced at the API level for admin endpoints",
+        "Users can disable MFA only after re-authenticating with current MFA"
+      ]
+    },
+    {
+      "id": "C-US-003",
+      "title": "Secure password reset with time-limited tokens",
+      "story": "As a user who forgot my password, I want to reset it using a time-limited token sent via email so that only the legitimate user can regain access.",
+      "acceptance_criteria": [
+        "Password reset request requires verified email address",
+        "Reset token is generated with 10-minute expiry",
+        "Token is valid only once and invalidated after use",
+        "Multiple reset requests within 15 minutes trigger rate limiting",
+        "Token is not logged or stored in plaintext"
+      ]
+    },
+    {
+      "id": "C-US-004",
+      "title": "Session timeout and revocation",
+      "story": "As a user, I want my session to automatically expire after inactivity and be revocable on demand so that unauthorized access is minimized.",
+      "acceptance_criteria": [
+        "Sessions expire after 30 minutes of inactivity",
+        "Active sessions can be revoked via user dashboard",
+        "Revoked sessions are immediately invalidated across all devices",
+        "Session tokens are stored securely using cryptographic hashing",
+        "Revocation is logged with user ID, timestamp, and IP address"
+      ]
+    },
+    {
+      "id": "C-US-005",
+      "title": "Role-based access control for collections",
+      "story": "As a team member, I want to restrict access to specific collections based on user roles so that sensitive data is only accessible to authorized users.",
+      "acceptance_criteria": [
+        "Collections can be assigned ownership and read/write roles",
+        "Users can only access collections for which they have explicit permissions",
+        "Admins can view and modify access policies for all collections",
+        "Access attempts to restricted collections return 403 Forbidden",
+        "Permissions are enforced at the API endpoint level"
+      ]
+    },
+    {
+      "id": "C-US-006",
+      "title": "End-to-end encryption for stored data",
+      "story": "As a data owner, I want my document content and metadata to be encrypted at rest so that data remains confidential even if the database is compromised.",
+      "acceptance_criteria": [
+        "All stored documents and metadata are encrypted using AES-256",
+        "Encryption keys are managed by the server and never exposed to users",
+        "Data is encrypted before being written to disk",
+        "Decryption occurs only during authorized access requests",
+        "Key rotation is supported and enforced every 90 days"
+      ]
+    },
+    {
+      "id": "C-US-007",
+      "title": "Secure file upload with content validation",
+      "story": "As a user, I want to upload files only if they meet security criteria so that malicious or oversized files cannot be uploaded.",
+      "acceptance_criteria": [
+        "File uploads are limited to 10MB per file",
+        "Only specific file types (txt, pdf, json) are allowed",
+        "Uploaded files are scanned for known malware signatures",
+        "File content is validated before indexing or storage",
+        "Uploads are logged with user ID, file size, type, and timestamp"
+      ]
+    },
+    {
+      "id": "C-US-008",
+      "title": "API access control with rate limiting",
+      "story": "As a developer, I want API endpoints to be protected against abuse so that denial-of-service attacks are mitigated.",
+      "acceptance_criteria": [
+        "API endpoints enforce rate limiting (100 requests per minute per user)",
+        "Rate-limited requests return HTTP 429 with retry-after header",
+        "IP-based throttling is applied for unauthenticated requests",
+        "Rate limits are configurable via environment variables",
+        "Abnormal traffic patterns trigger automated alerts"
+      ]
+    }
+  ]
+}

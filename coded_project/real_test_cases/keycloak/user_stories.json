@@ -1,0 +1,96 @@
+{
+  "project": "Keycloak",
+  "version": "23.0.x",
+  "description": "Identity and Access Management (IAM) solution supporting OpenID Connect, OAuth 2.0, and SAML",
+  "user_stories": [
+    {
+      "id": "KC-US-001",
+      "title": "OIDC Authorization Code Flow",
+      "story": "As an application developer, I want to integrate my application with Keycloak using OpenID Connect authorization code flow so that users can authenticate securely without my application handling credentials directly",
+      "acceptance_criteria": [
+        "Application can register as an OIDC client with Keycloak",
+        "Users are redirected to Keycloak for authentication",
+        "Authorization code is exchanged for tokens",
+        "ID token contains user identity claims",
+        "Access token can be used to access protected resources"
+      ]
+    },
+    {
+      "id": "KC-US-002",
+      "title": "Redirect URI Configuration",
+      "story": "As an application administrator, I want to configure allowed redirect URIs for my OIDC client so that after authentication users are redirected back to my application",
+      "acceptance_criteria": [
+        "Admin can specify multiple redirect URIs per client",
+        "Redirect URIs support wildcards for subdomains",
+        "Invalid redirect URIs are rejected during authorization",
+        "Users are redirected to the specified URI after login"
+      ]
+    },
+    {
+      "id": "KC-US-003",
+      "title": "OAuth2 Token Management",
+      "story": "As a resource server, I want to validate and introspect OAuth2 tokens so that I can authorize API requests from clients",
+      "acceptance_criteria": [
+        "Access tokens can be validated locally using public keys",
+        "Token introspection endpoint returns token status",
+        "Expired tokens are rejected",
+        "Revoked tokens are invalidated across all services"
+      ]
+    },
+    {
+      "id": "KC-US-004",
+      "title": "Multi-Factor Authentication Setup",
+      "story": "As a security administrator, I want to enforce multi-factor authentication for users so that account compromise requires more than just stolen passwords",
+      "acceptance_criteria": [
+        "Users can enroll TOTP authenticators",
+        "WebAuthn/FIDO2 devices can be registered",
+        "MFA can be required conditionally based on role or risk",
+        "Backup codes are available for account recovery"
+      ]
+    },
+    {
+      "id": "KC-US-005",
+      "title": "User Federation with LDAP",
+      "story": "As an enterprise administrator, I want to federate user authentication with our existing LDAP directory so that employees can use their corporate credentials",
+      "acceptance_criteria": [
+        "LDAP connection can be configured with bind credentials",
+        "Users can authenticate using LDAP credentials",
+        "User attributes are synchronized from LDAP",
+        "Group memberships are mapped to Keycloak roles"
+      ]
+    },
+    {
+      "id": "KC-US-006",
+      "title": "Client Registration",
+      "story": "As a developer, I want to register new OIDC/OAuth2 clients with Keycloak so that my applications can authenticate users and request API access",
+      "acceptance_criteria": [
+        "Client ID and secret are generated during registration",
+        "Client can be configured as public or confidential",
+        "Allowed grant types can be specified",
+        "Token lifetimes can be customized per client"
+      ]
+    },
+    {
+      "id": "KC-US-007",
+      "title": "JWT Token Signing",
+      "story": "As a security architect, I want Keycloak to sign JWT tokens with strong cryptographic algorithms so that tokens cannot be forged or tampered with",
+      "acceptance_criteria": [
+        "Tokens are signed using RS256 or stronger algorithm",
+        "Public keys are available via JWKS endpoint",
+        "Key rotation is supported without service interruption",
+        "Signature validation is required for token acceptance"
+      ]
+    },
+    {
+      "id": "KC-US-008",
+      "title": "Session Management",
+      "story": "As a security administrator, I want to manage user sessions across all applications so that I can enforce security policies and respond to incidents",
+      "acceptance_criteria": [
+        "Active sessions are visible in admin console",
+        "Sessions can be terminated individually or globally",
+        "Session timeouts are configurable",
+        "Concurrent session limits can be enforced"
+      ]
+    }
+  ]
+}

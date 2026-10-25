@@ -1,0 +1,94 @@
+{
+  "project": "Fastify",
+  "description": "Auto-extracted user stories for Fastify",
+  "user_stories": [
+    {
+      "id": "F-US-001",
+      "title": "Validate HTTP input to prevent parsing flaws",
+      "story": "As a security engineer, I want Fastify to enforce strict parsing of all untrusted network input so that parsing flaws cannot bypass validation or security controls",
+      "acceptance_criteria": [
+        "Fastify rejects requests with malformed HTTP headers that exceed configured size limits",
+        "Fastify prevents prototype poisoning attacks by sanitizing all incoming request properties",
+        "Fastify validates all URL parameters, query strings, and body content against defined JSON Schema constraints",
+        "Fastify does not allow untrusted input to influence internal state or control flow"
+      ]
+    },
+    {
+      "id": "F-US-002",
+      "title": "Enforce secure default binding for server listen",
+      "story": "As a system administrator, I want Fastify to bind only to localhost by default so that servers are not exposed to external networks without explicit configuration",
+      "acceptance_criteria": [
+        "Fastify's default listen address is 127.0.0.1 or ::1",
+        "The framework logs a warning when `listen({ port: 3000 })` is called without specifying an address",
+        "A configuration option is required to bind to 0.0.0.0, and it must be explicitly set by the developer",
+        "The framework does not allow binding to 0.0.0.0 in production without a security warning"
+      ]
+    },
+    {
+      "id": "F-US-003",
+      "title": "Protect against DoS via malformed input",
+      "story": "As a DevOps engineer, I want Fastify to limit request size and parsing time so that denial-of-service attacks are mitigated",
+      "acceptance_criteria": [
+        "Fastify rejects requests with body size exceeding 10MB by default",
+        "Fastify enforces a 5-second timeout for request parsing and processing",
+        "Fastify logs and blocks repeated malformed requests from the same IP address after 10 attempts within 1 minute",
+        "The framework supports configurable limits via server options (e.g., `bodyLimit`, `parseTimeout`)"
+      ]
+    },
+    {
+      "id": "F-US-004",
+      "title": "Secure schema-based validation enforcement",
+      "story": "As a security auditor, I want Fastify to strictly enforce JSON Schema validation on all incoming data so that invalid or malicious payloads are rejected",
+      "acceptance_criteria": [
+        "All route handlers require a defined schema for request body, query, and params",
+        "Fastify rejects requests when the incoming data does not conform to the specified schema",
+        "Fastify prevents schema bypasses by ensuring validation occurs before any handler logic executes",
+        "Fastify logs validation failures with sanitized error messages that do not expose internal structure"
+      ]
+    },
+    {
+      "id": "F-US-005",
+      "title": "Prevent content-type parser mismatches",
+      "story": "As a security analyst, I want Fastify to ensure that every registered content-type parser has a corresponding schema so that validation is never skipped",
+      "acceptance_criteria": [
+        "Fastify throws an error if a custom content-type parser is registered without a matching schema entry",
+        "Fastify validates that every content-type accepted by a parser has a defined schema in the route's `schema.body`",
+        "Fastify logs a security warning when a parser matches a request but no schema is defined",
+        "The framework prevents parsing of requests with unknown or unvalidated content types"
+      ]
+    },
+    {
+      "id": "F-US-006",
+      "title": "Secure plugin loading with integrity checks",
+      "story": "As a security maintainer, I want Fastify to verify plugin integrity during load so that malicious or tampered plugins are blocked",
+      "acceptance_criteria": [
+        "Fastify validates plugin signatures if provided via a secure manifest",
+        "Fastify rejects plugins that do not match expected checksums or signatures",
+        "Fastify logs warnings when a plugin is loaded from an untrusted source",
+        "Fastify prevents execution of plugins that modify core framework behavior without explicit opt-in"
+      ]
+    },
+    {
+      "id": "F-US-007",
+      "title": "Protect against ReDoS in route patterns",
+      "story": "As a security engineer, I want Fastify to validate and sanitize route path patterns so that malicious regex patterns cannot cause ReDoS",
+      "acceptance_criteria": [
+        "Fastify rejects route definitions with unbounded quantifiers (e.g., `*`, `+`, `{n,m}` with large ranges) in path patterns",
+        "Fastify limits the complexity of route path regex patterns to prevent exponential backtracking",
+        "Fastify logs warnings for route patterns that exceed complexity thresholds",
+        "Fastify enforces a maximum path pattern length of 256 characters"
+      ]
+    },
+    {
+      "id": "F-US-008",
+      "title": "Enforce secure logging configuration",
+      "story": "As a security operator, I want Fastify to prevent disclosure of sensitive data in logs so that information leakage is avoided",
+      "acceptance_criteria": [
+        "Fastify does not log request bodies by default",
+        "Fastify sanitizes sensitive fields (e.g., passwords, tokens) in logs using configurable redaction rules",
+        "Fastify prevents stack traces from being logged in production unless explicitly enabled via config",
+        "Fastify logs only minimal metadata (e.g., method, path, status) in production mode"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "project": "Qdrant",
+  "description": "Auto-extracted user stories for Qdrant",
+  "user_stories": [
+    {
+      "id": "Q-US-001",
+      "title": "Secure registration with email validation",
+      "story": "As a new user, I want to register with a valid email so that my account is uniquely identifiable and protected from spoofing.",
+      "acceptance_criteria": [
+        "Registration must validate email format using a standard regex pattern (e.g., RFC 5322)",
+        "The system must prevent registration with already used email addresses",
+        "Registration must require email confirmation via a time-limited, one-time link sent to the provided email",
+        "The confirmation link must expire after 15 minutes if not used"
+      ]
+    },
+    {
+      "id": "Q-US-002",
+      "title": "Multi-Factor Authentication (MFA) enforcement",
+      "story": "As a user, I want MFA enabled on my account so that unauthorized access is prevented even if my password is compromised.",
+      "acceptance_criteria": [
+        "MFA must be required for login after initial registration",
+        "Users must be able to configure MFA using TOTP (Time-based One-Time Password) via a QR code scan",
+        "The system must reject login attempts without a valid MFA token",
+        "MFA recovery codes must be generated and securely stored during setup"
+      ]
+    },
+    {
+      "id": "Q-US-003",
+      "title": "Password reset with time-limited token",
+      "story": "As a user, I want to reset my password securely so that I can regain access without exposing credentials.",
+      "acceptance_criteria": [
+        "Password reset must be initiated via email with a time-limited token (max 10 minutes)",
+        "The reset token must be cryptographically random and stored securely (e.g., hashed)",
+        "The token must be invalidated after one use or after expiry",
+        "The system must prevent brute-force attempts by rate-limiting reset requests per email (max 5 attempts per hour)"
+      ]
+    },
+    {
+      "id": "Q-US-004",
+      "title": "Session timeout and logout management",
+      "story": "As a user, I want my session to automatically expire after inactivity so that my data remains protected on shared devices.",
+      "acceptance_criteria": [
+        "Sessions must expire after 30 minutes of inactivity",
+        "The system must invalidate session tokens on logout (both client and server-side)",
+        "Active sessions must be listed in a user dashboard with option to terminate remotely",
+        "Session tokens must be stored as HTTP-only, Secure cookies"
+      ]
+    },
+    {
+      "id": "Q-US-005",
+      "title": "Role-based access control for data sharing",
+      "story": "As a team member, I want to share data with specific users based on roles so that only authorized individuals can access sensitive information.",
+      "acceptance_criteria": [
+        "Users must be assigned roles (e.g., viewer, editor, admin) when sharing data",
+        "Access to shared data must be enforced at the API level based on user role",
+        "A user must not be able to access data beyond their assigned role permissions",
+        "Sharing actions must be logged with user ID, timestamp, and target resource"
+      ]
+    },
+    {
+      "id": "Q-US-006",
+      "title": "End-to-end encryption for file uploads",
+      "story": "As a user, I want my uploaded files encrypted before transmission so that data remains confidential even if intercepted.",
+      "acceptance_criteria": [
+        "Files must be encrypted client-side using AES-256 before upload",
+        "Encryption keys must be derived from user password (PBKDF2 with 100,000 iterations)",
+        "The server must never store or process unencrypted file content",
+        "Decryption must occur only in the user\u2019s browser using the same key derivation"
+      ]
+    },
+    {
+      "id": "Q-US-007",
+      "title": "API access with JWT authentication",
+      "story": "As a developer, I want to access the API securely so that my application can interact with the system without exposing credentials.",
+      "acceptance_criteria": [
+        "All API endpoints must require a valid JWT token in the Authorization header",
+        "JWT tokens must be signed using HMAC-SHA256 and include an expiration (max 1 hour)",
+        "Tokens must be invalidated upon logout or password change",
+        "The system must reject requests with expired or malformed tokens"
+      ]
+    },
+    {
+      "id": "Q-US-008",
+      "title": "Secure configuration via environment variables",
+      "story": "As a system administrator, I want to configure security settings via environment variables so that sensitive data is not exposed in code.",
+      "acceptance_criteria": [
+        "All secrets (e.g., JWT key, database password) must be loaded from environment variables",
+        "The application must fail to start if required environment variables are missing",
+        "Environment variables must not be logged or exposed in error messages",
+        "The system must validate that sensitive variables are not hardcoded in source files (via static analysis)"
+      ]
+    }
+  ]
+}

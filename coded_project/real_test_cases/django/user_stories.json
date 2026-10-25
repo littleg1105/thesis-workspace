@@ -1,0 +1,94 @@
+{
+  "project": "Django",
+  "description": "Auto-extracted user stories for Django",
+  "user_stories": [
+    {
+      "id": "D-US-001",
+      "title": "Secure user registration with input validation",
+      "story": "As a security analyst, I want user registration to validate and sanitize all input so that injection attacks are prevented",
+      "acceptance_criteria": [
+        "Registration form must reject input containing SQL injection patterns (e.g., ' OR '1'='1)",
+        "Registration must reject input with excessive length (e.g., >255 characters for username)",
+        "Registration must sanitize HTML/JS content in user-provided fields",
+        "Registration must enforce strong password policies (min 8 chars, mix of upper/lower/digits/special)"
+      ]
+    },
+    {
+      "id": "D-US-002",
+      "title": "Enforce MFA for privileged user accounts",
+      "story": "As a system administrator, I want multi-factor authentication to be required for admin user logins so that unauthorized access is reduced",
+      "acceptance_criteria": [
+        "Admin users must enable MFA before accessing the Django admin interface",
+        "MFA must be enforced via TOTP (Time-based One-Time Password) or backup codes",
+        "MFA setup must be logged in the audit trail",
+        "Failed MFA attempts must trigger a 5-minute lockout"
+      ]
+    },
+    {
+      "id": "D-US-003",
+      "title": "Secure password reset with time-limited tokens",
+      "story": "As a user, I want to reset my password securely so that only I can recover my account",
+      "acceptance_criteria": [
+        "Password reset links must contain cryptographically random tokens with 64-bit entropy",
+        "Reset tokens must expire after 15 minutes",
+        "Reset links must be single-use and invalidated after use",
+        "Password reset emails must not disclose whether the email exists"
+      ]
+    },
+    {
+      "id": "D-US-004",
+      "title": "Protect session tokens from theft",
+      "story": "As a security engineer, I want session cookies to be secure and HttpOnly so that session hijacking is prevented",
+      "acceptance_criteria": [
+        "Session cookies must have the 'Secure' flag set",
+        "Session cookies must have the 'HttpOnly' flag set",
+        "Session tokens must be regenerated after login",
+        "Sessions must expire after 30 minutes of inactivity"
+      ]
+    },
+    {
+      "id": "D-US-005",
+      "title": "Enforce role-based access control on admin views",
+      "story": "As a security auditor, I want access to Django admin views to be restricted by user role so that unauthorized users cannot modify data",
+      "acceptance_criteria": [
+        "Only users with 'is_staff' and 'is_superuser' flags can access the admin interface",
+        "Access to model-specific actions (e.g., delete) must be checked via Django's permission system",
+        "Unauthorized access attempts must be logged with user ID and timestamp",
+        "Role changes must require re-authentication"
+      ]
+    },
+    {
+      "id": "D-US-006",
+      "title": "Encrypt sensitive data at rest",
+      "story": "As a data protection officer, I want sensitive user data to be encrypted at rest so that data breaches do not expose personal information",
+      "acceptance_criteria": [
+        "User passwords must be stored using Django's built-in password hashing (bcrypt or Argon2)",
+        "Any custom sensitive fields (e.g., API keys) must be encrypted using AES-256",
+        "Encryption keys must be stored in environment variables, not in code",
+        "Decryption must only occur in memory and never be logged"
+      ]
+    },
+    {
+      "id": "D-US-007",
+      "title": "Validate and sanitize file uploads",
+      "story": "As a security tester, I want file uploads to be validated and sanitized so that malicious files cannot be executed",
+      "acceptance_criteria": [
+        "Uploaded files must be checked for known malicious extensions (e.g., .php, .exe)",
+        "Files must be scanned for malware using a trusted scanner (e.g., ClamAV)",
+        "Uploaded files must be stored outside the web root",
+        "File content must be validated against MIME type and file signature"
+      ]
+    },
+    {
+      "id": "D-US-008",
+      "title": "Secure API access with token authentication",
+      "story": "As a developer, I want API endpoints to require authenticated tokens so that unauthorized clients cannot access protected data",
+      "acceptance_criteria": [
+        "All API endpoints must require a valid API token in the Authorization header",
+        "Tokens must be issued via a secure endpoint and expire after 24 hours",
+        "Token revocation must be supported via a dedicated endpoint",
+        "API access logs must record IP address, timestamp, and endpoint"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "project": "Synapse",
+  "description": "Auto-extracted user stories for Synapse",
+  "user_stories": [
+    {
+      "id": "S-US-001",
+      "title": "Enforce secure domain separation for Synapse",
+      "story": "As a security administrator, I want Synapse to enforce domain separation between the homeserver and other web applications so that XSS exploits cannot compromise other services on the same registered domain.",
+      "acceptance_criteria": [
+        "Synapse must reject configuration where `public_baseurl` shares the same registered domain (eTLD+1) with any other web application hosted on the same infrastructure.",
+        "The system must log a security warning if `public_baseurl` is set to a subdomain of a domain used by a known sensitive application (e.g., webmail, dashboard).",
+        "Documentation must explicitly require that Synapse be hosted on a separate registered domain from other web applications.",
+        "The configuration validator must prevent deployment if `public_baseurl` is set to a subdomain of a domain used by Element or other Matrix clients."
+      ]
+    },
+    {
+      "id": "S-US-002",
+      "title": "Require TLS for all client connections",
+      "story": "As a security administrator, I want all client connections to Synapse to be encrypted via TLS so that data in transit is protected from eavesdropping.",
+      "acceptance_criteria": [
+        "Synapse must reject HTTP connections and only accept HTTPS on port 443 (or configured port) by default.",
+        "The configuration must require a valid TLS certificate (e.g., issued by a trusted CA) or fail to start.",
+        "Synapse must enforce HSTS headers in all responses to prevent downgrade attacks.",
+        "The system must log a warning if a self-signed certificate is used in production configuration."
+      ]
+    },
+    {
+      "id": "S-US-003",
+      "title": "Implement secure session management",
+      "story": "As a user, I want my session to be securely managed so that unauthorized access is prevented after logout or inactivity.",
+      "acceptance_criteria": [
+        "Sessions must be invalidated immediately upon logout via the `/logout` API.",
+        "Session tokens must expire after 30 days of inactivity by default.",
+        "The `/login` API must return a new session token only after successful authentication and must not reuse old tokens.",
+        "Session tokens must be stored securely (e.g., encrypted in database) and not exposed in logs."
+      ]
+    },
+    {
+      "id": "S-US-004",
+      "title": "Enforce strong password policies",
+      "story": "As a security administrator, I want to enforce strong password policies during user registration so that weak passwords are not accepted.",
+      "acceptance_criteria": [
+        "The system must reject passwords shorter than 12 characters.",
+        "The system must reject passwords that are common or easily guessable (e.g., 'password123', '123456').",
+        "The system must require at least one uppercase letter, one lowercase letter, one digit, and one special character.",
+        "Password strength must be validated during both registration and password reset."
+      ]
+    },
+    {
+      "id": "S-US-005",
+      "title": "Enable MFA for privileged actions",
+      "story": "As a user, I want Multi-Factor Authentication to be required for sensitive operations like changing my password or email so that account compromise is reduced.",
+      "acceptance_criteria": [
+        "MFA must be required when changing a user's password via the `/account/password` API.",
+        "MFA must be required when updating the email address associated with an account.",
+        "The system must support TOTP (Time-based One-Time Password) as the MFA method.",
+        "Users must be able to register and manage MFA devices via the `/account/3pid` API."
+      ]
+    },
+    {
+      "id": "S-US-006",
+      "title": "Secure file upload handling",
+      "story": "As a user, I want uploaded files to be securely processed so that malicious content cannot be executed or exfiltrated.",
+      "acceptance_criteria": [
+        "All uploaded files must be scanned for known malware using a configured antivirus engine.",
+        "File uploads must be restricted to safe MIME types (e.g., image/jpeg, text/plain) by default.",
+        "Uploaded files must be stored in a non-executable directory and not served directly via the content repository without proper access control.",
+        "The system must log all file uploads with metadata (user ID, file size, MIME type, timestamp)."
+      ]
+    },
+    {
+      "id": "S-US-007",
+      "title": "Enforce access control on room sharing",
+      "story": "As a room owner, I want to control who can join or view my room so that unauthorized users cannot access private content.",
+      "acceptance_criteria": [
+        "Only users with explicit invite or admin rights can join a private room.",
+        "The `/rooms/{room_id}/join` API must validate the user's access rights before allowing entry.",
+        "Room administrators must be able to revoke access to users via the `/rooms/{room_id}/leave` API.",
+        "The system must prevent users from sharing room links publicly unless explicitly configured to allow it."
+      ]
+    },
+    {
+      "id": "S-US-008",
+      "title": "Encrypt sensitive data at rest",
+      "story": "As a security administrator, I want sensitive data such as user credentials and private messages to be encrypted at rest so that data exposure is minimized.",
+      "acceptance_criteria": [
+        "User passwords must be stored using bcrypt or scrypt with a salt.",
+        "Private messages must be encrypted using end-to-end encryption (E2EE) by default for encrypted rooms.",
+        "The database must use transparent data encryption (TDE) or equivalent for sensitive fields (e.g., `access_token`, `email`)",
+        "Encryption keys must be managed via a secure key management system (e.g., HashiCorp Vault) and not stored in plaintext."
+      ]
+    }
+  ]
+}

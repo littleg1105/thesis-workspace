@@ -1,0 +1,102 @@
+{
+  "project": "Timescaledb",
+  "description": "Auto-extracted user stories for Timescaledb",
+  "user_stories": [
+    {
+      "id": "T-US-001",
+      "title": "Enforce strong password policy during registration",
+      "story": "As a system administrator, I want to enforce a minimum password length of 12 characters with at least one uppercase, one lowercase, one digit, and one special character so that user accounts are resistant to brute-force attacks.",
+      "acceptance_criteria": [
+        "The system rejects passwords shorter than 12 characters",
+        "The system rejects passwords missing at least one uppercase letter",
+        "The system rejects passwords missing at least one lowercase letter",
+        "The system rejects passwords missing at least one digit",
+        "The system rejects passwords missing at least one special character"
+      ]
+    },
+    {
+      "id": "T-US-002",
+      "title": "Require MFA for privileged user login",
+      "story": "As a security officer, I want to require multi-factor authentication (MFA) for all users with administrative privileges so that unauthorized access is prevented even if credentials are compromised.",
+      "acceptance_criteria": [
+        "MFA is enforced for any user with 'admin' or 'superuser' role",
+        "The system prompts for a second factor (e.g., TOTP) after successful password authentication",
+        "Login fails if the second factor is not provided or invalid",
+        "MFA can be disabled only by a higher-level admin via a secure, audited process",
+        "MFA status is visible in the user management dashboard"
+      ]
+    },
+    {
+      "id": "T-US-003",
+      "title": "Secure password reset via time-limited token",
+      "story": "As a user, I want to reset my password using a time-limited, one-time token sent via email so that only I can reset my password securely.",
+      "acceptance_criteria": [
+        "A password reset request generates a unique, cryptographically secure token",
+        "The token expires after 15 minutes of inactivity",
+        "The token can be used only once to reset the password",
+        "The token is sent via encrypted email (TLS) and not logged in plaintext",
+        "After successful reset, the token is invalidated and cannot be reused"
+      ]
+    },
+    {
+      "id": "T-US-004",
+      "title": "Enforce session timeout after inactivity",
+      "story": "As a security analyst, I want to automatically terminate user sessions after 15 minutes of inactivity so that unauthorized access is minimized if a device is left unattended.",
+      "acceptance_criteria": [
+        "User sessions are terminated after 15 minutes of no activity",
+        "The system logs session termination events with user ID and timestamp",
+        "A new session requires re-authentication after timeout",
+        "The timeout is configurable via secure configuration management",
+        "Active sessions are refreshed on any user-initiated action"
+      ]
+    },
+    {
+      "id": "T-US-005",
+      "title": "Implement role-based access control for data",
+      "story": "As a data owner, I want to restrict access to sensitive hypertables based on user roles so that only authorized users can view or modify data.",
+      "acceptance_criteria": [
+        "Users can be assigned roles (e.g., 'analyst', 'engineer', 'admin')",
+        "Access to specific hypertables is granted only to users with appropriate roles",
+        "Queries on restricted tables fail with a 'permission denied' error for unauthorized users",
+        "Role permissions are enforced at the database level via PostgreSQL grants",
+        "Audit logs record all access attempts to sensitive tables"
+      ]
+    },
+    {
+      "id": "T-US-006",
+      "title": "Encrypt data at rest using AES-256",
+      "story": "As a compliance officer, I want all data stored in TimescaleDB to be encrypted at rest using AES-256 so that data remains protected even if storage is compromised.",
+      "acceptance_criteria": [
+        "All data files (including WAL and table data) are encrypted using AES-256",
+        "Encryption keys are managed via a secure key management system (e.g., HashiCorp Vault)",
+        "The system does not store encryption keys in plaintext in configuration files",
+        "Encryption is enabled by default in production deployments",
+        "Key rotation is supported and audited"
+      ]
+    },
+    {
+      "id": "T-US-007",
+      "title": "Validate and sanitize file uploads",
+      "story": "As a system administrator, I want to prevent malicious file uploads by validating file types and scanning for malware so that the database is protected from injection attacks.",
+      "acceptance_criteria": [
+        "Only files with approved extensions (e.g., .csv, .json) are accepted",
+        "All uploaded files are scanned for malware using a trusted scanner",
+        "Files larger than 10MB are rejected",
+        "Uploaded files are stored in a sandboxed, non-executable directory",
+        "Uploads are logged with user ID, timestamp, and file hash"
+      ]
+    },
+    {
+      "id": "T-US-008",
+      "title": "Secure API access with token-based authentication",
+      "story": "As a developer, I want to access the TimescaleDB API using short-lived, scoped tokens so that access is limited to authorized actions and time-bound.",
+      "acceptance_criteria": [
+        "API access requires a valid JWT token issued by the authentication service",
+        "Tokens are valid for no more than 1 hour",
+        "Tokens are scoped to specific endpoints (e.g., /api/v1/data/write)",
+        "Tokens are revoked immediately upon logout or expiration",
+        "All API requests are logged with user ID, endpoint, and timestamp"
+      ]
+    }
+  ]
+}

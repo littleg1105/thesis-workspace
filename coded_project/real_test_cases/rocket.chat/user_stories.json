@@ -1,0 +1,94 @@
+{
+  "project": "Rocket.Chat",
+  "description": "Auto-extracted user stories for Rocket.Chat",
+  "user_stories": [
+    {
+      "id": "R-US-001",
+      "title": "Enforce MFA for admin accounts",
+      "story": "As a system administrator, I want multi-factor authentication (MFA) to be required for all admin user logins so that unauthorized access to privileged accounts is prevented.",
+      "acceptance_criteria": [
+        "MFA is enforced for all users with 'admin' role upon login",
+        "The system prompts for a second factor (e.g., TOTP or SMS) after entering the password",
+        "Login fails if MFA is not provided or invalid",
+        "Admins can configure MFA via their profile settings, with option to disable only after verification"
+      ]
+    },
+    {
+      "id": "R-US-002",
+      "title": "Encrypt all stored messages at rest",
+      "story": "As a security officer, I want all messages and user data stored in the database to be encrypted at rest so that sensitive information remains protected even if the database is compromised.",
+      "acceptance_criteria": [
+        "All message content in MongoDB is encrypted using AES-256-GCM",
+        "Encryption keys are managed via a secure key management system (e.g., HashiCorp Vault)",
+        "Database backups are encrypted with the same key and cannot be decrypted without access to the key management system",
+        "Audit logs record key usage and access attempts"
+      ]
+    },
+    {
+      "id": "R-US-003",
+      "title": "Restrict file uploads by type and size",
+      "story": "As a workspace administrator, I want to configure file upload restrictions so that only safe file types and sizes are allowed to prevent malicious uploads.",
+      "acceptance_criteria": [
+        "File upload settings can be configured per workspace to block executable and script files (e.g., .exe, .js, .sh)",
+        "Maximum file size is configurable (e.g., 50MB default, up to 100MB)",
+        "Uploaded files are scanned for malware using an integrated antivirus engine",
+        "Users receive immediate feedback if upload is blocked due to type or size"
+      ]
+    },
+    {
+      "id": "R-US-004",
+      "title": "Implement session timeout for inactive users",
+      "story": "As a security manager, I want user sessions to automatically expire after a period of inactivity so that unauthorized access is minimized if a device is left unattended.",
+      "acceptance_criteria": [
+        "Session timeout is configurable (default: 30 minutes of inactivity)",
+        "The system logs out users after the timeout period, requiring re-authentication",
+        "Active sessions are tracked in real-time and can be viewed in the admin panel",
+        "Users receive a warning notification 5 minutes before session expiration"
+      ]
+    },
+    {
+      "id": "R-US-005",
+      "title": "Enable end-to-end encryption for direct messages",
+      "story": "As a user, I want my direct messages to be end-to-end encrypted so that only I and the recipient can read them, even if the server is compromised.",
+      "acceptance_criteria": [
+        "E2E encryption is enabled by default for all direct messages",
+        "Encryption keys are generated and stored only on the user's device",
+        "Messages are decrypted only on the recipient's device using their private key",
+        "Users can verify encryption keys via fingerprint or QR code"
+      ]
+    },
+    {
+      "id": "R-US-006",
+      "title": "Secure API access with token-based authentication",
+      "story": "As a developer, I want API endpoints to require authenticated tokens so that only authorized applications can access sensitive data.",
+      "acceptance_criteria": [
+        "All API endpoints require a valid bearer token for access",
+        "Tokens are issued via OAuth2 or JWT with short expiration (e.g., 15 minutes)",
+        "Tokens can be revoked by administrators at any time",
+        "API access logs record source IP, user, and endpoint accessed"
+      ]
+    },
+    {
+      "id": "R-US-007",
+      "title": "Prevent password reuse during reset",
+      "story": "As a security administrator, I want users to be unable to reuse their previous passwords during reset so that password cycling attacks are mitigated.",
+      "acceptance_criteria": [
+        "The system stores the last 5 used passwords per user",
+        "Password reset fails if the new password matches any of the last 5 used",
+        "Password history is encrypted and stored securely",
+        "Users receive a clear error message if the new password is too similar to a previous one"
+      ]
+    },
+    {
+      "id": "R-US-008",
+      "title": "Enforce secure configuration during deployment",
+      "story": "As a DevOps engineer, I want deployment to fail if insecure settings are detected so that the system cannot be launched with known vulnerabilities.",
+      "acceptance_criteria": [
+        "Deployment validation checks for default credentials, open ports, and insecure TLS settings",
+        "The system blocks deployment if SSL/TLS is not enforced",
+        "Security warnings are displayed during setup if sensitive data is stored in plaintext",
+        "A security checklist is provided and must be completed before deployment proceeds"
+      ]
+    }
+  ]
+}

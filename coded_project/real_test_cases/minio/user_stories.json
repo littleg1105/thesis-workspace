@@ -1,0 +1,102 @@
+{
+  "project": "Minio",
+  "description": "Auto-extracted user stories for Minio",
+  "user_stories": [
+    {
+      "id": "M-US-001",
+      "title": "Enforce strong root credentials at first login",
+      "story": "As a system administrator, I want the initial root user to be forced to change the default password 'minioadmin' on first login so that unauthorized access is prevented via default credentials.",
+      "acceptance_criteria": [
+        "The server rejects login attempts with the default 'minioadmin:minioadmin' credentials after the first successful login.",
+        "The system requires a new password that meets complexity requirements (minimum 8 characters, including uppercase, lowercase, and digit).",
+        "The password change is enforced before any other operations (e.g., bucket creation, object upload) can be performed.",
+        "A successful login with the default credentials triggers a password change prompt in the web console.",
+        "The system logs the first login event with the user's IP and timestamp."
+      ]
+    },
+    {
+      "id": "M-US-002",
+      "title": "Enable MFA for root user access",
+      "story": "As a security officer, I want to require multi-factor authentication (MFA) for root user login so that compromised credentials alone cannot grant access.",
+      "acceptance_criteria": [
+        "The root user must configure MFA (TOTP) before being allowed to perform administrative actions.",
+        "After enabling MFA, login attempts without a valid TOTP token are rejected.",
+        "The MFA setup process is accessible only via the web console or `mc` with root credentials.",
+        "MFA can be disabled only by re-authenticating with both password and TOTP.",
+        "The system logs MFA-enabled status changes and failed MFA attempts."
+      ]
+    },
+    {
+      "id": "M-US-003",
+      "title": "Secure password reset via verified email",
+      "story": "As a user, I want to reset my password only after verifying my email address so that unauthorized password resets are prevented.",
+      "acceptance_criteria": [
+        "Password reset requests require a valid email address associated with an existing account.",
+        "A time-limited, one-time token is sent to the registered email address.",
+        "The token must be used within 15 minutes to reset the password.",
+        "The system logs failed reset attempts and blocks further attempts after 5 failures within 10 minutes.",
+        "The email contains a secure link with a cryptographically signed token."
+      ]
+    },
+    {
+      "id": "M-US-004",
+      "title": "Enforce session expiration and revocation",
+      "story": "As a security analyst, I want active sessions to expire after inactivity and be revocable so that compromised sessions cannot be used indefinitely.",
+      "acceptance_criteria": [
+        "All sessions expire after 24 hours of inactivity.",
+        "The `mc admin session list` command shows active sessions with user, IP, and last activity timestamp.",
+        "The `mc admin session revoke` command can terminate any active session by ID.",
+        "Revoked sessions cannot be reused, even if the token is intercepted.",
+        "Session expiration is enforced at the server level and not dependent on client behavior."
+      ]
+    },
+    {
+      "id": "M-US-005",
+      "title": "Enforce fine-grained access control on buckets",
+      "story": "As a data owner, I want to define granular access policies for individual buckets so that only authorized users can access sensitive data.",
+      "acceptance_criteria": [
+        "Bucket policies can be set via `mc policy set` or web console with JSON-formatted statements.",
+        "Policies support actions like 's3:GetObject', 's3:PutObject', and 's3:DeleteObject'.",
+        "Permissions can be granted to specific users, groups, or anonymous access with conditions.",
+        "The system validates policy syntax and denies invalid policies during application.",
+        "Access logs record denied requests with reason (e.g., 'permission denied')."
+      ]
+    },
+    {
+      "id": "M-US-006",
+      "title": "Encrypt data at rest with server-side encryption",
+      "story": "As a compliance officer, I want all uploaded objects to be encrypted at rest using AES-256 so that data is protected even if storage media is compromised.",
+      "acceptance_criteria": [
+        "By default, all objects are encrypted at rest using AES-256 with server-managed keys.",
+        "Encryption is enabled automatically when the server is configured with `MINIO_SERVER_SIDE_ENCRYPTION` environment variable.",
+        "The `mc stat` command shows encryption status for each object.",
+        "Encrypted data cannot be read without the server's decryption key.",
+        "Encryption is applied at the object level and not just at the bucket level."
+      ]
+    },
+    {
+      "id": "M-US-007",
+      "title": "Validate and sanitize file uploads",
+      "story": "As a security engineer, I want uploaded files to be validated and sanitized so that malicious files (e.g., scripts, executables) cannot be stored or executed.",
+      "acceptance_criteria": [
+        "The system checks file extensions and MIME types against a predefined whitelist (e.g., .txt, .pdf, .jpg).",
+        "Files with dangerous extensions (e.g., .sh, .exe, .js) are rejected with a 403 error.",
+        "The server scans uploaded files for known malware signatures if configured with a scanner.",
+        "File metadata (e.g., Content-Type) is validated and cannot be spoofed.",
+        "Uploads are logged with file size, type, and user identity."
+      ]
+    },
+    {
+      "id": "M-US-008",
+      "title": "Restrict API access via IP whitelisting",
+      "story": "As a network administrator, I want to restrict API access to specific IP addresses so that only trusted clients can interact with the MinIO server.",
+      "acceptance_criteria": [
+        "The server can be configured with a list of allowed IP addresses via environment variable or config file.",
+        "All API requests from unauthorized IPs are rejected with a 403 Forbidden response.",
+        "The configuration supports CIDR notation (e.g., 192.168.1.0/24).",
+        "The system logs blocked access attempts with source IP and timestamp.",
+        "IP restrictions apply to all endpoints, including S3 API, console, and admin APIs."
+      ]
+    }
+  ]
+}

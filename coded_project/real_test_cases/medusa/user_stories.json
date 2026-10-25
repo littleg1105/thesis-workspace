@@ -1,0 +1,94 @@
+{
+  "project": "Medusa",
+  "description": "Auto-extracted user stories for Medusa",
+  "user_stories": [
+    {
+      "id": "M-US-001",
+      "title": "Secure user registration with email verification",
+      "story": "As a new user, I want to register with a verified email so that my account is protected from unauthorized creation.",
+      "acceptance_criteria": [
+        "Registration requires a valid email format",
+        "A confirmation email with a unique, time-limited token is sent upon registration",
+        "Account activation requires clicking the verification link within 24 hours",
+        "Unverified accounts cannot log in or access protected resources"
+      ]
+    },
+    {
+      "id": "M-US-002",
+      "title": "Multi-factor authentication for admin login",
+      "story": "As an admin user, I want to enable MFA so that my account is protected against credential theft.",
+      "acceptance_criteria": [
+        "MFA can be enabled via the admin dashboard under security settings",
+        "Upon login, a second factor (TOTP or SMS) is required after password authentication",
+        "Recovery codes are generated and stored securely during MFA setup",
+        "MFA is enforced for all admin users with elevated privileges"
+      ]
+    },
+    {
+      "id": "M-US-003",
+      "title": "Password reset with time-limited token",
+      "story": "As a user, I want to reset my password using a secure link so that I can regain access without exposing credentials.",
+      "acceptance_criteria": [
+        "Password reset request sends a unique, time-limited token via email",
+        "Token expires after 15 minutes or after one use",
+        "Reset link cannot be reused after successful password change",
+        "User must enter a new password meeting complexity requirements (min 8 chars, mix of case, numbers, special)"
+      ]
+    },
+    {
+      "id": "M-US-004",
+      "title": "Session timeout and revocation",
+      "story": "As a user, I want my session to automatically expire after inactivity so that unauthorized access is minimized.",
+      "acceptance_criteria": [
+        "Sessions expire after 30 minutes of inactivity",
+        "Active sessions can be manually revoked from the user profile settings",
+        "Revoked sessions are immediately invalidated across all devices",
+        "Session tokens are stored securely and not exposed in client-side storage"
+      ]
+    },
+    {
+      "id": "M-US-005",
+      "title": "Role-based access control for API endpoints",
+      "story": "As a developer, I want API endpoints to enforce role-based access so that users cannot access resources beyond their permissions.",
+      "acceptance_criteria": [
+        "API routes require authentication and validate user roles (e.g., admin, customer, editor)",
+        "A customer cannot access admin-only endpoints like `/admin/users`",
+        "Access is denied with a 403 status code for unauthorized requests",
+        "Role assignments are enforced at the middleware level before route execution"
+      ]
+    },
+    {
+      "id": "M-US-006",
+      "title": "End-to-end encryption for sensitive data",
+      "story": "As a system administrator, I want sensitive data (e.g., payment info, PII) to be encrypted at rest so that data breaches do not expose raw information.",
+      "acceptance_criteria": [
+        "All personally identifiable information (PII) is encrypted using AES-256 before storage",
+        "Encryption keys are managed via a secure key management system (e.g., AWS KMS or HashiCorp Vault)",
+        "Decryption only occurs in memory during authorized operations",
+        "Logs do not contain decrypted sensitive data"
+      ]
+    },
+    {
+      "id": "M-US-007",
+      "title": "Secure file upload with content validation",
+      "story": "As a content manager, I want uploaded files to be scanned and validated so that malicious files cannot be uploaded.",
+      "acceptance_criteria": [
+        "File uploads are restricted to specific allowed types (e.g., .jpg, .pdf, .png)",
+        "Uploaded files are scanned for malware using a trusted antivirus engine",
+        "File size is limited to 10MB per upload",
+        "Uploaded files are stored in a non-executable, isolated directory"
+      ]
+    },
+    {
+      "id": "M-US-008",
+      "title": "API access token with short expiration",
+      "story": "As a third-party developer, I want API access tokens to expire quickly so that compromised tokens cannot be abused long-term.",
+      "acceptance_criteria": [
+        "API access tokens are issued with a 1-hour expiration time",
+        "Tokens are invalidated upon refresh or logout",
+        "Tokens are not stored in client-side storage (e.g., localStorage) by default",
+        "Token rotation is enforced for long-running applications"
+      ]
+    }
+  ]
+}

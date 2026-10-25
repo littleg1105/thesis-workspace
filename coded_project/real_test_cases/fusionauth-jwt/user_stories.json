@@ -1,0 +1,94 @@
+{
+  "project": "Fusionauth Jwt",
+  "description": "Auto-extracted user stories for Fusionauth Jwt",
+  "user_stories": [
+    {
+      "id": "FJ-US-001",
+      "title": "Validate JWT signature with HMAC algorithm",
+      "story": "As a security auditor, I want to verify that JWTs signed with HMAC algorithms are properly validated using the correct secret so that unauthorized tokens cannot be accepted.",
+      "acceptance_criteria": [
+        "The system rejects a JWT with a tampered signature when verified with the correct secret.",
+        "The system rejects a JWT with a valid signature but incorrect secret.",
+        "The system enforces minimum secret length of 32 bytes for SHA-256 HMAC.",
+        "The system does not accept JWTs signed with deprecated algorithms like 'EdDSA'."
+      ]
+    },
+    {
+      "id": "FJ-US-002",
+      "title": "Verify RSA signature with PKCS#1 v1.5 padding",
+      "story": "As a system integrator, I want to ensure RSA-signed JWTs are validated using PKCS#1 v1.5 padding so that only properly formatted signatures are accepted.",
+      "acceptance_criteria": [
+        "The system rejects a JWT signed with RSA using PKCS#1 v1.5 if the signature is malformed.",
+        "The system accepts a JWT signed with RSA using SHA-256 and PKCS#1 v1.5 padding when the public key matches.",
+        "The system rejects a JWT signed with RSA using PKCS#1 v1.5 if the key size is less than 2048 bits.",
+        "The system logs an alert when a malformed RSA signature is detected."
+      ]
+    },
+    {
+      "id": "FJ-US-003",
+      "title": "Enforce secure JWK thumbprint generation",
+      "story": "As a security engineer, I want to ensure JWK thumbprints are generated using SHA-256 to prevent collision attacks so that key identification remains secure.",
+      "acceptance_criteria": [
+        "The system generates JWK thumbprints using SHA-256 by default when no digest is specified.",
+        "The system rejects attempts to generate thumbprints using SHA-1.",
+        "The system validates that the JWK thumbprint matches the expected value when retrieved from a JWKS endpoint.",
+        "The system prevents the use of weak digest algorithms in JWK thumbprint generation."
+      ]
+    },
+    {
+      "id": "FJ-US-004",
+      "title": "Validate PEM-encoded key integrity",
+      "story": "As a developer, I want to ensure PEM-encoded private keys are properly decoded and validated so that only valid, unencrypted keys are used.",
+      "acceptance_criteria": [
+        "The system rejects PEM files containing encrypted private keys without a password.",
+        "The system validates that a PEM-encoded private key matches its corresponding public key.",
+        "The system returns a PKCS#8 formatted private key when decoding a raw EC private key.",
+        "The system logs an error when a malformed PEM is provided."
+      ]
+    },
+    {
+      "id": "FJ-US-005",
+      "title": "Prevent use of weak cryptographic algorithms",
+      "story": "As a security reviewer, I want to ensure that only strong cryptographic algorithms are used for JWT signing so that weak algorithms are not accepted.",
+      "acceptance_criteria": [
+        "The system rejects JWTs signed with algorithms like 'none' or 'HS1' (if present).",
+        "The system prevents the use of RSA keys smaller than 2048 bits.",
+        "The system logs a warning when an EC key with curve size less than 256 bits is used.",
+        "The system blocks the use of deprecated algorithms such as 'EdDSA'."
+      ]
+    },
+    {
+      "id": "FJ-US-006",
+      "title": "Secure JWK retrieval from JWKS endpoint",
+      "story": "As a service consumer, I want to ensure that JWKs retrieved from a JWKS endpoint are validated and trusted so that forged keys cannot be used.",
+      "acceptance_criteria": [
+        "The system verifies the signature of the JWKS endpoint response if signed.",
+        "The system validates that the JWKs retrieved match the expected key ID (kid) and algorithm.",
+        "The system rejects JWKs with invalid or missing 'alg' fields.",
+        "The system caches JWKs with a TTL and refreshes them periodically."
+      ]
+    },
+    {
+      "id": "FJ-US-007",
+      "title": "Generate secure HMAC secrets",
+      "story": "As a system administrator, I want to generate cryptographically strong HMAC secrets so that JWTs cannot be forged through weak secrets.",
+      "acceptance_criteria": [
+        "The system generates HMAC secrets with a minimum length of 32 bytes for SHA-256.",
+        "The system uses a cryptographically secure random number generator for secret generation.",
+        "The system prevents the use of predictable or weak secrets (e.g., 'password123').",
+        "The system logs the generation of new secrets with audit trail."
+      ]
+    },
+    {
+      "id": "FJ-US-008",
+      "title": "Enforce secure key pair generation",
+      "story": "As a security engineer, I want to ensure that all generated key pairs use secure parameters so that weak keys are not created.",
+      "acceptance_criteria": [
+        "The system generates RSA keys with a minimum size of 2048 bits.",
+        "The system generates EC keys using curves of size 256, 384, or 521 bits.",
+        "The system generates Ed25519 and Ed448 keys using the correct curve parameters.",
+        "The system prevents the generation of keys with known vulnerabilities or weak parameters."
+      ]
+    }
+  ]
+}

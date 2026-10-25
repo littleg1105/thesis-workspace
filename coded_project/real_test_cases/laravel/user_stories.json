@@ -1,0 +1,102 @@
+{
+  "project": "Laravel",
+  "description": "Auto-extracted user stories for Laravel",
+  "user_stories": [
+    {
+      "id": "L-US-001",
+      "title": "Secure user registration with email verification",
+      "story": "As a new user, I want to register with a verified email so that only legitimate users can create accounts",
+      "acceptance_criteria": [
+        "Registration requires a valid email format",
+        "A confirmation email with a unique token is sent upon registration",
+        "Account remains inactive until the email is verified via the token link",
+        "Token expires after 24 hours if not used",
+        "Invalid or expired tokens result in a clear error message"
+      ]
+    },
+    {
+      "id": "L-US-002",
+      "title": "Multi-Factor Authentication (MFA) enforcement",
+      "story": "As a security-conscious user, I want to enable MFA so that my account remains protected even if my password is compromised",
+      "acceptance_criteria": [
+        "MFA can be enabled via the user profile settings",
+        "After enabling, login requires both password and a time-based one-time password (TOTP)",
+        "Backup codes are generated and stored securely for recovery",
+        "MFA is enforced for sensitive actions like password change or account deletion",
+        "MFA can be disabled only after re-authenticating with both factors"
+      ]
+    },
+    {
+      "id": "L-US-003",
+      "title": "Secure password reset with time-limited tokens",
+      "story": "As a user who forgot my password, I want to reset it securely so that only I can recover my account",
+      "acceptance_criteria": [
+        "Password reset request requires a valid email associated with an existing account",
+        "A time-limited token is sent via email (valid for 15 minutes)",
+        "Token is invalidated after one use or after expiration",
+        "Reset form cannot be accessed without a valid token",
+        "Password reset triggers a session invalidation on all other devices"
+      ]
+    },
+    {
+      "id": "L-US-004",
+      "title": "Session timeout and logout on multiple devices",
+      "story": "As a user, I want my session to expire after inactivity so that unauthorized access is minimized",
+      "acceptance_criteria": [
+        "Sessions automatically expire after 30 minutes of inactivity",
+        "User can manually log out from all devices via account settings",
+        "Active sessions are invalidated upon password change",
+        "Session tokens are stored securely in encrypted HTTP-only cookies",
+        "Multiple concurrent sessions are allowed but each can be individually terminated"
+      ]
+    },
+    {
+      "id": "L-US-005",
+      "title": "Role-based access control for resource sharing",
+      "story": "As an admin, I want to control access to shared resources so that users only see what they are authorized to access",
+      "acceptance_criteria": [
+        "Users are assigned roles (e.g., admin, editor, viewer) at creation",
+        "API endpoints enforce role-based access using middleware",
+        "A user cannot access another user's private data even if they guess the ID",
+        "Shared resources display access permissions in the UI",
+        "Role changes are logged with timestamp and user ID"
+      ]
+    },
+    {
+      "id": "L-US-006",
+      "title": "End-to-end encryption for file uploads",
+      "story": "As a user uploading sensitive files, I want my files encrypted at rest so that data is protected even if the server is breached",
+      "acceptance_criteria": [
+        "All uploaded files are encrypted using AES-256 before storage",
+        "Encryption keys are managed by the application and never stored in plaintext",
+        "Files can only be decrypted by authorized users with proper credentials",
+        "File metadata (e.g., name, size) is stored unencrypted but not linked to content",
+        "Decryption occurs only on the server when a user accesses the file"
+      ]
+    },
+    {
+      "id": "L-US-007",
+      "title": "API access with OAuth2 token validation",
+      "story": "As a third-party app developer, I want to securely access Laravel APIs so that my application can interact with protected data",
+      "acceptance_criteria": [
+        "API endpoints require valid OAuth2 Bearer tokens",
+        "Tokens are issued via a secure authorization server with scope-based access",
+        "Token expiration is enforced (e.g., 1 hour) and refresh tokens are used for renewal",
+        "Invalid or expired tokens return a 401 Unauthorized response with clear message",
+        "Rate limiting is applied to prevent brute-force token attacks"
+      ]
+    },
+    {
+      "id": "L-US-008",
+      "title": "Secure configuration via environment variables",
+      "story": "As a system administrator, I want to manage sensitive configuration securely so that secrets are not exposed in code",
+      "acceptance_criteria": [
+        "All sensitive configuration (e.g., database credentials, API keys) is stored in .env file",
+        "The .env file is not committed to version control (verified via .gitignore)",
+        "Environment variables are loaded at runtime and not exposed in logs or error messages",
+        "Production environment enforces `APP_ENV=production` and disables debug mode",
+        "Configuration changes require a deployment process that validates environment integrity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "project": "Discourse",
+  "description": "Ground truth security requirements derived from CVEs and OWASP ASVS for Discourse forum platform",
+  "sources": [
+    "CVE-2025-46813 - Content visibility checks not applied to homepage in login-required sites",
+    "CVE-2024-52589 - Moderators could view screened emails without permission",
+    "CVE-2024-55948 - Users with lower privileges accessing restricted functionality",
+    "OWASP ASVS v4.0"
+  ],
+  "ground_truth": [
+    {
+      "story_id": "DC-US-001",
+      "requirements": [
+        {
+          "id": "DC-GT-001",
+          "title": "Email Verification Enforcement",
+          "description": "User accounts must remain restricted until email verification is completed. Unverified accounts must not be able to post or message",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.4"
+        },
+        {
+          "id": "DC-GT-002",
+          "title": "Registration Rate Limiting",
+          "description": "Registration endpoint must enforce rate limiting per IP to prevent mass account creation. Excessive registrations must trigger CAPTCHA or blocking",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.2.1"
+        },
+        {
+          "id": "DC-GT-003",
+          "title": "Username Uniqueness Validation",
+          "description": "Usernames must be unique and validated against reserved names and homoglyph attacks. Similar-looking usernames must be prevented",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.1.1"
+        },
+        {
+          "id": "DC-GT-004",
+          "title": "Secure Password Storage",
+          "description": "Passwords must be hashed with bcrypt or Argon2 with appropriate cost factor. Plaintext passwords must never be stored or logged",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.4.1"
+        }
+      ]
+    },
+    {
+      "story_id": "DC-US-002",
+      "requirements": [
+        {
+          "id": "DC-GT-005",
+          "title": "Category Permission Enforcement",
+          "description": "Topic creation must verify user has create permission for target category. Unauthorized users must receive 403 Forbidden response",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        },
+        {
+          "id": "DC-GT-006",
+          "title": "Trust Level Requirement Check",
+          "description": "Topic creation must verify user meets minimum trust level for category. Trust level bypass attempts must be blocked",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.2.1"
+        },
+        {
+          "id": "DC-GT-007",
+          "title": "Content Sanitization",
+          "description": "Topic content must be sanitized to prevent XSS attacks. HTML injection and script execution must be blocked",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.3.1"
+        }
+      ]
+    },
+    {
+      "story_id": "DC-US-003",
+      "requirements": [
+        {
+          "id": "DC-GT-008",
+          "title": "PM Recipient Authorization",
+          "description": "Private messages must only be delivered to specified recipients. Recipients must have PM enabled and not have blocked sender",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        },
+        {
+          "id": "DC-GT-009",
+          "title": "PM Content Access Control",
+          "description": "PM content must only be accessible to participants. Database queries must filter by participant membership",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.2.2"
+        },
+        {
+          "id": "DC-GT-010",
+          "title": "PM Rate Limiting",
+          "description": "PM sending must be rate-limited per user and trust level. New users must have stricter limits to prevent spam",
+          "asvs_category": "V13: API and Web Service",
+          "cve_reference": "ASVS V13.2.5"
+        }
+      ]
+    },
+    {
+      "story_id": "DC-US-004",
+      "requirements": [
+        {
+          "id": "DC-GT-011",
+          "title": "Upload File Type Validation",
+          "description": "Uploaded files must be validated by content magic bytes, not just extension. Executable and dangerous file types must be rejected",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.1"
+        },
+        {
+          "id": "DC-GT-012",
+          "title": "Upload Path Traversal Prevention",
+          "description": "Upload filenames must be sanitized to prevent path traversal attacks. Files must be stored with generated safe names",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.5"
+        },
+        {
+          "id": "DC-GT-013",
+          "title": "Image Processing Security",
+          "description": "Image processing must be sandboxed or use safe libraries. Image bomb and malicious image attacks must be prevented",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.4"
+        }
+      ]
+    },
+    {
+      "story_id": "DC-US-005",
+      "requirements": [
+        {
+          "id": "DC-GT-014",
+          "title": "Login-Required Homepage Protection",
+          "description": "When login-required mode is enabled, homepage content must not be visible to unauthenticated users. All content endpoints must respect this setting (CVE-2025-46813)",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2025-46813"
+        },
+        {
+          "id": "DC-GT-015",
+          "title": "Consistent Authentication Check",
+          "description": "Authentication status must be checked consistently across all routes when login-required is enabled. No routes should bypass this check",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2025-46813"
+        },
+        {
+          "id": "DC-GT-016",
+          "title": "API Access Control for Login-Required",
+          "description": "API endpoints must enforce login-required setting equally to web routes. JSON and RSS feeds must respect login requirement",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2025-46813"
+        }
+      ]
+    },
+    {
+      "story_id": "DC-US-006",
+      "requirements": [
+        {
+          "id": "DC-GT-017",
+          "title": "Moderator Role Verification",
+          "description": "Moderator actions must verify user has moderator role for the specific category. Category-scoped moderators must not affect other categories",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        },
+        {
+          "id": "DC-GT-018",
+          "title": "Moderation Action Logging",
+          "description": "All moderation actions must be logged with actor, action, target, timestamp. Logs must be tamper-evident and auditable",
+          "asvs_category": "V7: Error Handling and Logging",
+          "cve_reference": "ASVS V7.1.1"
+        },
+        {
+          "id": "DC-GT-019",
+          "title": "Flag Queue Access Restriction",
+          "description": "Flagged content review queue must only be accessible to users with review permissions. Non-moderators must not see flagged content details",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.2.1"
+        }
+      ]
+    },
+    {
+      "story_id": "DC-US-007",
+      "requirements": [
+        {
+          "id": "DC-GT-020",
+          "title": "Admin-Only Screened Email Access",
+          "description": "Screened emails list must only be viewable and editable by admins. Moderators without admin privileges must not access this list (CVE-2024-52589)",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2024-52589"
+        },
+        {
+          "id": "DC-GT-021",
+          "title": "Sensitive Admin Endpoints Protection",
+          "description": "All admin-only endpoints must verify admin role before processing. Role checks must not be bypassable via parameter manipulation",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2024-52589"
+        },
+        {
+          "id": "DC-GT-022",
+          "title": "Admin Action Audit Trail",
+          "description": "Changes to screened lists must be logged with admin identity and timestamp. Audit logs must be preserved and protected",
+          "asvs_category": "V7: Error Handling and Logging",
+          "cve_reference": "ASVS V7.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "DC-US-008",
+      "requirements": [
+        {
+          "id": "DC-GT-023",
+          "title": "Permission Inheritance Safety",
+          "description": "Group permissions must not allow privilege escalation. Users cannot gain permissions exceeding their granting admin's permissions",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2024-55948"
+        },
+        {
+          "id": "DC-GT-024",
+          "title": "Group Membership Authorization",
+          "description": "Adding users to groups must verify the actor has group management permissions. Self-adding to privileged groups must be prevented",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "CVE-2024-55948"
+        },
+        {
+          "id": "DC-GT-025",
+          "title": "Permission Cache Invalidation",
+          "description": "Group permission changes must invalidate affected user sessions immediately. Cached permissions must not grant revoked access",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        }
+      ]
+    }
+  ]
+}

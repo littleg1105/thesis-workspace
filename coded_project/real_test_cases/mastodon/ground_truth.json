@@ -1,0 +1,229 @@
+{
+  "project": "Mastodon",
+  "description": "Ground truth security requirements derived from CVEs and Cure53 audit for Mastodon federated social network",
+  "sources": [
+    "CVE-2023-36460 - Critical arbitrary file write/overwrite in media processing",
+    "CVE-2023-36459 - Critical XSS via oEmbed preview cards",
+    "CVE-2023-36461 - High LDAP injection in login endpoint",
+    "CVE-2023-36462 - Medium DoS via slow HTTP responses",
+    "Cure53 Security Audit",
+    "OWASP ASVS v4.0"
+  ],
+  "ground_truth": [
+    {
+      "story_id": "MT-US-001",
+      "requirements": [
+        {
+          "id": "MT-GT-001",
+          "title": "Email Verification Enforcement",
+          "description": "Account functionality must be restricted until email is verified. Unverified accounts must not be able to post or follow",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.4"
+        },
+        {
+          "id": "MT-GT-002",
+          "title": "Username Validation",
+          "description": "Usernames must be validated against allowed characters. Reserved names and look-alike characters must be blocked",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.1.1"
+        },
+        {
+          "id": "MT-GT-003",
+          "title": "Password Strength Requirements",
+          "description": "Passwords must meet minimum complexity requirements. Common passwords must be rejected",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-US-002",
+      "requirements": [
+        {
+          "id": "MT-GT-004",
+          "title": "Media File Content Validation",
+          "description": "Uploaded media files must be validated by content (magic bytes) not just MIME type. File type spoofing must be detected and rejected (CVE-2023-36460)",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "CVE-2023-36460"
+        },
+        {
+          "id": "MT-GT-005",
+          "title": "Upload Path Isolation",
+          "description": "Media processing must store files only in designated upload directories. Path traversal and arbitrary file write must be prevented (CVE-2023-36460)",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "CVE-2023-36460"
+        },
+        {
+          "id": "MT-GT-006",
+          "title": "Media Processing Sandbox",
+          "description": "Image/video processing must be sandboxed or use safe libraries. Malicious media exploits must not compromise server",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "CVE-2023-36460"
+        },
+        {
+          "id": "MT-GT-007",
+          "title": "Upload Storage Outside Webroot",
+          "description": "Uploaded files must be stored outside web root or with execution disabled. Uploaded scripts must not be executable",
+          "asvs_category": "V12: Files and Resources",
+          "cve_reference": "ASVS V12.3.5"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-US-003",
+      "requirements": [
+        {
+          "id": "MT-GT-008",
+          "title": "Visibility Enforcement at API Level",
+          "description": "Post visibility settings must be enforced at API level. Direct messages must only be visible to participants",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        },
+        {
+          "id": "MT-GT-009",
+          "title": "Federation Visibility Respect",
+          "description": "Visibility settings must be communicated and respected in federation. Remote instances must honor visibility flags",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.2.1"
+        },
+        {
+          "id": "MT-GT-010",
+          "title": "Direct Message Privacy",
+          "description": "Direct messages must be encrypted in transit and only delivered to specified recipients. DM leakage must be prevented",
+          "asvs_category": "V8: Data Protection",
+          "cve_reference": "ASVS V8.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-US-004",
+      "requirements": [
+        {
+          "id": "MT-GT-011",
+          "title": "oEmbed Content Sanitization",
+          "description": "oEmbed preview card content must be sanitized before rendering. XSS via oEmbed metadata must be prevented (CVE-2023-36459)",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "CVE-2023-36459"
+        },
+        {
+          "id": "MT-GT-012",
+          "title": "External Fetch SSRF Prevention",
+          "description": "URL fetching for preview cards must prevent SSRF. Internal network addresses must be blocked",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.2.6"
+        },
+        {
+          "id": "MT-GT-013",
+          "title": "HTML Sanitization for Cards",
+          "description": "HTML content in oEmbed responses must be sanitized through allowlist. Script injection must be blocked",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "CVE-2023-36459"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-US-005",
+      "requirements": [
+        {
+          "id": "MT-GT-014",
+          "title": "LDAP Injection Prevention",
+          "description": "LDAP bind DN and search filters must be properly escaped. User input must not allow LDAP injection (CVE-2023-36461)",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "CVE-2023-36461"
+        },
+        {
+          "id": "MT-GT-015",
+          "title": "LDAP Connection Security",
+          "description": "LDAP connections must use TLS/LDAPS. Plaintext LDAP must be disabled by default",
+          "asvs_category": "V9: Communication",
+          "cve_reference": "ASVS V9.1.1"
+        },
+        {
+          "id": "MT-GT-016",
+          "title": "LDAP Credential Protection",
+          "description": "LDAP bind credentials must be stored encrypted. Credentials must not appear in logs or error messages",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.1.1"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-US-006",
+      "requirements": [
+        {
+          "id": "MT-GT-017",
+          "title": "OAuth State Parameter Validation",
+          "description": "OAuth state parameter must be validated to prevent CSRF. State must be cryptographically random and bound to session",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.8.1"
+        },
+        {
+          "id": "MT-GT-018",
+          "title": "Token Validation Security",
+          "description": "OIDC tokens must be validated for signature, expiration, and audience. Token tampering must be detected",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.8.2"
+        },
+        {
+          "id": "MT-GT-019",
+          "title": "Provider Redirect Validation",
+          "description": "OAuth redirect URIs must be validated strictly. Open redirect to attacker-controlled domains must be prevented",
+          "asvs_category": "V5: Validation, Sanitization and Encoding",
+          "cve_reference": "ASVS V5.1.5"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-US-007",
+      "requirements": [
+        {
+          "id": "MT-GT-020",
+          "title": "ActivityPub Signature Verification",
+          "description": "Incoming ActivityPub messages must have HTTP signatures verified. Unsigned or invalid signatures must be rejected",
+          "asvs_category": "V6: Stored Cryptography",
+          "cve_reference": "ASVS V6.2.1"
+        },
+        {
+          "id": "MT-GT-021",
+          "title": "Federation Rate Limiting",
+          "description": "Incoming federation requests must be rate limited per instance. DoS via excessive federation requests must be prevented",
+          "asvs_category": "V13: API and Web Service",
+          "cve_reference": "CVE-2023-36462"
+        },
+        {
+          "id": "MT-GT-022",
+          "title": "Remote Actor Validation",
+          "description": "Remote actors must be validated against their originating instance. Actor spoofing from different domains must be prevented",
+          "asvs_category": "V2: Authentication",
+          "cve_reference": "ASVS V2.7.1"
+        }
+      ]
+    },
+    {
+      "story_id": "MT-US-008",
+      "requirements": [
+        {
+          "id": "MT-GT-023",
+          "title": "Admin Action Authorization",
+          "description": "Moderation actions must verify admin or moderator role. Privilege escalation to admin must be prevented",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.1.1"
+        },
+        {
+          "id": "MT-GT-024",
+          "title": "Moderation Audit Trail",
+          "description": "All moderation actions must be logged with actor, action, target, and timestamp. Logs must be tamper-evident",
+          "asvs_category": "V7: Error Handling and Logging",
+          "cve_reference": "ASVS V7.1.1"
+        },
+        {
+          "id": "MT-GT-025",
+          "title": "Appeal Process Security",
+          "description": "User appeals must be accessible only to the appealing user and admins. Appeal content must not leak to other users",
+          "asvs_category": "V4: Access Control",
+          "cve_reference": "ASVS V4.2.1"
+        }
+      ]
+    }
+  ]
+}

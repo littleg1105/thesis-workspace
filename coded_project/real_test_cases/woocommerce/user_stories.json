@@ -1,0 +1,102 @@
+{
+  "project": "Woocommerce",
+  "description": "Auto-extracted user stories for Woocommerce",
+  "user_stories": [
+    {
+      "id": "W-US-001",
+      "title": "Secure admin login with MFA",
+      "story": "As a store administrator, I want to enable Multi-Factor Authentication (MFA) on my login so that unauthorized access is prevented even if my password is compromised.",
+      "acceptance_criteria": [
+        "MFA must be configurable via the WooCommerce admin settings dashboard",
+        "The system must require a second factor (e.g., TOTP or SMS) during login attempts",
+        "MFA must be enforced for all administrative users with elevated privileges",
+        "Users must be able to disable MFA only after re-authenticating with their primary method",
+        "MFA failure must trigger a 5-minute lockout for the user account"
+      ]
+    },
+    {
+      "id": "W-US-002",
+      "title": "Password reset via secure token",
+      "story": "As a customer, I want to reset my password using a time-limited, single-use token sent via email so that my account remains secure during recovery.",
+      "acceptance_criteria": [
+        "Password reset links must expire after 15 minutes of inactivity",
+        "Each reset token must be cryptographically random and unique",
+        "Tokens must be invalidated immediately after use or expiration",
+        "The system must prevent reuse of tokens across multiple sessions",
+        "Reset requests must be rate-limited to prevent brute-force attacks"
+      ]
+    },
+    {
+      "id": "W-US-003",
+      "title": "Session timeout after inactivity",
+      "story": "As a store owner, I want my admin session to automatically expire after 15 minutes of inactivity so that unauthorized users cannot access my account if I leave my device unattended.",
+      "acceptance_criteria": [
+        "Session timeout must begin after 15 minutes of no user activity",
+        "The system must display a warning prompt 2 minutes before session expiration",
+        "All session data must be cleared from server and client upon timeout",
+        "A new login must be required to regain access after timeout",
+        "Session timeout must be configurable via admin settings (minimum 5 minutes)"
+      ]
+    },
+    {
+      "id": "W-US-004",
+      "title": "Role-based access control for product sharing",
+      "story": "As a store manager, I want to restrict access to sensitive product data based on user roles so that only authorized personnel can view or edit confidential products.",
+      "acceptance_criteria": [
+        "Only users with 'administrator' or 'shop_manager' roles can edit product details",
+        "Custom roles must be able to be assigned granular permissions via the admin interface",
+        "Product visibility must be enforced at the API and UI level",
+        "Access to product data via REST API must be denied for unauthorized roles",
+        "Changes to role permissions must be logged in the system audit trail"
+      ]
+    },
+    {
+      "id": "W-US-005",
+      "title": "Encryption of sensitive data at rest",
+      "story": "As a store owner, I want all sensitive customer data (e.g., payment info, personal details) to be encrypted at rest so that it remains protected even if the database is compromised.",
+      "acceptance_criteria": [
+        "Customer personal data (name, email, address) must be encrypted using AES-256",
+        "Encryption keys must be managed via a secure key management system (e.g., AWS KMS or Hashicorp Vault)",
+        "Decryption must only occur within secure, authenticated contexts",
+        "Encryption must be applied to all database fields storing PII",
+        "Key rotation must occur at least every 90 days with no data loss"
+      ]
+    },
+    {
+      "id": "W-US-006",
+      "title": "Secure file upload validation",
+      "story": "As a store administrator, I want uploaded files (e.g., product images) to be validated and sanitized so that malicious files cannot be executed or stored on the server.",
+      "acceptance_criteria": [
+        "All uploaded files must be scanned for malware using a trusted scanner",
+        "Only specific file types (e.g., .jpg, .png, .pdf) are allowed by default",
+        "File extensions must be validated server-side, not just client-side",
+        "Uploaded files must be stored outside the web root and served via secure proxy",
+        "Any file with suspicious content (e.g., PHP code) must be rejected and logged"
+      ]
+    },
+    {
+      "id": "W-US-007",
+      "title": "API access with OAuth2 token authentication",
+      "story": "As a third-party developer, I want to access WooCommerce REST API using OAuth2 tokens so that my application can securely interact with the store without exposing credentials.",
+      "acceptance_criteria": [
+        "API access must require valid OAuth2 tokens issued by the WooCommerce OAuth2 provider",
+        "Tokens must have configurable expiration times (minimum 1 hour)",
+        "Token revocation must be supported and immediately invalidate access",
+        "API requests must be rate-limited to prevent abuse (e.g., 100 requests per minute)",
+        "All API endpoints must validate token scope and user permissions"
+      ]
+    },
+    {
+      "id": "W-US-008",
+      "title": "Secure configuration via environment variables",
+      "story": "As a system administrator, I want to configure sensitive settings (e.g., API keys, database credentials) using environment variables so that secrets are not exposed in code or configuration files.",
+      "acceptance_criteria": [
+        "All sensitive configuration values must be read from environment variables",
+        "The system must fail to start if required environment variables are missing",
+        "Configuration files must not contain hardcoded secrets",
+        "Environment variables must be encrypted in deployment environments",
+        "A runtime check must validate that secrets are not logged or exposed in error messages"
+      ]
+    }
+  ]
+}

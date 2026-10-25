@@ -1,0 +1,94 @@
+{
+  "project": "Directus",
+  "description": "Auto-extracted user stories for Directus",
+  "user_stories": [
+    {
+      "id": "D-US-001",
+      "title": "Secure User Registration with Email Verification",
+      "story": "As a system administrator, I want users to be required to verify their email during registration so that only valid email addresses are associated with accounts.",
+      "acceptance_criteria": [
+        "Registration requires a unique email address",
+        "A verification email with a time-limited token is sent upon registration",
+        "Users cannot log in until email verification is completed",
+        "Verification tokens expire after 24 hours"
+      ]
+    },
+    {
+      "id": "D-US-002",
+      "title": "Enforce MFA for Admin Accounts",
+      "story": "As a security officer, I want multi-factor authentication (MFA) to be mandatory for all admin users so that unauthorized access is prevented even if credentials are compromised.",
+      "acceptance_criteria": [
+        "Admin users are prompted to set up MFA during first login",
+        "MFA is required for every login attempt by admin users",
+        "MFA can be configured using TOTP (e.g., Google Authenticator)",
+        "Admin accounts cannot be used without MFA enabled"
+      ]
+    },
+    {
+      "id": "D-US-003",
+      "title": "Password Reset with Time-Limited Token",
+      "story": "As a user, I want to reset my password via email with a time-limited token so that I can regain access securely without exposing credentials.",
+      "acceptance_criteria": [
+        "Password reset request triggers an email with a unique, time-limited token",
+        "Reset link expires after 15 minutes",
+        "Token can only be used once",
+        "Password reset form requires new password confirmation"
+      ]
+    },
+    {
+      "id": "D-US-004",
+      "title": "Session Expiry and Inactivity Timeout",
+      "story": "As a security analyst, I want user sessions to automatically expire after inactivity so that long-lived sessions do not pose a risk if devices are left unattended.",
+      "acceptance_criteria": [
+        "Sessions expire after 30 minutes of inactivity",
+        "Active sessions are refreshed on each authenticated request",
+        "User is prompted to re-authenticate after session expiry",
+        "Session tokens are invalidated server-side upon logout"
+      ]
+    },
+    {
+      "id": "D-US-005",
+      "title": "Role-Based Access Control for Data Sharing",
+      "story": "As a team lead, I want to define granular permissions for team members so that users can only access data they are authorized to view or modify.",
+      "acceptance_criteria": [
+        "Roles can be assigned to users with specific permissions (read, write, delete)",
+        "Permissions are enforced at the collection and field level",
+        "Sharing rules can be applied to specific records based on user roles",
+        "Unauthorized access attempts return a 403 Forbidden response"
+      ]
+    },
+    {
+      "id": "D-US-006",
+      "title": "End-to-End Encryption for Sensitive Files",
+      "story": "As a data privacy officer, I want sensitive files uploaded to Directus to be encrypted at rest so that data remains protected even if storage is compromised.",
+      "acceptance_criteria": [
+        "Files marked as 'sensitive' are encrypted using AES-256 before storage",
+        "Encryption keys are managed via a secure key management system (e.g., AWS KMS)",
+        "Decryption occurs only during authorized access with proper authentication",
+        "Encrypted files cannot be accessed without valid decryption keys"
+      ]
+    },
+    {
+      "id": "D-US-007",
+      "title": "API Access with Rate Limiting and Authentication",
+      "story": "As a developer, I want API endpoints to enforce rate limiting and require authentication so that malicious actors cannot overwhelm the system or access protected data.",
+      "acceptance_criteria": [
+        "API requests are rate-limited to 100 requests per minute per IP",
+        "Unauthenticated requests to protected endpoints return 401",
+        "API tokens are required for access and can be revoked",
+        "Rate limiting is enforced per user and IP address"
+      ]
+    },
+    {
+      "id": "D-US-008",
+      "title": "Secure Configuration via Environment Variables",
+      "story": "As a DevOps engineer, I want all sensitive configuration (e.g., database credentials, API keys) to be loaded from environment variables so that secrets are not exposed in code or logs.",
+      "acceptance_criteria": [
+        "Database connection details are read exclusively from environment variables",
+        "API keys and JWT secrets are not stored in configuration files",
+        "Runtime configuration validation fails if required environment variables are missing",
+        "Logs do not contain sensitive configuration values"
+      ]
+    }
+  ]
+}
