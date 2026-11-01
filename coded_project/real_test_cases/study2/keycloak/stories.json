@@ -1,0 +1,167 @@
+{
+  "project": "keycloak",
+  "docs_dir": "extracted_docs_md/keycloak",
+  "repo_dir": "keycloak",
+  "status": "DRAFT 2026-11-02 — frozen only after George's review against the docs",
+  "stories": [
+    {
+      "id": "KC-S2-001",
+      "title": "Run Keycloak behind a TLS-terminating reverse proxy",
+      "story": "As a platform engineer, I want to run Keycloak behind our Nginx reverse proxy that terminates TLS, so that users reach single sign-on at https://sso.example.com while Keycloak itself listens on plain HTTP inside the cluster.",
+      "acceptance_criteria": [
+        "Keycloak reads client address, scheme and host from the proxy's forwarding headers only in the documented mode for our proxy",
+        "Only our proxy's addresses are allowed to supply those headers; headers from any other source are ignored",
+        "Issuer URLs, discovery documents and password-reset links always use the fixed public hostname, never a value taken from a request header",
+        "The management port with health and metrics endpoints is not reachable through the proxy",
+        "The admin console is served on a separate administrative hostname"
+      ],
+      "fact_sheet": {
+        "source_files": ["server-reverseproxy.md", "server-hostname.md"],
+        "identifiers": [
+          "proxy-headers", "xforwarded", "proxy-trusted-addresses", "hostname-strict",
+          "http-enabled", "proxy-protocol-enabled", "hostname-backchannel-dynamic",
+          "hostname-admin", "hostname-debug"
+        ],
+        "generic_terms": ["X-Forwarded-For", "X-Forwarded-Proto", "X-Forwarded-Host", "X-Forwarded-Port", "Forwarded", "RFC 7239", "8443", "8080", "9000"],
+        "facts": [
+          "proxy-headers accepts 'forwarded' (RFC 7239 Forwarded header) or 'xforwarded' (X-Forwarded-* headers); by default no proxy headers are parsed",
+          "Without proxy-headers set, requests through a non-passthrough proxy fail origin checks with 403 Forbidden",
+          "Do not use forwarded/xforwarded with HTTPS passthrough; the proxy must set and overwrite the headers, otherwise rogue clients can spoof the client address",
+          "proxy-trusted-addresses is a comma-separated list of IPs or CIDRs from which proxy headers are accepted",
+          "With xforwarded, X-Forwarded-Port takes precedence over any port in X-Forwarded-Host",
+          "Edge TLS termination requires http-enabled=true; Keycloak then serves on 8080 instead of 8443",
+          "Only port 8443 (or 8080) is proxied; port 9000 carries management, health and metrics and must not be exposed",
+          "In production either --hostname or --hostname-strict=false must be set explicitly; a fixed hostname prevents tokens being issued by a fraudulent issuer",
+          "hostname-admin exposes the admin console on a separate host and requires hostname to be a full URL",
+          "proxy-protocol-enabled cannot be combined with proxy-headers",
+          "hostname-debug is disabled by default and exposes /realms/<realm>/hostname-debug when enabled"
+        ]
+      }
+    },
+    {
+      "id": "KC-S2-002",
+      "title": "Bootstrap and recover the initial admin account non-interactively",
+      "story": "As an operator, I want our CI pipeline to create the first administrator of a new Keycloak deployment without interactive prompts, and I want a documented way to regain admin access later if the admin account is lost or locked behind an OTP we can no longer complete.",
+      "acceptance_criteria": [
+        "Bootstrap credentials are supplied through environment variables, never as plain command-line text",
+        "The bootstrap account is marked as temporary and is removed once a permanent administrator exists",
+        "The pipeline can run fully unattended",
+        "Lost admin access can be recovered with a service account rather than a human user",
+        "An OTP credential blocking an admin can be removed through the documented admin API steps"
+      ],
+      "fact_sheet": {
+        "source_files": ["server-bootstrap-admin-recovery.md"],
+        "identifiers": [
+          "bootstrap-admin-username", "bootstrap-admin-password", "bootstrap-admin-client-id",
+          "bootstrap-admin-client-secret", "bootstrap-admin", "--password:env", "--client-secret:env",
+          "--no-prompt", "temp-admin", "kcadm", "--optimized"
+        ],
+        "generic_terms": ["OTP", "master realm", "credentialId"],
+        "facts": [
+          "The bootstrapped admin is temporary: a console banner, labels and log messages mark it, and it must be removed manually once permanent access exists",
+          "start/start-dev accept --bootstrap-admin-username/--bootstrap-admin-password (user) and --bootstrap-admin-client-id/--bootstrap-admin-client-secret (service account); these only apply on the very first start when the master realm does not exist yet",
+          "The dedicated 'kc.sh bootstrap-admin user|service' command works even before first start; all nodes must be stopped first and it should be run with the same options (e.g. db) as the server",
+          "Secrets come from environment variables via --password:env VAR and --client-secret:env VAR; --username:env and --client-id:env are also supported",
+          "--no-prompt disables interactive prompting; the command fails if a required value is missing",
+          "Username and client ID default to temp-admin",
+          "To recover a realm protected by OTP/passwordless, create a temporary admin service account, authenticate with 'kcadm.sh config credentials --realm master --client <service account> --secret <secret>', list the user's credentials to find the OTP credentialId, then delete users/{userId}/credentials/{credentialId}",
+          "With an optimized build use --optimized so the bootstrap command skips the build check and only runtime options are passed"
+        ]
+      }
+    },
+    {
+      "id": "KC-S2-003",
+      "title": "Keep the LDAP bind password out of the realm configuration",
+      "story": "As a realm administrator, I want the LDAP bind credential used by user federation to come from a secret store rather than being typed into the admin console, so that it never sits in plaintext inside the realm configuration or its exports.",
+      "acceptance_criteria": [
+        "The admin console field references the secret by a placeholder instead of the value",
+        "Secrets can be supplied as mounted files on Kubernetes or from a Java keystore",
+        "Secrets are scoped per realm following the documented naming convention",
+        "Realm and secret names containing underscores resolve correctly",
+        "The same mechanism covers the SMTP password and identity-provider client secrets"
+      ],
+      "fact_sheet": {
+        "source_files": ["server-vault.md"],
+        "identifiers": [
+          "--vault=file", "--vault=keycloak", "--vault=keystore", "vault-dir", "vault-file", "vault-pass",
+          "vault-type", "${vault.", "REALM_UNDERSCORE_KEY", "keytool -importpass", "ldapBc"
+        ],
+        "generic_terms": ["PKCS12", "SecretKeyEntry", "PBEKey"],
+        "facts": [
+          "Vault values can be used for the SMTP password, the LDAP bind credential and OIDC identity-provider client secrets",
+          "The vault type is a build option: kc.sh build --vault=file (Kubernetes/OpenShift mounted secrets) or --vault=keystore (Java KeyStore)",
+          "File-based vault: --vault-dir sets the directory; files are named ${vault.<realmname>_<secretname>}",
+          "Keystore vault: create entries with keytool -importpass -alias <realm>_<alias> -keystore keystore.p12; start with --vault-file, --vault-pass and optional --vault-type (defaults to PKCS12)",
+          "The default key resolver is REALM_UNDERSCORE_KEY: realm and secret name are joined by a single underscore; underscores inside either part are doubled",
+          "In the admin console the secret is referenced as ${vault.<alias>} (e.g. ${vault.ldapBc} as the LDAP Bind Credential)"
+        ]
+      }
+    },
+    {
+      "id": "KC-S2-004",
+      "title": "Serve HTTPS with our certificate and require client certificates from internal services",
+      "story": "As a security engineer, I want Keycloak to serve HTTPS with our PEM certificate, to require client certificates from the internal services that call it, and to trust our internal certificate authority, so that only certificate-bearing clients can reach the token endpoints and outgoing calls to internal systems validate correctly.",
+      "acceptance_criteria": [
+        "The server certificate and key are loaded from our PEM files",
+        "Requests without a valid client certificate are rejected on the main HTTP listener",
+        "Our internal CA is trusted for both incoming client certificates and outgoing connections",
+        "Deprecated TLS protocol versions stay disabled",
+        "Keystore and truststore passwords are not placed on the command line in plaintext",
+        "Rotated certificates are picked up without a restart"
+      ],
+      "fact_sheet": {
+        "source_files": ["server-enabletls.md", "server-mutual-tls.md", "server-keycloak-truststore.md"],
+        "identifiers": [
+          "https-certificate-file", "https-certificate-key-file", "https-key-store-file",
+          "https-key-store-password", "https-key-store-type", "https-protocols", "https-port",
+          "https-certificates-reload-period", "https-client-auth", "https-trust-store-file",
+          "https-trust-store-password", "https-management-client-auth", "truststore-paths",
+          "conf/truststores", "conf/server.keystore", "tls-hostname-verifier"
+        ],
+        "generic_terms": ["TLSv1.3", "PKCS12", "JKS", "PEM", "mTLS", "8443"],
+        "facts": [
+          "PEM certificate and key are configured with --https-certificate-file and --https-certificate-key-file; PEM takes precedence over a keystore",
+          "If no keystore is configured and http-enabled is false, Keycloak looks for conf/server.keystore; --https-key-store-file points at an existing keystore and --https-key-store-type is needed when the extension is unrecognised",
+          "If no keystore password is set the default password 'password' is used; passwords should come from a vault or mounted secret, not the CLI or conf/keycloak.conf",
+          "Deprecated TLS protocols are disabled by default; --https-protocols restricts versions, e.g. --https-protocols=TLSv1.3",
+          "HTTPS listens on 8443 by default (--https-port); certificates, keys and keystores referenced by https-* options reload hourly, configurable via https-certificates-reload-period (minimum 30 seconds, -1 disables)",
+          "mTLS is disabled by default; --https-client-auth=none|request|required, where required rejects requests without a certificate and request validates one only if present",
+          "The mTLS truststore is shared by all realms; the management interface inherits mTLS unless https-management-client-auth overrides it",
+          "A dedicated mTLS truststore is set with --https-trust-store-file and --https-trust-store-password",
+          "Additional CAs go into conf/truststores (PEM, or unencrypted PKCS12) or paths given by --truststore-paths; these become the system truststore via javax.net.ssl",
+          "tls-hostname-verifier: DEFAULT (recommended), ANY (no verification, never in production), WILDCARD and STRICT deprecated; LDAP connections always use strict checking"
+        ]
+      }
+    },
+    {
+      "id": "KC-S2-005",
+      "title": "Operate Keycloak in FIPS approved mode",
+      "story": "As the compliance lead at a government contractor, I want our Keycloak deployment to run in FIPS 140-2 approved mode, so that only validated cryptography is used for TLS, password hashing and token signing while existing users can still log in.",
+      "acceptance_criteria": [
+        "Keycloak starts with the FIPS-validated cryptography provider in approved mode and logs confirm it",
+        "Server keystore and truststore use a keystore type permitted in approved mode",
+        "Users whose existing passwords are shorter than the approved-mode minimum can still authenticate",
+        "Realm, client and identity-provider keys meet the approved-mode minimum sizes",
+        "The required provider libraries are deployed with the server"
+      ],
+      "fact_sheet": {
+        "source_files": ["server-fips.md"],
+        "identifiers": [
+          "--features=fips", "fips-mode", "strict", "non-strict", "BCFIPS", "bcfks", "BCFKS",
+          "https-key-store-type", "max-padding-length", "pbkdf2-sha512", "pbkdf2-sha256",
+          "--spi-password-hashing--pbkdf2-sha512--max-padding-length=14", "KEYCLOAK_HOME/providers",
+          "bc-fips", "bctls-fips", "bcpkix-fips", "bcutil-fips", "Approved Mode", "org.keycloak.common.crypto"
+        ],
+        "generic_terms": ["FIPS 140-2", "BouncyCastle", "PBKDF2", "PKCS12", "RSA 2048", "HMAC"],
+        "facts": [
+          "The BouncyCastle shipped with Keycloak is not FIPS validated; the BCFIPS jars (bc-fips, bctls-fips, bcpkix-fips, bcutil-fips) must be downloaded and placed in KEYCLOAK_HOME/providers",
+          "Enable with --features=fips; fips-mode defaults to non-strict (non-approved mode); --fips-mode=strict runs BCFIPS in approved mode",
+          "In strict mode the default keystore and truststore type is BCFKS; pkcs12 and jks are not supported, including for client/IdP keystores in the admin console; --https-key-store-type=bcfks is needed when a BCFKS keystore is used in non-strict mode",
+          "Approved mode requires PBKDF2 passwords of at least 112 bits (14 characters); set --spi-password-hashing--pbkdf2-sha512--max-padding-length=14 (and the pbkdf2-sha256 variant for pre-v24 hashes) so shorter existing passwords still verify",
+          "RSA keys must be at least 2048 bits (1024 fails) for realm, client and IdP keys; HMAC keys must be at least 112 bits",
+          "Successful startup logs 'KC(BCFIPS version ... Approved Mode, FIPS-JVM: enabled)'; TRACE logging for org.keycloak.common.crypto and org.keycloak.crypto helps diagnose"
+        ]
+      }
+    }
+  ]
+}

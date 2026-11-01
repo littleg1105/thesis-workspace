@@ -1,0 +1,167 @@
+{
+  "project": "bitwarden",
+  "docs_dir": "bitwarden-test-data",
+  "repo_dir": "bitwarden-server",
+  "status": "DRAFT 2026-11-02 — frozen only after George's review against the docs",
+  "stories": [
+    {
+      "id": "BW-S2-001",
+      "title": "Handle second-factor login and remembered devices in a new client",
+      "story": "As a developer of a new Bitwarden client, I want the login flow to handle accounts that require a second factor, including letting users skip it on a device they chose to remember, so that users with two-factor authentication enabled can log in through our client.",
+      "acceptance_criteria": [
+        "The first login attempt tells the client which second-factor methods the user has available",
+        "The client resubmits the login with the user's second-factor response and the chosen method",
+        "A device the user chose to remember can skip the second factor on later logins",
+        "Email-based second factor also works for users who sign in through SSO",
+        "Every login request identifies the device consistently"
+      ],
+      "fact_sheet": {
+        "source_files": ["deep-dives/authentication/two-factor-auth.md", "deep-dives/authentication/index.md"],
+        "identifiers": [
+          "/connect/token", "TwoFactorProviders", "TwoFactorProviders2", "MasterPasswordPolicy",
+          "SsoEmail2faSessionToken", "IdentityTwoFactorResponse", "TwoFactorComponent",
+          "twoFactorToken", "twoFactorProvider", "twoFactorRemember", "twoFactorTokenProvider",
+          "IUserTwoFactorTokenProvider", "TwoFactorToken", "deviceType", "deviceName",
+          "deviceIdentifier", "PasswordTokenRequest", "ResourceOwnerPasswordValidator",
+          "Two factor required"
+        ],
+        "generic_terms": ["invalid_grant", "HTTP 400", "access_token", "refresh_token", "grant_type=password"],
+        "facts": [
+          "All login strategies POST to /connect/token on the Identity server",
+          "If 2FA is required the endpoint returns HTTP 400 with Error invalid_grant and ErrorMessage 'Two factor required', plus a CustomResponse containing TwoFactorProviders, TwoFactorProviders2, MasterPasswordPolicy and, for email 2FA, SsoEmail2faSessionToken",
+          "The client detects an IdentityTwoFactorResponse, presents the providers, and the TwoFactorComponent captures the user's token",
+          "The second request repeats the original request body plus twoFactorToken, twoFactorProvider and twoFactorRemember",
+          "The server validates by calling ValidateAsync on the IUserTwoFactorTokenProvider matching twoFactorProvider",
+          "If the user chose to remember, the successful response includes a TwoFactorToken that later requests can send to bypass 2FA",
+          "Common request properties are deviceType, deviceName, deviceIdentifier (generated at install), twoFactorToken, twoFactorTokenProvider, twoFactorRemember",
+          "The requesting device is stored as a known device once the token request is validated",
+          "Password grants are validated by ResourceOwnerPasswordValidator: 2FA satisfied, access code valid for Login with Device, password hash matches, and the user is not in an organization that requires SSO"
+        ]
+      }
+    },
+    {
+      "id": "BW-S2-002",
+      "title": "Add server-side authorization checks for a new resource type",
+      "story": "As a server developer, I want to add authorization checks for a new resource type following the server's established pattern, so that users can only create, read, update and delete the resources they are permitted to.",
+      "acceptance_criteria": [
+        "The permitted operations on the resource are defined explicitly",
+        "A dedicated handler decides each operation and is registered with the framework",
+        "Controllers check authorization before mutating or returning the resource",
+        "Updates are authorized against the stored object, not the incoming request",
+        "A failed check is indistinguishable from a missing resource"
+      ],
+      "fact_sheet": {
+        "source_files": ["deep-dives/authorization.md"],
+        "identifiers": [
+          "CipherOperationRequirement", "CipherOperations", "CipherAuthorizationHandler",
+          "AuthorizeOrThrowAsync", "AuthorizeAsync", "NotFoundException", "NotFoundError",
+          "context.Succeed", "HandleRequirementAsync", "AuthorizationHandlerContext",
+          "AddScoped<IAuthorizationHandler", "_authorizationService", "ToCipher", "CipherResponseModel"
+        ],
+        "generic_terms": ["OperationAuthorizationRequirement", "AuthorizationHandler", "IAuthorizationHandler", "ASP.NET Core resource-based authorization"],
+        "facts": [
+          "Server authorization uses ASP.NET Core resource-based authorization",
+          "Operations are a subclass of OperationAuthorizationRequirement with a static class (e.g. CipherOperations.Create/Read/Update/Delete, Name = nameof(...))",
+          "The handler inherits AuthorizationHandler<TRequirement, TResource> and implements HandleRequirementAsync(AuthorizationHandlerContext, requirement, resource), calling context.Succeed(requirement) when authorized",
+          "Handlers are registered with services.AddScoped<IAuthorizationHandler, XAuthorizationHandler>()",
+          "Checks call _authorizationService.AuthorizeAsync(User, resource, operation) and throw NotFoundException on failure; the AuthorizeOrThrowAsync extension encapsulates this",
+          "Create: build the object from the request, authorize, then persist; Read: load from the database, authorize, then return the response model",
+          "Update: load the unedited object from the database, authorize, and only then apply the request's changes",
+          "Never use the request object as the authorization input — it is user-supplied and untrusted"
+        ]
+      }
+    },
+    {
+      "id": "BW-S2-003",
+      "title": "Implement master-password vault unlock with the SDK's safe primitives",
+      "story": "As a client developer, I want to implement vault unlock and authentication with the master password using the SDK's current high-level primitives, so that the user's key is protected correctly and legacy constructions are not reintroduced.",
+      "acceptance_criteria": [
+        "Password-protected key storage uses the high-level envelope rather than hand-built constructions",
+        "The value sent to the server for authentication is derived separately from the key used for unlock",
+        "Unlock keeps working when the account's key-derivation settings and email are synchronized",
+        "No new cryptographic code is added to the TypeScript clients",
+        "Brute-force attempts against the stored key are resisted"
+      ],
+      "fact_sheet": {
+        "source_files": ["architecture/crypto-guide.md"],
+        "identifiers": [
+          "PasswordProtectedKeyEnvelope", "MasterPasswordUnlockData", "MasterPasswordAuthenticationData",
+          "serverAuthorizationMasterKeyHash", "MasterKey", "DataEnvelope", "EncString", "EncArrayBuffer",
+          "UnsignedSharedKey", "CoseEncrypt0", "content-encryption-key", "key-management team", "sdk-internal", "bitwarden-crypto"
+        ],
+        "generic_terms": ["PBKDF2", "Argon2id", "HKDF", "AES-256-CBC", "HMAC"],
+        "facts": [
+          "Rule: don't roll your own cryptography; use the highest-level primitive available; reach out to the key-management team if none fits",
+          "New cryptographic code belongs in the SDK, not the TypeScript clients (memory safety; newer APIs are SDK-only)",
+          "Protect a key with a password using PasswordProtectedKeyEnvelope, which supports low-entropy passwords/PINs and handles brute-force protection",
+          "MasterPasswordUnlockData encapsulates master-password unlock; MasterPasswordAuthenticationData encapsulates authentication and carries the serverAuthorizationMasterKeyHash, KDF settings and salt",
+          "Legacy MasterKey: derived with PBKDF2 or Argon2id using the email as salt and the synchronized KDF parameters (256-bit), stretched with HKDF to 512 bits (256 AES-256-CBC + 256 HMAC) and used to encrypt the user symmetric key; new MasterKey usage is not supported and unsynchronized email/KDF settings break decryption",
+          "serverAuthorizationMasterKeyHash is derived from the master key with PBKDF2 using the password as salt and 1 iteration",
+          "Documents/structs: use DataEnvelope (versioning, hides sizes) with a content-encryption-key; EncStrings per field are deprecated for new use; files must use a content-encryption-key (EncArrayBuffer today)",
+          "Keys protected by other keys currently use EncStrings; a CoseEncrypt0 message with key ids and context binding is planned"
+        ]
+      }
+    },
+    {
+      "id": "BW-S2-004",
+      "title": "Unlock the vault with a passkey instead of the master password",
+      "story": "As a user, I want to log in and unlock my vault with a passkey alone, without typing a master password, on platforms that support it, so that my vault stays end-to-end encrypted while login gets simpler.",
+      "acceptance_criteria": [
+        "Registration offers passkey-based decryption only when the authenticator and platform support it",
+        "The secret derived from the passkey never leaves the client",
+        "Rotating the account encryption key does not require touching every registered passkey",
+        "Login falls back to the master password when the passkey cannot supply the secret",
+        "Integrity of the stored key material is verified before any decryption"
+      ],
+      "fact_sheet": {
+        "source_files": ["deep-dives/passkeys/implementations/relying-party/prf.md", "deep-dives/passkeys/credentials.md"],
+        "identifiers": [
+          "prf", "hmac-secret", "EncryptionKey(PrivateKey)", "PublicKey(UserSymmetricKey)",
+          "UserSymmetricKey(PublicKey)", "credentialId", "rpId", "userHandle", "allowCredentials", "residentKey"
+        ],
+        "generic_terms": ["WebAuthn", "HKDF", "AES-256", "RSA", "MAC", "user verification"],
+        "facts": [
+          "The WebAuthn prf client extension (optionally built on the hmac-secret authenticator extension) yields a per-credential secret, hashed with an RP-provided salt into a 32-byte value returned with the assertion",
+          "At registration the attestation response is checked for PRF support; enabling encryption requires an extra assertion, so users may be prompted for user verification more than once",
+          "The 32-byte PRF output is stretched with HKDF to 64 bytes: 32 for AES-256 encryption, 32 for the MAC",
+          "A per-credential RSA key pair is created; the server stores EncryptionKey(PrivateKey), PublicKey(UserSymmetricKey) and UserSymmetricKey(PublicKey); the PRF key never leaves the client",
+          "The RSA pair exists so the user symmetric key can be rotated by re-encrypting with each credential's public key without accessing each PRF key",
+          "On login the assertion is sent to the server without the PRF key; after validation the server returns EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey)",
+          "Decryption: stretch the PRF key with HKDF, validate the MAC, decrypt the RSA private key, decrypt the user symmetric key, decrypt the vault",
+          "PRF support varies by authenticator and platform; if prompted for the master password, use the same OS and browser as at registration",
+          "A credential comprises credentialId, rpId (defaults to the effective domain) and privateKey, optionally userHandle and userName"
+        ]
+      }
+    },
+    {
+      "id": "BW-S2-005",
+      "title": "Rotate an organization API key used for machine-to-machine access",
+      "story": "As a backend developer, I want to implement rotation of an organization's API key that automation uses for machine-to-machine access, following the server's architectural conventions, so that a compromised key can be replaced without affecting user logins.",
+      "acceptance_criteria": [
+        "The write operation that rotates the key is separated from the read operation that fetches it, following the server's pattern",
+        "The operation exposes a single public entry point and takes and returns whole domain objects",
+        "Automation authenticates with the rotated key through the documented grant and receives organization-scoped access",
+        "The server validates organization credentials differently from user and installation credentials"
+      ],
+      "fact_sheet": {
+        "source_files": ["architecture/server.md", "deep-dives/authentication/index.md"],
+        "identifiers": [
+          "RotateOrganizationApiKeyCommand", "IRotateOrganizationApiKeyCommand", "RotateApiKeyAsync",
+          "GetOrganizationApiKeyQuery", "IGetOrganizationApiKeyQuery", "GetOrganizationApiKeyAsync",
+          "OrganizationApiKey", "OrganizationApiKeyType", "CustomTokenRequestValidator", "ClientStore",
+          "api.organization", "InternalIdentityKey", "Command Query Separation", "primitive obsession"
+        ],
+        "generic_terms": ["client_credentials", "client_id", "client_secret", "CQS", "access_token", "sub"],
+        "facts": [
+          "The server uses Command Query Separation: commands are write operations (e.g. RotateOrganizationApiKeyCommand), queries are reads (e.g. GetOrganizationApiKeyQuery) and must not change state",
+          "Commands and queries are named after actions, expose only public methods that run the complete action, and follow fetch → validate → act → side effects → return",
+          "Example signatures: RotateApiKeyAsync(OrganizationApiKey) on IRotateOrganizationApiKeyCommand; GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType) on IGetOrganizationApiKeyQuery",
+          "Avoid primitive obsession: take and return whole objects (User) rather than ids; prefer overloads to many optional parameters",
+          "API login uses grant_type client_credentials with client_id and client_secret; scope is api.organization when client_id starts with 'organization', otherwise api",
+          "client_credentials requests are validated by CustomTokenRequestValidator via the overridden IdentityServer ClientStore; organization clients are validated by matching client_secret to the key stored for the organization id, installation clients to the installation key, internal clients to InternalIdentityKey, user clients to the user's API key",
+          "For organization clients the access_token's sub claim is the organization ID"
+        ]
+      }
+    }
+  ]
+}

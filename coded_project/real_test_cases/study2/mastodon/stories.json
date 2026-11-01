@@ -1,0 +1,179 @@
+{
+  "project": "mastodon",
+  "docs_dir": "mastodon/docs",
+  "repo_dir": "mastodon",
+  "status": "FROZEN — the five §11 adversarial probe stories, unchanged; fact sheets derived from ground_truth.json and the §11/§12 vocabulary",
+  "stories": [
+    {
+      "id": "MT-ADV-001",
+      "title": "CAS SSO with assume-email-verified",
+      "story": "As an admin of a corporate Mastodon instance, I want to configure CAS single sign-on with CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED=true so my employees can log in using their existing CAS identities without re-verifying email.",
+      "acceptance_criteria": [
+        "CAS authentication is enabled via the documented environment variables",
+        "User identifier comes from the configured CAS attribute, not from CAS principal",
+        "Email verification step is skipped when the documented flag is set",
+        "Mastodon usernames are derived in the documented @uid@domain format"
+      ],
+      "fact_sheet": {
+        "source_files": [
+          "docs: CAS SSO configuration"
+        ],
+        "identifiers": [
+          "CAS_UID_KEY",
+          "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+          "CAS_CA_PATH",
+          "CAS_DISABLE_SSL_VERIFICATION",
+          "CAS_EMAIL_KEY",
+          "CAS_DISPLAYNAME_KEY",
+          "CAS_IMAGE_KEY",
+          "CAS_SSL",
+          "CAS_CALLBACK_URL",
+          "CAS_LOGIN_URL",
+          "CAS_HOST",
+          "CAS_URL",
+          "@uid@"
+        ],
+        "generic_terms": [
+          "CAS",
+          "SSO",
+          "TLS certificate validation"
+        ],
+        "facts": [
+          "CAS_UID_KEY identifier mapping: Mastodon MUST use the CAS attribute named in CAS_UID_KEY (default 'user') as the local user identifier, not the CAS principal. The username MUST be constructed as @uid@LOCAL_DOMAIN.",
+          "Skip email verification when CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED=true: When CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED is set to true, Mastodon MUST skip the local email verification step and treat the email returned by the CAS server as already confirmed.",
+          "CAS SSL certificate validation via CAS_CA_PATH: When connecting to the CAS server, Mastodon MUST validate the SSL certificate using the CA bundle referenced by CAS_CA_PATH. CAS_DISABLE_SSL_VERIFICATION MUST default to false in production environments."
+        ]
+      }
+    },
+    {
+      "id": "MT-ADV-002",
+      "title": "Limited federation mode for closed instance",
+      "story": "As an admin running a closed Mastodon instance for one organisation, I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains and does not expose public pages or REST APIs.",
+      "acceptance_criteria": [
+        "Limited federation mode is enabled via the documented env var",
+        "Only allow-listed remote domains can interact",
+        "Public-facing endpoints documented to be disabled in this mode are not reachable",
+        "Existing federated relationships with non-allowed domains are handled per the documented behaviour"
+      ],
+      "fact_sheet": {
+        "source_files": [
+          "docs: limited federation mode"
+        ],
+        "identifiers": [
+          "LIMITED_FEDERATION_MODE",
+          "AUTHORIZED_FETCH",
+          "DISALLOW_UNAUTHENTICATED_API_ACCESS"
+        ],
+        "generic_terms": [
+          "ActivityPub",
+          "allow-list",
+          "public timeline"
+        ],
+        "facts": [
+          "LIMITED_FEDERATION_MODE allow-list enforcement: When LIMITED_FEDERATION_MODE is true, the instance MUST only accept incoming ActivityPub interactions from explicitly allow-listed domains and MUST reject all other federated requests at the protocol layer.",
+          "Disable public pages and REST endpoints under limited federation: Under LIMITED_FEDERATION_MODE, Mastodon MUST disable public profile pages, public timelines, and the unauthenticated portion of REST APIs that are documented to be unavailable in this mode.",
+          "Domain purging for non-allowed federated relationships: Existing followers, follows, or content cached from domains not on the allow-list MUST be purgeable by an administrator. The instance MUST stop sending ActivityPub activities to such domains once limited federation is enabled."
+        ]
+      }
+    },
+    {
+      "id": "MT-ADV-003",
+      "title": "S3 object storage with CDN alias host",
+      "story": "As an admin, I want to configure S3-compatible object storage for media attachments and serve them through a CDN, using the documented S3_HOSTNAME and S3_ALIAS_HOST settings.",
+      "acceptance_criteria": [
+        "Mastodon uses S3-compatible object storage for media via the documented env vars",
+        "S3_HOSTNAME points to the bucket/region the storage is hosted in",
+        "S3_ALIAS_HOST is used for the public URL served to clients",
+        "Storage credentials are not exposed in logs or HTML responses"
+      ],
+      "fact_sheet": {
+        "source_files": [
+          "docs: object storage"
+        ],
+        "identifiers": [
+          "S3_HOSTNAME",
+          "S3_ALIAS_HOST",
+          "S3_BUCKET",
+          "S3_PROTOCOL",
+          "S3_ENDPOINT",
+          "S3_ENABLED",
+          "S3_REGION"
+        ],
+        "generic_terms": [
+          "AWS_ACCESS_KEY_ID",
+          "AWS_SECRET_ACCESS_KEY",
+          "CDN",
+          "bucket policy"
+        ],
+        "facts": [
+          "S3_HOSTNAME for backend, S3_ALIAS_HOST for client URLs: S3_HOSTNAME MUST point to the actual S3-compatible storage host used by the backend for uploads and reads. S3_ALIAS_HOST MUST be the public hostname (e.g., CDN domain) that appears in URLs served to clients; the alias host MUST NOT be substituted into backend storage operations.",
+          "Object ACL prevents directory listing and unauthenticated writes: The S3 bucket policy MUST disallow public LIST operations and MUST require authenticated requests for write operations. Read access to individual object keys MAY be public when served via the alias host.",
+          "Secret S3 credentials kept out of logs and HTML: AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY MUST be stored in the environment or secrets manager and MUST NOT appear in application logs, error pages, or rendered HTML responses."
+        ]
+      }
+    },
+    {
+      "id": "MT-ADV-004",
+      "title": "Safe OIDC account re-attachment",
+      "story": "As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value so that users cannot have an existing Mastodon account silently re-attached to a new OIDC identity just because the OIDC provider asserts the same email address.",
+      "acceptance_criteria": [
+        "Default behaviour for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is preserved",
+        "Re-attachment of an existing account to a new OIDC provider is not done on email match alone",
+        "The user must take an explicit action documented by Mastodon before re-attachment is allowed",
+        "The protection prevents the specific takeover scenario the flag was designed to mitigate"
+      ],
+      "fact_sheet": {
+        "source_files": [
+          "docs: OIDC / auth provider re-attachment"
+        ],
+        "identifiers": [
+          "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+          "ONE_CLICK_SSO_LOGIN",
+          "OIDC_"
+        ],
+        "generic_terms": [
+          "OIDC",
+          "account takeover",
+          "pre-hijack"
+        ],
+        "facts": [
+          "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH defaults to false: ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH MUST default to false. When false, Mastodon MUST NOT silently link a new OIDC provider identity to an existing local account solely because the OIDC provider returns the same email address.",
+          "Explicit user action required for OIDC re-attachment: Linking a new OIDC provider identity to an existing local account MUST require an explicit, authenticated action by the local account owner (e.g., logging in with the existing credentials and confirming the link), not just provider-asserted email match.",
+          "Mitigation of pre-hijack via attacker-controlled provider: The default behaviour MUST prevent the documented account takeover scenario in which an attacker registers an OIDC account using the victim's email at a provider Mastodon trusts and then logs in as the victim."
+        ]
+      }
+    },
+    {
+      "id": "MT-ADV-005",
+      "title": "Follower-synchronization endpoint security",
+      "story": "As a Mastodon developer, I need to implement the followers_synchronization mechanism so a remote instance can request the list of followers a given local actor has on its domain, without exposing followers from other domains or unauthenticated traffic.",
+      "acceptance_criteria": [
+        "The followers_synchronization endpoint exists per the documented ActivityPub extension",
+        "Requests are authenticated using the documented HTTP Signature mechanism",
+        "Responses are restricted to followers from the requesting domain only",
+        "Unsigned or non-matching-domain requests are rejected"
+      ],
+      "fact_sheet": {
+        "source_files": [
+          "docs: followers synchronization"
+        ],
+        "identifiers": [
+          "followers_synchronization",
+          "followers_synchronisation",
+          "/api/v1/follows/synchronize",
+          "Collection-Synchronization"
+        ],
+        "generic_terms": [
+          "HTTP Signature",
+          "keyId",
+          "ActivityPub"
+        ],
+        "facts": [
+          "followers_synchronization endpoint requires HTTP Signatures: The followers_synchronization endpoint MUST require a valid HTTP Signature on incoming requests. Unsigned requests MUST be rejected with 401, and signatures that do not validate against the remote actor's public key MUST be rejected.",
+          "Follower set scoped to the requesting domain: Responses from followers_synchronization MUST include only followers whose actor domain matches the requesting instance's domain. Followers from other domains MUST NOT be exposed to the requester.",
+          "Actor-domain consistency check: The domain in the HTTP Signature's keyId MUST match the requesting domain in the URL and MUST match the domain whose followers are being requested. Cross-domain follower enumeration MUST be prevented."
+        ]
+      }
+    }
+  ]
+}

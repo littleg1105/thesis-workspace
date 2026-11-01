@@ -1,0 +1,1869 @@
+### FILE: architecture/0022-server-authorization.md
+---
+adr: "0022"
+status: Accepted
+date: 2024-07-22
+tags: [server]
+---
+
+# 0022 - Authorization
+
+<AdrTable frontMatter={frontMatter}></AdrTable>
+
+## Context and problem statement
+
+Authorization logic decides whether a user is permitted to carry out an action. Our current
+authorization logic is dispersed throughout different layers of our server codebase and follows
+different patterns, some of which are no longer suitable for our changing permissions structures.
+
+We should decide on a single, consistent solution to how we manage authorization in our
+applications. This is primarily concerned with the main Bitwarden server and client code (including
+Password Manager, Admin Console and Provider Portal) but could be extended to other products.
+
+### Terminology
+
+- **Authentication** is the process of verifying a user's identity. ("Who are you?") It tells you
+  who they are, but not what they can do.
+- **Authorization** is the process of determining who can access or modify a resource. ("Are you
+  allowed to do this?") It may or may not require authentication.
+- **Validation** is the process of determining whether a request is valid according to business
+  logic. ("Can this be done?") Unlike authorization, it usually does not depend on the user's
+  identity (authentication) or permissions (authorization). For example, a vault item cannot be
+  restored unless it has first been (soft) deleted.
+- **Resources** are data on the server that a user may try to access or modify - such as a vault
+  item, organization, collection, or group.
+- **User verification** is a Bitwarden-specific UI flow aimed at re-establishing a user's identity
+  before they perform a sensitive action. e.g. entering your password again before viewing an api
+  key. This is an aspect of authentication, because it relates to verifying the user's identity.
+
+### Current patterns
+
+To date, we have broadly used the following authorization patterns:
+
+- In the individual user context, we match the user ID in the JWT to the resource being accessed.
+  This is usually a one-to-one match (e.g. the JWT user ID should match the cipher user ID) without
+  additional requirements.
+- In organizational contexts, we use role-based authorization, where the user is assigned a role in
+  an organization and permission is granted or denied based on that role. This closely tracks
+  [how access control is presented to the user](https://bitwarden.com/help/user-types-access-control/).
+  However, the expansion of collections has complicated this simple model, and it now looks more
+  like
+  [attribute-based access control](https://en.wikipedia.org/wiki/Attribute-based_access_control).
+
+This logic is spread throughout controllers in the API layer, JWT claims accessed via
+`CurrentContext`, the core service layer, and database queries.
+
+### Requirements
+
+Our authorization requirements have increased in complexity, particularly with the release of
+collection management enhancements. Today, the outcome of an authorization decision relevant to an
+organization resource could depend on the user's role, their collection relationships, organization
+settings, provider relationships, and other factors.
+
+A solution to this problem should:
+
+- Separate authorization logic from other concerns.
+- Centralize authorization logic in a single location or pattern as much as possible.
+- Separate authorization logic from authorization checks/enforcement.
+- Be reusable between endpoints that access the same resource.
+- Support a range of authorization logic (e.g. based on role, resource, relationships, etc.).
+
+## Considered options
+
+### ASP.NET Core resource-based authorization
+
+#### Summary
+
+[Resource-based authorization](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-8.0)
+makes authorization decisions based on the **resource** being accessed, the **user** accessing the
+resource, and the **operations** (actions) they wish to take on the resource.
+
+To define authorization logic, developers implement one or more `IAuthorizationHandler` classes for
+the resource being accessed.
+
+Authorization checks are handled by the default implementation of `IAuthorizationService`, which
+calls each authorization handler for the resource to find at least 1 that will authorize the action.
+
+#### Advantages
+
+- Included in ASP.NET - standard C# code, no additional dependencies.
+- Already used by Secrets Manager and for some collection operations in Password Manager.
+- Handlers provide good encapsulation of authorization logic, separate to other concerns and the
+  `AuthorizationService` implementation itself.
+- The fixed `AuthorizationService` interface enforces a consistent usage across our teams.
+- Teams can write and have code ownership over their own authorization handlers.
+- Flexibly supports additional sources of authorization (e.g. scoped user API keys) by defining
+  additional handlers.
+
+#### Disadvantages
+
+- The interface works well for specific resources, but less well for bulk read operations (e.g.
+  reading all items the user has access to). Bulk read operations are likely to duplicate some of
+  the authorization logic in another class or database query.
+- Server-side solution only - client code needs to maintain its own logic to enable/disable UI flows
+  (although given the offline requirements of our clients, this is difficult to avoid).
+- We need to be mindful of database calls within authorization handlers, as they may be called in a
+  loop for each resource being authorized.
+
+### Third-party solution
+
+Including but not limited to:
+
+- [OpenFGA](https://openfga.dev), an open-source implementation of Google's
+  [Zanzibar authorization system](https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/)
+  (used in Google Docs).
+- [Casbin](https://casbin.org/), an open-source authorization library supporting a variety of
+  different models.
+
+Each has its own domain-specific language (DSL) used to define authorization rules as well as a
+storage layer to store access information about the users and objects in the application. The
+storage is generally a separate database to the Bitwarden database and must be kept up-to-date with
+users' roles and relationships in Bitwarden.
+
+#### Advantages
+
+- The DSLs appear to be a flexible and robust way to define an authorization model.
+- Support for complex permission structures.
+- Reduces load on the Bitwarden database, designed for high performance.
+- Single source of truth, strongly separated from our application logic.
+
+#### Disadvantages
+
+- Vendor lock-in for a core part of our architecture.
+- New concepts and a DSL unfamiliar to most developers - would probably require a single team to
+  become experts in this and maintain it for all teams, which does not work well with our team
+  structure.
+- Very costly to implement in terms of engineering resources, particularly for developers, BRE and
+  SRE.
+- Risk of the authorization data store becoming out of step with the main Bitwarden database.
+- May be over-engineered for our current requirements and scale.
+
+### Custom solution
+
+We could develop our own custom solution from scratch, however we have not identified any clear
+advantage over choosing an existing solution above.
+
+## Decision outcome
+
+Chosen option: **ASP.NET Core resource-based authorization**.
+
+### Positive consequences
+
+- Lowest cost/effort implementation.
+- Fits team structure.
+- Existing code can be refactored incrementally.
+
+### Negative consequences
+
+- Some duplication of read logic between discrete reads and bulk reads.
+
+### Plan
+
+- See the [Authorization deep dive](../deep-dives/authorization.md) for implementation details and
+  examples.
+
+
+### FILE: architecture/crypto-guide.md
+---
+title: How to use Cryptography in Bitwarden
+sidebar_label: Cryptography Guide
+description:
+  A guide on using cryptographic APIs within Bitwarden, targeted at non-cryptography software
+  engineers.
+---
+
+# How to use cryptography in Bitwarden
+
+This guide is aimed at non-cryptography teams that want to consume cryptographic APIs in order to
+build features that need end-to-end encryption. This guide provides an overview of available tools
+for composing features that need cryptographic protection.
+
+Currently, there is a set of low-level APIs
+([EncString](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-crypto/src/enc_string/symmetric.rs#L59),
+[UnsignedSharedKey](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-crypto/src/enc_string/asymmetric.rs#L58),
+[MasterKey](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-crypto/src/keys/master_key.rs#L32))
+that have been used to build most features, with each team owning the cryptographic constructions
+created. Recently, high-level safe primitives were introduced that will move the complexity out of
+each team's ownership. These are not yet complete, and if a particular use-case is not covered by
+them, teams should reach out to the key-management team! The goal of these is to have most teams
+never have to think about cryptography, or having to do safety analysis, or to own any cryptographic
+construct or protocol. These high-level primitives abstract away all complex details and give teams
+a low-complexity, easy to use and hard to misuse interface to work with.
+
+Primarily, this is aimed for consumption for end-to-end encrypted storage of long-term data, in
+products such as the password manager or secrets manager.
+
+## Rules
+
+The primary rule here is: don't roll your own cryptography. Where possible, high level, safe tested
+and analyzed protocols and primitives need to be used. The higher level the primitive, the less
+likely that security bugs get introduced, and the less complexity to maintain and keep track of.
+Only where not otherwise possible should low level primitives be used, and this should be done with
+extreme caution and oversight.
+
+Encryption in the TypeScript clients for new cases is deprecated. Any new cryptographic code should
+be written in the SDK, if possible. Existing use-cases can be continued in the TypeScript clients
+for now, but eventually will be migrated too. First, the SDK has better memory safety guarantees and
+prevents key material from being left behind in memory. Second, newer, safer APIs are not exposed
+outside of the SDK.
+
+## Terminology
+
+### Symmetric encryption
+
+Symmetric encryption (also secret key cryptography) describes cryptographic algorithms that have a
+single key that is used both for encryption and decryption. As a rule of thumb, non-cryptography
+developers should build most functionality with symmetric encryption. Symmetric encryption is very
+fast and has small keys. To build complex sharing mechanisms, the data should be encrypted with a
+symmetric key, and only the symmetric key is shared. This sharing can then be done via asymmetric
+cryptography, not described here.
+
+### Content-encryption-keys
+
+A content-encryption-key is a per-item key that encrypts a single piece of data. It is created with
+said data, and re-created (a new, randomly sampled key is created) when the data changes. The
+purpose is to decouple the data from any upstream keys used to protect or share it.
+
+For instance consider a large file that should be protected. If the account's symmetric key needs to
+be rotated, and supposing the account symmetric key was used to encrypt the file, then the
+re-encrypted file would have to be re-uploaded. With a content-encryption-key, only the re-encrypted
+content-encryption-key needs to be re-uploaded.
+
+Content-encryption-keys are currently used for file attachments, and for vault items ("cipher
+keys").
+
+### Key wrap
+
+Key wrapping describes encrypting a symmetric key, a signature key or private key with a
+**symmetric** key. There are various reasons for doing this. One of them is decoupling of keys, as
+in the content encryption key example above. Another is implementing sharing mechanisms. When a set
+of encrypted items needs to be shared, such as a vault item consisting of the content and a set of
+individually encrypted file attachments, each content-encryption-key can be wrapped so that only a
+single key needs to be shared instead of sharing a set of keys.
+
+## How to use cryptography to build features
+
+To use cryptographic primitives, features can be decomposed into a chain of simpler use-cases. The
+cryptographic primitive to use depends on the specific requirement. The following is a list of
+use-cases and the corresponding constructions that are currently supported for use. Most features
+can be built out of a combination of the below constructs. If a feature cannot be constructed out of
+a combination of these, teams should reach out!
+
+### Protecting a document / struct
+
+Use
+[DataEnvelope](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-crypto/src/safe/data_envelope.rs).
+This handles encryption versioning, and hides exact sizes of the encrypted contents. The existing
+[example](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-crypto/examples/seal_struct.rs)
+can be used as a reference. Using the data envelope API, an encrypted blob is obtained and,
+depending on which public function is chosen, a key or a wrapped key. This key is a
+content-encryption-key, which can be protected using other mechanisms noted below. To unseal, the
+content-encryption-key and the encrypted blob are required.
+
+:::note
+
+EncStrings have been used for this process. Instead of protecting the document as a whole, they
+protected individual fields on the document. These are no longer recommended for new use-cases.
+There are a few reasons, such as performance impact of many small decrypt operations, overhead of
+MAC / IV of many small encrypted items, certain kinds of tampering attacks on the document as a
+whole. Further, maintainability is harder, requiring a lot more work both on the client side as well
+as the server side, if the structs are passed along in this representation.
+
+If there is still a need to maintain EncStrings and help is needed figuring out a path to migrate,
+teams should reach out.
+
+The vast majority of existing encrypted data still uses EncStrings.
+
+:::
+
+### Protecting a file
+
+Existing attachments are protected using an EncArrayBuffer. This is just an EncString, but encoded
+slightly differently. Again, a content-encryption-key is usually used, but not enforced. When
+encrypting files for new purposes, a content-encryption-key **MUST** be used. Consider that with the
+current encryption scheme, the entire file must be downloaded and loaded into ram for decryption.
+
+:::note
+
+In the future, a higher-level abstraction will be provided that supports streaming / random access
+decryption securely. This will allow using decrypted parts of the file without downloading and
+decrypting the entire file first. This is yet to be designed / specified. If this functionality is
+needed, teams should reach out.
+
+:::
+
+### Protecting a key with another key
+
+Currently EncStrings are used to protect keys with other symmetric keys. The SDK contains high-level
+functions for doing this as shown in this
+[example](https://github.com/bitwarden/sdk-internal/blob/95e329ada87369bb984040b03024ef298f95e5e2/crates/bitwarden-crypto/src/store/context.rs#L210).
+
+:::note
+
+In the future, a CoseEncrypt0 message with more context will be provided that supports advertising
+the contained key id, so that the server can validate key relationships, along with an abstraction
+around this. Further, strong context binding / separation into namespaces will be provided.
+
+:::
+
+### Protecting a key with a password
+
+Use
+[PasswordProtectedKeyEnvelope](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-crypto/src/safe/password_protected_key_envelope.rs)
+as described in the
+[example](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-crypto/examples/protect_key_with_password.rs).
+This allows storing a key with a low-entropy password or PIN. The envelope handles brute-force
+protection.
+
+#### MasterPasswordUnlockData
+
+[MasterPasswordUnlockData](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-core/src/key_management/master_password.rs#L46)
+is a struct that encapsulates the data needed to unlock a vault using a master password. It is
+currently backwards compatible to master-key based unlock, but this is not the case in the future.
+Features relating to master-password based unlock should use this abstraction.
+
+#### MasterKey
+
+Historically, the master-key was used to protect keys with passwords. The master key is derived from
+the user's master password using PBKDF2 or Argon2id with the user's email address used as the salt
+and the synchronized account KDF parameters used as input, producing a 256-bit key. This master key
+is then expanded using HKDF into a 512-bit stretched master key, 256-bit of which are used as an
+aes256-cbc key, and 256-bit of which are used as an HMAC key. The stretched master key is used to
+encrypt the user's symmetric key.
+
+New usage of MasterKey is not supported. When interacting with it, please be aware that
+synchronization issues of the email (salt) or kdf settings will lead to a failure of decryption.
+
+### Authenticating with a password
+
+Use
+[MasterPasswordAuthenticationData](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-core/src/key_management/master_password.rs#L122).
+It encapsulates the data needed to authenticate using a master password. It contains the
+serverAuthorizationMasterKeyHash, the KDF settings and salt used. The cryptography is the same as
+for MasterKey based authentication, but the abstraction prevents authentication issues resulting
+from unsynchronized state.
+
+:::note
+
+The master-key used for unlock is also re-used for authentication. The
+serverAuthorizationMasterKeyHash is derived from the master-key using pbkdf2, with the password as a
+salt and 1 iteration applied. This hash is then sent to the server for authentication.
+
+:::
+
+
+### FILE: architecture/index.md
+---
+sidebar_position: 7
+---
+
+# Cryptography
+
+The cryptography section contains a high level guide for teams wanting to use cryptography to build
+their features.
+
+
+### FILE: architecture/server.md
+---
+sidebar_position: 6
+---
+
+# Server Architecture
+
+## Command Query Separation (CQS)
+
+Our server architecture uses the Command Query Separation (CQS) pattern.
+
+We adopted this pattern in order to break up large services focused on a single entity (e.g.
+`CipherService`) into smaller classes based on discrete actions (e.g. `CreateCipherCommand`). This
+results in smaller classes with fewer interdependencies that are easier to change and test.
+
+### Commands vs. queries
+
+**Commands** are write operations, e.g. `RotateOrganizationApiKeyCommand`. They change the state of
+the system. They may have no return value, or may return the operation result only (e.g. the updated
+object or an error message).
+
+**Queries** are read operations, e.g. `GetOrganizationApiKeyQuery`. They should only return a value
+and should never change the state of the system.
+
+The database is the most common data source we deal with, but others are possible. For example, a
+query could also get data from a remote server.
+
+Each query or command should have a single responsibility. For example: delete a user, get a license
+file, rotate an API key. They are designed around verbs or actions (e.g.
+`RotateOrganizationApiKeyCommand`), not domains or entities (e.g. `ApiKeyService`).
+
+Which you use will often follow the HTTP verb: a POST operation will generally call a command,
+whereas a GET operation will generally call a query.
+
+### Structure of a command
+
+A command is just a class. The class, interface and public method should be named after the action.
+For example:
+
+```csharp
+public class RotateOrganizationApiKeyCommand : IRotateOrganizationApiKeyCommand
+{
+  public async Task<OrganizationApiKey> RotateApiKeyAsync(OrganizationApiKey organizationApiKey)
+  {
+    ...
+  }
+}
+```
+
+The command should only expose public methods that run the complete action. It should not have
+public helper methods.
+
+A command will usually follow these steps:
+
+1. Fetch additional data required to process the request (if required)
+2. Validate the request
+3. Perform the action (state change)
+4. Perform any side effects (e.g. sending emails or push notifications)
+5. Return information about the outcome to the user (e.g. an error message or the successfully
+   created or updated object)
+
+If you have complex validation logic, it can be useful to move it to a separate validator class.
+This makes the validator and the command easier to understand, test and maintain.
+
+Some teams have defined their own request and result objects to pass data to and from commands and
+validators. This is optional but can be useful to avoid primitive obsession and have strongly typed
+interfaces.
+
+### Structure of a query
+
+A simple query may not require its own class if it is appropriately encapsulated by a single
+database call. In that case, the "query" is just a repository method.
+
+However, more complex queries can require additional logic in addition to the repository call. In
+this case, it is appropriate to define a separate query class.
+
+A query is just a class. The class, interface and public method should be named after the data being
+queried. For example:
+
+```csharp
+public interface IGetOrganizationApiKeyQuery
+{
+    Task<OrganizationApiKey> GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType organizationApiKeyType);
+}
+```
+
+### Avoid [primitive obsession](https://refactoring.guru/smells/primitive-obsession)
+
+Where practical, your commands and queries should take and return whole objects (e.g. `User`) rather
+than individual properties (e.g. `userId`).
+
+### Avoid excessive optional parameters
+
+Lots of optional parameters can quickly become difficult to work with. Instead, consider using
+method overloading to provide different entry points into your command or query.
+
+## Further reading
+
+- [ADR-0008: Server CQS Pattern](../adr/0008-server-CQRS-pattern.md) - Architectural decision to
+  adopt CQS for breaking up large service classes
+
+
+### FILE: deep-dives/authentication/index.md
+# Authentication
+
+## Client login strategies
+
+Our authentication methods are defined via “strategies” in our client code. These strategies are:
+
+- Password Login Strategy: Authentication with an email address and master password.
+- Passwordless Login Strategy: Authentication with a
+  [Login with Device](https://bitwarden.com/help/log-in-with-device/) one-time access code.
+- API Login Strategy: Authentication with an API key and secret.
+- SSO Login Strategy: Authentication with an SSO IdP through SAML or OpenIDConnect.
+
+Regardless of the strategy, “logging in” to Bitwarden requires `POST`ing a request to the
+`/connect/token` endpoint on our Identity server. The contents of this request vary by several
+factors, but the most important is the login strategy.
+
+## Client requests a token
+
+For each of these strategies, the client forms a
+[`TokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/token.request.ts)
+though one of its subclasses:
+
+- [`PasswordTokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/password-token.request.ts) -
+  used by Password and Passwordless Login Strategy
+- [`UserApiTokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/user-api-token.request.ts) -
+  used by API Login Strategy
+- [`SSOTokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/user-api-token.request.ts) -
+  used by SSO Login Strategy
+
+Each of these requests overrides the `toIdentityToken()` method, which is responsible for
+translating the information in the `TokenRequest` into the payload that will be sent to the
+`/connect/token` endpoint on our Identity server.
+
+### Common properties of all authentication requests
+
+The following properties are common to authentication requests generated from all of our login
+strategies.
+
+<!-- prettier-ignore -->
+| Property | Purpose |
+| --- | --- |
+| `deviceType` | The [`DeviceType`](https://github.com/bitwarden/clients/blob/main/libs/common/src/enums/device-type.enum.ts) for the requesting device. |
+| `deviceName` | The string representation of the [`DeviceType`](https://github.com/bitwarden/clients/blob/main/libs/common/src/enums/device-type.enum.ts) for the requesting device. |
+| `deviceIdentifier` | The unique identifier for the device, generated on the device when the application is installed.
+| `twoFactorToken` | For users who have two-factor authentication enabled, contains the token generated by the 2FA provider. Empty otherwise. See [Two-Factor Authentication](./two-factor-auth.md) for details. |
+| `twoFactorTokenProvider` | The 2FA provider that generated the token in `twoFactorToken`. Empty otherwise. |
+| `twoFactorRemember` | Indicates whether the user has requested to remember their 2FA choice. |
+
+### Type-specific authentication request properties
+
+#### Password token requests
+
+- **Grant Type**: `password`
+
+<!-- prettier-ignore -->
+| Content Property | Description |
+| ----------------- | ------------ |
+| `client_id`       | The `ClientType` enum value for the type of client making the request. |
+| `scope`           | `api` `offline access` |
+| `username`        | Email address |
+| `password`        | Master Password Hash or access code if Login with Device |
+| `authRequest`     | The Login with Device authentication request ID, if this is a Login with Device request |
+
+#### API token requests
+
+- **Grant Type**: `client_credentials`
+- **Headers**: None
+
+| Content Property | Description                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `client_id`      | `client_id` provided by API client                                                |
+| `client_secret`  | `client_secret` provided by API client                                            |
+| `scope`          | `api.organization` if the `client_id` starts with “organization”, `api` otherwise |
+
+#### SSO token requests
+
+- **Grant Type**: `authorization_code`
+- **Headers**: None
+
+| Content Property | Description                                                           |
+| ---------------- | --------------------------------------------------------------------- |
+| `code`           | Code provided on SSO login in the code query string parameter         |
+| `code_verifier`  | Unique 64-digit verifier generated prior to SSO request on the client |
+| `redirect_uri`   | Set to `/sso-connector.html` in `SsoComponent` and `LinkSsoComponent` |
+
+## Identity API grants access
+
+When the Identity service receives the token request at the `/connect/token` endpoint, one of two
+classes take over, based on the grant type specified in the authentication request.
+
+For more information on the responsibility of each of these validators, see the
+[IdentityServer documentation](https://docs.duendesoftware.com/identityserver/).
+
+### Validating the request
+
+#### Password token validation (`ResourceOwnerPasswordValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `password` grant type.
+
+:::
+
+In order for the request to be validated, the following must be true:
+
+- The request does not require 2FA, or if it does a valid `twoFactorToken` is provided (see
+  [2FA documentation](two-factor-auth.md))
+- If the request has an `authRequest` property (i.e. is a Passwordless request), the access code is
+  valid and the request has not expired.
+- The password is correct. This could be either:
+  - The master password hash matches the database record for the user, or
+  - The Login with Device access code has not expired and matches the server-side code on the
+    `authRequest` presented by the client.
+- The user is not part of an organization that requires SSO.
+
+#### API token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `client_credential` grant type.
+
+:::
+
+There are different types of clients that can request access with the client_credential grant type:
+
+<!-- prettier-ignore -->
+| Client Type  | Purpose |
+| ------------ | ------- |
+| Installation | Used for private client communication from the self-hosted API to the push relay for mobile push notifications. Each self-hosted installation authenticates as itself and has access to submit push notification requests. |
+| Internal     | Used for communication between the API and Notifications services. This is only used for self-hosted installations, where notifications are sent directly to the SignalR notification hub instead of going to an Azure Queue. |
+| Organization | Used for organizations to make changes on behalf of the organization and not individual users. |
+| User         | Used for individual users to perform actions using their own API token. In this case, the user’s claims are added to the `access_token` as if the user were logging in via the password flow. |
+
+The different API client types all have different validation. The key to `client_credentials` grant
+type validation is the `ClientStore` that is built in to IdentityServer (and
+[overridden](https://github.com/bitwarden/server/blob/main/src/Identity/IdentityServer/ClientStore.cs)
+in our code). The `ClientStore` is queried on each request in the .NET request middleware pipeline
+to find the client for a given `client_id` from the request.
+
+<!-- prettier-ignore -->
+| Client Type  | Validation Logic |
+| ------------ | ---------------- |
+| Installation | Ensure that the provided `client_secret` matches the installation key for the installation ID provided in `client_id`. |
+| Internal     | Ensure that the provided `client_secret` matches the `InternalIdentityKey` configured in Global Settings. If Identity and API are sharing the same configuration, these will match by definition. |
+| Organization | Ensure that the provided `client_secret` matches the installation key for the organization ID provided in `client_id`. |
+| User         | Ensure that the provided `client_secret` matches the API key for the user ID provided in `client_id`. |
+
+#### SSO token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `authorization_code` grant type.
+
+:::
+
+The validation of the code in the authorization_code in the request is done by IdentityServer (see
+the documentation
+[here](https://identityserver4.readthedocs.io/en/latest/topics/grant_types.html#interactive-clients)).
+The code has been obtained via an SSO flow and is now being presented to IdentityServer to exchange
+for an `access_token`.
+
+### Generating a response
+
+Once the request has been validated through the appropriate logic for the given grant type, the
+Identity API will generate a response. At Bitwarden, this response contains an `access_token` with
+claims and also a custom JSON object that contains essential information to start the vault
+decryption process.
+
+:::info Known Device
+
+It is at this point, when the token request has been validated, that the requesting device is stored
+and associated with the user as a “known device”.
+
+:::
+
+#### Authentication information
+
+For a validated password and SSO token requests (grant types of `password` and
+`authorization_code`), the response will contain an `access_token`, which is a JWT with the
+following claims:
+
+- `device` - the device identifier.
+- `premium` - a boolean indicating whether they have access to premium features.
+- `email` - the user’s email address.
+- `email_verified` - whether the user has verified their email address.
+- `sstamp` - the user’s security stamp (a unique GUID for the user stored in the `User` table and
+  regenerated when a new password or key is generated). A changed `sstamp` indicates that the user
+  should re-authenticate.
+- `name` - The user’s name.
+- **Organization claims**
+  - `orgowner` - The `ID` of any org(s) for which the user is the owner.
+  - `orgadmin` - The `ID` of any org(s) for which the user is the administrator.
+  - `orgmanager` - The `ID` of the org(s) for which the user is the manager.
+  - `orguser` - The `ID` of the org(s) for which the user is a user.
+  - `orgcustom` - The `ID` of the org(s) for which the user has custom permissions. In this case,
+    the user will also have custom claims added as defined for that org.
+- **Provider claims**
+  - `providerprovideradmin` - The `ID` of the provider(s) for which the user is an admin.
+  - `providerserviceuser` - The `ID` of the provider(s) for which the user is a user.
+
+For API token requests (grant type of `client_credentials`), the response differs based on the
+client type, as follows:
+
+<!-- prettier-ignore -->
+| Client Type  | Claims |
+| ------------ | ------ |
+| Installation | `sub` - the installation `ID` |
+| Internal     | `sub` - the internal `ID` |
+| Organization | `sub` - the organization `ID` |
+| User         | `sub` - the user ID <br /> `amr` - set to `Application` and `external` <br /> Plus all of the user claims from a password authentication request as listed above. |
+
+#### Decryption information
+
+The response will also contain a custom JSON response object containing the following properties:
+
+<!-- prettier-ignore -->
+| Property | Purpose |
+| -------- | -------- |
+| `PrivateKey` | The user’s RSA private key, encrypted with the user's symmetric encryption key. |
+| `Key` | The user’s symmetric encryption key, encrypted with the user's master password. |
+| `UserDecryptionOptions` | The ways that the user has available to them to decrypt their symmetric key. See [User Decryption Options](#appendix-userdecryptionoptions) for details. |
+| `Kdf` | The user’s defined KDF type. |
+| `KdfIterations` | The user’s defined KDF iterations. |
+| `ForcePasswordReset`  | A boolean indicating whether the user must immediately reset their password. |
+| `MasterPasswordPolicy` | The master password policy for any organizations of which the user is a member. |
+| `TwoFactorToken` | A token that can be used to bypass 2FA. Generated when a user chooses to "remember" their 2FA response. |
+| `ResetMasterPassword` (_obsolete_) | A boolean indicating whether the user needs to set their master password. It is explicitly set to `false` for users with Key Connector configured. This has been superseded by `UserDecryptionOptions.HasMasterPassword` but has been left for backward compatibility. |
+
+For API token requests, the following additional properties are added to the response:
+
+- `ApiUseKeyConnector` - set to `true` if the user is set to use Key Connector for master password
+  retrieval.
+
+## Client handles the response
+
+When a token request is verified and sent back to the client, the client is responsible for storing
+the resulting data in state properly, so that the user can authenticate and their vault can be
+decrypted.
+
+The core logic for handling the token responses is in the `processTokenResponse()` method in our
+base
+[`LoginStrategy`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/login-strategies/login.strategy.ts)
+where we do the following:
+
+### Use the Authentication information to set up the user’s account
+
+The response contains a JWT `access_token` that contains user claims and that can be provided on
+subsequent API requests to authenticate the user, as well as a `refresh_token` that can be used to
+request a new `access_token` without prompting the user to authenticate again.
+
+The claims on the `access_token` are used to initialize the user's `AccountProfile` in state, and
+the `access_token` and `refresh_token` are stored on the `AccountTokens` in state for use on
+subsequent API requests.
+
+### Use the decryption information to prepare for decryption
+
+The `AccountKeys` (stored in `account.keys` in state) are also set up in the user's account using
+the information provided in the token response.
+
+The important keys that are set at this point are:
+
+#### Device key (`deviceKey`)
+
+The Device Key is the symmetric encryption key stored on the user's trusted device and is used to
+decrypt the user's symmetric encryption key when using Trusted Device Encryption.
+
+It is not returned on the request (as it never leaves the device), but it is set on the
+authenticated user's account state at this point.
+
+#### User key (`userKey`)
+
+The User Key is the symmetric encryption key used to decrypt the user's vault.
+
+The specifics of how the User Key is set are defined in each login strategy:
+
+- **Password and Login with Device strategies**
+  - The `Key` in the token response is stored in `userKeyMasterKey` in the account state, and the
+    `masterKey` already in state from the user entering their master password is used to decrypt and
+    store the `userKey`.
+- **API strategy**
+  - The `Key` in the token response is stored in `userKeyMasterKey` in the account state.
+  - If the `ApiUseKeyConnector` property is set on the token response, we retrieve the `masterKey`
+    from state and use it to decrypt and store the `userKey`.
+- **SSO strategy**
+  - Trusted Device Encryption presents us with multiple ways to obtain the User Key, and these are
+    handled here, in the SSO login strategy.
+  - These include:
+    - Using the device key if the user is on a Trusted Device
+    - Using an approved Admin Approval request to receive the key
+    - Using the master key if the user has a master password
+
+#### User private key (`privateKey`)
+
+If a `PrivateKey` is provided in the response, it is stored in `privateKey.encrypted` in the user's
+account state.
+
+## Appendix: `UserDecryptionOptions`
+
+The token response will contain an instance of `UserDecryptionOptions`. This object contains the
+following properties, which describe how a user will be able to decrypt their vault.
+
+- `HasMasterPassword` - Will be `true` if the user has a master password in the database.
+- `TrustedDeviceOption` - Contains the properties defining whether a user can decrypt their
+  symmetric key using Trusted Device Encryption.
+  - `HasAdminApproval` - Will be `true` if a user can use Admin Approval to request approval for a
+    new Trusted Device.
+  - `HasLoginApprovingDevice` - Will be `true` if a user has any eligible devices that can be used
+    to request approval for a new Trusted Device.
+  - `HasManageResetPasswordPermission` - Will be `true` if the user has the `ManageResetPassword`
+    permission. This is required so that the receiving client can know whether to require the user
+    to set a master password.
+  - `EncryptedPrivateKey` - If the device making the request is trusted, this will contain the a
+    device-specific private key, encrypted with the device key that exists only on the Trusted
+    Device.
+  - `EncryptedUserKey` - If the device making the request is trusted, this will contain the user's
+    symmetric encryption key, encrypted with the public key corresponding to the private key in
+    `EncryptedPrivateKey` above.
+- `KeyConnectorOption` - Contains the properties defining whether a user can decrypt their symmetric
+  key using Key Connector.
+  - `KeyConnectorUrl` - The URL for the Key Connector instance.
+
+
+### FILE: deep-dives/authentication/two-factor-auth.md
+# Two-Factor Authentication
+
+When a user account requires two-factor authentication (2FA), the normal Bitwarden authentication
+flow is diverted in order to handle the 2FA request.
+
+## Initial authentication request
+
+When the Identity API receives an authentication request for a user, part of the
+[validation process](./#validating-the-request) is to ensure that the user's account does not
+require two-factor authentication.
+
+If the account (or the user's organization) requires 2FA, the `/connect/token` endpoint returns a
+response with an HTTP status code `400`, an `Error` value of `invalid_grant`, and an `ErrorMessage`
+of "_Two factor required_". The response will also include a `CustomResponse` with the following
+JSON data:
+
+```json
+{
+    { "TwoFactorProviders", [2FA provider keys] },
+    { "TwoFactorProviders2", [2FA provider data] },
+    { "MasterPasswordPolicy", [Master password policy] },
+    // Only if the user has email 2FA
+    { "SsoEmail2faSessionToken", [Token to allow email to be passed through SSO flow] }
+}
+```
+
+## Handling 2FA response on the client
+
+If the client detects a
+[`IdentityTwoFactorResponse`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/response/identity-two-factor.response.ts)
+when attempting to log in, it extracts the available 2FA providers from the `CustomResponse` and
+presents those to the user.
+
+Each 2FA method has its own UI, but in all cases the user will generate a "token" of some sort to
+capture the user's response. This token is captured on the
+[`TwoFactorComponent`](https://github.com/bitwarden/clients/blob/main/apps/desktop/src/auth/two-factor.component.ts)
+when the user completes the 2FA process.
+
+Once the user has entered their 2FA, a new authentication request is `POST`ed to the
+`/connect/token` endpoint with the same contents as the original, failed request, with the following
+additions to the request body:
+
+- `twoFactorToken` is set to the token generated by the user's 2FA response
+- `twoFactorProvider` is set to the provider used for 2FA
+- `twoFactorRemember` is set based on whether the user chose to "remember" their 2FA response
+
+## Validating request with 2FA response
+
+When the Identity API receives the second authentication request that includes the additional 2FA
+properties, it performs the authentication process again.
+
+This time, the server is able to validate the 2FA response. To do this, it calls `ValidateAsync` on
+the relevant `IUserTwoFactorTokenProvider` implementation for the `twoFactorProvider` sent by the
+client in the request.
+
+If the token is valid, a successful response is
+[generated and returned to the client](./index.md#generating-a-response). If the user chose to
+remember their 2FA entry, this response includes a token in the `TwoFactorToken` property that can
+be included on subsequent requests to bypass 2FA.
+
+
+### FILE: deep-dives/authorization.md
+# Authorization
+
+Authorization logic decides whether a user is permitted to carry out an action.
+
+We use [ASP.NET Core resource-based authorization][resource-based-auth] for our server-side
+authorization logic.
+
+## Defining authorization logic
+
+1. Identify the resource you are working with. This is generally a database entity. Here we are
+   using `Cipher` as an example resource.
+
+2. Define the different operations a user can perform on this resource:
+
+   ```cs
+   public class CipherOperationRequirement : OperationAuthorizationRequirement { }
+
+   public static class CipherOperations
+   {
+       public static readonly CipherOperationRequirement Create = new() { Name = nameof(Create) };
+       public static readonly CipherOperationRequirement Read = new() { Name = nameof(Read) };
+       public static readonly CipherOperationRequirement Update = new() { Name = nameof(Update) };
+       public static readonly CipherOperationRequirement Delete = new() { Name = nameof(Delete) };
+   }
+
+   ```
+
+3. Define an an authorization handler for the operation and resource. It must inherit from the
+   `AuthorizationHandler` class:
+
+   ```cs
+   public class CipherAuthorizationHandler : AuthorizationHandler<CipherOperationRequirement, Cipher>
+   {
+   }
+   ```
+
+4. Implement the `HandleRequirementAsync` method. It should handle all possible requirements, and
+   call `context.Succeed` if the user is authorized:
+
+   ```cs
+   protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
+       CipherOperationRequirement requirement, Cipher cipher)
+   {
+       var authorized = false;
+
+       switch (requirement)
+       {
+           case not null when requirement == CipherOperations.Create:
+               authorized = await CanCreate(context.User, cipher);  // this is a private method that contains the authorization check
+               break;
+
+           // handle other CipherOperations here
+       }
+
+       if (authorized)
+       {
+           context.Succeed(requirement);
+       }
+   }
+   ```
+
+5. Register your handler in a service extensions class:
+
+```cs
+services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>();
+```
+
+## Performing authorization checks
+
+To check whether the user has permissions to perform an action:
+
+```cs
+var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation);
+if (!authorizationResult.Succeeded)
+{
+  throw new NotFoundException();
+}
+```
+
+We provide an extension method, `AuthorizeOrThrowAsync`, which encapsulates this pattern of throwing
+a `NotFoundError` if the check fails.
+
+### Create
+
+Instantiate the object you want to save, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = cipherRequestModel.ToCipher();
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Create);
+
+await _cipherRepository.Create(cipher);
+```
+
+### Read
+
+Read the object from the database, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = _cipherRepository.GetByIdAsync(id);
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Read);
+
+return new CipherResponseModel(cipher);
+```
+
+### Update
+
+Read the **unedited** object from the database, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = _cipherRepository.GetByIdAsync(id);
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Update);
+
+// Only update the cipher after the authorization check has passed
+cipher.Name = cipherRequest.Name;
+await _cipherRepository.UpdateAsync(cipher);
+```
+
+:::danger
+
+Do **not** use the request object as the authorization input. It has been provided by the user and
+is not a trusted source of authorization.
+
+:::
+
+### Delete
+
+Read the object from the database, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = _cipherRepository.GetByIdAsync(id);
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Delete);
+
+await _cipherRepository.DeleteAsync(cipher);
+```
+
+### Bulk reads
+
+Some queries return all resources of a type within a particular scope. For example, rather than
+returning a specific cipher, return all ciphers for an organization.
+
+In this example, the `CurrentContextOrganization` object (representing the organization) becomes the
+resource, and the operation describes the scope of the read. This would require a separate handler
+to be defined for this combination of resource and operation.
+
+```cs
+var organization = _currentContext.GetOrganization(orgId);
+await _authorizationService.AuthorizeOrThrowAsync(User, organization, CipherOperations.ReadAllForOrganization);
+
+var result = await _cipherRepository.ReadManyByOrganizationId(orgId);
+```
+
+Sometimes the database query itself is scoped to the user, such that no additional authorization
+check is required or even possible. If this is not obvious from the context, note this in a comment:
+
+```cs
+// Note: this database call only returns the user's ciphers - no authorization check needed
+var result = await _cipherRepository.ReadManyByUserId(userId);
+```
+
+## Guidelines
+
+### Where to check authorization
+
+You can check authorization in the controller endpoint or in the query/command class itself. There
+are arguments for both and this remains an open topic. However, aim to be clear and consistent in
+your approach. The most important thing is that you have authorized all actions being undertaken by
+the user.
+
+### Operation names
+
+Define your basic operations using the CRUD verbs - create, read, update, delete. You may add
+additional operations if required by your domain.
+
+### Use 404 errors
+
+If authorization fails, return a 404 Not Found error to the client. This avoids disclosing whether
+the resource exists to a user who is not permitted to access it, preventing enumeration.
+
+Do not use 401 Unauthorized.
+
+### Do not put validation logic in handlers
+
+Authorization determines whether the user is permitted to carry out the action, not whether the
+action itself is valid.
+
+Put validation logic in your command, not in the authorization handler.
+
+### Multiple handlers for a resource
+
+If you define multiple handlers for a single resource, they will all be called each time an
+authorization check is performed on that resource type.
+
+For the check to pass, at least 1 handler must return a success result, and no handler may return a
+fail result.
+
+Multiple handlers are useful when there are multiple sources of user permissions. For example, a
+user may be authorized to edit a collection because they are an organization member, a provider
+member, or authenticated via the Public API. All could be checked in a single handler, but splitting
+logic into separate handlers keeps each one short, simple and easier to test.
+
+### Relational resources
+
+Some operations change the relationship between resources. In this case, the entity that represents
+the relational database row is treated as its own resource.
+
+For example, an organization user's group assignment is recorded in the `GroupUser` database table
+and is represented as a `GroupUser` object in C#.
+
+```cs
+// Adding a user to a group
+var groupUser = new GroupUser
+{
+  GroupId = '123',
+  OrganizationUserId = '456'
+};
+
+await _authorizationService.AuthorizeOrThrowAsync(User, groupUser, GroupUserOperations.Create);
+```
+
+### Composite objects
+
+Read queries do not always return atomic database entities. If you are returning a view that
+combines several different database tables, it should be treated as its own resource with its own
+handler.
+
+### Performance
+
+Handlers may be called in a loop for multiple resources of the same type. Therefore, handlers should
+be cheap to call.
+
+In particular, avoid reading from the database each time a handler is called. If you find yourself
+needing to do this, consider:
+
+- using the user's claims (i.e. the JWT)
+- using the `IApplicationCacheService` (which caches some organization properties)
+- caching the results of the first database read in the handler for subsequent use - note that
+  handlers are scoped to the lifetime of the HTTP request
+- constructing a composite object (a DTO) as the resource that is passed into the handler, which
+  includes the additional data you need
+
+## See also
+
+- [Authorization ADR][adr]
+
+[adr]: ../adr/0022-server-authorization.md
+[resource-based-auth]:
+  https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-8.0
+
+
+### FILE: deep-dives/passkeys/credentials.md
+---
+sidebar_position: 2
+---
+
+# Credentials
+
+## What is a credential?
+
+In general, FIDO2 works by using public/private key pairs that are generated by a FIDO2
+authenticator. The private key is protected by the authenticator, and the public key is stored
+server-side by the Relying Party (RP). The authenticator uses the private key to sign challenges
+from a RP, and the RP uses the public key to verify the signature.
+
+According to the [WebAuthn specification](https://www.w3.org/TR/webauthn-3/#public-key-credential),
+a credential is data one entity presents to another in order to authenticate the former to the
+latter. What the term "credential" refers to is generally determined by context, and can be one of
+the following:
+
+<dl>
+  <dt>A public key credential source</dt>
+  <dd>The data structure that is protected by the authenticator,
+   including the private key, and any metadata that is associated with it. For more information see
+   [Public Key Credential Source](https://www.w3.org/TR/webauthn-3/#public-key-credential-source).</dd>
+
+  <dt>The attested credential public key (corresponding to a public key credential source)</dt>
+  <dd>The public key that is stored server-side by the RP.</dd>
+
+   <dt>An authentication assertion</dt>
+  <dd>The data structure that contains a cryptographic signature.</dd>
+</dl>
+
+In this documentation, the term "credential" refers to the **public key credential source** i.e. the
+private key plus metadata.
+
+## Data structure
+
+### Required fields
+
+Credentials are relatively simple data structures and only require the following fields:
+
+- `credentialId` - Binary data sequence that uniquely identifies the credential. It is either a
+  random value, or an encrypted version of the credential (see [Storage Modes](#storage-modality)).
+- `rpId` - The identifier of the RP for which the credential was created. By default assigned the
+  effective domain of the application's origin (ex: bitwarden.com).
+- `privateKey` - Private key material, created when generating the public/private key pair.
+
+### Notable optional fields
+
+- `userHandle` - Binary data sequence that uniquely identifies the user account. This data is opaque
+  for anyone other than the RP. It is used to associate a credential with a specific user account.
+- `userName` - A human-readable name for the user account. This can be used to display the user
+  account in the authenticator's user interface (if supported).
+
+## Storage modality
+
+### Client-side credentials
+
+The credential is stored in persistent storage embedded in the authenticator, client, or client
+device. This is rapidly becoming a common storage mode, as it is the only way to support synced
+credentials across multiple devices. Client-side storage is required.
+
+Hardware security keys also support this storage mode, but they often have a limited capacity (e.g.
+the YubiKey 5 can hold up to 25 client-side credentials).
+
+### Server-side credentials
+
+The credential is encrypted by the authenticator and stored in a database managed by the RP. This is
+the traditional storage mode and is often used in 2FA flows.
+
+This enables the authenticator to have unlimited storage capacity for credentials, since the data is
+stored by the RP instead of by the authenticator. However, this means that a credential stored in
+this way must be retrieved from the RP before the authenticator can use it.
+
+## Discoverability
+
+### Non-discoverable credentials
+
+This is a credential whose `credentialId` must be provided in `allowCredentials` when calling
+`navigator.credentials.get` because it is not client-side discoverable. This is always the case when
+the credential is stored server-side, because the RP must first identify the user in order to
+discover the `credentialId` to supply in the `navigator.credentials.get` call.
+
+### Client-side discoverable credentials
+
+:::info
+
+These credentials have been previously known as resident credentials or resident keys. Due to the
+phrases `ResidentKey` and `residentKey` being widely used in both the WebAuthn API and also in the
+Authenticator Model (e.g. in dictionary member names, algorithm variable names, and operation
+parameters) the usage of resident within their names has not been changed for backwards
+compatibility purposes.
+
+:::
+
+This credential is usable in authentication operations where the RP does not provide any
+`credentialId`, meaning that the RP does not need to identify the user first.
+
+As a result, an authenticator that can handle discoverable credentials can create assertion
+signatures using just an `rpId`. This enables single-click authentication flows where the returned
+assertion data contains everything the RP needs to identify and authenticate the user.
+
+This implies that the source of the credential must be stored either in the authenticator or the
+client platform (see [Client Side Credentials](#client-side-credentials)).
+
+## Storage vs discoverability matrix
+
+As described above, there is a relationship between storage modality and discoverability. This can
+be condensed into the matrix below, which shows the supported combinations of the two.
+
+|                 | Non-Discoverable | Discoverable |
+| --------------- | ---------------- | ------------ |
+| **Client-Side** | Supported        | Supported    |
+| **Server-Side** | Supported        | -            |
+
+
+### FILE: deep-dives/passkeys/glossary.md
+---
+sidebar_position: 6
+---
+
+# Glossary
+
+This page contains some definitions of terms used throughout the passkey documentation. For a more
+comprehensive list, see the
+[FIDO Alliance Glossary](https://fidoalliance.org/specs/common-specs/fido-glossary-v2.1-rd-20210525.html).
+
+## Definitions
+
+<dl>
+  <dt>Passkey</dt>
+  <dd>Any passwordless FIDO2 credential.</dd>
+
+  <dt>Credential</dt>
+  <dd>The technical term for a passkey. The two terms are used interchangeably.</dd>
+
+  <dt>Relying Party (RP)</dt>
+  <dd>A web site or other entity that uses a FIDO2 protocol to authenticate users by asking for a passkey.</dd>
+
+  <dt>Passkey Provider (PP)</dt>
+  <dd>An app and/or service that is responsible for storing and managing passkeys. Many operating systems include a default passkey provider (first-party), and many also support third-party providers (like Bitwarden).</dd>
+
+  <dt>Attestation</dt>
+  <dd>The process used to create a new passkey.</dd>
+  <dd>The process of communicating a cryptographic assertion to a relying party that a key presented during authenticator registration was created and protected by a genuine authenticator with verified characteristics.</dd>
+
+  <dt>Attestation Statement</dt>
+  <dd>An optional statement about the exact type (make/model) of the authenticator and its capabilities.</dd>
+  <dd>An optional statement provided by an authenticator which can be used by a Relying Party to identify and verify the provenance of the authenticator. Not to be confused with "attestation" which can be performed without providing a statement about the provenance of the authenticator.</dd>
+
+  <dt>Assertion</dt>
+  <dd>The process used to log in.</dd>
+  <dd>The act of proving ownership of the private key, commonly referred to as authentication.</dd>
+
+  <dt>Fallback</dt>
+  <dd>Aborting the Bitwarden-side of the authentication process and handing off control to the native browser implementation of WebAuthn, enabling the user to use hardware security keys, etc.</dd>
+</dl>
+
+
+### FILE: deep-dives/passkeys/implementations/index.md
+---
+sidebar_position: 5
+---
+
+# Implementations
+
+Bitwarden uses passkeys to provide users with a secure and convenient alternative to passwords. In
+this context Bitwarden can act as both a Relying Party (RP) and a Passkey Provider (PP). In other
+words: You can use passkeys to log in to Bitwarden, and you can use Bitwarden to generate and store
+passkeys for logging into other applications.
+
+
+### FILE: deep-dives/passkeys/implementations/provider/browser-extension.md
+# Browser extension
+
+Bitwarden supports passkeys in all browser by implementing the WebAuthn API. The browser does not
+need to support WebAuthn natively, the extension will polyfill if necessary, effectively adding
+support for passkeys to any browser.
+
+## Compatibility
+
+There are currently no browser APIs that allow extensions to provide passkeys alongside the
+browser's native implementation. This means that the only way an extension can provide passkeys is
+by completely replacing the native implementation with its own. This is done by injecting a script
+into the page that replaces the native implementation with the extension's implementation. In
+practice, this is done by reassigning the `navigator.credentials.create` and
+`navigator.credentials.get` methods.
+
+To avoid implementing support for the entire FIDO2 ecosystem (hardware keys, CaBLE, etc.), the
+extension retains the ability to trigger the native implementation (usually referred to as a
+"fallback"), if the user chooses to not proceed with Bitwarden. In practice this is done by storing
+references to the native functions in separate variables before reassigning.
+
+## Architecture
+
+Bitwarden implements a simplified version of the FIDO2 architecture based solely on the
+[WebAuthn API specification](https://www.w3.org/TR/webauthn-3/). This is because the embedded
+`FIDO2 Authenticator` will never be used in a standalone context and does not need to support the
+full CTAP2 protocol.
+
+:::info
+
+`FIDO2 Client` is analogous to `WebAuthn Client` in the [FIDO2 Overview](../..#diagram), but is
+named differently due to naming conflicts with the RP implementation also in the Bitwarden codebase.
+See [Naming Convention](../../naming-convention) for more information.
+
+:::
+
+```kroki type=plantuml
+@startuml
+skinparam BackgroundColor transparent
+skinparam componentStyle rectangle
+
+title Browser extension FIDO2 architecture overview
+
+component "Browser" {
+    component "Web page" {
+        component "JavaScript Application"
+        component "Page Script" <<Injected>> {
+            component "Custom WebAuthn API"
+            component "Messenger" as pageScriptMessenger
+
+            [Custom WebAuthn API] -> [pageScriptMessenger]
+        }
+
+        component "Content Script" {
+            component "Messenger" as contentScriptMessenger
+        }
+
+        component "User Agent WebAuthn API" <<Native>>
+
+        [JavaScript Application] -> [Custom WebAuthn API]
+        [Custom WebAuthn API] --> [User Agent WebAuthn API]
+    }
+
+    component "Extension" {
+        component "Background Script"
+        component "FIDO2 Client"
+        component "FIDO2 Authenticator"
+        component "FIDO2 User Interface"
+        database "Vault"
+
+        [FIDO2 Client] -> [FIDO2 Authenticator]
+        [FIDO2 Authenticator] -> [Vault]
+        [FIDO2 Authenticator] --> [FIDO2 User Interface]
+    }
+
+    [pageScriptMessenger] <--> [contentScriptMessenger]
+    [contentScriptMessenger] --> [Background Script]
+    [Background Script] -> [FIDO2 Client]
+}
+@enduml
+```
+
+## Discoverability
+
+The browser extension respects discoverability requirements from RPs by saving a client-side
+discoverability flag in the passkey metadata (called `discoverable`). If this flag is set to
+`false`, the RP will need to provide the `credentialId` to Bitwarden in order to perform an
+assertion. If the flag is set to `true` the passkey will be discoverable using the `rpId`. The
+`userHandle` is always returned if available.
+
+## User presence
+
+The browser extension always requires user presence. This means that Bitwarden will never respond to
+a request without guaranteeing that the user has first interacted with their device somehow, by
+confirming or denying the request.
+
+## User verification
+
+The browser extension does not yet fully support user verification. This is a limitation of the
+existing user verification services. Full support for user verification will be added soon, via the
+user's unlock methods, such as a PIN or biometric unlock, with the master password as a fallback.
+
+
+### FILE: deep-dives/passkeys/implementations/provider/index.md
+---
+title: Provider
+sidebar_position: 1
+---
+
+# Overview
+
+Bitwarden can act as a Passkey Provider to generate and store passkeys for other applications.
+
+## Storage
+
+Passkeys are stored alongside and in the same way as passwords, using the same encryption and
+security. This includes both the private key and all related metadata. This data can be stored in
+both personal and organization vaults.
+
+Bitwarden only supports the client-side storage modality.
+
+
+### FILE: deep-dives/passkeys/implementations/relying-party/index.md
+---
+title: Relying Party
+sidebar_position: 1
+---
+
+# Overview
+
+Bitwarden can act as a Relying Party (RP) for passkeys. This means that you can log in to Bitwarden
+using a passkey. Bitwarden supports passkeys as a second factor of authentication (2FA) and as a
+primary factor of authentication. When used as a primary factor of authentication, Bitwarden will
+not require you to enter a username or password when logging in. In cases where your passkey
+[supports encryption](prf.md), your passkey will be able to decrypt your data as well. If your
+passkey does not support encryption, Bitwarden will prompt you to enter a password to unlock your
+vault.
+
+## Implementations
+
+Bitwarden currently has two implementations for authenticating users using passkeys:
+
+- Older 2FA "WebAuthn" implementation
+- Newer "Log in with Passkeys" implementation
+
+Both implementations use the same FIDO2 technologies, but are completely separate and share almost
+no code. From a user perspective "Log in with Passkeys" is a first-factor authentication method,
+while the older "WebAuthn" implementation is a second-factor. "Log in with Passkeys" takes advantage
+of FIDO2 User Verification and therefore completely replaces the other existing 2FA methods.
+
+The 2FA implementation will eventually be consolidated with the newer "Log in with Passkey"
+implementation.
+
+## Storage modality
+
+- The 2FA "WebAuthn" implementation supports both client-side and server-side storage mode.
+- The "Log in with Passkeys" implementation only supports the client-side storage mode.
+
+## Discoverability
+
+- The 2FA "WebAuthn" implementation does not support discoverability, as it is a second-factor
+  authentication method and supports the server-side storage mode.
+- The "Log in with Passkeys" implementation requires discoverable credentials.
+
+
+### FILE: deep-dives/passkeys/implementations/relying-party/prf.md
+# Passkeys for decryption
+
+When a user logs into their Bitwarden vault, two related but distinct operations take place -
+authentication and decryption.
+
+When using a master password, the password itself serves both of these purposes - authenticating the
+user by verifying the password was entered correctly, and allowing decryption of your data through
+the derivation of an encryption key from the password. For more detail on this, see the
+[Bitwarden Security Whitepaper](https://bitwarden.com/help/bitwarden-security-white-paper/).
+
+Passkeys inherently provide the mechanism for authentication. The `prf` extension introduced in the
+WebAuthn [specification](https://w3c.github.io/webauthn/#prf-extension) provides the framework
+necessary for passkeys to be used for decryption as well.
+
+## What is PRF?
+
+At the most abstract level, account encryption and decryption requires that the user's symmetric key
+be encrypted ("protected") with another key that is only available client-side. For master
+password-based decryption, this is done with the master key, derived through a key derivation
+function. In order to use a passkey for account decryption, the client needs to able to derive such
+a key from the passkey. Fortunately, the `prf` extension provides exactly this functionality.
+
+The `prf` client extension specifies how a WebAuthn client can supply the output from a
+pseudo-random function ("PRF") that is unique to each credential. The secret that this function
+generates is hashed with a salt provided by the relying party to produce a 32-byte value that is
+returned with the WebAuthn assertion. In Bitwarden's case, we can leverage this unique,
+cryptographically-secure key to encrypt and decrypt the user's symmetric key - analogous to the
+derived master key when using a master password to log in.
+
+:::tip Client extensions vs. authenticator extensions
+
+The `prf` extension is defined above as a "client extension". This is to differentiate it from an
+"authenticator extension".
+
+The [distinction](https://www.w3.org/TR/webauthn-3/#sctn-extensions) between client extensions and
+authenticator extensions in WebAuthn lies in where they are processed and what they influence. An
+authenticator extension involves communication with and processing in both the client and
+authenticator, while a client extension involves only the client.
+
+The `prf` client extension _can_ be built on top of the the `hmac-secret` authenticator extension,
+but that is not a requirement.
+
+:::
+
+## How does Bitwarden use the PRF key?
+
+### During passkey registration
+
+When a passkey is registered for use with Bitwarden, we interrogate the attestation response to see
+if PRF is supported. If so, we allow the user to choose to enable encryption.
+
+![Registering a passkey with PRF](image.png)
+
+If the user chooses to enable encryption, we request an assertion from the authenticator, which will
+provide the key. (This is why you may be prompted multiple times to provide user verification when
+registering a PRF-capable passkey.)
+
+The 32-byte key returned from the authenticator is then stretched to a 64-byte two-part key using
+HKDF. The first 32 bytes will serve as the AES-256 encryption key and the second 32 bytes will serve
+as a message authentication code (MAC).
+
+Once we have this encryption key, we can encrypt the user's symmetric key as follows:
+
+    1. Create an RSA public/private key pair, specific to this credential.
+    2. Encrypt the RSA private key with the encryption key, producing `EncryptionKey(PrivateKey)`
+    3. Encrypt the user's symmetric key with the RSA public key, producing `PublicKey(UserSymmetricKey)`
+    4. Encrypt the RSA public key with the user's symmetric key, producing `UserSymmetricKey(PublicKey)`
+
+`EncryptionKey(PrivateKey)`, `PublicKey(UserSymmetricKey)`, and `UserSymmetricKey(PublicKey)` are
+persisted on the server and associated with the registered passkey. Note that the PRF key does
+**not** leave the client at any point, to ensure zero-knowledge encryption.
+
+:::tip Why an RSA key pair?
+
+Put simply: key rotation. In order to support
+[encryption key rotation](https://bitwarden.com/help/account-encryption-key/#rotate-your-encryption-key),
+a user must be able to re-encrypt the symmetric key for all registered passkeys. If the PRF key was
+used to directly encrypt the user's symmetric key then this operation would require gaining access
+to the PRF keys for each registered credential. The use of a public/private key pair allows the user
+to re-encrypt the new symmetric key with the public key, with the assurance that only the holder of
+the private key can decrypt it, and without having to provide access to the PRF key for each
+registered credential.
+
+:::
+
+### During passkey login
+
+When a user chooses to authenticate with a passkey, an assertion is requested from the
+authenticator. If the passkey is registered for encryption, and the
+[platform supports it](#what-if-i-am-prompted-for-my-master-password-when-using-a-prf-enabled-passkey),
+the Bitwarden client will receive the PRF key in the assertion response.
+
+The client will then submit the assertion (without the PRF key) to the server to perform
+authentication.
+
+If the server is able to validate the assertion, the user is authenticated, and as a part of the
+authentication response the following PRF-encrypted key data is returned to the client:
+
+    - The PRF-encrypted RSA private key (`EncryptionKey(PrivateKey)`)
+    - The RSA public key-encrypted user symmetric key (`PublicKey(UserSymmetricKey)`)
+
+In order to decrypt the vault data:
+
+    1. The PRF key from the credential is stretched with HKDF.
+    2. The resultant 32-bit encryption key is used to decrypt the RSA private key, with MAC validation taking place first.
+    3. The RSA private key is used to decrypt the user's symmetric key.
+    4. The symmetric key is used for vault decryption.
+
+## Tips for using your passkey for decryption
+
+### What if I am prompted for my master password when using a PRF-enabled passkey?
+
+Support for PRF varies greatly across authenticators and platforms. Only when all members of the
+WebAuthn assertion ceremony support PRF can Bitwarden obtain the key necessary for decryption. If
+you registered a passkey with PRF support, but you are prompted for your master password on login,
+make sure you are using the same operating system and browser that you used during registration.
+
+
+### FILE: deep-dives/passkeys/index.md
+# FIDO2 and Passkeys
+
+:::info
+
+For more information on how Bitwarden implements FIDO2, see [Implementations](./implementations).
+
+:::
+
+## What are passkeys?
+
+Passkeys are another name given to the credentials defined by the two specifications:
+
+- [World Wide Web Consortium’s (W3C) Web Authentication (WebAuthn)](https://www.w3.org/TR/webauthn-3/)
+- [FIDO Alliance’s Client-to-Authenticator Protocol v2 (CTAP2)](https://fidoalliance.org/specs/fido-v2.1-ps-20210615/fido-client-to-authenticator-protocol-v2.1-ps-20210615.html)
+
+which together make up what is usually referred to as the FIDO2 standard.
+
+At its core, FIDO2 is based on public-key cryptography, where each passkey contains a unique
+public/private key-pair. The public key is given to an application during the initial credential
+creation operation, while the private key is never shared. The private key is then used in all
+subsequent requests to sign challenges from the application to prove ownership of the key.
+
+## Architecture
+
+FIDO2 can be broken down into two main components: WebAuthn and CTAP2. WebAuthn is a web standard
+that allows for the creation and use of passkeys through a well-defined JavaScript interface, and
+CTAP2 is a protocol for communicating with external authenticators (also know as roaming
+authenticators), such as hardware security keys (e.g. YubiKeys).
+
+The interaction between these two components can vary depending on the use case:
+
+- When using platform credentials, the interaction is always between the browser and the platform
+  authenticator (i.e. the operating system) using native APIs.
+- When using roaming authenticators, the interaction can be either:
+  - Mediated by the platform, or
+  - Directly between the browser and the authenticator using e.g. USB/HID or BLE protocols.
+
+### Diagram
+
+The following diagram shows a generic overview of the FIDO2 architecture. The diagram is a
+high-level overview and does not include any specific details about how Bitwarden implements FIDO2.
+
+:::info
+
+The `JavaScript Application` is part of the `Relying Party` but executed on the client platform by
+the browser.
+
+:::
+
+```kroki type=plantuml
+@startuml
+skinparam BackgroundColor transparent
+skinparam componentStyle rectangle
+
+title FIDO2 Overview
+
+component "Relying Party" {
+    component "Server Application" {
+        component "HTTPS API"
+        component "App"
+        component "FIDO2 Library"
+
+        database "Database"
+
+
+        [HTTPS API] --> [App]
+        [App] --> [FIDO2 Library]
+        [App] -> [Database]
+    }
+
+    component "JavaScript Application" as rp_js_app
+}
+
+component "Client platform" {
+    component "Browser" {
+        component "JavaScript Application" as client_js_app #line.dashed
+
+        component "User Agent" {
+            component "WebAuthn API"
+            component "WebAuthn Client"
+        }
+
+        [WebAuthn API] - [WebAuthn Client]
+        [client_js_app] --> [WebAuthn API]
+    }
+
+    component "Operating System" {
+        component "Platform Auth API"
+        component "Platform Auth Client"
+        component "Platform Authenticator" <<$chip{scale=0.1}>>
+
+        [Platform Auth API] - [Platform Auth Client]
+        [Platform Auth Client] --> [Platform Authenticator]
+    }
+}
+
+component "Roaming Authenticator" <<$usb{scale=0.1}>>
+
+[WebAuthn Client] --> [Roaming Authenticator] : CTAP2
+[WebAuthn Client] --> [Platform Auth API]
+[Platform Auth Client] --> [Roaming Authenticator] : CTAP2
+
+[rp_js_app] - [client_js_app]
+[rp_js_app] --> [HTTPS API]
+
+sprite $chip <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426 550"><path d="M416 176.619c5.523 0 10-4.477 10-10s-4.477-10-10-10h-49.152v-26.381H416c5.523 0 10-4.477 10-10s-4.477-10-10-10h-49.152V69.152c0-5.523-4.477-10-10-10h-41.086V10c0-5.523-4.477-10-10-10s-10 4.477-10 10v49.152H269.38V10c0-5.523-4.477-10-10-10s-10 4.477-10 10v49.152H223V10c0-5.523-4.477-10-10-10s-10 4.477-10 10v49.152h-26.381V10c0-5.523-4.477-10-10-10s-10 4.477-10 10v49.152h-26.381V10c0-5.523-4.477-10-10-10s-10 4.477-10 10v49.152H69.152c-5.523 0-10 4.477-10 10v41.086H10c-5.523 0-10 4.477-10 10s4.477 10 10 10h49.152v26.381H10c-5.523 0-10 4.477-10 10s4.477 10 10 10h49.152V203H10c-5.523 0-10 4.477-10 10s4.477 10 10 10h49.152v26.381H10c-5.523 0-10 4.477-10 10s4.477 10 10 10h49.152v26.381H10c-5.523 0-10 4.477-10 10s4.477 10 10 10h49.152v41.086c0 5.523 4.477 10 10 10h41.086V416c0 5.523 4.477 10 10 10s10-4.477 10-10v-49.152h26.381V416c0 5.523 4.477 10 10 10s10-4.477 10-10v-49.152H203V416c0 5.523 4.477 10 10 10s10-4.477 10-10v-49.152h26.38V416c0 5.523 4.477 10 10 10s10-4.477 10-10v-49.152h26.381V416c0 5.523 4.477 10 10 10s10-4.477 10-10v-49.152h41.086c5.523 0 10-4.477 10-10v-41.086H416c5.523 0 10-4.477 10-10s-4.477-10-10-10h-49.152v-26.381H416c5.523 0 10-4.477 10-10s-4.477-10-10-10h-49.152V223H416c5.523 0 10-4.477 10-10s-4.477-10-10-10h-49.152v-26.381H416zM346.848 203h-8.821c-5.523 0-10 4.477-10 10s4.477 10 10 10h8.821v26.381h-8.821c-5.523 0-10 4.477-10 10s4.477 10 10 10h8.821v26.381h-8.821c-5.523 0-10 4.477-10 10s4.477 10 10 10h8.821v31.086h-31.086v-8.821c0-5.523-4.477-10-10-10s-10 4.477-10 10v8.821H269.38v-8.821c0-5.523-4.477-10-10-10s-10 4.477-10 10v8.821H223v-8.821c0-5.523-4.477-10-10-10s-10 4.477-10 10v8.821h-26.381v-8.821c0-5.523-4.477-10-10-10s-10 4.477-10 10v8.821h-26.381v-8.821c0-5.523-4.477-10-10-10s-10 4.477-10 10v8.821H79.152v-31.086h8.821c5.523 0 10-4.477 10-10s-4.477-10-10-10h-8.821v-26.381h8.821c5.523 0 10-4.477 10-10s-4.477-10-10-10h-8.821V223h8.821c5.523 0 10-4.477 10-10s-4.477-10-10-10h-8.821v-26.381h8.821c5.523 0 10-4.477 10-10s-4.477-10-10-10h-8.821v-26.381h8.821c5.523 0 10-4.477 10-10s-4.477-10-10-10h-8.821V79.152h31.086v8.821c0 5.523 4.477 10 10 10s10-4.477 10-10v-8.821h26.381v8.821c0 5.523 4.477 10 10 10s10-4.477 10-10v-8.821H203v8.821c0 5.523 4.477 10 10 10s10-4.477 10-10v-8.821h26.38v8.821c0 5.523 4.477 10 10 10s10-4.477 10-10v-8.821h26.381v8.821c0 5.523 4.477 10 10 10s10-4.477 10-10v-8.821h31.086v31.086h-8.821c-5.523 0-10 4.477-10 10s4.477 10 10 10h8.821v26.381h-8.821c-5.523 0-10 4.477-10 10s4.477 10 10 10h8.821V203z"/><path d="M266.774 149.225H159.225c-5.523 0-10 4.477-10 10v107.55c0 5.523 4.477 10 10 10h107.549c5.523 0 10-4.477 10-10v-107.55c0-5.523-4.477-10-10-10zm-10 107.55h-87.549v-87.55h87.549v87.55z"/></svg>
+
+sprite $usb <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 125 465 500"><path d="M454.037 160.145h-84.631v-20.937c0-5.523-4.478-10-10-10H102.811C46.12 129.208 0 175.328 0 232.019S46.12 334.83 102.811 334.83h256.596c5.522 0 10-4.477 10-10v-20.937h84.631c5.522 0 10-4.477 10-10V170.145c-.001-5.523-4.478-10-10.001-10zM349.406 314.829H102.811c-45.663 0-82.811-37.148-82.811-82.81s37.148-82.811 82.811-82.811h246.596v165.621zm94.63-30.937h-74.631V180.145h74.631v103.747z"/><path d="M391.76 202.609h29.923v20H391.76zM391.76 241.428h29.923v20H391.76zM315.849 173.018h-137c-32.532 0-59 26.467-59 59 0 32.532 26.468 59 59 59h137c5.522 0 10-4.477 10-10v-98c0-5.523-4.478-10-10-10zm-10 98h-127c-21.505 0-39-17.495-39-39s17.495-39 39-39h127v78z"/></svg>
+@enduml
+```
+
+
+### FILE: deep-dives/passkeys/naming-convention.md
+---
+sidebar_position: 4
+---
+
+# Naming convention
+
+Since Bitwarden will both store passkeys in users' vaults and support login with passkeys, it is
+important to understand how to refer to these two different concepts in code, regardless of how they
+are referred to in the marketplace, especially since the term "passkey" is one that is evolving over
+time.
+
+The current convention is:
+
+- When working with [Provider](implementations/provider) code (i.e storing a credential in the
+  vault), use `Fido2`.
+  - Example: `Fido2Credential`, `Fido2Client`.
+- When working with [Relying Party](implementations/relying-party) code (i.e. authenticating to
+  Bitwarden with a passkey), use `WebAuthn`.
+  - Example: `WebAuthnLogin` for passkey login, `WebAuthn` for the older 2FA log in.
+- Use the term `Credential` (and not `Passkey`) when referring to a FIDO2 Credential in code.
+
+## FIDO2 vs WebAuthn
+
+This naming scheme is not based on any hard rules defined in the specifications, but rather on which
+parts of FIDO2 are used to build the Provider and Relying Party code.
+
+Historically, the Provider code was built on both the WebAuthn and CTAP2 specifications and so
+`Fido2` was used to refer to it. Today, the Provider code is almost exclusively based on the
+WebAuthn specification. However, if Bitwarden chooses to support any authenticator extensions in the
+future (e.g. `hmac-secret`), they will likely be defined in the CTAP2 specification.
+
+In contrast, the Relying Party code is built exclusively on the WebAuthn specification and does not
+need to refer to CTAP2 at all, which is why the term `WebAuthn` was chosen. The older 2FA
+implementation is also based on the WebAuthn specification, but it is not a "login method" and so it
+is not referred to as `WebAuthnLogin`.
+
+:::info
+
+The implementation of 2FA login will eventually be consolidated with the newer passkey login
+implementation under the `WebAuthn` namespace.
+
+:::
+
+
+### FILE: deep-dives/passkeys/operations.md
+---
+sidebar_position: 3
+---
+
+# Operations
+
+This document provides an overview of two main operations performed through the WebAuthn API:
+registering a new passkey (registration) and signing in (authentication).
+
+## Registering a passkey
+
+Registration requests are invoked using the `navigator.credentials.create()` method
+([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CredentialsContainer/create)).
+
+1. **Client-Side Server Request:** The application (usually a JavaScript application running in a
+   web browser) initiates the registration process by making a request to the server to create a new
+   FIDO2 credential.
+
+2. **Server-Side Preparation:** The server prepares for the registration process by generating an
+   options object, usually with the help of a code library (e.g.
+   [`fido2-net-lib`](https://github.com/passwordless-lib/fido2-net-lib)). This object includes the
+   following parameters:
+   - **attestation**: The attestation statement format to use during the registration process. This
+     can be set to `none` if the server does not require attestation.
+   - **authenticatorSelection**: An object that specifies the authenticator attachment modality and
+     the user verification requirement.
+   - **challenge**: A random value generated by the server that will be used to verify the
+     authenticity of the subsequent response from the client.
+   - **excludeCredentials**: A list of existing credentials that the server should exclude from the
+     registration process. This is useful for preventing duplicate registrations, by aborting the
+     registration if the authenticator finds an existing credential that matches one of the
+     credentials in this list.
+   - **pubKeyCredParams**: A list of public key parameters that the server is willing to accept for
+     the new credential. This includes the cryptographic algorithm and the key type.
+   - **rp**: An object that contains information about the Relying Party (RP). This includes the RPs
+     name, ID, and icon.
+   - **timeout**: The time, in milliseconds, that the client is willing to wait for the
+     authenticator to complete the registration process.
+   - **user**: An object that contains information about the user. This includes the user's ID,
+     name, display name, and icon.
+   - **extensions**: An object that contains any additional parameters that the server wants to
+     include in the registration process. An example of this is the `prf` extension, which enables
+     the credential to be used for data encryption.
+
+3. **Client-Side WebAuthn Request:** The application receives the options object from the server and
+   passes it to `navigator.credentials.create()`.
+
+4. **Client-Side Credential Creation Request**: The WebAuthn Client receives the options object,
+   validates it, searches for connected authenticators, and then sends the options object to all
+   connected authenticators to create a new FIDO2 credential.
+
+5. **User Interaction**: All connected authenticators will indicate that they have received the
+   request and are ready to create a new credential (e.g. using a blinking LED). The user will then
+   need to perform an action to confirm the creation of the new credential (e.g. by pressing a
+   button on the authenticator).
+
+6. **Authenticator Response**: Once the user confirms the creation of the new credential, the
+   authenticator generates a new public-private key pair and creates a new credential object. This
+   object includes the `credentialId`, public key, a signature, the type of authenticator used, the
+   attestation statement, and other relevant information.
+
+7. **Client-Side Response**: Once the credential is created, the client sends a request back to the
+   server. This request includes the newly-created credential and all the other relevant information
+   received from the authenticator.
+
+8. **Server-Side Validation**: The server receives the request from the client and performs several
+   checks to validate the authenticity and integrity of the received data. This includes verifying
+   the challenge, verifying the signature of the credential, checking the attestation statement,
+   etc. This is usually performed by a code library.
+
+9. **Server-Side Credential Storage**: If the validation is successful, the server stores the
+   credential securely in its database, associating it with the user's account or any other relevant
+   information.
+
+10. **Registration Completion**: Finally, the server responds to the client, indicating that the
+    registration process was successful. At this point, the user has successfully registered a FIDO2
+    credential that can be used for future authentication.
+
+The private key generated during the credential creation process is always protected by the
+authenticator/passkey provider, ensuring that the user's credentials are protected even if the
+server is compromised.
+
+## Authenticating with a passkey
+
+Authentication requests are invoked using the `navigator.credentials.get()` method
+([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CredentialsContainer/get)).
+
+1. **Client-Side Request**: The application initiates the registration process by making a request
+   to the server. This request is typically triggered by a user action, such as:
+   - Clicking on a "Log in with Passkey" button
+   - Entering a username and clicking on a "Log in" button
+
+2. **Server-Side Preparation**: The server prepares for the authentication process by generating an
+   options object containing a challenge, similar to the registration process.
+
+   a. If the user's identity is not known, the server will simply send a challenge and the `rpId`.
+   b. If the user's identity is known, the server will also send along all of the user's
+   `credentialId` that were stored during the registration process.
+
+3. **Client-Side WebAuthn Request:** The application receives the options object from the server and
+   passes it to `navigator.credentials.get()`.
+
+4. **Client-Side Credential Assertion Request**: The WebAuthn Client receives the options object,
+   validates it, searches for connected authenticators, and then sends the options object to all
+   connected authenticators to generate an assertion.
+
+5. **User Interaction**: All connected authenticators will indicate that they have received the
+   request and are ready to assert a credential (e.g. using a blinking LED). The user will then need
+   to perform an action to confirm the assertion of the new credential (e.g. by pressing a button on
+   the authenticator).
+
+6. **Authenticator Response**: Once the user confirms the assertion, the authenticator generates a
+   new assertion object. This object includes a signature for the challenge and the `credentialId`
+   for the credential that was used to generate the challenge. This might also include a
+   `userHandle` so that the server can identify the user. The value of the `userHandle` is the value
+   of the `user.id` field that was used during the registration process.
+
+7. **Client-Side Response**: Once the credential is asserted, the client sends a request back to the
+   server, containing the assertion response.
+
+8. **Server-Side Validation**: The server receives the request from the client and performs several
+   checks to validate the authenticity and integrity of the received data. This includes verifying
+   the signature of the credential against the public key associated with the returned
+   `credentialId`. This is usually performed by a code library.
+
+9. **Authentication Completion**: Finally, the server responds to the client, indicating that the
+   authentication process was successful. At this point, the user has successfully logged in using a
+   FIDO2 Credential.
+
+## User presence
+
+User presence is a measure of the user's physical presence during the registration or
+authentication. It is determined by the authenticator, which can use a variety of methods to detect
+user presence, such as a button press.
+
+The WebAuthn API always requires user presence and does not provides a way to configure this
+requirement. This is why you are always required to perform an action on your authenticator when you
+use your passkeys on the web. CTAP2 does provide a way to configure the user presence requirement,
+but this is not exposed through the WebAuthn API.
+
+## User verification
+
+User verification is a process that ensures that the user is not only present but is also verified
+by the authenticator. This can be done using a variety of methods, such as a PIN, biometric
+verification, or a password. The WebAuthn API provides a way to specify if the RP prefers (or
+requires) user verification when a new credential is created or when an existing credential is used
+to authenticate. This is done using the `authenticatorSelection` parameter in the options object.
+
+It is worth noting that the WebAuthn API does not provide a way to forbid user verification, which
+means that in some cases the authenticator will always verify the user, even if the RP does not
+require it. An example of this is the YubiKey Bio series, which only has a fingerprint reader as a
+means of interaction, and therefore always verifies the user.
