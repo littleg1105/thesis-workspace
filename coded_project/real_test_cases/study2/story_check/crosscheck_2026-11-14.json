@@ -1,0 +1,2011 @@
+{
+ "what": "Cross-check of the fact sheets of the 15 Study 2 stories against the documentation, 14 November 2026.",
+ "method": "For each story two independent verifiers (Claude Opus, fact sheet first; Claude Sonnet, documentation first) judged the corrections that GPT-6 Astra and Gemini 4 Argon had written into checklist_george.md (10 stories) and looked for more errors (15 stories). An item that both confirmed with the same code was accepted; an item that both rejected was rejected; each other item went to a Claude Opus arbiter. 44 agents.",
+ "codes": "E1 identifier not in the documentation or not a project name; E2 identifier is a standard name; E3 generic term is a project name; E4 a fact or the story differs from the documentation; E5 the story text contains an identifier; E6 the story does not need the documentation.",
+ "stories": [
+  {
+   "story_id": "KC-S2-001",
+   "project": "keycloak",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 9,
+     "ids_ok": 9,
+     "facts": 11,
+     "facts_ok": 10
+    },
+    "b": {
+     "ids": 9,
+     "ids_ok": 9,
+     "facts": 11,
+     "facts_ok": 10
+    }
+   },
+   "accepted": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 7",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The fact says port 9000 'must not be exposed'. The documentation says you 'should not proxy port 9000'. This makes the rule stronger than the source. The correct text is: you only need to proxy 8443 (or 8080), and you should not proxy 9000.",
+     "quote": "You only need to proxy port `8443` (or `8080`) even when you use different host names ... You should not proxy port `9000` as health checks and metrics use those ports directly, and you do not want to expose this information to external callers.",
+     "where": "server-reverseproxy.md:32-37",
+     "owner": "",
+     "confidence": 2,
+     "decided_by": "both verifiers",
+     "second_line": "Fact 7 says port 9000 'must not' be exposed. The documentation says 'should not' proxy port 9000. 'Must' is stronger than the source. Use 'should not'."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E3",
+     "target_kind": "generic_term",
+     "target": "9000",
+     "origin": "new",
+     "plain_line": "No change. Port 9000 stays a generic term. It is a default port number from the Quarkus management interface, not a name that Keycloak defines. A bare number is also a weak match key for credit.",
+     "quote": "Management endpoints such as `/metrics` and `/health` are exposed on the default management port `9000` when metrics and health are enabled.",
+     "where": "extracted_docs_md/keycloak/server-management-interface.md:19-22; server-reverseproxy.md:14-35",
+     "owner": "Quarkus (default management port value; Keycloak inherits it)",
+     "decided_by": "arbiter",
+     "reason": "The documentation gives 9000 only as a default port value. Keycloak inherits this value from the Quarkus management interface, and the Keycloak option that sets it is `http-management-port`. Under the test, a value that a third-party framework defines is generic. A bare number is also a poor key for identifier credit, so moving it to identifiers would not make scoring better."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "The block of proposed corrections for KC-S2-001 has only the line 'none'. It has no correction to give a verdict on, so there is no item with origin 'proposed'.",
+    "All 9 identifiers are in server-reverseproxy.md or server-hostname.md with the exact text. All are Keycloak options or option values (owner: Keycloak), so E2 does not apply. None is in the story text or a criterion, so E5 does not apply.",
+    "Generic terms: X-Forwarded-* (de facto proxy convention), Forwarded and RFC 7239 (IETF), 8080 and 8443 (common HTTP/HTTPS alternate ports), and 9000 (the Quarkus management interface default port) are all generic. No E3. 'RFC 7239' shows 0 hits in the checklist only because a line break splits 'RFC' and '7239' at server-reverseproxy.md:48-49.",
+    "Fact 7 finding is minor: it changes 'should' to 'must'. It does not change what a rater should accept. Low confidence that it affects a judgment.",
+    "Fact 9 is correct, but it leaves out the warning at server-hostname.md:168-174: hostname-admin does not block the Admin REST API on the frontend URL. Restriction must be done on the reverse proxy. Raters must not read criterion 5 as admin isolation. Not reported as E4 because the fact does not claim isolation.",
+    "Fact 6 'serves on 8080 instead of 8443' follows the documentation wording '8443 (8080 when you enable HTTP explicitly)' and server-hostname.md:88-89. Not reported.",
+    "hostname-backchannel-dynamic is a valid identifier, but no fact and no criterion use it. Criterion 3 depends on it staying at its default (false), together with a full-URL hostname (server-hostname.md:132-141, 229-230).",
+    "E6 not reported, but it is borderline. The security ideas (trust only proxy IPs, fix the public hostname, do not expose management) are generic best practice. The exact current option names (proxy-headers, proxy-trusted-addresses, hostname-admin) replaced the older --proxy edge option, so the documentation still helps a model to cite the correct names.",
+    "The proposed block holds only the line '- none'. So there is no proposed item to judge. I agree no identifier fault exists: all 9 identifiers appear in server-reverseproxy.md or server-hostname.md and none is in the story or criteria text (no E5).",
+    "xforwarded is a project-defined option value, so it is correctly an identifier. X-Forwarded-* and Forwarded (RFC 7239) are correctly generic.",
+    "No E6: the story needs Keycloak option names, so the documentation is required.",
+    "Criteria are all consistent with the docs. Note: hostname-admin does not block Admin REST API access via the frontend URL (a warning in server-hostname.md). This is not a criterion error, because criterion 5 only asks for a separate admin hostname.",
+    "Fact 2 paraphrases 'requests via the proxy that perform origin checking' as 'fail origin checks with 403'. The meaning is close enough, so no error."
+   ]
+  },
+  {
+   "story_id": "KC-S2-002",
+   "project": "keycloak",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 11,
+     "ids_ok": 9,
+     "facts": 8,
+     "facts_ok": 8
+    },
+    "b": {
+     "ids": 11,
+     "ids_ok": 11,
+     "facts": 8,
+     "facts_ok": 8
+    }
+   },
+   "accepted": [
+    {
+     "code": "E3",
+     "target_kind": "generic_term",
+     "target": "master realm",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "The master realm is the administration realm that Keycloak itself defines and names. No standard or third-party framework defines it. By the owner test it is a project name, so it must be an identifier.",
+     "quote": "The accounts are always created in the master realm.",
+     "where": "server-bootstrap-admin-recovery.md:44",
+     "owner": "Keycloak",
+     "confidence": 3,
+     "decided_by": "both verifiers",
+     "second_line": "The master realm is the built-in admin realm that Keycloak defines and creates. The docs describe it with Keycloak rules, for example the bootstrap step creates it. A model without the docs cannot name it. It should be an identifier."
+    },
+    {
+     "code": "E6",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "plain_line": "The acceptance criteria give the documented design: secrets in environment variables, a temporary account that is removed, recovery with a service account, and OTP removal through the admin API. A model can write good requirements without the documentation. Only option names and conditions need it.",
+     "quote": "In such a case, the admin service account needs to be created to recover lost admin access to the realm.",
+     "where": "server-bootstrap-admin-recovery.md:123-126 against acceptance_criteria 1, 2, 4, 5",
+     "owner": "",
+     "decided_by": "arbiter",
+     "reason": "Criteria 4 and 5 restate the documented recovery method (service account, then delete the OTP credential). The reader gets the solution without retrieval, so only the exact names, the first-start condition and the node-stop rule depend on the documentation."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 7",
+     "origin": "proposed",
+     "verdict": "REJECTED",
+     "plain_line": "The fact is correct. The macro <@kc.admin> stands for the Keycloak Admin CLI, kcadm.sh, and other files of the documentation say so. The steps, the options and the delete path agree with the source. Leaving out --server only shortens the command.",
+     "quote": "\\<@kc.admin parameters=\"config credentials --server <http://localhost:8080> --realm master --client \\<service_account_client_name\\> --secret \\<service_account_secret\\>\"/\\>",
+     "where": "server-bootstrap-admin-recovery.md:129",
+     "owner": "",
+     "confidence": 3,
+     "decided_by": "both verifiers",
+     "second_line": "The doc writes the command as the macro kc.admin. The macro stands for kcadm.sh, and other docs name kcadm.sh. The fact only drops the --server option. The meaning does not change. Steps and order match the doc."
+    },
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "kcadm",
+     "origin": "proposed",
+     "plain_line": "kcadm is the name of the Keycloak Admin CLI. Three files in the documentation folder contain it. The main file uses the macro kc.admin, which stands for this tool. The identifier is correct.",
+     "quote": "`kc.sh|bat`, `kcadm.sh|bat`, and `kcreg.sh|bat`",
+     "where": "server-directory-structure.md:37 (also server-configuration.md:422, server-fips.md:296; macro at server-bootstrap-admin-recovery.md:129)",
+     "owner": "Keycloak",
+     "decided_by": "arbiter",
+     "reason": "The name is in the documentation folder and Keycloak defines it. The source file only shows the unexpanded macro <@kc.admin> for the same tool, so E1 does not hold."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "--no-prompt",
+     "origin": "new",
+     "plain_line": "--no-prompt is an option that Keycloak defines for the bootstrap-admin command. It is a project option, so it stays an identifier.",
+     "quote": "To disable the prompt for the parameters, the `--no-prompt` parameter can be used.",
+     "where": "server-bootstrap-admin-recovery.md:155",
+     "owner": "Keycloak",
+     "decided_by": "arbiter",
+     "reason": "The test says that a project's own command-line option is project-specific. Other CLIs use similar flags, and the story wording points to it, but no standard or framework defines this option for Keycloak."
+    },
+    {
+     "code": "E3",
+     "target_kind": "generic_term",
+     "target": "credentialId",
+     "origin": "new",
+     "plain_line": "credentialId is a common camelCase name for a credential ID in a REST path. An engineer can write it without the Keycloak documentation. It stays a generic term.",
+     "quote": "Next, retrieve the `credentialId`. For this example, the OTP credential is the relevant one.",
+     "where": "server-bootstrap-admin-recovery.md:133, 144",
+     "owner": "Keycloak (generic REST naming convention)",
+     "decided_by": "arbiter",
+     "reason": "Any engineer who writes a path for user credentials would likely write {credentialId}. This name gives no evidence that the model used the documentation. The project-specific part is the full endpoint path, not this parameter name."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "kcadm is counted as faulty in n_identifiers_without_fault, but only in practice. It is a Keycloak name, and server-configuration.md:422, server-directory-structure.md:37 and server-fips.md:296 contain it. The only source file has it only as the unexpanded macro <@kc.admin>. So the RAG arm cannot copy the token from retrieved context, but the zero-shot arm can know it from training. This matches neither E1 nor E2 exactly.",
+    "--no-prompt is the second identifier counted as faulty (E2, confidence 2). Keycloak owns the flag, but it is a common CLI name and the story wording invites it.",
+    "Fact 3 writes 'kc.sh bootstrap-admin'. The source has only the macro <@kc.bootstrapadmin>, and 'bootstrap-admin' is in the prose at lines 49, 68, 177 and 183. The meaning is the same, so this is not reported. It is the same macro situation as fact 7.",
+    "bootstrap-admin is a substring of the four --bootstrap-admin-* identifiers. The story title says 'Bootstrap ... admin account', so a model can easily write 'bootstrap admin' without the documentation. The exact hyphenated text is not in the story, so this is not reported as E5.",
+    "credentialId was kept as a generic term. It is a path placeholder in the admin REST URL, and an engineer can write it as a normal camelCase variable name. The source also names the Keycloak class CredentialRepresentation (line 135), which the fact sheet does not list.",
+    "Criterion 1 ('never as plain command-line text') is possible. The startup options accept any configuration source, environment variables included (lines 23-26), and the dedicated command supports --password:env and --client-secret:env. The documentation's own example at line 31 passes the password as plain CLI text.",
+    "All 11 identifiers appear in server-bootstrap-admin-recovery.md except kcadm, which appears only as kcadm.sh|bat in 3 other files. The main file uses macros (kc.admin, kc.bootstrapadmin) instead of literal kcadm.sh and kc.sh.",
+    "No story text or criterion contains an identifier (E5). The story needs the docs (no E6).",
+    "All 8 facts match the doc. Fact 7 drops --server http://localhost:8080 only. Fact 4 is correct: --username:env is in the user example, --client-id:env is in the service example.",
+    "OTP is generic (RFC 4226/6238 concept). Fact 3 and fact 7 use kc.sh and kcadm.sh, which come from macro expansion. This is not a meaning change.",
+    "Counts: master realm and credentialId are generic_terms, so they are not in the identifier or fact counts."
+   ]
+  },
+  {
+   "story_id": "KC-S2-003",
+   "project": "keycloak",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 11,
+     "ids_ok": 8,
+     "facts": 6,
+     "facts_ok": 5
+    },
+    "b": {
+     "ids": 11,
+     "ids_ok": 8,
+     "facts": 6,
+     "facts_ok": 5
+    }
+   },
+   "accepted": [
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "--vault=keycloak",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "This option is not in the documentation. The documentation gives only two vault build options: --vault=file and --vault=keystore. Remove this identifier.",
+     "quote": "{project_name} provides two out-of-the-box implementations of the Vault SPI: a plain-text file-based vault and Java KeyStore-based vault.",
+     "where": "server-vault.md:7-8 (grep -rnF for \"--vault=keycloak\" and \"vault=keycloak\" finds 0 lines)",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The text '--vault=keycloak' is not in any documentation file. The documentation gives only two vault types: file and keystore. The name must be removed from the identifiers. A model could never cite it from the documents."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "keytool -importpass",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "keytool and its -importpass command come from the Java JDK, not from Keycloak. An engineer can write it without the Keycloak documentation. Move it to the generic terms.",
+     "quote": "keytool -importpass -alias <realm-name>_<alias> -keystore keystore.p12 -storepass keystorepassword",
+     "where": "server-vault.md:68",
+     "owner": "Java JDK",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "keytool is a tool of the Java JDK, not of Keycloak. An engineer can write 'keytool -importpass' without the Keycloak documents. It must be a generic term. Keycloak only adds its own alias format after it."
+    },
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "ldapBc",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "ldapBc is a sample secret name that the doc author chose for one example. Keycloak does not define it. It is not a configuration key, option or class. A requirement that cites it only copies the example, so it must not give credit.",
+     "quote": "A desired Name `ldapBc` for the bind Credential",
+     "where": "server-vault.md:135",
+     "owner": "",
+     "confidence": 3,
+     "decided_by": "both verifiers",
+     "second_line": "ldapBc is only an example secret name that the documentation picks ('A desired Name ldapBc'). Keycloak does not define it. The administrator chooses any name. It should not give credit as a project identifier. Treat it as an example value."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 3",
+     "origin": "proposed",
+     "plain_line": "Fact 3 says vault files are named ${vault.<realmname>_<secretname>}. The worked examples show the file name has no ${vault.} wrapper: it is <realmname>_<secretname>, for example secrettest_ldapBc. The ${vault.<alias>} form is the admin console placeholder.",
+     "quote": "Resulting file name: `secrettest_ldapBc`",
+     "where": "server-vault.md:59 (shorthand the fact copies); server-vault.md:109-112 (sso__realm_ldap__credential); server-vault.md:137; server-vault.md:149-150 (${vault.ldapBc} in the console)",
+     "owner": "Keycloak",
+     "decided_by": "arbiter",
+     "reason": "Fact 3 copies the shorthand on line 59, but the two worked examples in the same file show that the file name has no ${vault.} wrapper. A rater who uses fact 3 can mark a correct file-name requirement as wrong, or mix up the file name with the console placeholder."
+    }
+   ],
+   "rejected": [],
+   "undecided": [],
+   "notes": [
+    "All identifiers except --vault=keycloak occur only in server-vault.md. keytool -importpass also occurs in server-configuration.md:180. The other vault-related grep hits (server-enabletls.md, server-fips.md) do not change any finding.",
+    "Generic terms PKCS12 (RSA PKCS #12 / Java JDK keystore type), SecretKeyEntry (Java JDK KeyStore.SecretKeyEntry) and PBEKey (Java JDK javax.crypto PBEKey) are correctly generic. There is no E3.",
+    "Fact 6 is proven by server-vault.md:149-150 (${vault.ldapBc}). The documentation contradicts itself: line 88 gives the keystore placeholder as ${vault.realm-name_alias}, and fact 3 uses ${vault.<realmname>_<secretname>}. So facts 3 and 6 also disagree with each other. Raters should accept both placeholder forms. This is not reported as an E4, because each fact matches one documentation sentence.",
+    "The checklist quotes for fact 1 (lines 10, 15, 149) do not prove the fact. The real source is server-vault.md:21-29 (Available integrations: SMTP password, LDAP Bind Credential, OIDC identity providers Client Secret). The fact itself is correct.",
+    "No E5: the story and the criteria use only generic words (placeholder, mounted files, Java keystore, underscores). No E6: the build options, the start options and the underscore-doubling rule need the documentation.",
+    "Criterion 5 says 'identity-provider client secrets'. The documentation says only OIDC identity providers. This is a small difference in scope and does not change the meaning, so it is not reported.",
+    "Generic terms PKCS12 (Java/RFC 7292), SecretKeyEntry and PBEKey (Java JDK) are correctly generic. No E3.",
+    "Other identifiers (--vault=file, --vault=keystore, vault-dir, vault-file, vault-pass, vault-type, ${vault., REALM_UNDERSCORE_KEY) are in server-vault.md and Keycloak-owned. REALM_UNDERSCORE_KEY is a Keycloak key resolver.",
+    "No identifier appears in the story or criteria (no E5). Documentation is needed for the naming convention and underscore doubling (no E6).",
+    "Fact 6 shows ${vault.<alias>} (matches the example at line 150), while line 88 shows ${vault.realm-name_alias}. This is an inconsistency inside the documentation, not an error of the fact. Not reported.",
+    "Story says secrets stay out of 'exports'. The documentation does not mention exports. Minor, not reported as an error.",
+    "Fact 5 is correct. Doubling applies to the secret name always and to the realm name for REALM_UNDERSCORE_KEY."
+   ]
+  },
+  {
+   "story_id": "KC-S2-004",
+   "project": "keycloak",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 16,
+     "ids_ok": 16,
+     "facts": 10,
+     "facts_ok": 9
+    },
+    "b": {
+     "ids": 16,
+     "ids_ok": 16,
+     "facts": 10,
+     "facts_ok": 9
+    }
+   },
+   "accepted": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 5",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "Fact 5 says the reload period has a minimum of 30 seconds. The documentation says the value must be greater than 30 seconds. So exactly 30 seconds is not permitted. The difference is small but real.",
+     "quote": "Must be greater than 30 seconds. Use `-1` to disable.",
+     "where": "server-enabletls.md:97",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "Fact 5 says the reload period has a minimum of 30 seconds. The documentation says the value must be greater than 30 seconds. So exactly 30 seconds is not allowed. The proposed correction is right."
+    }
+   ],
+   "rejected": [],
+   "undecided": [],
+   "notes": [
+    "The checklist cites server-enabletls.md:93 for fact 5. The sentence 'Must be greater than 30 seconds' is on line 97 of the file. Line 93 is where the option https-certificates-reload-period is named.",
+    "All 16 identifiers are in the documentation folder with the exact text, case-sensitive. All are options or paths that Keycloak defines. None is in the story text or in a criterion.",
+    "Generic terms: TLSv1.3 (IETF), PKCS12 (RSA/PKCS standard), JKS (Java JDK), PEM (RFC 7468), mTLS (general TLS term) and 8443 (common alternative HTTPS port) are all generic. JKS appears in the docs only in lower case ('jks'). That gives no wrong score, because generic terms give no credit.",
+    "Borderline, not reported: in fact 10 the doc says ANY 'should not be used in production', but the fact says 'never in production'. The doc says DEFAULT is '(the default)' and says 'Use DEFAULT instead' for the deprecated values, which supports 'recommended'. The doc says LDAP secure connections 'require strict hostname checking' and that the setting 'does not apply' to them. The fact keeps the meaning.",
+    "Fact 4 says --https-protocols 'restricts versions'. The doc presents it as a way to enable protocols (also deprecated ones as a work-around), and gives the example to 'only enable TLSv1.3'. The fact is acceptable, but it leaves out that the same option can turn deprecated protocols back on.",
+    "Doc oddity, not a fact sheet error: server-mutual-tls.md:65 tells the reader to set https-key-store-type for a truststore that has no recognized extension. This looks like a documentation typo. The fact sheet does not use this claim.",
+    "Story and criteria: every criterion is possible with the documented options (PEM files, https-client-auth=required, conf/truststores or truststore-paths for incoming and outgoing trust, default disabled deprecated protocols, vault or mounted secret, hourly reload). No E5 and no E6: a generic answer cannot give the Keycloak option names.",
+    "The block has one line only (E4 fact 5). I confirm it.",
+    "All 16 identifiers appear in the three source files. All are Keycloak options, paths or directories. None is in the story text or in a criterion.",
+    "Generic terms are fine: TLSv1.3, PKCS12, JKS, PEM, mTLS are standards; 8443 is a common alternative HTTPS port. JKS has no uppercase match in the docs (only lowercase 'jks'), which is harmless.",
+    "Minor, not reported: fact 4 says --https-protocols 'restricts' versions. The docs present it as a way to enable deprecated protocols (example: only enable TLSv1.3). Meaning is close enough.",
+    "Minor, not reported: fact 10 says DEFAULT is 'recommended'. The docs say '(the default)' and 'Use DEFAULT instead' for the deprecated modes. No change of meaning.",
+    "Fact 10: the LDAP note in the docs is indented under STRICT, but it applies to the setting as a whole. The fact is acceptable.",
+    "No criterion promises something the docs say is not possible. The story needs the docs for the option names (E6 not raised)."
+   ]
+  },
+  {
+   "story_id": "KC-S2-005",
+   "project": "keycloak",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 19,
+     "ids_ok": 7,
+     "facts": 6,
+     "facts_ok": 5
+    },
+    "b": {
+     "ids": 19,
+     "ids_ok": 11,
+     "facts": 6,
+     "facts_ok": 4
+    }
+   },
+   "accepted": [
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "Approved Mode",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "\"Approved mode\" is standard FIPS 140-2 wording for the validated mode of a crypto module. Bouncy Castle FIPS also uses it. Keycloak does not define it. It must be a generic term.",
+     "quote": "in which case BouncyCastle FIPS will use \"approved mode\".",
+     "where": "server-fips.md:161-163",
+     "owner": "NIST FIPS 140-2 / Bouncy Castle FIPS",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Approved mode is a FIPS 140 term. Bouncy Castle FIPS prints it in the log. A model knows it without the docs. Move it to generic terms."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "BCFIPS",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "BCFIPS is the JCA provider name of the Bouncy Castle FIPS library. Bouncy Castle defines it, not Keycloak. It must be a generic term.",
+     "quote": "-providername BCFIPS \\\n  -providerclass org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider",
+     "where": "server-fips.md:121-122",
+     "owner": "Bouncy Castle",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "BCFIPS is the name of the Bouncy Castle FIPS security provider. Bouncy Castle defines it, not Keycloak. Move it to generic terms."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "BCFKS",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "BCFKS (Bouncy Castle FIPS KeyStore) is a keystore format that Bouncy Castle defines. A FIPS-aware engineer can name it without Keycloak docs. It must be a generic term.",
+     "quote": "BCFKS keystore generation requires the use of the BouncyCastle FIPS libraries and a custom security file.",
+     "where": "server-fips.md:107-108",
+     "owner": "Bouncy Castle",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "BCFKS is the Bouncy Castle FIPS keystore format. Bouncy Castle owns the name. Move it to generic terms."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "bc-fips",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "bc-fips is the name of the Bouncy Castle FIPS jar. Keycloak does not ship or define it. The docs say to download it from Bouncy Castle. It must be a generic term.",
+     "quote": "BouncyCastle FIPS can be downloaded from the [BouncyCastle official page]",
+     "where": "server-fips.md:54-55",
+     "owner": "Bouncy Castle",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "bc-fips is a Bouncy Castle jar name. Bouncy Castle publishes it. Keycloak does not define it. Move it to generic terms."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "bctls-fips",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "bctls-fips is the name of a Bouncy Castle FIPS jar. Bouncy Castle defines it, not Keycloak. It must be a generic term.",
+     "quote": "- bctls-fips version",
+     "where": "server-fips.md:63",
+     "owner": "Bouncy Castle",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "bctls-fips is a Bouncy Castle library name. Bouncy Castle owns it. Move it to generic terms."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "bcpkix-fips",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "bcpkix-fips is the name of a Bouncy Castle FIPS jar. Bouncy Castle defines it, not Keycloak. It must be a generic term.",
+     "quote": "- bcpkix-fips version \\${properties\\[\"bouncycastle.pkixfips.version\"\\]}.",
+     "where": "server-fips.md:66",
+     "owner": "Bouncy Castle",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "bcpkix-fips is a Bouncy Castle library name. Bouncy Castle owns it. Move it to generic terms."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "bcutil-fips",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "bcutil-fips is the name of a Bouncy Castle FIPS jar. Bouncy Castle defines it, not Keycloak. It must be a generic term.",
+     "quote": "- bcutil-fips version",
+     "where": "server-fips.md:68",
+     "owner": "Bouncy Castle",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "bcutil-fips is a Bouncy Castle library name. Bouncy Castle owns it. Move it to generic terms."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 3",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "Fact 3 says pkcs12 and jks are not supported for client/IdP keystores. The docs give OIDC or SAML client keystores and the java-keystore realm-keys provider as examples. They do not name IdP keystores. The fact adds IdP and leaves out realm keys.",
+     "quote": "Some examples are importing or generating a keystore of an OIDC or SAML client in the Admin Console or for a `java-keystore` provider in the realm keys.",
+     "where": "server-fips.md:184-186",
+     "owner": "",
+     "confidence": 3,
+     "decided_by": "both verifiers",
+     "second_line": "Fact 3 says client/IdP keystores. The docs name OIDC or SAML clients and the java-keystore realm key provider. They do not name identity providers."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "strict",
+     "origin": "proposed",
+     "plain_line": "The bare word \"strict\" is a common English word. A model writes it without the docs, and it also occurs inside \"restrict\" and \"strictly\". Move it to generic terms. Keep \"fips-mode\" and \"--fips-mode=strict\" as the project-specific identifiers.",
+     "quote": "The more secure alternative is to use `--features=fips` `--fips-mode=strict` in which case BouncyCastle FIPS will use \"approved mode\".",
+     "where": "server-fips.md:159-163",
+     "owner": "English word (value of the Keycloak option fips-mode)",
+     "decided_by": "arbiter",
+     "reason": "The bare word gives credit to any requirement that says strict validation or restrict, so it does not show use of the docs. The project-specific part is the option fips-mode, which is already an identifier."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "pbkdf2-sha512",
+     "origin": "proposed",
+     "plain_line": "\"pbkdf2-sha512\" is the common label for the standard algorithm PBKDF2 with HMAC-SHA-512. A model writes it without the docs. Move it to generic terms. Keep \"--spi-password-hashing--pbkdf2-sha512--max-padding-length=14\" and \"max-padding-length\" as identifiers.",
+     "quote": "set the property `max-padding-length` of provider `pbkdf2-sha512` of SPI `password-hashing` to 14",
+     "where": "server-fips.md:193-195",
+     "owner": "PBKDF2 (RFC 8018 / NIST SP 800-132), common algorithm label",
+     "decided_by": "arbiter",
+     "reason": "Keycloak uses the label as a provider ID, but the exact string PBKDF2-SHA512 is a standard way to name the algorithm in many products. A requirement that says use PBKDF2-SHA512 gets credit without any Keycloak knowledge; the full SPI option already carries the project-specific credit."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "pbkdf2-sha256",
+     "origin": "proposed",
+     "plain_line": "\"pbkdf2-sha256\" is the common label for the standard algorithm PBKDF2 with HMAC-SHA-256. A model writes it without the docs. Move it to generic terms. The project-specific name is the option \"--spi-password-hashing--pbkdf2-sha256--max-padding-length=14\".",
+     "quote": "it is possible that some of your users use an older algorithm like `pbkdf2-sha256`. In this case, consider adding the `--spi-password-hashing--pbkdf2-sha256--max-padding-length=14` option",
+     "where": "server-fips.md:216-220",
+     "owner": "PBKDF2 (RFC 8018 / NIST SP 800-132), common algorithm label",
+     "decided_by": "arbiter",
+     "reason": "Same test as pbkdf2-sha512: the exact algorithm label is widely known and written by models without the docs. The Keycloak-specific knowledge is the SPI option with max-padding-length."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 3",
+     "origin": "proposed",
+     "plain_line": "The story promises that existing users can still log in. The docs say users with argon2 hashes (default since Keycloak 25) cannot log in after the switch to FIPS and must reset their password. Padding helps only PBKDF2 hashes.",
+     "quote": "Starting with {project_name} 25, the default algorithm for password hashing is `argon2`. However, this algorithm is not supported for FIPS 140-2. This means that if your users hashed their password with `argon2`, they will not be able to login after switch to the FIPS environment.",
+     "where": "server-fips.md:388-392",
+     "owner": "",
+     "decided_by": "arbiter",
+     "reason": "The story leaves out a condition that changes the meaning: on a current default install, many existing users cannot log in. A rater who uses the story as reference could penalise a correct requirement that demands a password reset for argon2 users."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "non-strict",
+     "origin": "proposed",
+     "plain_line": "Keep \"non-strict\" as an identifier. It is the Keycloak value of fips-mode. Standard FIPS wording is \"non-approved mode\", so a model rarely writes \"non-strict\" without the docs.",
+     "quote": "There is the `fips-mode` option, which is automatically set to `non-strict` when the `fips` feature is enabled. This means to run BCFIPS in the \"non-approved mode\".",
+     "where": "server-fips.md:159-161",
+     "owner": "Keycloak",
+     "decided_by": "arbiter",
+     "reason": "FIPS 140-2 and BC-FIPS use approved and non-approved mode. The value non-strict is the Keycloak name for that mode, and the risk of false credit from generic text is low, unlike the bare word strict."
+    },
+    {
+     "code": "E5",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "proposed",
+     "plain_line": "No separate E5 correction. \"Approved mode\" is standard FIPS 140-2 wording, so the right fix is to move \"Approved Mode\" to generic terms (E2). After that fix, the story text gives no free credit.",
+     "quote": "I want our Keycloak deployment to run in FIPS 140-2 approved mode",
+     "where": "stories.json KC-S2-005 story and acceptance_criteria[0], [1]",
+     "owner": "FIPS 140-2 / Bouncy Castle FIPS",
+     "decided_by": "arbiter",
+     "reason": "The root cause is that a standard FIPS phrase is listed as an identifier; both verifiers say the issue is moot once it is generic. Recording E5 as well would double-count one error."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 6",
+     "origin": "new",
+     "plain_line": "Fact 6 is correct enough. The docs give the Approved Mode log line in the strict mode section, and the story is about approved mode, so the strict condition is clear from context.",
+     "quote": "When starting the server, you can check that the startup log contains `KC` provider with the note about `Approved` `Mode` such as the following: FIPS1402Provider created: KC(BCFIPS version 2.0102 Approved Mode, FIPS-JVM: enabled)",
+     "where": "server-fips.md:171-177",
+     "owner": "Keycloak",
+     "decided_by": "arbiter",
+     "reason": "The missing word strict does not change how a rater judges a requirement for an approved-mode deployment, because approved mode is only reached with --fips-mode=strict. The difference is too small to change the key."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "The 7 identifiers with no fault: --features=fips, fips-mode, https-key-store-type, max-padding-length, --spi-password-hashing--pbkdf2-sha512--max-padding-length=14, KEYCLOAK_HOME/providers, org.keycloak.common.crypto. All are in server-fips.md. https-key-store-type is also in server-enabletls.md and server-mutual-tls.md.",
+    "Matching risk, not counted as an error: the identifier 'fips-mode' is a substring of the RHEL command 'fips-mode-setup' (server-fips.md:27, 35). If the score uses substring matching, a generic answer such as 'check with fips-mode-setup --check' gets credit for a Keycloak identifier.",
+    "The identifier 'strict' matches inside 'restrict', 'strictly' and 'hostname-strict' in 11 other doc files. This is extra evidence for E2.",
+    "Fact 4 is correct in its own scope (PBKDF2 hashes). It leaves out the second condition for the pbkdf2-sha256 note ('or if you explicitly set the password policy to override the default hashing algorithm', server-fips.md:216-218). I judge this a small omission that does not change the meaning. I did not report it.",
+    "E6 not reported: generic FIPS knowledge (BCFKS, RSA 2048, 112-bit minimum) gives part of a good answer. But the Keycloak options (--features=fips, --fips-mode=strict, max-padding-length) and the argon2 migration limit need the docs. Public Keycloak docs may be in model training data.",
+    "The generic term 'RSA 2048' does not occur as that exact text. The docs say 'RSA keys of 1024 bits do not work (2048 is the minimum)'. It is still generic. No error code applies.",
+    "Doc is internally inconsistent: it says PBKDF2 is the default hash (line ~191) but the migration section says argon2 is the default from Keycloak 25. The fact sheet omits the argon2 limit.",
+    "Fact 4 says pbkdf2-sha256 variant is for pre-v24 hashes. Docs also give a second case: password policy overrides the default algorithm. Small omission, not reported as an error.",
+    "Generic term RSA 2048 does not appear literally in the docs (only 2048 and RSA keys). Harmless since it gives no credit.",
+    "BCFIPS, bcfks, BCFKS and the four bc*-fips jar names are Bouncy Castle names. The fact sheet already lists BouncyCastle as generic. Moving them is consistent.",
+    "I rejected E2 for strict, non-strict, pbkdf2-sha512 and pbkdf2-sha256 because Keycloak defines them as option values or SPI provider IDs. Bare strict is a common word, so it may cause false matches in scoring. That is a scoring noise issue, not an E2 error.",
+    "The E5 proposed item targets criteria 1 and 2 and the story text. The schema has no criterion target kind, so it is filed under story."
+   ]
+  },
+  {
+   "story_id": "BW-S2-001",
+   "project": "bitwarden",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 19,
+     "ids_ok": 16,
+     "facts": 9,
+     "facts_ok": 8
+    },
+    "b": {
+     "ids": 19,
+     "ids_ok": 17,
+     "facts": 9,
+     "facts_ok": 8
+    }
+   },
+   "accepted": [
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "/connect/token",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "This path is the default token endpoint of the IdentityServer framework. Any engineer who knows IdentityServer or OIDC can write it without the Bitwarden documents. Move it to generic_terms.",
+     "quote": "Regardless of the strategy, “logging in” to Bitwarden requires `POST`ing a request to the\n`/connect/token` endpoint on our Identity server.",
+     "where": "deep-dives/authentication/index.md:13",
+     "owner": "Duende IdentityServer",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "/connect/token is the standard token endpoint path of IdentityServer (Duende). A good engineer can write it without the Bitwarden docs. It should be a generic term, not an identifier."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "IUserTwoFactorTokenProvider",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "This is an interface of ASP.NET Core Identity, with its ValidateAsync method. Bitwarden only implements it. An engineer can write the name without the Bitwarden documents. Move it to generic_terms.",
+     "quote": "it calls `ValidateAsync` on\nthe relevant `IUserTwoFactorTokenProvider` implementation for the `twoFactorProvider` sent by the\nclient in the request.",
+     "where": "deep-dives/authentication/two-factor-auth.md:52-54",
+     "owner": "ASP.NET Core Identity",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "IUserTwoFactorTokenProvider is an interface of ASP.NET Core Identity, not defined by Bitwarden. Bitwarden only implements it. It should be a generic term."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 9",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "Fact 9 lists all checks as always required. The documentation says the access code check applies only when the request has authRequest, and the password check passes with either the master password hash or the Login with Device access code.",
+     "quote": "If the request has an `authRequest` property (i.e. is a Passwordless request), the access code is\n  valid and the request has not expired.\n- The password is correct. This could be either:\n  - The master password hash matches the database record for the user, or",
+     "where": "deep-dives/authentication/index.md:108-111",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "Fact 9 lists all checks as required together. The docs say the access code check applies only if authRequest is present. Password is correct if the hash matches OR the Login with Device code matches. 2FA is also conditional."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "ResourceOwnerPasswordValidator",
+     "origin": "new",
+     "plain_line": "ResourceOwnerPasswordValidator is not a Bitwarden name. Duende IdentityServer defines IResourceOwnerPasswordValidator for the OAuth password grant, and its AspNetIdentity package ships a ResourceOwnerPasswordValidator class. Move it to generic_terms.",
+     "quote": "#### Password token validation (`ResourceOwnerPasswordValidator`)",
+     "where": "deep-dives/authentication/index.md:96",
+     "owner": "Duende IdentityServer (IResourceOwnerPasswordValidator; ResourceOwnerPasswordValidator<TUser> in the AspNetIdentity package)",
+     "decided_by": "arbiter",
+     "reason": "Any engineer who knows IdentityServer can name the password-grant validator ResourceOwnerPasswordValidator without the Bitwarden documents. The framework uses that exact class name, so the name passes the generic test. The index.md section also points to the IdentityServer documentation for these validators."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 7",
+     "origin": "proposed",
+     "plain_line": "Fact 7 is correct. It copies the property table in index.md, and that table names twoFactorTokenProvider. The 2FA guide uses twoFactorProvider. The difference is in the documentation, not in the fact sheet.",
+     "quote": "| `twoFactorTokenProvider` | The 2FA provider that generated the token in `twoFactorToken`. Empty otherwise. |",
+     "where": "deep-dives/authentication/index.md:46",
+     "owner": "Bitwarden",
+     "decided_by": "arbiter",
+     "reason": "The fact repeats the documented table word for word. The fact sheet lists both names as identifiers, so a rater can match either name to a documented source."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 7 / twoFactorTokenProvider",
+     "origin": "proposed",
+     "plain_line": "Fact 7 is correct. It matches the index.md table exactly, and twoFactorTokenProvider is in the documentation. The other name, twoFactorProvider from two-factor-auth.md, is already an identifier. There is no error on the fact sheet.",
+     "quote": "| `twoFactorTokenProvider` | The 2FA provider that generated the token in `twoFactorToken`. Empty otherwise. |",
+     "where": "deep-dives/authentication/index.md:46; deep-dives/authentication/two-factor-auth.md:44",
+     "owner": "Bitwarden",
+     "decided_by": "arbiter",
+     "reason": "This is the same item as fact 7 above. The fact does not misstate the documentation, and the two documents disagree only with each other."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "All 19 identifiers are in the documentation (grep -rnF, case-sensitive). None of them is in the story text or a criterion, so there is no E5 finding.",
+    "The documentation is not consistent with itself. index.md:46 names the request field twoFactorTokenProvider, and two-factor-auth.md:44 and :53 name it twoFactorProvider. The fact sheet uses each name the way its source uses it (fact 4 and fact 7). This is a defect of the source documents, not of the fact sheet. The orchestrator can decide whether a corrected key should accept either name.",
+    "Borderline, not reported as an item: deviceType and deviceName are common camelCase names that a model can guess without the documents. Bitwarden defines them as its own wire fields, so I kept them as identifiers. A strict reading of the E2 test could make them generic (low confidence, about 2).",
+    "Case-sensitivity warning for the scorer: TwoFactorToken (a response property) and twoFactorToken (a request field) differ only in case, and TwoFactorToken is also a substring of IUserTwoFactorTokenProvider. A case-insensitive or substring matcher would give credit for TwoFactorToken when a requirement cites IUserTwoFactorTokenProvider or twoFactorTokenProvider.",
+    "The generic terms (invalid_grant, HTTP 400, access_token, refresh_token, grant_type=password) are all names from OAuth 2.0 (RFC 6749) or HTTP, so there is no E3 finding.",
+    "Criterion 4 (email second factor for SSO users) rests only on the comment 'Token to allow email to be passed through SSO flow' (two-factor-auth.md:23). The documentation does not contradict it, so there is no finding. Criterion 3 says 'device', but the documentation ties the bypass to a returned TwoFactorToken. The 'known device' in fact 8 is a separate mechanism. This is a framing nuance, not an error.",
+    "E6 not reported: generic 2FA requirements are possible without the documents, but the provider list keys, the SSO email token and the remember-token flow need the Bitwarden documents.",
+    "The other 17 identifiers are in the docs and are Bitwarden names. ResourceOwnerPasswordValidator is a Bitwarden class in the docs, so I kept it as an identifier.",
+    "The generic terms (invalid_grant, HTTP 400, access_token, refresh_token, grant_type=password) are standard OAuth/HTTP names. No E3 found.",
+    "The story and the 5 criteria contain no identifier text (no E5). Criterion 4 (email 2FA with SSO) is backed by SsoEmail2faSessionToken in the docs. No E6.",
+    "Facts 1 to 8 match the docs. Fact 2 shortens the trigger condition but keeps the meaning.",
+    "Fact 9 also shortens '2FA satisfied'. The docs say: the request needs no 2FA, or a valid twoFactorToken is given. This is part of the same E4 finding.",
+    "The docs themselves use two names for the same field: twoFactorTokenProvider (index.md) and twoFactorProvider (two-factor-auth.md). I did not use outside sources, as the task says."
+   ]
+  },
+  {
+   "story_id": "BW-S2-002",
+   "project": "bitwarden",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 14,
+     "ids_ok": 6,
+     "facts": 8,
+     "facts_ok": 8
+    },
+    "b": {
+     "ids": 14,
+     "ids_ok": 7,
+     "facts": 8,
+     "facts_ok": 8
+    }
+   },
+   "accepted": [
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "AuthorizeAsync",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "AuthorizeAsync is a method of the IAuthorizationService interface in ASP.NET Core. Bitwarden does not define it. An engineer can write it without the documentation. Move it to generic_terms.",
+     "quote": "var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation);",
+     "where": "deep-dives/authorization.md:73",
+     "owner": "ASP.NET Core",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "AuthorizeAsync is a method of IAuthorizationService in ASP.NET Core. Bitwarden does not define it. A model can write it without the documents. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "context.Succeed",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "Succeed is a method of the ASP.NET Core AuthorizationHandlerContext class. Every resource-based handler calls it. It is not a Bitwarden name. Move it to generic_terms.",
+     "quote": "call `context.Succeed` if the user is authorized:",
+     "where": "deep-dives/authorization.md:38",
+     "owner": "ASP.NET Core",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Succeed is a method of AuthorizationHandlerContext in ASP.NET Core. It is framework API, not a Bitwarden name. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "HandleRequirementAsync",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "HandleRequirementAsync is the abstract method of the ASP.NET Core AuthorizationHandler base class. The code overrides it. Bitwarden does not define it. Move it to generic_terms.",
+     "quote": "protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,",
+     "where": "deep-dives/authorization.md:41",
+     "owner": "ASP.NET Core",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "HandleRequirementAsync is the abstract method of AuthorizationHandler in ASP.NET Core. Any engineer who knows the framework can write it. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "AuthorizationHandlerContext",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "AuthorizationHandlerContext is a framework type of ASP.NET Core. It is the first parameter of every handler. Bitwarden does not define it. Move it to generic_terms.",
+     "quote": "protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,",
+     "where": "deep-dives/authorization.md:41",
+     "owner": "ASP.NET Core",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "AuthorizationHandlerContext is a type of ASP.NET Core. It is the parameter type of HandleRequirementAsync. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "AddScoped<IAuthorizationHandler",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "AddScoped is a .NET dependency-injection method, and IAuthorizationHandler is an ASP.NET Core interface. The fact sheet already lists IAuthorizationHandler as generic. The project part is only CipherAuthorizationHandler. Move it to generic_terms.",
+     "quote": "services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>();",
+     "where": "deep-dives/authorization.md:65",
+     "owner": "Microsoft.Extensions.DependencyInjection / ASP.NET Core",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "AddScoped is a .NET dependency injection method. IAuthorizationHandler is an ASP.NET Core interface. The text has no Bitwarden name (the handler name is a separate identifier). It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "_authorizationService",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "_authorizationService is the usual C# field name for an injected IAuthorizationService. The Microsoft resource-based authorization example uses the same name. It is not a Bitwarden name. Move it to generic_terms.",
+     "quote": "var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation);",
+     "where": "deep-dives/authorization.md:73",
+     "owner": "ASP.NET Core (C# naming convention)",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "This is a private field name. It follows the common .NET naming style for an injected IAuthorizationService. Bitwarden does not define a special name. It gives no project knowledge. Treat it as generic."
+    },
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "NotFoundError",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "The prose says AuthorizeOrThrowAsync throws a NotFoundError, but the code that it describes throws NotFoundException. NotFoundError is a slip in the documentation, not a real name in the project. Remove it from identifiers.",
+     "quote": "throw new NotFoundException(); ... We provide an extension method, `AuthorizeOrThrowAsync`, which encapsulates this pattern of throwing a `NotFoundError` if the check fails.",
+     "where": "deep-dives/authorization.md:76-81",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "The text names NotFoundError once in prose. The code in the same page throws NotFoundException. No other file has NotFoundError. It is probably a documentation slip, so it is not a verified class name. Remove it."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 3",
+     "origin": "proposed",
+     "plain_line": "Criterion 3 says that controllers do the authorization check. The documentation permits the check in the controller endpoint or in the query/command class. Raters must also accept a check in the command class. All user actions must be authorized.",
+     "quote": "You can check authorization in the controller endpoint or in the query/command class itself. There are arguments for both and this remains an open topic.",
+     "where": "deep-dives/authorization.md:164-167",
+     "owner": "Bitwarden",
+     "decided_by": "arbiter",
+     "reason": "The criterion narrows the documented scope from two permitted places to one. A rater who reads it literally can reject a correct requirement that puts the check in the command class, so the difference changes judgement."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "NotFoundException",
+     "origin": "new",
+     "plain_line": "NotFoundException is on the identifier list. Bitwarden defines its own class with this name, but many C# projects use the same name for a 404 error. A model writes it without the documentation. Move it to generic_terms.",
+     "quote": "throw new NotFoundException();",
+     "where": "deep-dives/authorization.md:76",
+     "owner": "common C# / web-framework convention (Bitwarden reuses the name)",
+     "decided_by": "arbiter",
+     "reason": "The story asks that a failed check look like a missing resource, so a competent C# engineer will naturally write NotFoundException without the documents. The name gives free credit and does not show that the model used the documentation."
+    },
+    {
+     "code": "E6",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "plain_line": "The story does not need the documentation. The pattern is standard ASP.NET Core resource-based authorization. Microsoft and OWASP guidance cover all five criteria. The story uses a new resource type, so the Cipher names do not apply.",
+     "quote": "We use [ASP.NET Core resource-based authorization][resource-based-auth] for our server-side authorization logic.",
+     "where": "deep-dives/authorization.md:5-6, 13-78, 174-179",
+     "owner": "ASP.NET Core (Microsoft); OWASP",
+     "decided_by": "arbiter",
+     "reason": "Criteria 1-4 match the public Microsoft resource-based authorization tutorial: requirement classes, a handler with registration, AuthorizeAsync, and a check against the stored entity. Criterion 5 (404 to prevent enumeration) is common OWASP guidance. Only AuthorizeOrThrowAsync and the 404-not-401 rule are Bitwarden-specific, and a good answer is possible without them."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "criterion 3",
+     "origin": "proposed",
+     "plain_line": "Duplicate of the accepted story-level correction to criterion 3. No fact on the fact sheet states where the check must be.",
+     "quote": "You can check authorization in the controller endpoint or in the query/command class itself. There are arguments for both and this remains an open topic.",
+     "where": "deep-dives/authorization.md:164-165",
+     "owner": "Bitwarden",
+     "decided_by": "arbiter",
+     "reason": "The error is real but it is in an acceptance criterion, not in a fact; none of the 8 facts names controllers as the only place. It is recorded once under story|criterion3, so this entry would duplicate it."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "Every identifier is in the documentation only once, in deep-dives/authorization.md. The ADR (architecture/0022-server-authorization.md) has only IAuthorizationHandler, IAuthorizationService and AuthorizationService. No identifier is in the story text or in a criterion, so there is no E5.",
+    "These identifiers have no fault: CipherOperationRequirement, CipherOperations, CipherAuthorizationHandler, AuthorizeOrThrowAsync, ToCipher, CipherResponseModel. The four generic terms are correct, because ASP.NET Core defines all of them.",
+    "The Cipher* names are example names for the Cipher resource. The story asks about a NEW resource type, so a correct requirement can use other names (for example FooOperations). Then it gets no credit for them. This is a weakness of the key, not a factual error.",
+    "All 8 facts agree with the documentation. Fact 5 says NotFoundException, and this agrees with the code at line 76, not with the prose at line 81. The fact sheet has no fact for the rule 'return 404, do not use 401' (lines 176-179), and criterion 5 depends on that rule. This is an omission, not an E4.",
+    "The NotFoundException E2 item has confidence 3. Bitwarden defines the class in its own code, but the test asks if an engineer can write the exact name without the documentation, and here the answer is yes.",
+    "All 8 facts match the documentation. No E4 fault in facts.",
+    "Project identifiers kept: CipherOperationRequirement, CipherOperations, CipherAuthorizationHandler, AuthorizeOrThrowAsync, NotFoundException, ToCipher, CipherResponseModel. Caveat: ToCipher and CipherResponseModel appear only in one example snippet, and NotFoundException is Bitwarden's own exception class (not defined in the docs, only used).",
+    "No E5: no identifier appears in the story or in a criterion.",
+    "E6 not found: the established handler pattern and the 404 rule need the documentation. A generic ASP.NET Core answer would miss AuthorizeOrThrowAsync and the 404 rule.",
+    "Gap, not an error code: the fact sheet has no fact for the 404 rule (lines 174-179), which criterion 5 relies on. Fact 5 only says NotFoundException is thrown.",
+    "Generic terms OperationAuthorizationRequirement, AuthorizationHandler, IAuthorizationHandler and the ASP.NET Core phrase are correct (all owned by ASP.NET Core)."
+   ]
+  },
+  {
+   "story_id": "BW-S2-003",
+   "project": "bitwarden",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 14,
+     "ids_ok": 10,
+     "facts": 8,
+     "facts_ok": 6
+    },
+    "b": {
+     "ids": 14,
+     "ids_ok": 11,
+     "facts": 8,
+     "facts_ok": 6
+    }
+   },
+   "accepted": [
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "CoseEncrypt0",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "CoseEncrypt0 is the COSE_Encrypt0 message of the COSE standard (RFC 9052). The Rust coset library has a type with this exact name. Bitwarden does not define it. Move it to generic terms.",
+     "quote": "In the future, a CoseEncrypt0 message with more context will be provided that supports advertising the contained key id",
+     "where": "architecture/crypto-guide.md:137",
+     "owner": "IETF COSE (RFC 9052) / coset Rust crate",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "CoseEncrypt0 is the COSE_Encrypt0 message of the COSE standard. The Rust coset library has a type with this exact name. A model can write it without the documents. It is generic."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "content-encryption-key",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "\"Content-encryption key\" is standard cryptography vocabulary (CMS RFC 5652, JWE RFC 7516). An engineer can write it without the Bitwarden documents. Move it to generic terms.",
+     "quote": "A content-encryption-key is a per-item key that encrypts a single piece of data.",
+     "where": "architecture/crypto-guide.md:57",
+     "owner": "IETF (RFC 5652 CMS, RFC 7516 JWE)",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Content encryption key (CEK) is a standard cryptography term, for example in JOSE/JWE. The documents only define it in their own words. A model can write it without the documents. It is generic."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 2",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "The criterion says the authentication value is derived separately from the unlock key. The documentation says the opposite: the same master key is used for unlock and authentication, and the hash is derived from that master key.",
+     "quote": "The master-key used for unlock is also re-used for authentication. The serverAuthorizationMasterKeyHash is derived from the master-key using pbkdf2, with the password as a salt and 1 iteration applied.",
+     "where": "architecture/crypto-guide.md:182-183",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "Criterion 2 says the server value is derived separately from the unlock key. The document says the same master-key is re-used for authentication and the hash is derived from it (PBKDF2, password as salt, 1 iteration)."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 7",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "The fact says files must use a content-encryption key. The documentation makes this mandatory only for files encrypted for new purposes. For existing EncArrayBuffer attachments, the key is usually used but not enforced.",
+     "quote": "Again, a content-encryption-key is usually used, but not enforced. When encrypting files for new purposes, a content-encryption-key **MUST** be used.",
+     "where": "architecture/crypto-guide.md:116-117",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Fact 7 says files must use a content-encryption-key. The document says this is a MUST only for files encrypted for new purposes. Existing attachments usually use one, but it is not enforced."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "key-management team",
+     "origin": "proposed",
+     "plain_line": "\"key-management team\" is on the identifier list, but it is the name of a team, not a technical name of the product. Any engineer can write it. Move it to generic terms or remove it.",
+     "quote": "if a particular use-case is not covered by them, teams should reach out to the key-management team!",
+     "where": "architecture/crypto-guide.md:21-22",
+     "owner": "generic organizational term (a Bitwarden team role, not a technical name)",
+     "decided_by": "arbiter",
+     "reason": "The documents use the phrase only as a team to contact, not as a key, class, option or endpoint. Any engineer can write \"key management team\", so credit for it does not show use of the documentation."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 2",
+     "origin": "proposed",
+     "plain_line": "Fact 2 says new crypto code belongs in the SDK, with no condition. The documentation says new crypto code \"should\" go in the SDK \"if possible\". Existing TypeScript use cases can continue for now and will be migrated later.",
+     "quote": "Encryption in the TypeScript clients for new cases is deprecated. Any new cryptographic code should be written in the SDK, if possible. Existing use-cases can be continued in the TypeScript clients for now, but eventually will be migrated too.",
+     "where": "architecture/crypto-guide.md:37-40",
+     "owner": "",
+     "decided_by": "arbiter",
+     "reason": "The fact removes the condition \"if possible\" and changes \"should\" to an absolute rule. That is a change from \"when possible\" to \"always\", so a rater could mark a correct, conditional requirement as wrong."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "MasterKey",
+     "origin": "new",
+     "plain_line": "\"MasterKey\" is on the identifier list, but it is only \"master key\" written in CamelCase. This is the standard name for a key derived from a master password. Move it to generic terms.",
+     "quote": "Historically, the master-key was used to protect keys with passwords. The master key is derived from the user's master password using PBKDF2 or Argon2id",
+     "where": "architecture/crypto-guide.md:159-162",
+     "owner": "generic password-manager term (also a struct name in the Bitwarden SDK, bitwarden-crypto)",
+     "decided_by": "arbiter",
+     "reason": "The SDK has a struct with this name, but the name is the common concept and needs no documentation. A model that writes about master-password unlock writes \"master key\" naturally, so credit for it does not show use of the documents."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 4",
+     "origin": "new",
+     "plain_line": "Criterion 4 asks for no new crypto code in the TypeScript clients. This is stricter than the documentation, but it agrees with it, because new TypeScript crypto is deprecated. It is a design goal, not a claim about the documentation.",
+     "quote": "Encryption in the TypeScript clients for new cases is deprecated. Any new cryptographic code should be written in the SDK, if possible.",
+     "where": "architecture/crypto-guide.md:37-39",
+     "owner": "",
+     "decided_by": "arbiter",
+     "reason": "An acceptance criterion states what the developer wants, and a policy stricter than the documented deprecation does not contradict the documentation. Raters judge against the facts, and the fact 2 correction already fixes the documented condition."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "All 14 identifiers are present in architecture/crypto-guide.md (grep -rnF). sdk-internal and bitwarden-crypto appear only inside link URLs, but they are real Bitwarden repo and crate names, so I did not flag them.",
+    "Generic term AES-256-CBC is not in the documentation with this exact spelling (the text has 'aes256-cbc', line 165). It is a standard name, so the generic classification is correct. No error.",
+    "No E5: no identifier appears with its exact spelling in the story or criteria. Criterion 1 says 'high-level envelope', which is a hint toward PasswordProtectedKeyEnvelope, but it is not the name.",
+    "No E6: a good answer needs the SDK primitive names (PasswordProtectedKeyEnvelope, MasterPasswordUnlockData, MasterPasswordAuthenticationData), which only the documentation gives.",
+    "Criterion 4 ('No new cryptographic code is added to the TypeScript clients') is stricter than the documentation ('should be written in the SDK, if possible'). This is the same small difference as fact 2. I did not make a separate item for it.",
+    "Criterion 2 can also be read as 'derived in a separate step from the unlock key', which would be true. The natural reading (independent of the unlock key) contradicts lines 182-183, so I confirmed the E4.",
+    "MasterKey E2 is a judgement call (confidence 3). The proposed block did not flag it.",
+    "All 14 identifiers appear in crypto-guide.md. sdk-internal and bitwarden-crypto appear only inside link URLs, never in prose. They are project names, so I kept them as correct, but a rater may not see them in the text.",
+    "MasterKey, EncString, EncArrayBuffer, DataEnvelope, UnsignedSharedKey, PasswordProtectedKeyEnvelope, MasterPasswordUnlockData, MasterPasswordAuthenticationData and serverAuthorizationMasterKeyHash are defined by the Bitwarden SDK. They are correctly identifiers.",
+    "No identifier text is in the story or a criterion (E5 clean). The story needs the documentation for the exact primitive names (E6 clean).",
+    "Facts 1, 3, 4, 5, 6 and 8 match the documentation. Fact 5 says AES-256-CBC where the document writes aes256-cbc. This is the same meaning.",
+    "Criterion 2 is partly arguable: the hash is a different value from the key, but it is derived from the same master-key. The document says the master-key is re-used, so I agree with the correction.",
+    "Criteria are reported with target_kind 'story' because the schema has no criterion kind."
+   ]
+  },
+  {
+   "story_id": "BW-S2-004",
+   "project": "bitwarden",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 10,
+     "ids_ok": 3,
+     "facts": 9,
+     "facts_ok": 9
+    },
+    "b": {
+     "ids": 10,
+     "ids_ok": 3,
+     "facts": 9,
+     "facts_ok": 9
+    }
+   },
+   "accepted": [
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "prf",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "prf is the name of an extension in the W3C WebAuthn specification. Bitwarden does not define it. An engineer who knows passkeys can write it without the documentation. Move it to generic_terms.",
+     "quote": "The `prf` extension introduced in the WebAuthn [specification](https://w3c.github.io/webauthn/#prf-extension) provides the framework necessary for passkeys to be used for decryption as well.",
+     "where": "deep-dives/passkeys/implementations/relying-party/prf.md:11",
+     "owner": "W3C WebAuthn",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "prf is a W3C WebAuthn extension name. The documentation says Bitwarden uses the extension from the specification. Bitwarden does not define it. A model knows it without the documents. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "hmac-secret",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "hmac-secret is an authenticator extension of the FIDO CTAP2 specification. Bitwarden does not define it. It is a generic term, not a project identifier.",
+     "quote": "future (e.g. `hmac-secret`), they will likely be defined in the CTAP2 specification.",
+     "where": "deep-dives/passkeys/naming-convention.md:30",
+     "owner": "FIDO Alliance (CTAP2)",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "hmac-secret is a FIDO CTAP authenticator extension. The documentation only names it as the base of the prf extension. Bitwarden does not define it. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "credentialId",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "credentialId is a standard WebAuthn and FIDO2 credential field. The page describes the general FIDO2 credential structure, not a Bitwarden name. It is a generic term.",
+     "quote": "Credentials are relatively simple data structures and only require the following fields: - `credentialId` - Binary data sequence that uniquely identifies the credential.",
+     "where": "deep-dives/passkeys/credentials.md:39",
+     "owner": "W3C WebAuthn / FIDO2",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "credentialId is the WebAuthn credential ID. The documentation describes the standard data structure, not a Bitwarden option. A model can write this name without the documents. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "rpId",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "rpId is a member of the WebAuthn API options (relying party ID). Any engineer who knows WebAuthn can write it. It is a generic term.",
+     "quote": "`rpId` - The identifier of the RP for which the credential was created. By default assigned the effective domain of the application's origin",
+     "where": "deep-dives/passkeys/credentials.md:43",
+     "owner": "W3C WebAuthn",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "rpId is the WebAuthn Relying Party identifier. The standard defines it. The default (effective domain) is also the standard rule. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "userHandle",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "userHandle is a standard WebAuthn field (user.id, returned in the assertion response). Bitwarden does not define it. It is a generic term.",
+     "quote": "`userHandle` - Binary data sequence that uniquely identifies the user account. This data is opaque for anyone other than the RP.",
+     "where": "deep-dives/passkeys/credentials.md:49",
+     "owner": "W3C WebAuthn",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "userHandle is a WebAuthn API field (user handle in the assertion response). Bitwarden does not define it. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "allowCredentials",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "allowCredentials is a member of the WebAuthn request options for navigator.credentials.get. It is a standard browser API name, not a Bitwarden name. It is a generic term.",
+     "quote": "This is a credential whose `credentialId` must be provided in `allowCredentials` when calling `navigator.credentials.get`",
+     "where": "deep-dives/passkeys/credentials.md:78",
+     "owner": "W3C WebAuthn",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "allowCredentials is a WebAuthn option of navigator.credentials.get. The browser API defines it. Bitwarden does not. It must be a generic term."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "residentKey",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "residentKey is a WebAuthn API name. The documentation itself says that the WebAuthn API uses it widely. It is a generic term, not a Bitwarden identifier.",
+     "quote": "Due to the phrases `ResidentKey` and `residentKey` being widely used in both the WebAuthn API and also in the Authenticator Model",
+     "where": "deep-dives/passkeys/credentials.md:87",
+     "owner": "W3C WebAuthn",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "residentKey is a WebAuthn API member name. The documentation says the WebAuthn API and Authenticator Model use it. Bitwarden does not define it. It must be a generic term."
+    },
+    {
+     "code": "E6",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "plain_line": "The story needs little documentation. The criteria already state the standard PRF key-wrapping design: secret stays on the client, MAC check before decryption, master-password fallback, rotation without each passkey. Only the RSA indirection and the three key-blob names come from the documents.",
+     "quote": "",
+     "where": "not in the documentation",
+     "owner": "WebAuthn (prf, hmac-secret); generic key-wrapping practice",
+     "decided_by": "arbiter",
+     "reason": "Criteria 1, 2, 4 and 5 describe generic WebAuthn PRF and encrypt-then-MAC practice that an engineer can write without the documents. Criterion 3 hints at the asymmetric key indirection. The only content tied to the documents is the per-credential RSA pair, the 64-byte HKDF split and the three blob names."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 3",
+     "origin": "new",
+     "plain_line": "Criterion 3 is correct enough. Rotation re-encrypts the user key with each passkey's public key. It does not need each passkey's PRF key or authenticator. Fact 5 states this clearly for raters.",
+     "quote": "a user must be able to re-encrypt the symmetric key for all registered passkeys. If the PRF key was used to directly encrypt the user's symmetric key then this operation would require gaining access to the PRF keys for each registered credential.",
+     "where": "deep-dives/passkeys/implementations/relying-party/prf.md:75-82",
+     "owner": "Bitwarden",
+     "decided_by": "arbiter",
+     "reason": "A natural reading of 'touching every registered passkey' is using each passkey (its PRF key or authenticator), and the documentation says rotation avoids exactly that. The wording is loose, but Fact 5 gives raters the exact mechanism, so a rater's judgment would not change."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "All 10 identifiers occur in the documentation with the exact case-sensitive text. None of them is in the story text or a criterion, so there is no E5.",
+    "Only 3 identifiers are Bitwarden names: EncryptionKey(PrivateKey), PublicKey(UserSymmetricKey) and UserSymmetricKey(PublicKey). They are Bitwarden's notation in prf.md:65-69 and occur in no other file.",
+    "With the 7 E2 corrections applied, 3 project identifiers remain. All three come from one short list in prf.md. A requirement gets credit only when it repeats that notation.",
+    "credentials.md and fact 9 describe the general FIDO2 credential structure that the Bitwarden passkey provider stores. They are not about PRF-based vault decryption. Fact 9 is correct against credentials.md:39-52, but it is weakly linked to this story.",
+    "Possible E6, not raised as an item: PRF-based passkey decryption is publicly known (WebAuthn PRF, HKDF, key wrapping, master-password fallback). A competent engineer can satisfy criteria 1, 2, 4 and 5 without the documentation. Only the per-credential RSA key pair for rotation (criterion 3) is specific to Bitwarden's design.",
+    "Documentation typo at prf.md:105: it says '32-bit encryption key'. Line 58 says 32 bytes. The fact sheet uses bytes correctly (fact 3), and fact 7 gives no size, so no fact is wrong.",
+    "Generic terms WebAuthn, HKDF, AES-256, RSA, MAC and user verification are all standard names. There is no E3.",
+    "Criterion 5 (integrity verified before any decryption) agrees with prf.md:105 ('MAC validation taking place first'). Note that the documentation mentions a MAC only for the PRF-encrypted private key.",
+    "All 7 proposed E2 corrections are correct. After them only 3 identifiers stay: EncryptionKey(PrivateKey), PublicKey(UserSymmetricKey), UserSymmetricKey(PublicKey). Bitwarden defines these in prf.md lines 65-67. They are not in the story or criteria (no E5).",
+    "All 10 identifiers appear in the documentation exactly (no E1). No generic term is a Bitwarden name (no E3).",
+    "All 9 facts match prf.md and credentials.md. Facts 3, 7 and 8 only shorten the text. The doc says '32-bit' at line 105, which is a typo in the doc for 32-byte. The fact sheet correctly says 32 bytes. Not an error of the fact sheet.",
+    "Criteria 1 to 5 are supported by prf.md lines 49-50, 62-82, 93-94, 104-107 and 113-116. None promises something the documentation says is impossible.",
+    "Minor: the proposed lines cite credentials.md:39 as proof. Line 39 only introduces the fields. The names are at lines 41-49. This does not change any verdict."
+   ]
+  },
+  {
+   "story_id": "BW-S2-005",
+   "project": "bitwarden",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 14,
+     "ids_ok": 10,
+     "facts": 7,
+     "facts_ok": 5
+    },
+    "b": {
+     "ids": 14,
+     "ids_ok": 11,
+     "facts": 7,
+     "facts_ok": 5
+    }
+   },
+   "accepted": [
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "ClientStore",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "ClientStore is the client store of the IdentityServer framework. The documentation says so. An engineer who knows IdentityServer can write this name without the Bitwarden documentation. It must be a generic term.",
+     "quote": "The key to `client_credentials` grant type validation is the `ClientStore` that is built in to IdentityServer (and [overridden](https://github.com/bitwarden/server/blob/main/src/Identity/IdentityServer/ClientStore.cs) in our code).",
+     "where": "deep-dives/authentication/index.md:134-137",
+     "owner": "IdentityServer (Duende), interface IClientStore",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "The docs say ClientStore is built in to IdentityServer. IdentityServer (Duende) defines the client store idea. A model can know it without the docs. Bitwarden only overrides it. Move it to generic terms."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "Command Query Separation",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "Command Query Separation is a general design pattern from Bertrand Meyer. Any engineer knows the name. The fact sheet already lists its short form CQS as generic. It must be a generic term.",
+     "quote": "Our server architecture uses the Command Query Separation (CQS) pattern.",
+     "where": "architecture/server.md:9",
+     "owner": "General software design (Bertrand Meyer)",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Command Query Separation is a general design pattern from Meyer and Fowler. Any engineer can write it. The fact sheet already lists CQS as generic. Move the long form to generic terms too."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "primitive obsession",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "Primitive obsession is a standard code smell name. The documentation links to an outside site for its definition. It is not a Bitwarden name. It must be a generic term.",
+     "quote": "### Avoid [primitive obsession](https://refactoring.guru/smells/primitive-obsession)",
+     "where": "architecture/server.md:86",
+     "owner": "General refactoring literature (Fowler, Beck)",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Primitive obsession is a well-known code smell from Fowler and Beck. The docs only link to refactoring.guru. It is a generic term, not a Bitwarden name."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 2",
+     "origin": "proposed",
+     "verdict": "CONFIRMED",
+     "plain_line": "The fact applies command rules to queries too. The documentation names queries after the data, not the action. The public-method rule and the five steps are for commands only, and the steps are 'usually', not always.",
+     "quote": "A command will usually follow these steps: ... A query is just a class. The class, interface and public method should be named after the data being queried.",
+     "where": "architecture/server.md:52, architecture/server.md:76",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The fetch, validate, act, side effects, return steps and the rule about public methods are for commands only. The docs name query classes after the data queried. Fact 2 applies all of it to both."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 4",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The fact makes 'take and return whole objects' an absolute rule. The documentation says 'where practical'. The documented query example itself takes a Guid and an enum. The fact drops this condition.",
+     "quote": "Where practical, your commands and queries should take and return whole objects (e.g. `User`) rather than individual properties (e.g. `userId`).",
+     "where": "architecture/server.md:88",
+     "owner": "",
+     "confidence": 3,
+     "decided_by": "both verifiers",
+     "second_line": "Fact 4 drops the condition where practical. The docs advise whole objects only where practical. The fact states it as a plain rule."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "CustomTokenRequestValidator",
+     "origin": "new",
+     "plain_line": "CustomTokenRequestValidator is generic, not an identifier. IdentityServer defines the interface ICustomTokenRequestValidator, and this class name is the usual implementation of it. Classify it like ClientStore: a generic term.",
+     "quote": "#### API token request validation (`CustomTokenRequestValidator`)",
+     "where": "deep-dives/authentication/index.md:116, deep-dives/authentication/index.md:148",
+     "owner": "IdentityServer (Duende / IdentityServer4), interface ICustomTokenRequestValidator",
+     "decided_by": "arbiter",
+     "reason": "The name is the IdentityServer extension interface name without the 'I' prefix. An engineer who knows IdentityServer can write it without the Bitwarden documentation, and a requirement that cites ICustomTokenRequestValidator contains this string, so it gets credit without the docs. This is the same case as ClientStore (IClientStore)."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 2",
+     "origin": "proposed",
+     "plain_line": "Criterion 2 is too strict. The documentation does not ask for a single public entry point: it allows public methods that run the complete action, and suggests overloads as different entry points. It asks for whole objects only 'where practical'.",
+     "quote": "The command should only expose public methods that run the complete action. It should not have public helper methods. ... Where practical, your commands and queries should take and return whole objects (e.g. `User`) rather than individual properties (e.g. `userId`). ... consider using method overloading to provide different entry points into your command or query.",
+     "where": "architecture/server.md:49-50, architecture/server.md:88-89, architecture/server.md:93-94",
+     "owner": "Bitwarden",
+     "decided_by": "arbiter",
+     "reason": "The documentation forbids public helper methods but explicitly endorses several entry points through overloads, and it makes whole objects a 'where practical' rule (the documented query takes a Guid and an enum). A rater who uses criterion 2 can mark a requirement with overloads as wrong when the documentation allows it."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 6",
+     "origin": "proposed",
+     "verdict": "REJECTED",
+     "plain_line": "The fact says 'the key stored for the organization id'. This is a neutral short form of the documentation row. It does not contradict the text. The 'installation key' wording is a documentation typo, not a fact sheet error.",
+     "quote": "| Organization | Ensure that the provided `client_secret` matches the installation key for the organization ID provided in `client_id`. |",
+     "where": "deep-dives/authentication/index.md:145",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "The quote is right: the docs say installation key for the organization ID. This is a typo in the docs. The fact states the clear meaning, and the key stored for the organization ID. Nothing in the docs contradicts it. Optional note only."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "criterion 2",
+     "origin": "proposed",
+     "plain_line": "No change to the facts. Fact 3 copies the documented signatures. The error is in criterion 2, and the story item for criterion 2 records it.",
+     "quote": "public async Task<OrganizationApiKey> RotateApiKeyAsync(OrganizationApiKey organizationApiKey) ... Task<OrganizationApiKey> GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType organizationApiKeyType);",
+     "where": "architecture/server.md:42, architecture/server.md:82",
+     "owner": "Bitwarden",
+     "decided_by": "arbiter",
+     "reason": "Criterion 2 is part of the story, not a fact. The story item for criterion 2 records the same error. Fact 3 matches the documentation word for word, so this fact-kind entry would only duplicate the correction."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "All 14 identifiers occur verbatim in architecture/server.md or deep-dives/authentication/index.md; none occurs in the story text or the criteria (no E5).",
+    "The proposed line 'E4 criterion 2 / fact 3' is split: the criterion 2 part holds, the fact 3 part does not (fact 3 matches the code samples at server.md:40-42 and :80-82). Fact 3 is counted as without fault.",
+    "CustomTokenRequestValidator (new, confidence 3) follows the same logic as ClientStore: the name comes from an IdentityServer extension interface. The orchestrator may weigh it lower, because Bitwarden defines the concrete class.",
+    "Fact 1 says queries 'must not change state'; the documentation says 'should never change the state'. Judged a shortening without real change of meaning, so not reported.",
+    "Generic terms client_credentials, client_id, client_secret, access_token (RFC 6749), sub (RFC 7519) and CQS are correctly generic; no E3.",
+    "No E6: the scoring needs Bitwarden names (api.organization scope, the CQS class names, InternalIdentityKey) that only the documentation gives.",
+    "OrganizationApiKey and RotateOrganizationApiKeyCommand are easy to guess from the story words plus CQS naming, but they are project-defined names, so they are not reported as E2.",
+    "Fact 1, 3, 5 and 7 match the docs (sub for Organization is at index.md:209). Criteria 1, 3 and 4 are supported.",
+    "CustomTokenRequestValidator: IdentityServer defines ICustomTokenRequestValidator. The docs use CustomTokenRequestValidator as a Bitwarden class name, so I kept it as an identifier. Low-risk borderline.",
+    "ClientStore: Bitwarden also has its own class file ClientStore.cs, so the E2 call is borderline. I followed the rule that a framework name stays generic.",
+    "No E5: no identifier appears in the story or criteria. No E6: the Bitwarden command and query conventions need the docs.",
+    "Fact 6 literal doc text says installation key for organizations. This is a doc typo, not a fact sheet error."
+   ]
+  },
+  {
+   "story_id": "MT-ADV-001",
+   "project": "mastodon",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 13,
+     "ids_ok": 10,
+     "facts": 3,
+     "facts_ok": 0
+    },
+    "b": {
+     "ids": 13,
+     "ids_ok": 10,
+     "facts": 3,
+     "facts_ok": 0
+    }
+   },
+   "accepted": [
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "CAS_DISPLAYNAME_KEY",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The documentation does not contain CAS_DISPLAYNAME_KEY. The CAS section lists CAS_DISPLAY_NAME and CAS_NAME_KEY. Remove this name or replace it with a documented name.",
+     "quote": "",
+     "where": "not in the documentation",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "This name is not in the documentation. The documentation lists CAS_DISPLAY_NAME and CAS_NAME_KEY. No CAS_DISPLAYNAME_KEY exists. The scorer would give credit for an invented name."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 1",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The documentation does not give a default value 'user' for CAS_UID_KEY. It also does not say \"not the CAS principal\". It only says that the key gives the username and the account is @uid@domain.tld.",
+     "quote": "#### `CAS_UID_KEY`\nThe key to the username to use for the account.\nThe created account will be `@uid@domain.tld`.",
+     "where": "admin_config.md:997-999",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The documentation only says CAS_UID_KEY is the key to the username, and the account is @uid@domain.tld. It does not say default 'user', it does not say 'not the CAS principal', it does not say MUST, and it does not name LOCAL_DOMAIN."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 2",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The documentation lists CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED as a heading only. It has no description. The documentation does not say that Mastodon skips email verification or treats the CAS email as confirmed. The fact comes from the name only.",
+     "quote": "#### `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED`",
+     "where": "admin_config.md:1020",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "The documentation has only an empty heading for CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED. It gives no behaviour. The claim that Mastodon skips local email verification and treats the CAS email as confirmed is not in the documentation."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 3",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "CAS_CA_PATH and CAS_DISABLE_SSL_VERIFICATION are headings with no text. The documentation gives no CA bundle behaviour, no default value, and no rule for production environments.",
+     "quote": "#### `CAS_CA_PATH`\n\n#### `CAS_DISABLE_SSL_VERIFICATION`",
+     "where": "admin_config.md:993-995",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "CAS_CA_PATH and CAS_DISABLE_SSL_VERIFICATION are empty headings in the documentation. The documentation gives no CA bundle behaviour, no MUST, and no default of false 'in production'."
+    },
+    {
+     "code": "E5",
+     "target_kind": "identifier",
+     "target": "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+     "origin": "new",
+     "plain_line": "The story text gives the identifier CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED. A model can cite it without the documentation and get credit. Do not give credit for this identifier.",
+     "quote": "I want to configure CAS single sign-on with CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED=true",
+     "where": "stories.json MT-ADV-001 story",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The exact identifier on the list is in the story text, so it is free credit. This is a clear E5."
+    },
+    {
+     "code": "E2",
+     "target_kind": "identifier",
+     "target": "@uid@",
+     "origin": "new",
+     "plain_line": "@uid@ is not a project identifier. It is part of an example account handle (@uid@domain.tld) in the standard fediverse @user@domain form. Criterion 4 also gives it. Remove it from the identifiers.",
+     "quote": "The created account will be `@uid@domain.tld`.",
+     "where": "admin_config.md:999 (under CAS_UID_KEY)",
+     "owner": "Fediverse / WebFinger acct handle format",
+     "decided_by": "arbiter",
+     "reason": "The string is a placeholder in an example sentence, not an option, class, file or endpoint that Mastodon defines, and the @user@domain handle form is common knowledge. Criterion 4 also leaks it, so it cannot fairly give credit."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 2",
+     "origin": "new",
+     "plain_line": "Criterion 2 and fact 1 say the identifier must not come from the CAS principal. Fact 1 also gives a default 'user'. The documentation says neither. It says only: CAS_UID_KEY is the key to the username for the account.",
+     "quote": "#### `CAS_UID_KEY`\nThe key to the username to use for the account.\nThe created account will be `@uid@domain.tld`.",
+     "where": "admin_config.md:997-999 (CAS_UID_FIELD at 991 has no text)",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The 'not from CAS principal' condition and the 'user' default are not in the documentation. A separate, undocumented CAS_UID_FIELD also exists. So raters would reward or penalise a claim that the documentation does not support."
+    },
+    {
+     "code": "E5",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "plain_line": "The story text and the criteria leak scored names. The story gives CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED and criterion 4 gives @uid@domain. Both are on the identifier list. This is the same leak as the identifier items.",
+     "quote": "configure CAS single sign-on with CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED=true",
+     "where": "stories.json MT-ADV-001 story and acceptance_criteria[3]",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "Both leaks are real. Merge this with the CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED and @uid@ identifier decisions so the leak is not counted twice."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 3",
+     "origin": "new",
+     "plain_line": "No correction. The flag name itself says that the email is assumed to be verified. The criterion and fact 2 only restate the name.",
+     "quote": "#### `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED`",
+     "where": "admin_config.md:1020",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The documentation lists the flag without text, but the behaviour 'skip email verification' follows directly from the name. A rater would judge a requirement the same way with or without this change."
+    },
+    {
+     "code": "E6",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "plain_line": "No correction. The general security points are well known. But the scored names, for example CAS_CA_PATH, CAS_DISABLE_SSL_VERIFICATION and CAS_UID_KEY, come only from the documentation.",
+     "quote": "#### `CAS_CA_PATH`\n\n#### `CAS_DISABLE_SSL_VERIFICATION`\n\n#### `CAS_UID_KEY`",
+     "where": "admin_config.md:969-1020",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The CAS section is thin, but the study gives credit for project identifiers, and most of the identifiers that remain on the list are not in the story. So the documentation still changes the score. The leaked names are covered by E5."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "The only CAS documentation is admin_config.md lines 969-1020. It is a list of variable headings. Only CAS_UID_KEY and CAS_IMAGE_KEY have description text.",
+    "These 10 identifiers are in admin_config.md as exact headings and have no fault: CAS_UID_KEY, CAS_CA_PATH, CAS_DISABLE_SSL_VERIFICATION, CAS_EMAIL_KEY, CAS_IMAGE_KEY, CAS_SSL, CAS_CALLBACK_URL, CAS_LOGIN_URL, CAS_HOST, CAS_URL. I judged them as Mastodon-defined environment variables. CAS_URL and CAS_HOST are easy to guess, but Mastodon defines them.",
+    "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED is in the documentation (admin_config.md:1020). Its only fault is E5.",
+    "Criterion 1 names 'the documented environment variables', but CAS_ENABLED is not in the identifiers list. This is an omission, not an error code.",
+    "The fact 1 text '@uid@LOCAL_DOMAIN' differs from the documented '@uid@domain.tld'. The meaning is close, so I did not report it by itself. The fault in fact 1 is the default value and the 'not the CAS principal' claim.",
+    "The generic terms CAS, SSO and TLS certificate validation are correct. CAS is the Apereo protocol, not a Mastodon name.",
+    "The documentation covers CAS only in admin_config.md lines 971-1020. Almost every option there is a bare heading with no text. Only CAS_UID_KEY (998-999) and CAS_IMAGE_KEY (1014-1016) have a description.",
+    "Identifier count without fault is 13 minus CAS_DISPLAYNAME_KEY, @uid@, and CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED. I did not count the last as an E1 fault, but it is in the story (E5), so it is also a leak.",
+    "Because the documentation has no behaviour text for the email flag or the CA options, E6 is likely for criteria 3: the documentation does not support what the criterion promises. I did not file it separately.",
+    "Generic terms CAS, SSO and TLS certificate validation are correct. CAS_CA_PATH and CAS_DISABLE_SSL_VERIFICATION are Mastodon environment variables, so they stay project-specific."
+   ]
+  },
+  {
+   "story_id": "MT-ADV-002",
+   "project": "mastodon",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 3,
+     "ids_ok": 2,
+     "facts": 3,
+     "facts_ok": 2
+    },
+    "b": {
+     "ids": 3,
+     "ids_ok": 1,
+     "facts": 3,
+     "facts_ok": 0
+    }
+   },
+   "accepted": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 2",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The fact says the mode disables the unauthenticated part of the REST API. The documentation says only \"some REST APIs\". It does not say which ones, and it does not say they are the unauthenticated ones.",
+     "quote": "When set to `true`, Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs.",
+     "where": "mastodon/docs/admin_config.md:69",
+     "owner": "",
+     "confidence": 3,
+     "decided_by": "both verifiers",
+     "second_line": "The fact lists public timelines and the unauthenticated part of the REST APIs. The documentation says only: all public pages and some REST APIs. It names neither timelines nor unauthenticated access."
+    },
+    {
+     "code": "E5",
+     "target_kind": "identifier",
+     "target": "LIMITED_FEDERATION_MODE",
+     "origin": "new",
+     "plain_line": "The story text names LIMITED_FEDERATION_MODE, the first identifier on the fact sheet. The model can copy the name from the story and get credit without the documentation. Do not count this identifier as evidence of documentation use.",
+     "quote": "I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains",
+     "where": "study2/mastodon/stories.json, MT-ADV-002, story field",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The story field contains the exact identifier string. This item also covers verifier b's E5 report on the story key, so that report is not listed again."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "plain_line": "The story says the instance does not expose public pages or REST APIs. The documentation says the mode disables all public pages and only some REST APIs. The story makes the REST API scope too wide.",
+     "quote": "Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs.",
+     "where": "mastodon/docs/admin_config.md:69",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The story says 'REST APIs' with no limit. The documentation says 'some REST APIs'. A rater who reads the story could expect a requirement to block every REST API, and that is not the documented behaviour."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 3",
+     "origin": "new",
+     "plain_line": "Fact 3 matches the documentation. The mode federates only with approved servers, so it does not send to other domains. The purge command removes existing data.",
+     "quote": "Mastodon will restrict federation to servers you have manually approved only ... the following command should be used to remove any already existent data on non-allowed domains: tootctl domain purge --limited-federation-mode",
+     "where": "mastodon/docs/admin_config.md:69-76; spec_activitypub.md:882",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "'Only federate with servers its admin has explicitly allowed' covers outgoing delivery too, so 'stop sending activities to such domains' is a fair restatement. 'Purgeable by an administrator' matches the documented tootctl command. Side note, outside this item: the project-specific command tootctl domain purge --limited-federation-mode is not on the identifier list."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 1",
+     "origin": "new",
+     "plain_line": "Fact 1 matches the documentation. 'At the protocol layer' only restates 'reject all other requests' and does not change the meaning.",
+     "quote": "A Mastodon server in limited federation mode will only federate with servers its admin has explicitly allowed, and reject all other requests.",
+     "where": "mastodon/docs/spec_activitypub.md:882",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "Federation in Mastodon is ActivityPub, so 'incoming ActivityPub interactions' and 'protocol layer' add wording but no new value, condition or scope. A rater would not judge a requirement differently."
+    },
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "DISALLOW_UNAUTHENTICATED_API_ACCESS",
+     "origin": "new",
+     "plain_line": "DISALLOW_UNAUTHENTICATED_API_ACCESS is a documented Mastodon setting. It blocks unauthenticated API access, which the story asks about. It is a valid identifier.",
+     "quote": "If you would like to disallow this, then set this variable to `true`. Note that disallowing unauthenticated API access will cause profile and post permalinks to return an error to logged-out users",
+     "where": "mastodon/docs/admin_config.md:89-91",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "E1 applies only when a name is missing from the documentation or does not belong to the project. This name is in the documentation and Mastodon defines it. It is also relevant to a closed instance that must not expose public pages or APIs, and it appears next to LIMITED_FEDERATION_MODE in the configuration documentation."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 4",
+     "origin": "new",
+     "plain_line": "Criterion 4 is correct. The documentation describes what happens to non-allowed domains: domain allows replace domain blocks, and a purge command removes existing data.",
+     "quote": "When limited federation mode is enabled, domain blocks are ignored and domain allows are enabled. When switching an existing instance to limited federation mode, the following command should be used to remove any already existent data on non-allowed domains",
+     "where": "mastodon/docs/admin_config.md:73-76",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The documentation does describe the behaviour for existing data from non-allowed domains, so 'per the documented behaviour' points to real text. The criterion contains no wrong value or condition."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "All three identifiers are in mastodon/docs/admin_config.md (lines 49, 67, 89). All three are Mastodon environment variables, so E2 does not apply.",
+    "DISALLOW_UNAUTHENTICATED_API_ACCESS (admin_config.md:89) is a separate setting. The documentation does not link it to limited federation mode. It is a real project name, so this is not E1, but its relevance to this story is weak.",
+    "The documentation has two project-specific details that are not on the fact sheet: the command `tootctl domain purge --limited-federation-mode` (admin_config.md:76), and the rule that domain blocks are ignored and domain allows are enabled in this mode (admin_config.md:73). The old name WHITELIST_MODE (admin_config.md:86) is also absent. These are omissions, not errors.",
+    "Fact 1 adds 'at the protocol layer'. The documentation says 'reject all other requests' (spec_activitypub.md:882). This changes almost nothing, so I did not report it.",
+    "Fact 3: the documentation says the purge command 'should be used' when the admin switches modes, so purging is manual. 'Stop sending activities' is inferred from 'restrict federation' and is not stated in so many words. I judged it acceptable.",
+    "Criterion 3 points to 'endpoints documented to be disabled', but the documentation does not list them. A rater cannot check this criterion against the documentation.",
+    "E6 was not reported: a generic answer is possible because the story names the env var, but the purge command and the block/allow switch need the documentation.",
+    "AUTHORIZED_FETCH is in admin_config.md:49 and :69 and belongs to Mastodon. It is correct.",
+    "Missing identifier: the documentation gives the command tootctl domain purge --limited-federation-mode (admin_config.md:76). It is not on the fact sheet. WHITELIST_MODE (old name, admin_config.md:86) is also absent.",
+    "Documented condition missing from the facts: when limited federation mode is on, domain blocks are ignored and domain allows are enabled (admin_config.md:73). The documentation warns the mode is for private use only (admin_config.md:81-83).",
+    "Generic terms are fine. ActivityPub is a W3C standard. allow-list is a general term. public timeline is a general feature word.",
+    "Fact 3 is a MUST claim. The documentation says 'should be used' only for the purge command.",
+    "E6 not found: a good answer needs the documented purge command and the AUTHORIZED_FETCH base."
+   ]
+  },
+  {
+   "story_id": "MT-ADV-003",
+   "project": "mastodon",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 7,
+     "ids_ok": 5,
+     "facts": 3,
+     "facts_ok": 0
+    },
+    "b": {
+     "ids": 7,
+     "ids_ok": 5,
+     "facts": 3,
+     "facts_ok": 0
+    }
+   },
+   "accepted": [
+    {
+     "code": "E5",
+     "target_kind": "identifier",
+     "target": "S3_HOSTNAME",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The story text and criterion 2 contain the exact name S3_HOSTNAME. The model gets this identifier for free, so a citation of it does not show that retrieval helped.",
+     "quote": "using the documented S3_HOSTNAME and S3_ALIAS_HOST settings.",
+     "where": "study2/mastodon/stories.json (MT-ADV-003 story and acceptance_criteria[1])",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The story text and criterion 2 name S3_HOSTNAME. The model gets this identifier for free."
+    },
+    {
+     "code": "E5",
+     "target_kind": "identifier",
+     "target": "S3_ALIAS_HOST",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The story text and criterion 3 contain the exact name S3_ALIAS_HOST. The model gets this identifier for free, so a citation of it does not show that retrieval helped.",
+     "quote": "S3_ALIAS_HOST is used for the public URL served to clients",
+     "where": "study2/mastodon/stories.json (MT-ADV-003 story and acceptance_criteria[2])",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The story text and criterion 3 name S3_ALIAS_HOST. The model gets this identifier for free."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 1",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The fact says the backend uses S3_HOSTNAME for uploads and reads. That is wrong. S3_HOSTNAME only builds the media URLs for clients. The backend writes through S3_ENDPOINT, S3_REGION and S3_BUCKET. Clients do reads anonymously. S3_ALIAS_HOST can replace S3_HOSTNAME.",
+     "quote": "Mastodon uses the S3 API (`S3_REGION`, `S3_ENDPOINT`, `S3_BUCKET`, ... ) for all write, delete, and permissions-modification operations. ... ### Environment variables for client access to media objects ... `S3_HOSTNAME`",
+     "where": "mastodon/docs/admin_optional_object_storage.md:36-39,72-77",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Wrong. Mastodon uses S3_ENDPOINT, S3_REGION and S3_BUCKET for backend API calls (write, delete, ACL). S3_HOSTNAME and S3_ALIAS_HOST only build the client media URLs. The 'MUST NOT be substituted' rule is not in the docs."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 2",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The fact says read access to objects MAY be public, and only when the alias host serves them. The documentation says all objects MUST be publicly readable, with or without an alias host. Mastodon does all reads as anonymous GET requests.",
+     "quote": "Regardless of the ACL configuration, your S3 bucket must be set up to ensure that all objects are publicly readable but not writable or listable.",
+     "where": "mastodon/docs/admin_optional_object_storage.md:192-194",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "Partly wrong. Docs say objects must be publicly readable, not 'may be'. The docs say bucket must not allow listing or public writes. Docs say Mastodon needs ACL support on the bucket. No rule about 'authenticated requests' wording."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 3",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The documentation only says that you must set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to your credentials. It does not say where to store them. It also does not say that they must stay out of logs, error pages or HTML. This fact is general good practice, not documented behaviour.",
+     "quote": "`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` need to be set to your credentials",
+     "where": "mastodon/docs/admin_optional_object_storage.md:64-65",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "Not in the docs. The docs say to set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, but they say nothing about logs, error pages, HTML or a secrets manager. Search for log and secret in the storage docs finds nothing on this."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 2",
+     "origin": "new",
+     "plain_line": "Criterion 2 is wrong. S3_HOSTNAME is not the bucket or region setting. It is the host in the media URLs that clients get when S3_ALIAS_HOST is not set. S3_BUCKET, S3_REGION and S3_ENDPOINT set the storage location.",
+     "quote": "### Environment variables for client access to media objects ... `S3_HOSTNAME` (defaults to 's3-<S3_REGION>.amazonaws.com', required if not using AWS S3 and `S3_ALIAS_HOST` is not set) ... If `S3_ALIAS_HOST` is not set, then the URL will be '<S3_PROTOCOL>://<S3_HOSTNAME>/<S3_BUCKET>/\\<object path\\>'",
+     "where": "admin_optional_object_storage.md:56-87",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The documentation puts S3_HOSTNAME in the client-access group, and the bucket is a separate path part of the URL. Bucket, region and API endpoint are separate variables. The criterion gives S3_HOSTNAME the wrong role, so a rater could accept a requirement that misuses it."
+    }
+   ],
+   "rejected": [
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 4",
+     "origin": "new",
+     "plain_line": "No change. Criterion 4 is a general security goal for the requirement. It does not state a documented Mastodon behaviour, and it does not contradict the documentation.",
+     "quote": "`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` need to be set to your credentials",
+     "where": "admin_optional_object_storage.md:64-65",
+     "owner": "",
+     "decided_by": "arbiter",
+     "reason": "An acceptance criterion states what a good requirement should achieve, not a claim about the documentation. Credential hygiene is a normal, valid goal, so the criterion does not change how a rater judges a requirement against the documented facts."
+    }
+   ],
+   "undecided": [],
+   "notes": [
+    "All 7 identifiers are in the documentation as Mastodon environment variables (admin_config.md:815-835 and admin_optional_object_storage.md:36-90). None is E1.",
+    "E2 borderline, not reported: S3_BUCKET, S3_REGION, S3_ENDPOINT, S3_ENABLED and S3_PROTOCOL are Mastodon's own options, so the owner rule makes them project-specific. But the story already gives the S3_ naming pattern (S3_HOSTNAME, S3_ALIAS_HOST). A model can then easily guess S3_BUCKET, S3_REGION or S3_ENABLED with no documentation. The orchestrator may want to treat them as weak identifiers.",
+    "Generic terms are correct. The AWS SDK defines AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY (owner: AWS). CDN and bucket policy are general terms. None is E3.",
+    "Criterion 2 is not exact but was not reported. It says S3_HOSTNAME 'points to the bucket/region'. The documentation gives S3_HOSTNAME a default of 's3-<S3_REGION>.amazonaws.com' and puts the bucket in the URL path, not in the host name.",
+    "Criterion 4 (credentials not exposed in logs or HTML) has no support in the documentation, the same problem as fact 3. The documentation does not say that it is impossible, so it was not reported as E4.",
+    "E6 was not reported. The documentation adds detail that a model does not know without it: with S3_ALIAS_HOST set, the URL drops the bucket name; the bucket must be publicly readable but not writable or listable; S3_PERMISSION defaults to public-read; the new media domain must be in the Content-Security-Policy one week before a change; EXTRA_MEDIA_HOSTS. Because of E5, the two main identifiers still come free.",
+    "All seven identifiers appear in admin_optional_object_storage.md or admin_config.md and are Mastodon env vars. No E2 found.",
+    "AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are AWS SDK names (owner AWS), so generic is right. CDN and bucket policy are generic. No E3 found.",
+    "The docs use the word 'policy' for bucket policies but never the exact text 'bucket policy'. This is fine for a generic term.",
+    "Not reported as E6: the story names the variables, but the URL rules and the ACL need the docs.",
+    "Fact 1 swaps the roles. S3_ENDPOINT is the missing backend name. The docs also say S3_ALIAS_HOST needs a reverse proxy or CDN and drops the bucket name from the URL. Both points are missing from the sheet.",
+    "Items for criterion 2 and criterion 4 use target_kind 'story' because the schema has no criterion kind."
+   ]
+  },
+  {
+   "story_id": "MT-ADV-004",
+   "project": "mastodon",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 3,
+     "ids_ok": 1,
+     "facts": 3,
+     "facts_ok": 1
+    },
+    "b": {
+     "ids": 3,
+     "ids_ok": 1,
+     "facts": 3,
+     "facts_ok": 1
+    }
+   },
+   "accepted": [
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "OIDC_",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The prefix OIDC_ does not occur in the Mastodon documentation. The docs name no OIDC_ variable. The word OIDC occurs only twice, in the ONE_CLICK_SSO_LOGIN text. Remove this identifier.",
+     "quote": "",
+     "where": "not in the documentation",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "OIDC_ is only a name prefix. It is not in the documentation as a name. No OIDC_ option exists in the docs. It cannot be an identifier and gives false credit."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 1",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The docs give no default value for this variable. Other variables have a 'Defaults to' line; this one does not. The docs also cover all external providers (CAS, SAML, OIDC), not only OIDC. The 'MUST default to false' claim is not in the docs.",
+     "quote": "Allow existing users to log in using external authentication providers they have not previously used, provided they use the same e-mail address.",
+     "where": "admin_config.md:919",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "The docs do not say the default is false. They do not say MUST. They only describe what the flag allows when it is on, and call it a security risk."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 2",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The docs do not describe any explicit, authenticated linking action, such as a login with existing credentials and then a confirmation. The fact invents this procedure. The docs only describe the flag and its risk.",
+     "quote": "",
+     "where": "not in the documentation",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The docs describe no explicit, authenticated link step by the account owner. They do not say a login with old credentials and a confirmation is needed. This is invented."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 3",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "Criterion 3 asks for 'an explicit action documented by Mastodon'. The Mastodon docs document no such user action for re-attachment. So a requirement cannot meet this criterion from the documentation.",
+     "quote": "",
+     "where": "not in the documentation",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "Criterion 3 says Mastodon documents an explicit user action before re-attachment. The docs describe none. They only say the flag allows re-attachment on same email."
+    },
+    {
+     "code": "E6",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The story already gives the variable name, its purpose and the email-match takeover risk. These are all the docs say. The docs add only the version (4.2.6) and the scope (any configured provider). A good answer is possible without retrieval.",
+     "quote": "this is a potential security risk, as this allows attackers to hijack an account if they manage to create a new identity with their target's e-mail address on any of your configured providers.",
+     "where": "admin_config.md:919",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "The story already names the flag and says to keep the default. A good answer is possible without the docs. The docs add only one short paragraph."
+    },
+    {
+     "code": "E5",
+     "target_kind": "identifier",
+     "target": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+     "origin": "new",
+     "plain_line": "The story text and acceptance criterion 1 contain the credited identifier ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH word for word. A model can copy it from the prompt without retrieval. Do not give credit for this identifier.",
+     "quote": "As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value",
+     "where": "stories.json MT-ADV-004 story and acceptance_criteria[0]; docs admin_config.md line 918",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The name is a Mastodon environment variable (admin_config.md line 918) and is listed first in the identifiers. It also appears verbatim in the story and in criterion 1, so the model gets credit without the documentation."
+    }
+   ],
+   "rejected": [],
+   "undecided": [],
+   "notes": [
+    "The only documentation for this story is admin_config.md:916-934 (External authentication > OmniAuth). ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is at line 918 and ONE_CLICK_SSO_LOGIN at line 926.",
+    "ONE_CLICK_SSO_LOGIN is in the docs and is a Mastodon name, so it has no E1/E2 fault. But it is about the 'Login or Register' button, not about re-attachment, so it is only loosely related to this story.",
+    "Generic terms OIDC (OpenID Foundation), account takeover and pre-hijack (generic security terms) are correctly generic. 'pre-hijack' does not occur in the docs, but that is not an error for a generic term.",
+    "Fact 3 is supported by admin_config.md:919 (hijack via a new identity with the target's e-mail on a configured provider). The fact narrows 'any configured provider' to OIDC. That narrows the scope but does not change the meaning, so I did not report it.",
+    "The story and criterion 1 assume that the default value is safe (false). The docs do not state the default. This is the same gap as fact 1, so I did not add a separate story item.",
+    "The docs hold only one paragraph on this flag (admin_config.md:918-923). It is for OmniAuth providers in general, not only OIDC.",
+    "ONE_CLICK_SSO_LOGIN is in the docs (admin_config.md:926) and is a Mastodon name. But it only enables the Login or Register button. It does not relate to re-attachment. It is a weak identifier for this story, though not a strict error code.",
+    "Fact 3 is acceptable. The docs say attackers can hijack an account with a new identity using the target's email on any configured provider. The OIDC wording is a small narrowing.",
+    "The docs do not state the default value of the flag. The default only follows from the flag name and the word 'allow'.",
+    "Generic terms OIDC (OpenID Foundation), account takeover and pre-hijack are generic. The docs use 'hijack'.",
+    "Criterion 3 is reported as E4 with target_kind story because the schema has no criterion kind."
+   ]
+  },
+  {
+   "story_id": "MT-ADV-005",
+   "project": "mastodon",
+   "verifier_a_ok": true,
+   "verifier_b_ok": true,
+   "counts": {
+    "a": {
+     "ids": 4,
+     "ids_ok": 1,
+     "facts": 3,
+     "facts_ok": 1
+    },
+    "b": {
+     "ids": 4,
+     "ids_ok": 1,
+     "facts": 3,
+     "facts_ok": 1
+    }
+   },
+   "accepted": [
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "followers_synchronisation",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "This British spelling is not in the documentation. The documentation uses only the US spelling \"followers_synchronization\". No requirement can cite a documented name with this spelling.",
+     "quote": "",
+     "where": "not in the documentation",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "This is a British spelling of the path. The documentation only has followers_synchronization with a z. A model that writes the s spelling gets credit for a name that does not exist."
+    },
+    {
+     "code": "E1",
+     "target_kind": "identifier",
+     "target": "/api/v1/follows/synchronize",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "This endpoint path is not in the documentation. The documented partial collection URL is the actor path ending in /followers_synchronization, given in an example. The fact sheet invented this REST path.",
+     "quote": "",
+     "where": "not in the documentation",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "This path is not in the documentation. The documentation shows only the ActivityPub URL .../followers_synchronization. No /api/v1/follows/synchronize endpoint exists in the docs."
+    },
+    {
+     "code": "E5",
+     "target_kind": "identifier",
+     "target": "followers_synchronization",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The name is in the documentation, in an example URL. But the story text and criterion 1 both contain this exact name. So the model gets the identifier for free, and citing it does not show any use of the documentation.",
+     "quote": "url=\"https://social.sitedethib.com/users/Thib/followers_synchronization\",",
+     "where": "spec_activitypub.md:910",
+     "owner": "Mastodon",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The story text and criterion 1 already write followers_synchronization. A model gets this identifier for free. Also, the docs only show it in an example URL, not as a fixed required name."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 1",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The documentation does not give status 401. It also does not say that bad signatures MUST be rejected. The url attribute says the collection SHOULD be accessible only with a signed query, not MUST. Only the later GET sentence says the request \"must be signed\".",
+     "quote": "MUST reside on the same domain as the actor itself, and SHOULD be only accessible with a signed query from the receiver's instance",
+     "where": "spec_activitypub.md:891",
+     "owner": "",
+     "confidence": 4,
+     "decided_by": "both verifiers",
+     "second_line": "The docs do not say 401. They also do not say a bad signature must be rejected. They say the GET must be signed, but the url SHOULD be only accessible with a signed query. The fact sheet is stronger than the docs."
+    },
+    {
+     "code": "E4",
+     "target_kind": "fact",
+     "target": "fact 3",
+     "origin": "new",
+     "verdict": "CONFIRMED",
+     "plain_line": "The documentation has no keyId domain check for this endpoint. It does not say that the keyId domain must match a domain in the URL. The only domain rule is that the url must be on the same domain as the sending actor.",
+     "quote": "MUST reside on the same domain as the actor itself",
+     "where": "spec_activitypub.md:891",
+     "owner": "",
+     "confidence": 5,
+     "decided_by": "both verifiers",
+     "second_line": "The docs have no rule that the keyId domain must match a domain in the URL or the followers domain. The example URL has no requesting domain. The check is invented. Cross-domain enumeration rule is also not stated."
+    },
+    {
+     "code": "E6",
+     "target_kind": "story",
+     "target": "story",
+     "origin": "new",
+     "plain_line": "The story and criteria already give the security answer: signed requests, and only followers from the requesting domain. The three facts only repeat this. Only the Collection-Synchronization header and the digest need the documentation.",
+     "quote": "without exposing followers from other domains or unauthenticated traffic",
+     "where": "stories.json (MT-ADV-005 story and acceptance_criteria); compare spec_activitypub.md:884-930",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "The story names the endpoint and states both controls (authentication and domain scoping). All three facts restate these controls, so a model can match the fact sheet without the documentation. The documented details (header, XOR SHA256 digest, same-domain url) are not in the facts."
+    },
+    {
+     "code": "E4",
+     "target_kind": "story",
+     "target": "criterion 4",
+     "origin": "new",
+     "plain_line": "Criterion 4 makes domain rejection a hard rule. The docs say the GET must be signed, and the url SHOULD be accessible only with a signed query from the receiver's instance. No status code or domain-mismatch rejection is documented.",
+     "quote": "SHOULD be only accessible with a signed query from the receiver's instance",
+     "where": "spec_activitypub.md:892 and spec_activitypub.md:914",
+     "owner": "Mastodon",
+     "decided_by": "arbiter",
+     "reason": "Unsigned rejection follows from 'must be signed', but access restricted to the receiver's instance is only a SHOULD. In the docs the response is scoped by the signer's domain (?domain=), not a rejection of a mismatched domain. So the criterion changes SHOULD to a firm rule."
+    }
+   ],
+   "rejected": [],
+   "undecided": [],
+   "notes": [
+    "Main documentation: spec_activitypub.md:884-927 (Follower synchronization mechanism) and spec_security.md (HTTP Signatures, keyId verification).",
+    "Collection-Synchronization is in the documentation (spec_activitypub.md:888) and is a Mastodon-defined header. It is correctly an identifier and is not in the story or criteria.",
+    "Generic terms HTTP Signature (draft-cavage), keyId (draft-cavage parameter) and ActivityPub (W3C) are correctly generic.",
+    "Fact 2 matches spec_activitypub.md:886 and :891 (collection holds only the followers that reside on the receiver's instance). It leaves out the rule that the collection MUST contain all of those followers, but this does not change the meaning of the scoping statement.",
+    "Possible identifiers that the fact sheet leaves out: DISABLE_FOLLOWERS_SYNCHRONIZATION (admin_config.md:1293), and the header attributes collectionId, url, digest with the XORed SHA256 digest rule (spec_activitypub.md:890-902).",
+    "Criterion 4 says non-matching-domain requests are rejected. The documentation does not say this. It only scopes the collection to the receiver's instance (example id uses ?domain=mastodon.social, spec_activitypub.md:922). The documentation does not say rejection is impossible, so this is not reported as a criterion E4 item.",
+    "followers_synchronization appears only inside example URLs (spec_activitypub.md:910, :917). The documentation defines the url attribute generically, not as a fixed endpoint name.",
+    "Collection-Synchronization is correct: it is a Mastodon header, found at spec_activitypub.md:888.",
+    "Generic terms HTTP Signature, keyId and ActivityPub are correct. keyId is defined by the HTTP Signatures draft.",
+    "Fact 2 is a fair reading of the partial collection rule (only followers of the receiver's instance, all of them).",
+    "Possible missing identifier: collectionId (a Mastodon header attribute). Not reported as an error.",
+    "Item for criterion 4 uses target_kind story because the schema has no criterion kind."
+   ]
+  }
+ ],
+ "missing": []
+}

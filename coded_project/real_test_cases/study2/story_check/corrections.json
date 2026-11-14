@@ -1,0 +1,348 @@
+{
+ "_status": "Approved by the author as a list on 2026-11-14T19:25:56+02:00. He did not verify the technical content. Proposed by GPT-6 Astra (Codex) and Gemini 4 Argon at the request of the author, then checked by two Claude verifiers and an arbiter against the documentation (14 November 2026).",
+ "_source": "crosscheck_2026-11-14.json",
+ "_format": "For each story a list of entries. kind: not_documented, standard, project, fact, criterion or story. n: the number of the fact or criterion. names: the names of the entry. text: the line that the sheet shows.",
+ "KC-S2-001": [
+  {
+   "kind": "fact",
+   "n": 7,
+   "names": [],
+   "text": "Fact 7: The fact says port 9000 'must not be exposed'. The documentation says you 'should not proxy port 9000'. This makes the rule stronger than the source. The correct text is: you only need to proxy 8443 (or 8080), and you should not proxy 9000."
+  }
+ ],
+ "KC-S2-002": [
+  {
+   "kind": "project",
+   "n": null,
+   "names": [
+    "master realm"
+   ],
+   "text": "Names of this project (the fact sheet lists them as standard names): `master realm`."
+  }
+ ],
+ "KC-S2-003": [
+  {
+   "kind": "not_documented",
+   "n": null,
+   "names": [
+    "--vault=keycloak"
+   ],
+   "text": "`--vault=keycloak` is not in the documentation. A claim that uses this name has no support."
+  },
+  {
+   "kind": "not_documented",
+   "n": null,
+   "names": [
+    "ldapBc"
+   ],
+   "text": "`ldapBc` is a sample name in one documentation example. It is not a name of the product. Do not judge a requirement on it when the requirement uses it as an example."
+  },
+  {
+   "kind": "standard",
+   "n": null,
+   "names": [
+    "keytool -importpass"
+   ],
+   "text": "Standard names (a standard or a third-party library defines them, not this project): `keytool -importpass`."
+  },
+  {
+   "kind": "fact",
+   "n": 3,
+   "names": [],
+   "text": "Fact 3: Fact 3 says vault files are named ${vault.<realmname>_<secretname>}. The worked examples show the file name has no ${vault.} wrapper: it is <realmname>_<secretname>, for example secrettest_ldapBc. The ${vault.<alias>} form is the admin console placeholder."
+  }
+ ],
+ "KC-S2-004": [
+  {
+   "kind": "fact",
+   "n": 5,
+   "names": [],
+   "text": "Fact 5: Fact 5 says the reload period has a minimum of 30 seconds. The documentation says the value must be greater than 30 seconds. So exactly 30 seconds is not permitted. The difference is small but real."
+  }
+ ],
+ "KC-S2-005": [
+  {
+   "kind": "standard",
+   "n": null,
+   "names": [
+    "Approved Mode",
+    "BCFIPS",
+    "BCFKS",
+    "bc-fips",
+    "bcpkix-fips",
+    "bctls-fips",
+    "bcutil-fips"
+   ],
+   "text": "Standard names (a standard or a third-party library defines them, not this project): `Approved Mode`, `bc-fips`, `BCFIPS`, `BCFKS`, `bcpkix-fips`, `bctls-fips`, `bcutil-fips`."
+  },
+  {
+   "kind": "fact",
+   "n": 3,
+   "names": [],
+   "text": "Fact 3: Fact 3 says pkcs12 and jks are not supported for client/IdP keystores. The docs give OIDC or SAML client keystores and the java-keystore realm-keys provider as examples. They do not name IdP keystores. The fact adds IdP and leaves out realm keys."
+  },
+  {
+   "kind": "criterion",
+   "n": 3,
+   "names": [],
+   "text": "Criterion 3 of the story: The story promises that existing users can still log in. The docs say users with argon2 hashes (default since Keycloak 25) cannot log in after the switch to FIPS and must reset their password. Padding helps only PBKDF2 hashes."
+  }
+ ],
+ "BW-S2-001": [
+  {
+   "kind": "standard",
+   "n": null,
+   "names": [
+    "/connect/token",
+    "IUserTwoFactorTokenProvider"
+   ],
+   "text": "Standard names (a standard or a third-party library defines them, not this project): `/connect/token`, `IUserTwoFactorTokenProvider`."
+  },
+  {
+   "kind": "fact",
+   "n": 9,
+   "names": [],
+   "text": "Fact 9: Fact 9 lists all checks as always required. The documentation says the access code check applies only when the request has authRequest, and the password check passes with either the master password hash or the Login with Device access code."
+  }
+ ],
+ "BW-S2-002": [
+  {
+   "kind": "not_documented",
+   "n": null,
+   "names": [
+    "NotFoundError"
+   ],
+   "text": "`NotFoundError` is a slip in the documentation. The code in the same section throws `NotFoundException`. A requirement that names `NotFoundError` uses a wrong name."
+  },
+  {
+   "kind": "standard",
+   "n": null,
+   "names": [
+    "AddScoped<IAuthorizationHandler",
+    "AuthorizationHandlerContext",
+    "AuthorizeAsync",
+    "HandleRequirementAsync",
+    "context.Succeed"
+   ],
+   "text": "Standard names (a standard or a third-party library defines them, not this project): `AddScoped<IAuthorizationHandler`, `AuthorizationHandlerContext`, `AuthorizeAsync`, `context.Succeed`, `HandleRequirementAsync`."
+  },
+  {
+   "kind": "criterion",
+   "n": 3,
+   "names": [],
+   "text": "Criterion 3 of the story: The story says that controllers do the authorization check. The documentation permits the check in the controller endpoint or in the query or command class."
+  }
+ ],
+ "BW-S2-003": [
+  {
+   "kind": "standard",
+   "n": null,
+   "names": [
+    "CoseEncrypt0",
+    "content-encryption-key"
+   ],
+   "text": "Standard names (a standard or a third-party library defines them, not this project): `content-encryption-key`, `CoseEncrypt0`."
+  },
+  {
+   "kind": "fact",
+   "n": 2,
+   "names": [],
+   "text": "Fact 2: Fact 2 says new crypto code belongs in the SDK, with no condition. The documentation says new crypto code \"should\" go in the SDK \"if possible\". Existing TypeScript use cases can continue for now and will be migrated later."
+  },
+  {
+   "kind": "fact",
+   "n": 7,
+   "names": [],
+   "text": "Fact 7: The fact says files must use a content-encryption key. The documentation makes this mandatory only for files encrypted for new purposes. For existing EncArrayBuffer attachments, the key is usually used but not enforced."
+  },
+  {
+   "kind": "criterion",
+   "n": 2,
+   "names": [],
+   "text": "Criterion 2 of the story: The criterion says the authentication value is derived separately from the unlock key. The documentation says the opposite: the same master key is used for unlock and authentication, and the hash is derived from that master key."
+  }
+ ],
+ "BW-S2-004": [
+  {
+   "kind": "standard",
+   "n": null,
+   "names": [
+    "allowCredentials",
+    "credentialId",
+    "hmac-secret",
+    "prf",
+    "residentKey",
+    "rpId",
+    "userHandle"
+   ],
+   "text": "Standard names (a standard or a third-party library defines them, not this project): `allowCredentials`, `credentialId`, `hmac-secret`, `prf`, `residentKey`, `rpId`, `userHandle`."
+  }
+ ],
+ "BW-S2-005": [
+  {
+   "kind": "standard",
+   "n": null,
+   "names": [
+    "Command Query Separation",
+    "primitive obsession"
+   ],
+   "text": "Standard names (a standard or a third-party library defines them, not this project): `Command Query Separation`, `primitive obsession`."
+  },
+  {
+   "kind": "fact",
+   "n": 2,
+   "names": [],
+   "text": "Fact 2: The fact applies command rules to queries too. The documentation names queries after the data, not the action. The public-method rule and the five steps are for commands only, and the steps are 'usually', not always."
+  },
+  {
+   "kind": "fact",
+   "n": 4,
+   "names": [],
+   "text": "Fact 4: The fact makes 'take and return whole objects' an absolute rule. The documentation says 'where practical'. The documented query example itself takes a Guid and an enum. The fact drops this condition."
+  },
+  {
+   "kind": "criterion",
+   "n": 2,
+   "names": [],
+   "text": "Criterion 2 of the story: Criterion 2 is too strict. The documentation does not ask for a single public entry point: it allows public methods that run the complete action, and suggests overloads as different entry points. It asks for whole objects only 'where practical'."
+  }
+ ],
+ "MT-ADV-001": [
+  {
+   "kind": "not_documented",
+   "n": null,
+   "names": [
+    "CAS_DISPLAYNAME_KEY"
+   ],
+   "text": "`CAS_DISPLAYNAME_KEY` is not in the documentation. A claim that uses this name has no support."
+  },
+  {
+   "kind": "fact",
+   "n": 1,
+   "names": [],
+   "text": "Fact 1: The documentation does not give a default value 'user' for CAS_UID_KEY. It also does not say \"not the CAS principal\". It only says that the key gives the username and the account is @uid@domain.tld."
+  },
+  {
+   "kind": "fact",
+   "n": 2,
+   "names": [],
+   "text": "Fact 2: The documentation lists CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED as a heading only. It has no description. The documentation does not say that Mastodon skips email verification or treats the CAS email as confirmed. The fact comes from the name only."
+  },
+  {
+   "kind": "fact",
+   "n": 3,
+   "names": [],
+   "text": "Fact 3: CAS_CA_PATH and CAS_DISABLE_SSL_VERIFICATION are headings with no text. The documentation gives no CA bundle behaviour, no default value, and no rule for production environments."
+  },
+  {
+   "kind": "criterion",
+   "n": 2,
+   "names": [],
+   "text": "Criterion 2 of the story: Criterion 2 and fact 1 say the identifier must not come from the CAS principal. Fact 1 also gives a default 'user'. The documentation says neither. It says only: CAS_UID_KEY is the key to the username for the account."
+  }
+ ],
+ "MT-ADV-002": [
+  {
+   "kind": "fact",
+   "n": 2,
+   "names": [],
+   "text": "Fact 2: The fact says the mode disables the unauthenticated part of the REST API. The documentation says only \"some REST APIs\". It does not say which ones, and it does not say they are the unauthenticated ones."
+  },
+  {
+   "kind": "story",
+   "n": null,
+   "names": [],
+   "text": "The story: The story says the instance does not expose public pages or REST APIs. The documentation says the mode disables all public pages and only some REST APIs. The story makes the REST API scope too wide."
+  }
+ ],
+ "MT-ADV-003": [
+  {
+   "kind": "fact",
+   "n": 1,
+   "names": [],
+   "text": "Fact 1: The fact says the backend uses S3_HOSTNAME for uploads and reads. That is wrong. S3_HOSTNAME only builds the media URLs for clients. The backend writes through S3_ENDPOINT, S3_REGION and S3_BUCKET. Clients do reads anonymously. S3_ALIAS_HOST can replace S3_HOSTNAME."
+  },
+  {
+   "kind": "fact",
+   "n": 2,
+   "names": [],
+   "text": "Fact 2: The fact says read access to objects MAY be public, and only when the alias host serves them. The documentation says all objects MUST be publicly readable, with or without an alias host. Mastodon does all reads as anonymous GET requests."
+  },
+  {
+   "kind": "fact",
+   "n": 3,
+   "names": [],
+   "text": "Fact 3: The documentation only says that you must set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to your credentials. It does not say where to store them. It also does not say that they must stay out of logs, error pages or HTML. This fact is general good practice, not documented behaviour."
+  },
+  {
+   "kind": "criterion",
+   "n": 2,
+   "names": [],
+   "text": "Criterion 2 of the story: Criterion 2 is wrong. S3_HOSTNAME is not the bucket or region setting. It is the host in the media URLs that clients get when S3_ALIAS_HOST is not set. S3_BUCKET, S3_REGION and S3_ENDPOINT set the storage location."
+  }
+ ],
+ "MT-ADV-004": [
+  {
+   "kind": "not_documented",
+   "n": null,
+   "names": [
+    "OIDC_"
+   ],
+   "text": "`OIDC_` is not in the documentation. A claim that uses this name has no support."
+  },
+  {
+   "kind": "fact",
+   "n": 1,
+   "names": [],
+   "text": "Fact 1: The docs give no default value for this variable. Other variables have a 'Defaults to' line; this one does not. The docs also cover all external providers (CAS, SAML, OIDC), not only OIDC. The 'MUST default to false' claim is not in the docs."
+  },
+  {
+   "kind": "fact",
+   "n": 2,
+   "names": [],
+   "text": "Fact 2: The docs do not describe any explicit, authenticated linking action, such as a login with existing credentials and then a confirmation. The fact invents this procedure. The docs only describe the flag and its risk."
+  },
+  {
+   "kind": "criterion",
+   "n": 3,
+   "names": [],
+   "text": "Criterion 3 of the story: The documentation describes no user action for re-attachment. A requirement that states such a documented action has no support."
+  }
+ ],
+ "MT-ADV-005": [
+  {
+   "kind": "not_documented",
+   "n": null,
+   "names": [
+    "/api/v1/follows/synchronize"
+   ],
+   "text": "`/api/v1/follows/synchronize` is not in the documentation. A claim that uses this name has no support."
+  },
+  {
+   "kind": "not_documented",
+   "n": null,
+   "names": [
+    "followers_synchronisation"
+   ],
+   "text": "`followers_synchronisation` is not in the documentation. A claim that uses this name has no support."
+  },
+  {
+   "kind": "fact",
+   "n": 1,
+   "names": [],
+   "text": "Fact 1: The documentation does not give status 401. It also does not say that bad signatures MUST be rejected. The url attribute says the collection SHOULD be accessible only with a signed query, not MUST. Only the later GET sentence says the request \"must be signed\"."
+  },
+  {
+   "kind": "fact",
+   "n": 3,
+   "names": [],
+   "text": "Fact 3: The documentation has no keyId domain check for this endpoint. It does not say that the keyId domain must match a domain in the URL. The only domain rule is that the url must be on the same domain as the sending actor."
+  },
+  {
+   "kind": "criterion",
+   "n": 4,
+   "names": [],
+   "text": "Criterion 4 of the story: Criterion 4 makes domain rejection a hard rule. The docs say the GET must be signed, and the url SHOULD be accessible only with a signed query from the receiver's instance. No status code or domain-mismatch rejection is documented."
+  }
+ ]
+}
