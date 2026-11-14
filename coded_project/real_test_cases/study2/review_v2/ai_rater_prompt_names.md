@@ -4,9 +4,9 @@
 
 How it is used:
 
-- A script sends one message for each story. The message is the text below the line. The three parts in double braces are filled like this: {{RULES}} = sections 1 to 6 of `names_rules.md`, without change. {{STORY}} = the field `names_story` of the story in `sheet.json` (the story, its title, its project and its acceptance criteria; no fact sheet). {{ITEMS}} = for each item of the story its `text` and its `names_table`.
+- A script sends one message for each story. The message is the text below the line. The three parts in double braces are filled like this: {{RULES}} = sections 1 to 6 of `names_rules.md`, without change. {{STORY}} = the field `names_story` of the story in `sheet.json` (the story, its title, its project and its acceptance criteria; no fact sheet). {{ITEMS}} = for each item of the story its `text` and its `names_table`. Each item stands under a heading `### R07` (its item number). Its table stands under the label "**Names in this requirement.**", as in `names_sheet.md`.
 - Each rater gets the same text. Each rater runs two times. Run 1 gives the letter that the analysis uses. Run 2 is used only to measure the agreement of the rater with itself.
-- The script runs each rater in an empty folder that holds no file of the thesis, with no tools. It records the exact model name, the settings and the date.
+- The script runs each rater in a new empty folder that holds no file of the thesis. The tools of a rater are switched off or refused by a guard, and a call whose log shows a tool step is not used. The script records the model name, the settings and the date. `ai_rater_procedure.md` gives the exact steps.
 - An answer that gives no valid letter for an item is written into the label file as X (missing).
 
 ---

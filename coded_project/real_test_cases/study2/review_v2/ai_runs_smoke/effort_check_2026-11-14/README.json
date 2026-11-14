@@ -1,0 +1,39 @@
+{
+ "what": "A check that the value of model_reasoning_effort on the codex command line reaches the model service.",
+ "when": "14 November 2026, before any review label. No item of the study was sent.",
+ "message": "One invented logic puzzle (five people in five seats), the same text in each call, with the command line of the rater script and one value changed.",
+ "result": {
+  "low": {
+   "reasoning_output_tokens": 169,
+   "output_tokens": 205,
+   "refused_by_the_service": false,
+   "error_text": ""
+  },
+  "high": {
+   "reasoning_output_tokens": 185,
+   "output_tokens": 221,
+   "refused_by_the_service": false,
+   "error_text": ""
+  },
+  "max": {
+   "reasoning_output_tokens": 410,
+   "output_tokens": 435,
+   "refused_by_the_service": false,
+   "error_text": ""
+  },
+  "minimal": {
+   "reasoning_output_tokens": null,
+   "output_tokens": null,
+   "refused_by_the_service": true,
+   "error_text": "{\"message\": \"{\\\"type\\\":\\\"error\\\",\\\"error\\\":{\\\"message\\\":\\\"Unsupported value: 'minimal' is not supported with the 'gpt-6-astra' model. Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'.\\\",\\\"type\\\":\\\"invalid_request_error\\\",\\\"param\\\":\\\"reasoning.effort\\\",\\\"code\\\":\\\"unsupported_value\\\"},\\\"status\\\":400}\"}"
+  },
+  "bogus_value": {
+   "reasoning_output_tokens": null,
+   "output_tokens": null,
+   "refused_by_the_service": true,
+   "error_text": "{\"message\": \"{\\n  \\\"type\\\": \\\"error\\\",\\n  \\\"error\\\": {\\n    \\\"type\\\": \\\"invalid_request_error\\\",\\n    \\\"code\\\": null,\\n    \\\"message\\\": \\\"[ReasoningEffortParam] [reasoning.effort] [invalid_enum_value] Invalid value: 'bogus_value'. Supported values are: 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', and 'max'.\\\",\\n    \\\"param\\\": null\\n  },\\n  \\\"status\\\": 400\\n}\"}"
+  }
+ },
+ "reading": "The service refused the values 'minimal' and 'bogus_value' for reasoning.effort and named the permitted values (low, medium, high, xhigh, max). So the value on the command line reaches the service. The reasoning tokens were 169 (low), 185 (high) and 410 (max) on this easy puzzle.",
+ "limit": "The log of a call does not name the effort in effect. This check shows that the setting is passed on, not how much a call reasons."
+}

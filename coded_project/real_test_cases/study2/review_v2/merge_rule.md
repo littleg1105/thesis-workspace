@@ -25,7 +25,7 @@ Each file is in this folder. It has the columns `item,label,note` and 60 rows in
 1. Practice. Read `names_rules.md`. Label the six items of `names_practice.md` in `practice_labels.txt`. Then compare with `names_practice_answers.md`.
 2. Your 60 letters. Use `names_sheet.md`. Write P, N or G for each item in `labels_names_george.csv`. Save it as CSV (UTF-8). Write each note without commas, as `names_rules.md` says. (The tool also accepts a note with a comma when the note is inside double quotes.)
 3. Lock your file (command 2), check it (command 4), and commit it (command 6). Do this before any AI rater runs.
-4. Run the AI raters. Each rater runs each part two times: eight files. Write X for an item with no valid label. Do not run a rater again to get a different label.
+4. Run the AI raters (command 8). The script sends each story to each rater: each part two times, eight files. It writes X for an item with no valid label. It never sends a story again to get a different label. `ai_rater_procedure.md` gives the exact steps.
 5. Lock the eight AI files (command 3) and commit them (command 7). If the tool refuses a file, do not edit it. Stop and ask for help.
 6. Run `status` (command 4). All nine files must show "locked (hash check ok)".
 7. Score (command 5). This opens the key, one time.
@@ -37,6 +37,7 @@ Run them from the folder `/Users/georgeg/Documents/Uni Docs/Thesis`. First set t
 ```
 PY="coded_project/secreqgen/.venv/bin/python"
 S="coded_project/secreqgen/scripts/score_study2_review.py"
+A="coded_project/secreqgen/scripts/run_study2_ai_raters.py"
 R="coded_project/real_test_cases/study2/review_v2"
 ```
 
@@ -47,6 +48,7 @@ R="coded_project/real_test_cases/study2/review_v2"
 5. Score: `"$PY" "$S" score`
 6. Commit your file: `git add "$R/labels_names_george.csv" "$R/locks.json"` then `git commit -m "Study 2 review: lock human labels"`
 7. Commit the AI files: `git add "$R"/labels_names_g*_run*.csv "$R"/labels_support_*.csv "$R/locks.json"` then `git commit -m "Study 2 review: lock AI labels"`. Never add the folder `key_do_not_open`.
+8. Test the two rater commands with invented items: `"$PY" "$A" smoke` (it must print "smoke test: PASS"). Then run the AI raters: `caffeinate -i "$PY" "$A" run` (`caffeinate -i` keeps the computer awake). It refuses to start until your file is locked and committed. Show how far it is: `"$PY" "$A" status` (counts only). It writes the eight AI label files and the folder `ai_runs` (the record of each call). Commit `ai_runs` and `ai_runs_smoke` together with the AI files in command 7: `git add "$R/ai_runs" "$R/ai_runs_smoke"`. To stop the run, press Ctrl-C one time: no new call starts, and a later start continues. If the script says that a rater stopped, wait until the service works and start the same command again. If it says that a call of an earlier start still runs, wait: it uses the answer of that call.
 
 `lock` prints the file name, its SHA-256 and the time. It never prints a count of labels. If a file has a fault, it names the item or the line and locks nothing. A locked file cannot be locked again ("already locked"). The tool refuses an AI file until your file is locked. `status` prints one line for each file: missing, present and not locked, locked (hash check ok), or CHANGED AFTER LOCK. `score` prints only "written:" and two paths. It keeps the key closed when a file is missing, not locked or changed, when an AI file was locked before your file, when a file with an old name is in the folder or in `locks.json`, when `manifest.json` still holds a hash of the key (the old layout), or when `sheet.json` is not the file that `manifest.json` records. It does all these checks before it opens the key. It records each opening of the key in `locks.json`. A second `score` is refused. `score --again` is a recorded escape: use it only if you must.
 

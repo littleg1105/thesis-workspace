@@ -1,0 +1,125 @@
+{
+ "settings": {
+  "raters": {
+   "gemini": {
+    "command": "agy",
+    "version": "1.5.9",
+    "model": "gemini-4-argon-high",
+    "note": "the thinking level 'high' is part of the model name; the log of each call names the model",
+    "command_line": [
+     "agy",
+     "-p",
+     "<THE MESSAGE>",
+     "--mode",
+     "auto",
+     "--sandbox",
+     "--model",
+     "gemini-4-argon-high",
+     "--output-format",
+     "stream-json"
+    ],
+    "mode": "the command line asks for --mode auto; the account does not offer it, and the log of each call shows the mode in effect (mode_in_log)",
+    "guard": "AGENT_COUNCIL_SEAT=1: a hook refuses each tool call, except a read inside the empty folder of the call"
+   },
+   "gpt": {
+    "command": "codex",
+    "version": "codex-cli 0.166.0",
+    "model": "gpt-6-astra",
+    "reasoning_effort": "high",
+    "note": "the Codex log does not name the model or the effort: both are the values that the command line asks for",
+    "command_line": [
+     "codex",
+     "exec",
+     "-",
+     "-C",
+     "<A NEW EMPTY FOLDER>",
+     "-s",
+     "read-only",
+     "--skip-git-repo-check",
+     "--ignore-user-config",
+     "--ignore-rules",
+     "--ephemeral",
+     "-m",
+     "gpt-6-astra",
+     "-c",
+     "model_reasoning_effort=\"high\"",
+     "-c",
+     "web_search=\"disabled\"",
+     "--disable",
+     "shell_tool",
+     "--disable",
+     "unified_exec",
+     "--disable",
+     "multi_agent",
+     "--disable",
+     "plugins",
+     "--disable",
+     "apps",
+     "--disable",
+     "browser_use",
+     "--disable",
+     "browser_use_external",
+     "--disable",
+     "computer_use",
+     "--disable",
+     "image_generation",
+     "--disable",
+     "view_image",
+     "--disable",
+     "code_mode_host",
+     "--disable",
+     "goals",
+     "--disable",
+     "sleep_tool",
+     "--disable",
+     "skill_search",
+     "--disable",
+     "tool_suggest",
+     "--disable",
+     "hooks",
+     "--json"
+    ]
+   }
+  },
+  "sampling_settings": "the defaults of each command; the commands give no switch for them",
+  "time_limit_seconds_for_one_call": 1800,
+  "calls_for_one_story_at_most": 4,
+  "wait_seconds_before_each_call": [
+   0,
+   60,
+   300,
+   900
+  ],
+  "calls_of_one_rater_at_the_same_time": 2,
+  "environment_variables_passed": [
+   "PATH",
+   "HOME",
+   "USER",
+   "LOGNAME",
+   "SHELL",
+   "TMPDIR",
+   "LANG",
+   "LC_ALL",
+   "LC_CTYPE",
+   "TERM",
+   "AGENT_COUNCIL_SEAT (agy only)"
+  ]
+ },
+ "start": {
+  "started_utc": "2026-11-14T20:06:36Z",
+  "versions": {
+   "gemini": "1.5.9",
+   "gpt": "codex-cli 0.166.0"
+  },
+  "runner_sha256": "0e2c6ea0f2c09e65dd4bfeb8a31fedc1c9355d1235ccf4c0941ca613016b3e5b",
+  "scoring_tool_sha256": "e4104356b4d4457e5675d8eb4539afc3fbef06533e8e59e74f9ae9f71ed98517",
+  "guard_sha256": {
+   "hooks.json": "3776bce2380120489b2f9d6e3e0ff0d0bbe0cdfd72943712c74b38de228f2973",
+   "agent-council-seat-guard.py": "3a84c356d2f803fbfeb3bbf1aab921ffc7443d56166b95c8390267672492c5bb"
+  },
+  "manifest_sha256": "f002581ce8a299aa85a4a4f44ecd508816ceba4638ceb0da448dbb300e71e820",
+  "git_head": "06bc311890ac0ab3dedde2df4e1deb950f0b49e4"
+ },
+ "note": "invented items only, no item of the study",
+ "pad_kb": 90
+}
