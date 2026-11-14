@@ -5,7 +5,7 @@
 3. Each requirement has a table of the code-like names in its text. A script found the names in the text of that requirement. The kind comes from the fact sheet and from AI classifiers. The column "Did the search find it?" comes from a text search.
 4. Give each requirement one letter, P, N or G, in `labels_names_george.csv` (columns: item, label, note).
 5. The file does not show which system made a requirement. Do not try to find out.
-6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not open `review_sheet.md`, `sheet.json` or the folder `evidence`: they belong to part 2. Do not open `merge_rule.md` and `deviation_note_2026-11-14.md` before your labels are locked. Do not run a script that builds or checks the review sheet.
+6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not open `review_sheet.md`, `sheet.json` or the folder `evidence`: they belong to part 2. Do not open `deviation_note_2026-11-14.md` before your labels are locked. You can read `merge_rule.md`: it holds the steps and the commands of the day, and no result. Do not run a script that builds or checks the review sheet.
 
 
 ---
