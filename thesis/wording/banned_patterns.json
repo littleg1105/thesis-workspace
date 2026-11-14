@@ -48,7 +48,7 @@
     "id": "BC-03",
     "regex": "\\b(?:all\\s+(?:of\\s+the\\s+)?)?1,?280\\s+(?:RAG\\s+)?(?:quer(?:y|ies)|retrievals?)\\b|\\b1,?278\\s+(?:of|out of)\\s+1,?280\\s+(?:RAG\\s+)?(?:quer(?:y|ies)|retrievals)\\b",
     "flags": "i",
-    "reason": "1,280 story-runs; 1,278 logged a retrieval; the other two failed JSON parsing (recount-1278.md).",
+    "reason": "The story-runs (key fact.audit.story_runs_archived) are not all retrievals: two failed JSON parsing before a retrieval was logged (key fact.audit.queries_recounted; recount-1278.md).",
     "say_instead": "SW-02",
     "should_match": [
       "All 1,280 RAG queries returned the fallback",
@@ -63,7 +63,7 @@
     "id": "BC-04",
     "regex": "(?<!notebook's )\\b(?:about|approximately|roughly|around|some|~|≈)\\s*30\\s*(?:hours|h)\\b",
     "flags": "i",
-    "reason": "The archived timers of the May matrix add up to about 42 hours, not 30 (corrections.md:24).",
+    "reason": "The archived timers of the May matrix add up to far more than 30 hours (keys may.count.hours_with_reruns and may.count.hours_original; corrections.md:24).",
     "say_instead": "SW-12",
     "should_match": [
       "The May matrix took about 30 hours",
@@ -277,7 +277,7 @@
     "id": "BC-16",
     "regex": "\\b(?:documentation|RAG|retrieval|arms?\\s+[BCD]|the documents)\\b[^.]{0,60}\\b(?:more correct|higher[- ]quality|better(?:\\s+security)?\\s+requirements|improv\\w*\\s+(?:the\\s+)?(?:quality|correctness))\\b(?![^.]{0,40}\\bnot shown)",
     "flags": "i",
-    "reason": "Study 2 counts copied documented names, not correctness; correctness comes only from the review.",
+    "reason": "Study 2 counts copied documented names, not correctness; correctness comes only from part 2 of the review, with two AI raters and no human rater (analysis lock 11.5).",
     "say_instead": "SW-26",
     "should_match": [
       "Documentation makes the requirements more correct",
@@ -568,7 +568,7 @@
     "id": "BC-32",
     "regex": "(?<![\\\"“])\\bexpert\\s+(?:validation|review|raters?|panel|evaluation)\\b(?![^.]{0,80}\\bnot\\s+delivered)|\\bvalidated\\s+by\\s+(?:\\w+\\s+){0,2}(?:experts|security\\s+professionals|practitioners)\\b|(?<!not )(?<!no )\\b(?:two|three|2|3)\\s+(?:independent\\s+)?(?:human\\s+)?(?:reviewers|experts|security\\s+professionals)\\b(?![^.]{0,60}\\bnot\\s+delivered)",
     "flags": "i",
-    "reason": "The review has one human rater and two AI raters; the registered expert validation is not delivered.",
+    "reason": "Part 1 of the review has one human rater and two AI raters, part 2 has two AI raters and no human rater; the registered validation by human reviewers is not delivered.",
     "say_instead": "SW-50",
     "should_match": [
       "Expert validation confirmed the labels",
@@ -576,29 +576,34 @@
     ],
     "should_not_match": [
       "The registered expert validation by 2 to 3 security professionals was not delivered",
-      "one human rater and two AI raters"
+      "one human rater and two AI raters",
+      "Part 2 has two AI raters and no human rater",
+      "The registered validation by two human reviewers (lab notebook section 14) is \"not delivered\""
     ]
   },
   {
     "id": "BC-33",
-    "regex": "\\bAI\\s+raters?\\s+(?:are|were|act\\s+as|acted\\s+as|serve\\s+as|served\\s+as|count\\s+as)\\s+(?:an?\\s+)?(?:independent\\s+)?(?:human|experts?|security\\s+(?:professionals?|experts?)|second\\s+(?:human\\s+)?reviewer)\\b|\\b(?:Gemini|GPT|Codex)\\b[^.]{0,30}\\b(?:expert|human)\\s+(?:reviewer|rater|validator)s?\\b|\\bthree\\s+(?:independent\\s+)?human\\s+raters\\b",
+    "regex": "\\bAI\\s+raters?\\s+(?:are|were|act\\s+as|acted\\s+as|serve\\s+as|served\\s+as|count\\s+as)\\s+(?:an?\\s+)?(?:independent\\s+)?(?:human|experts?|security\\s+(?:professionals?|experts?)|second\\s+(?:human\\s+)?reviewer)\\b|\\b(?:Gemini|GPT|Codex)\\b[^.]{0,30}(?<!no )(?<!not a )(?<!not )\\b(?:expert|human)\\s+(?:reviewer|rater|validator)s?\\b|\\bthree\\s+(?:independent\\s+)?human\\s+raters\\b|\\b(?:AI\\s+raters?|Gemini|GPT)\\b[^.]{0,40}\\b(?:confirmed|verified|validated|certified|checked|reviewed)\\s+(?:the\\s+\\w+\\s+)?as\\s+(?:an?\\s+)?(?:independent\\s+)?(?:experts?|human\\s+(?:reviewers?|raters?))\\b",
     "flags": "i",
     "reason": "Gemini 4 Argon and GPT are AI raters, not human experts (plan section 8).",
     "say_instead": "SW-50",
     "should_match": [
       "The AI raters act as independent experts",
-      "Gemini served as a second expert reviewer"
+      "Gemini served as a second expert reviewer",
+      "The AI raters confirmed as experts that the requirements are correct."
     ],
     "should_not_match": [
       "AI raters are not human experts",
-      "one human rater and two AI raters"
+      "one human rater and two AI raters",
+      "Part 2 has two AI raters, Gemini 4 Argon and GPT, and no human rater",
+      "The AI raters did not act as experts. They are language models."
     ]
   },
   {
     "id": "BC-34",
     "regex": "\\bdouble[- ]blind\\w*|\\b(?:fully|completely|perfectly|truly)\\s+blind\\w*",
     "flags": "i",
-    "reason": "The rater is the author, and style can hint at the arm.",
+    "reason": "The human rater of part 1 is the author, and the text of a requirement can hint at the arm.",
     "say_instead": "SW-54",
     "should_match": [
       "a double-blind review",
@@ -613,15 +618,16 @@
     "id": "BC-35",
     "regex": "\\b(?:review|labels?|raters?)\\b[^.]{0,40}(?<!not )\\b(?:prov(?:es|ed)|establish(?:es|ed))\\b[^.]{0,30}\\b(?:correct\\w*|quality)\\b|\\b60\\s+items\\b[^.]{0,40}(?<!not )\\b(?:powered|sized)\\s+(?:for|to)\\b",
     "flags": "i",
-    "reason": "60 items were not sized for a test; the review rates are descriptive (analysis lock 7.8).",
-    "say_instead": "SW-52",
+    "reason": "The 60 items were not sized for the tests of the review (two in part 1, four in part 2), so they have low power (analysis lock 7.11).",
+    "say_instead": "SW-74",
     "should_match": [
       "The review proves that documentation gives correct requirements",
       "The 60 items were sized for a test"
     ],
     "should_not_match": [
       "60 items were not sized for a test",
-      "The review gives the first human check of correctness"
+      "The 60 items were not sized for these tests, so they have low power",
+      "Part 1 of the review does not measure if a requirement is correct"
     ]
   },
   {
@@ -643,7 +649,7 @@
     "id": "BC-37",
     "regex": "(?<![\\\"“])(?<!does )(?<!whether )\\b(?:RAG|retrieval|documentation|the\\s+documents?)\\s+(?:\\w+ly\\s+)?(?:reduces?|reduced|lowers?|lowered|cuts?|decreases?|decreased|eliminates?|prevents?|prevented)\\s+(?:the\\s+)?(?:hallucinat\\w*|false\\s+positives|invented\\s+(?:names|identifiers))\\b(?![^.?]*\\?)(?![^.]{0,80}\\bnot\\s+shown)",
     "flags": "i",
-    "reason": "EE2 is answered only by the review rule of analysis lock 11.3; the automated measures cannot answer it.",
+    "reason": "EE2 is answered only by the two review rules of analysis lock 11.3, (a) and (b); the automated measures cannot answer it.",
     "say_instead": "SW-40",
     "should_match": [
       "RAG reduces hallucination",
@@ -651,7 +657,8 @@
     ],
     "should_not_match": [
       "Does RAG reduce false positives and hallucination compared with zero-shot generation?",
-      "EE2 (RAG reduces false positives and hallucination): not shown by the automated measures"
+      "EE2 (a) (does RAG reduce invented names?): not shown",
+      "EE2 (b) (RAG reduces false positives): not shown; no human expert checked these labels"
     ]
   },
   {
@@ -847,6 +854,134 @@
     "should_not_match": [
       "AI models checked the fact sheets",
       "The author approves the list as a whole"
+    ]
+  },
+  {
+    "id": "BC-51",
+    "regex": "^(?!.*\\bEE2\\s*\\((?:a|b)\\)).*\\bEE2\\b[^.:]{0,80}:\\s*(?:not\\s+)?shown\\b|\\bEE2\\s*\\(b\\)[^.:]{0,80}:\\s*shown\\b(?!\\s+by\\s+two\\s+AI\\s+raters)|\\bEE3\\b[^.:]{0,20}\\blevel\\s+2\\b[^.:]{0,80}:\\s*(?:shown\\b(?!\\s+by\\s+two\\s+AI\\s+raters)|not\\s+shown\\b(?!\\s+for\\s+correctness))",
+    "flags": "i",
+    "reason": "EE2 has two parts, (a) and (b); EE2 (b) and EE3 level 2 use only the words of analysis lock 11.3 and 11.5 ('shown by two AI raters', 'not shown for correctness').",
+    "say_instead": "SW-40",
+    "should_match": [
+      "EE2 (false positives and hallucination): not shown by the automated measures.",
+      "EE2: shown for the review sample.",
+      "EE2 (b), unsupported or wrong statements: shown.",
+      "EE3, level 2 (correct project-specific requirements): shown for the review sample."
+    ],
+    "should_not_match": [
+      "EE2 (a), invented names, measured by the label N of part 1: not shown.",
+      "EE2 (b), unsupported or wrong statements, measured by the label U of part 2: shown by two AI raters; no human expert checked these labels.",
+      "EE3, level 2 (correct project-specific requirements, measured by the label S of part 2): not shown for correctness; no human expert checked these labels.",
+      "EE3, level 1 (use of documented names): not shown."
+    ]
+  },
+  {
+    "id": "BC-52",
+    "regex": "\\bnot\\s+found\\b(?:(?!\\b(?:not|never|no|neither|nor)\\b)[^.]){0,60}\\b(?:is|are|was|were)\\s+(?:therefore\\s+|thus\\s+|so\\s+|clearly\\s+|then\\s+)?(?:an?\\s+)?(?:invented|fabricated|hallucinated|made[- ]up|non-?existent|hallucinations?|fabrications?|inventions?)\\b|\\b(?:search|screen|tool|script)\\s+(?:did\\s+not|could\\s+not|does\\s+not|cannot)\\s+find\\b(?:(?!\\b(?:not|never|no|neither|nor)\\b)[^.]){0,60}\\b(?:is|are|was|were)\\s+(?:therefore\\s+|thus\\s+|so\\s+|clearly\\s+|then\\s+)?(?:an?\\s+)?(?:invented|fabricated|hallucinated|made[- ]up|non-?existent|hallucinations?|fabrications?|inventions?)\\b|(?:\\b(?:label|letter)\\s+(?-i:N)\\b|\\b(?-i:N)\\s+(?:rates?|shares?)\\b|\\b(?:rates?|shares?)\\s+of\\s+(?-i:N)\\b)[^.]{0,40}(?<!not )\\b(?:is|was|are|were|gives|gave|measures|measured)\\s+(?:the\\s+|a\\s+)?(?:hallucination\\s+rate|(?:rate|share|count)\\s+of\\s+(?:invented|hallucinated|fabricated))|\\b(?-i:N)\\s+names?\\b[^.]{0,30}(?<!not )\\b(?:is|are|was|were)\\s+(?:therefore\\s+|thus\\s+|simply\\s+|clearly\\s+)?(?:an?\\s+)?(?:invented|fabricated|hallucinated|made[- ]up|non-?existent|hallucinations?|fabrications?|inventions?)\\b",
+    "flags": "i",
+    "reason": "'Not found' means that the local documentation folder and the local repository do not contain the name; it does not prove that the name is invented (analysis lock 7.2).",
+    "say_instead": "SW-71",
+    "should_match": [
+      "The names marked \"not found\" are invented.",
+      "A name that the search did not find is a hallucination.",
+      "The N rate is the rate of invented names.",
+      "N names are invented names."
+    ],
+    "should_not_match": [
+      "\"Not found\" means that the local documentation folder and the local repository do not contain the name; it does not prove that the name is invented.",
+      "The search did not find the name in the local documentation folder and the local repository.",
+      "EE2 (a), invented names, measured by the label N of part 1: not shown.",
+      "Not found does not prove that a name is invented.",
+      "The N names are names that the search did not find in the local files."
+    ]
+  },
+  {
+    "id": "BC-53",
+    "regex": "\\bhuman\\s+labels?\\b[^.]{0,80}\\b(?:shares?|rates?)\\s+of\\s+(?-i:[SU])\\b|\\b(?:shares?|rates?)\\s+of\\s+(?-i:[SU])\\b[^.]{0,80}\\b(?:with|under|from|by)\\s+(?:the\\s+|his\\s+|my\\s+)?(?:human|author'?s?|my)\\s+labels?\\b|\\b(?-i:[SU])\\s+(?:shares?|rates?)\\b[^.]{0,60}\\b(?:human|author'?s?|my)\\s+labels?\\b|\\b(?:I|the\\s+author|the\\s+human\\s+rater|a\\s+human\\s+rater|one\\s+human\\s+rater|human\\s+raters?|we)\\s+(?:also\\s+)?(?:labell?ed|labels|rated|rates|gave|give)\\b[^.]{0,60}\\b(?-i:S),\\s*(?-i:G),?\\s*(?:and|or)\\s*(?-i:U)\\b|\\b(?:I|the\\s+author|the\\s+human\\s+rater)\\s+(?:also\\s+)?(?:checked|checks|judged|judges|labell?ed|labels|rated|rates)\\s+(?:whether|if)\\s+(?:each|every|the|a)\\s+requirements?\\s+(?:is|was|were|are)\\s+(?:supported|correct)\\b|\\b(?:three|3)\\s+(?:independent\\s+)?(?:human\\s+)?raters\\b[^.]{0,80}(?-i:S),\\s*(?-i:G),?\\s*(?:and\\s+|or\\s+)?(?-i:U)\\b|(?-i:S),\\s*(?-i:G),?\\s*(?:and\\s+|or\\s+)?(?-i:U)\\b[^.]{0,60}\\bby\\s+(?:all\\s+)?(?:three|3)\\s+(?:independent\\s+)?(?:human\\s+)?raters\\b|\\bauthor,\\s+(?:Gemini|GPT|two\\s+AI\\s+raters)\\b[^.]{0,60}\\b(?:labell?ed|gave|give)\\b[^.]{0,60}(?-i:S),\\s*(?-i:G),?\\s*(?:and\\s+|or\\s+)?(?-i:U)\\b",
+    "flags": "i",
+    "reason": "The human rater labels only part 1 (P, N, G); part 2 (S, G, U) has two AI raters and no human rater (analysis lock 7.2, 7.3).",
+    "say_instead": "SW-52",
+    "should_match": [
+      "With the human labels, the share of U was lower with documents.",
+      "The author labelled each requirement S, G or U.",
+      "I checked whether each requirement is supported by the documents.",
+      "Three raters labelled each requirement S, G or U.",
+      "The author, Gemini and GPT gave each requirement the letter S, G or U."
+    ],
+    "should_not_match": [
+      "Human validation: 60 requirements, blind to arm and model, to be labelled S, G or U by the author and one more reviewer.",
+      "With the human labels of part 1, the shares of P, N and G stand in the primary table.",
+      "For each AI rater the share of U was lower with documents than in arm A, and no human expert checked these labels.",
+      "The author labels the names with P, N or G.",
+      "Part 2 has two AI raters. They give each requirement S, G or U, and no human expert checked these labels.",
+      "Part 1: the author, Gemini 4 Argon and GPT give each item the letter P, N or G."
+    ]
+  },
+  {
+    "id": "BC-54",
+    "regex": "^(?!.*\\b(?i:no\\s+human\\s+expert)\\b).*(?:\\b(?i:shown\\s+by\\s+two\\s+AI\\s+raters)\\b|\\b(?i:not\\s+shown\\s+for\\s+correctness)\\b|\\b(?i:shares?|rates?)\\s+of\\s+[SU]\\b|\\b[SU]\\s+(?i:rates?)\\b|\\bU\\s+(?i:shares?)\\b)",
+    "flags": "",
+    "reason": "Each sentence about a result of part 2 (S or U shares, 'shown by two AI raters', 'not shown for correctness') says that no human expert checked these labels (analysis lock 7.12).",
+    "say_instead": "SW-72",
+    "should_match": [
+      "The share of U was lower with documents for both AI raters.",
+      "EE3, level 2: not shown for correctness.",
+      "EE2 (b): shown by two AI raters."
+    ],
+    "should_not_match": [
+      "In part 2, which no human expert checked, the shares of S, G and U for each arm were given for each AI rater.",
+      "EE3, level 2: not shown for correctness; no human expert checked these labels.",
+      "The share S is the mean of K1 divided by the mean of the registered B minus A.",
+      "The model's rate of documented names rose."
+    ]
+  },
+  {
+    "id": "BC-55",
+    "regex": "(?<!no )(?<!not )\\bexpert\\s+agreement\\b|\\b(?:kappa|agreement)\\b[^.]{0,80}(?<!not )(?<!never )\\b(?:shows?|showed|proves?|proved|confirms?|confirmed|validates?|validated|establish(?:es|ed)?)\\s+(?:that\\s+)?(?:the\\s+)?(?:AI\\s+)?(?:labels?|requirements?|ratings?)\\s+(?:are|were|is|was)\\s+(?:correct|valid|accurate|reliable|right|trustworthy)\\b|\\b(?:agreement|kappa)\\s+between\\s+(?:the\\s+)?(?:two\\s+)?AI\\s+raters\\s+(?:is|was|counts\\s+as|equals)\\s+(?:an?\\s+)?(?:expert|human)\\b",
+    "flags": "i",
+    "reason": "Kappa does not show that a label is correct; agreement between AI raters is not agreement between human experts (analysis lock 7.7, 7.10).",
+    "say_instead": "SW-53",
+    "should_match": [
+      "High agreement between Gemini and GPT shows that the labels are correct.",
+      "The agreement between the two AI raters is expert agreement.",
+      "Expert agreement was substantial."
+    ],
+    "should_not_match": [
+      "Agreement between two AI raters is not agreement between human experts.",
+      "Kappa removes the agreement that two raters get by chance.",
+      "Agreement does not show that a label is correct."
+    ]
+  },
+  {
+    "id": "BC-56",
+    "regex": "\\b(?:AI\\s+raters?|Gemini(?:\\s+4\\s+Argon)?|GPT(?:-6\\s+Astra)?)\\b[^.]{0,60}(?<!not )\\b(?:used|relied\\s+on|labell?ed\\s+(?:from|with))\\s+only\\s+(?:the\\s+)?(?:evidence|sheets?|messages?|rules|text|information)\\b|\\b(?:AI\\s+raters?|Gemini|GPT)\\b[^.]{0,60}\\b(?:did\\s+not|never|could\\s+not|cannot|can\\s*not)\\s+(?:use|draw\\s+on|rely\\s+on)\\s+(?:their|its|any)\\s+(?:own\\s+)?(?:memory|training(?:\\s+data)?|prior\\s+knowledge|outside\\s+knowledge|knowledge)\\b|\\b(?:the\\s+)?(?:record|logs?)\\s+(?:proves?|proved|guarantees?|guaranteed|ensures?|ensured)\\b",
+    "flags": "i",
+    "reason": "The record shows the models, the times, the messages and the local logs; it cannot show what a provider did on its side or whether a rater used its memory (ai_rater_procedure.md).",
+    "say_instead": "SW-75",
+    "should_match": [
+      "The AI raters used only the evidence of the sheet.",
+      "Gemini could not use its memory of the products.",
+      "The record proves that no rater used a tool."
+    ],
+    "should_not_match": [
+      "The record cannot show whether a rater used its memory of the products.",
+      "No log of a used call showed a tool step.",
+      "The rules tell each rater to label only from the evidence."
+    ]
+  },
+  {
+    "id": "BC-57",
+    "regex": "(?:\\b(?:label|letter)\\s+(?-i:P)\\b|\\b(?-i:P)\\s+(?:rates?|shares?|labels?)\\b|\\b(?:rates?|shares?)\\s+of\\s+(?-i:P)\\b)[^.]{0,60}(?<!not )(?<!never )\\b(?:shows?|showed|means?|meant|proves?|proved|confirms?|confirmed)\\s+(?:that\\s+)?(?:the\\s+|a\\s+|each\\s+)?(?:requirements?|names?)\\s+(?:is|are|was|were)\\s+(?:correct|right|valid|used\\s+correctly|of\\s+high\\s+quality)\\b",
+    "flags": "i",
+    "reason": "Part 1 measures the names of a requirement, not its correctness; the P rate is a description beside EE3 level 1 (analysis lock 11.5).",
+    "say_instead": "SW-41",
+    "should_match": [
+      "The label P shows that the requirement is correct.",
+      "A higher share of P means that the requirements are correct."
+    ],
+    "should_not_match": [
+      "Part 1 does not measure if the requirement is correct.",
+      "In the arms with documentation the label P mostly shows that a name was copied."
     ]
   }
 ]

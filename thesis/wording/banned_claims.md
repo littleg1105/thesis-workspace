@@ -7,7 +7,7 @@
 - Each entry gives the claim as a person would write or say it, why it is false or not supported, and what to say in its place (an ID in `safe_wording.md`).
 - "Pattern: yes" means that `banned_patterns.json` has a regular expression for the claim, and `thesis/build.py` stops the build when a chapter line matches it. "Pattern: no" means that a human or a model must catch it in the read.
 - A phrase in quotation marks that names a banned word, for example in the analysis lock, is not a claim.
-- Abbreviations: AI (artificial intelligence), RAG (retrieval-augmented generation), CLI (command-line interface), ASVS (Application Security Verification Standard of OWASP, the Open Worldwide Application Security Project), F1 (the harmonic mean of precision and recall), EE1 to EE3 (research questions 1 to 3), pp (percentage points), JSON (JavaScript Object Notation), RFC (Request for Comments, a standard document of the Internet Engineering Task Force), PBKDF2 (Password-Based Key Derivation Function 2), GPT (a family of OpenAI models; here a rater), S, G and U (the review labels: supported and correct, generic but correct, unsupported or wrong), V1 to V4 (the sensitivity rows of LOCK section 6), d_z (Cohen's effect size for paired data).
+- Abbreviations: AI (artificial intelligence), RAG (retrieval-augmented generation), CLI (command-line interface), ASVS (Application Security Verification Standard of OWASP, the Open Worldwide Application Security Project), F1 (the harmonic mean of precision and recall), EE1 to EE3 (research questions 1 to 3), pp (percentage points), JSON (JavaScript Object Notation), RFC (Request for Comments, a standard document of the Internet Engineering Task Force), PBKDF2 (Password-Based Key Derivation Function 2), GPT (a family of OpenAI models; here a rater), P, N and G in part 1 of the review (the labels for the names of a requirement: the search found each name of the product that is left, the search did not find one or more of them, no name of the product is left), S, G and U in part 2 of the review (the labels for the support of a requirement: supported and correct, generic but correct, unsupported or wrong; the letter G has a different meaning in each part), kappa (an agreement measure for raters, corrected for chance), V1 to V4 (the sensitivity rows of LOCK section 6), d_z (Cohen's effect size for paired data).
 - Short names for sources are the same as in `safe_wording.md`: NB (lab notebook), AUD (audit document of 19 May), LOCK (`thesis/analysis_lock.md`), PLAN (`MASTER_PLAN_2026-11-14.md`), COR (`podcast-so-far/corrections.md`), SEALED (`final_week/reports/_sealed/`), MEM (memory notes), AN (`scripts/analyze_study2.py`).
 
 ---
@@ -29,18 +29,18 @@ Say instead: SW-04. Pattern: yes.
 Why: the audit proved the fallback only for the archived matrix of 17 to 19 May. Earlier runs kept no retrieval record; they ran with the same threshold, so they are treated as broken (COR:13-14).
 Say instead: SW-03. Pattern: yes.
 
-### BC-03: 1,280 retrievals, or a gap that nobody can explain
+### BC-03: the story-runs called retrievals, or a gap that nobody can explain
 - "All 1,280 RAG queries returned the fallback."
 - "1,278 of 1,280 retrievals were empty, and two are missing."
 
-Why: the matrix holds 1,280 story-runs. 1,278 logged a retrieval, each the fallback. In the other two, the reply of gemma4 failed JSON parsing before the record was saved (`presentation/council/recount-1278.md` lines 3-7).
+Why: the matrix holds {{n:fact.audit.story_runs_archived}} story-runs (key `fact.audit.story_runs_archived`). Of these, {{n:fact.audit.queries_recounted}} logged a retrieval (key `fact.audit.queries_recounted`), and each of these retrievals returned the fallback (key `fact.audit.fallback_recounted`). In the other two story-runs, the reply of gemma4 failed JSON parsing before the record was saved (`presentation/council/recount-1278.md` lines 3-7). The quoted claims above are the banned forms; the thesis never types either count.
 Say instead: SW-02. Pattern: yes.
 
 ### BC-04: the May matrix took about 30 hours
 - "The May matrix ran for about 30 hours."
 - "Roughly 30 h of generation."
 
-Why: the archived timers add up to about 42 hours; the notebook figure is wrong (COR:24; MEM/project_review_findings_2026-11-02.md item 9).
+Why: the archived timers add up to about {{n:may.count.hours_with_reruns}} for the {{n:may.n_cells}} cells that the thesis uses, and to about {{n:may.count.hours_original}} for the first run of the matrix, with the four Bitwarden cells that are not used (SW-12). The notebook figure is wrong (COR:24; MEM/project_review_findings_2026-11-02.md item 9).
 Say instead: SW-12. Pattern: yes.
 
 ### BC-05: the thresholds were calibrated
@@ -104,7 +104,7 @@ Say instead: SW-16. Pattern: yes.
 - "The judge found 97 to 100 percent of the requirements relevant, so they are correct."
 - "A manual deep read of 920 requirements found zero bad requirements."
 
-Why: the judge (llama3:8b) was never calibrated against humans, and the recount gives 92.2 to 100 percent. The AI assistant did the "manual" read; no human checked a requirement before the Study 2 review (COR:34-35; SEALED/science_claims.md C12).
+Why: the judge (llama3:8b) was never calibrated against humans, and the recount gives 92.2 to 100 percent. The AI assistant did the "manual" read. No human checked the correctness of a requirement in this thesis: in the Study 2 review the human rater labels only the names (part 1), and only two AI raters label support and correctness (part 2) (COR:34-35; SEALED/science_claims.md C12; LOCK 7.2 and 7.3).
 Say instead: SW-17. Pattern: yes.
 
 ### BC-42: two regimes are established, or the models already know the answer
@@ -133,8 +133,8 @@ Say instead: SW-24 (and SW-45 after Study 2b). Pattern: yes.
 - "Hallucinated identifiers are rare in every arm."
 - "The hallucination rate is near zero."
 
-Why: the counter only sees names on the fact sheet, which are real documented names, so it cannot see an invented name (PLAN finding 4; AN lines 47-48 and 131-147).
-Say instead: SW-34, SW-38. Pattern: yes.
+Why: the counter only sees names on the fact sheet, which are real documented names, so it cannot see an invented name (PLAN finding 4; AN lines 47-48 and 131-147). Part 1 of the review also cannot prove that a name is invented: "not found" means only that the local files do not contain it (BC-52).
+Say instead: SW-34, SW-38, SW-71. Pattern: yes.
 
 ### BC-15: names absent from the supplied documentation are invented
 - "The unsupported identifiers are hallucinations."
@@ -148,7 +148,7 @@ Say instead: SW-34. Pattern: yes.
 - "RAG produces higher-quality requirements."
 - "Arm B gives better security requirements."
 
-Why: the Study 2 outcome counts copied documented names. A requirement can name a setting and give wrong advice about it (SEALED/opus_examiner.md Q8). Correctness comes only from the review and the rule of LOCK 11.5.
+Why: the Study 2 outcome counts copied documented names. A requirement can name a setting and give wrong advice about it (SEALED/opus_examiner.md Q8). Correctness comes only from part 2 of the review, with two AI raters and no human rater, and the rule of LOCK 11.5. Its best verdict is "shown by two AI raters".
 Say instead: SW-26, SW-42. Pattern: yes.
 
 ### BC-24: the result holds for ordinary stories
@@ -277,7 +277,7 @@ Say instead: SW-39. Pattern: yes.
 - "RAG reduces hallucination."
 - "Documentation lowered false positives."
 
-Why: the automated measures cannot answer EE2. Only the review rule of LOCK 11.3 can give "shown", and it needs the human labels, the Fisher test and the majority labels.
+Why: the automated measures cannot answer EE2. Only the two review rules of LOCK 11.3 can give a verdict. Part (a), invented names, needs the human labels of part 1, the Fisher test for N and the majority labels. Part (b), unsupported or wrong statements, needs the labels of both AI raters and their Fisher tests for U, and its positive verdict is "shown by two AI raters".
 Say instead: SW-40. Pattern: yes.
 
 ### BC-38: RAG wins, or the thesis offers a new technique
@@ -286,6 +286,15 @@ Say instead: SW-40. Pattern: yes.
 
 Why: the claim of the thesis is narrower: an evaluation of when project documentation changes what local models write (SEALED/risk_register.md section 3).
 Say instead: SW-70. Pattern: yes.
+
+### BC-51: EE2 as one verdict, or EE2 (b) and EE3 level 2 in other words than the lock gives
+- "EE2 (false positives and hallucination): not shown by the automated measures."
+- "EE2: shown for the review sample."
+- "EE2 (b), unsupported or wrong statements: shown."
+- "EE3, level 2 (correct project-specific requirements): shown for the review sample."
+
+Why: EE2 has two fixed parts, (a) and (b), and the verdict gives both (LOCK 11.3). Part (b) and EE3 level 2 rest on two AI raters only, so their positive verdict is "shown by two AI raters", and the negative verdict of EE3 level 2 is "not shown for correctness" (LOCK 11.3 and 11.5).
+Say instead: SW-40, SW-42. Pattern: yes.
 
 ---
 
@@ -296,29 +305,74 @@ Say instead: SW-70. Pattern: yes.
 - "Two independent reviewers labelled the sheet."
 - "The requirements were validated by security professionals."
 
-Why: the review has one human rater and two AI raters. The registered validation by 2 to 3 security professionals is "not delivered" (PLAN section 8; LOCK 7.9).
+Why: the review has two parts. Part 1 (the names) has one human rater and two AI raters. Part 2 (the support) has two AI raters and no human rater. The registered validation by two human reviewers (lab notebook section 14) and by 2 to 3 security professionals (registered plan) is "not delivered" (PLAN section 8; LOCK 7.2, 7.3 and 7.12).
 Say instead: SW-50, SW-61. Pattern: yes.
 
 ### BC-33: the AI raters are human or expert raters
 - "The AI raters act as independent experts."
 - "Gemini served as a second expert reviewer."
 
-Why: Gemini 4 Argon and GPT are AI models. Gemini and the generator Gemma come from one company (PLAN section 8; LOCK 7.5).
+Why: Gemini 4 Argon and GPT are AI models. Gemini and the generator Gemma come from one company (PLAN section 8; LOCK 7.6 and 7.10).
 Say instead: SW-50, SW-53. Pattern: yes.
 
 ### BC-34: the review is double-blind or fully blind
 - "A double-blind review."
 - "The review was fully blinded."
 
-Why: the sheet hides the arm, but the human rater is the author of the system, and style can hint at the arm (SEALED/opus_study2_instrument.md (g)).
+Why: the sheet hides the arm, but the human rater of part 1 is the author of the system, and the text of a requirement can hint at the arm (SEALED/opus_study2_instrument.md (g); deviation note of 14 November).
 Say instead: SW-54. Pattern: yes.
 
 ### BC-35: the review proves correctness, or it was sized for a test
 - "The review proves that documentation gives correct requirements."
 - "The 60 items were sized for a test."
 
-Why: 60 items were not sized for a test; the rates are descriptive with wide intervals, and the two Fisher tests (one for U, one for S) have low power, so "not shown" is not proof that there is no difference (LOCK 7.5, 7.8).
-Say instead: SW-52. Pattern: yes.
+Why: the 60 items were not sized for the tests of the review: two Fisher tests in part 1 (N and P, human labels) and four in part 2 (U and S for each AI rater). They have low power, so "not shown" is not proof that there is no difference (LOCK 7.9 to 7.11). Correctness comes only from part 2, which has no human rater.
+Say instead: SW-52, SW-74. Pattern: yes.
+
+### BC-52: a name that the search did not find is invented
+- "The names marked "not found" are invented."
+- "A name that the search did not find is a hallucination."
+- "The N rate is the rate of invented names."
+
+Why: "not found" means that the local documentation folder and the local repository do not contain the name. It does not prove that the name is invented. A real name of the product that is in no local file also counts as "not found" (LOCK 7.2 and the last change line of section 12; `names_rules.md` section 5, rule 4). The lock names part (a) of EE2 "invented names"; the verdict keeps that name and says how N was measured.
+Say instead: SW-71, SW-40. Pattern: yes.
+
+### BC-53: the human rater labelled the support, or human labels give S or U
+- "With the human labels, the share of U was lower with documents."
+- "The author labelled each requirement S, G or U."
+- "I checked whether each requirement is supported by the documents."
+
+Why: the human rater labels only part 1, with P, N or G. No human rater labels part 2 (S, G or U) (LOCK 7.2, 7.3 and the change line of section 12; PLAN decision 14). The registered plan of section 14 had the author label S, G or U; the thesis says that this was registered, not done.
+Say instead: SW-50, SW-52, SW-72. Pattern: yes.
+
+### BC-54: a result of part 2 without the words that no human expert checked these labels
+- "The share of U was lower with documents for both AI raters."
+- "EE3, level 2: not shown for correctness."
+
+Why: each sentence about a result of part 2 says that no human expert checked these labels (LOCK 7.12; `merge_rule.md` section 4). The pattern checks each line (a paragraph of the chapter source): a line with a share of S or U, or with the verdict words of part 2, must also hold the words "no human expert".
+Say instead: SW-40, SW-42, SW-72. Pattern: yes.
+
+### BC-55: agreement between the raters shows correctness, or is expert agreement
+- "High agreement between Gemini and GPT shows that the labels are correct."
+- "The agreement between the two AI raters is expert agreement."
+
+Why: kappa measures agreement with the agreement by chance removed. It does not show that a label is correct. Agreement between two AI raters, or between the author and an AI rater, is not agreement between human experts (LOCK 7.7 and 7.10).
+Say instead: SW-53. Pattern: yes.
+
+### BC-56: the record proves more than it can about the AI raters
+- "The AI raters used only the evidence of the sheet."
+- "Gemini could not use its memory of the products."
+- "The record proves that no rater used a tool."
+
+Why: the record holds the model names, the times, the exact messages with their hashes, and the logs of the calls on this computer. It cannot show what the service of each provider did on its own side, the exact model build, or whether a rater used its memory of the products. "No file access" rests only on the record: an empty folder for each call, tools switched off or blocked, and no used call with a tool step in its log (`ai_rater_procedure.md` sections 1, 4 and 7).
+Say instead: SW-75. Pattern: yes.
+
+### BC-57: the label P shows that a requirement is correct
+- "The label P shows that the requirement is correct."
+- "A higher share of P means that the requirements are correct."
+
+Why: part 1 measures the names of a requirement. It does not measure if the requirement is correct, or if a name is used correctly. In the arms with documentation the names were in the prompt, so P there mostly shows that a name was copied. The P rate goes beside the EE3 level 1 verdict as a description only (LOCK 11.5; deviation note of 14 November).
+Say instead: SW-41, SW-52. Pattern: yes.
 
 ---
 

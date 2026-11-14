@@ -11,7 +11,7 @@
 - `{{n:?}} [what]`: a number. A later agent replaces it with a key `{{n:KEY}}` of `thesis/numbers/numbers.json`. Never type the number. For facts that are not Study 2 results, the bracket also gives the expected value, so that the linking agent can check the key.
 - `{{lit:X}}`: a constant of the design (a threshold, a floor, a seed). It is not a result.
 - "Documented name": an identifier on the fact sheet of a story.
-- Abbreviations, defined here once: AI (artificial intelligence), LLM (large language model), RAG (retrieval-augmented generation), CLI (command-line interface), JSON (JavaScript Object Notation), OWASP (Open Worldwide Application Security Project), ASVS (Application Security Verification Standard), F1 (the harmonic mean of precision and recall), pp (percentage points: 100 times the difference of two rates), d_z (Cohen's effect size for paired data), kappa (Cohen's agreement measure, corrected for chance), EE1 to EE3 (research questions 1 to 3; EE comes from the Greek ΕΕ), SHA-256 (a file fingerprint), NIST (US National Institute of Standards and Technology), CVSS (Common Vulnerability Scoring System), SSDLC (secure software development life cycle), GPT (a family of OpenAI models; here a rater), PKCE (Proof Key for Code Exchange), S, G and U (the review labels: supported and correct project-specific constraint, generic but correct, unsupported or wrong), V1 to V4 (the sensitivity rows of LOCK section 6), E1 to E6 (the error codes of the story check).
+- Abbreviations, defined here once: AI (artificial intelligence), LLM (large language model), RAG (retrieval-augmented generation), CLI (command-line interface), JSON (JavaScript Object Notation), OWASP (Open Worldwide Application Security Project), ASVS (Application Security Verification Standard), F1 (the harmonic mean of precision and recall), pp (percentage points: 100 times the difference of two rates), d_z (Cohen's effect size for paired data), kappa (Cohen's agreement measure for two raters, corrected for chance), Fleiss' kappa (the same kind of measure for three or more raters), EE1 to EE3 (research questions 1 to 3; EE comes from the Greek ΕΕ), SHA-256 (a file fingerprint), NIST (US National Institute of Standards and Technology), CVSS (Common Vulnerability Scoring System), SSDLC (secure software development life cycle), GPT (a family of OpenAI models; here a rater), PKCE (Proof Key for Code Exchange), UTC (Coordinated Universal Time), P, N and G in part 1 of the review (the labels for the names of a requirement: P, one or more names of the product are left and the search found each of them; N, the search did not find one or more of them; G, no name of the product is left), S, G and U in part 2 of the review (the labels for the support of a requirement: supported and correct project-specific constraint, generic but correct, unsupported or wrong; the letter G has a different meaning in each part), X (a missing label: an AI answer gave no valid label for that item), V1 to V4 (the sensitivity rows of LOCK section 6), E1 to E6 (the error codes of the story check).
 - `{{n:KEY}}`: the display string of that key replaces it. Some display strings already hold "p =", "pp" or "(exploratory, added after the results were read)". Never type these words again next to the key.
 - A key with the status `exploratory` in `numbers.json` needs the word "exploratory" in the same sentence or paragraph.
 
@@ -42,7 +42,9 @@ Evidence: AUD lines 12-23, 201, 242-243, 268-271, 295; `coded_project/secreqgen/
 ### SW-02 (SAFE)
 > The audited matrix of 17 to 19 May holds {{n:fact.audit.story_runs_archived}} story-runs ({{n:fact.audit.cells_recounted}} cells, {{lit:10}} runs, {{lit:8}} stories). Of these, {{n:fact.audit.queries_recounted}} logged a retrieval, and each of these retrievals returned the fallback sentence. In the other two story-runs, the reply of gemma4 failed JSON parsing before the record was saved.
 
-Evidence: RECOUNT lines 3-7; AUD lines 71-74; MEM/project_review_findings_2026-11-02.md item 8.
+Two counts, two keys. `fact.audit.story_runs_archived` is the count of story-runs in the archived matrix. `fact.audit.queries_recounted` is the count of those story-runs that logged a retrieval; `fact.audit.fallback_recounted` (the same count) is the number of these retrievals that returned the fallback sentence, and `fact.audit.recount_agrees` says that the audit document gives the same count. Never type either count, and never call the story-runs "retrievals" or "queries" (BC-03).
+
+Evidence: RECOUNT lines 3-7; AUD lines 71-74; MEM/project_review_findings_2026-11-02.md item 8; keys `fact.audit.story_runs_archived`, `fact.audit.queries_recounted`, `fact.audit.fallback_recounted`, `fact.audit.recount_agrees`.
 
 ### SW-03 (CAVEAT)
 > The earlier experiments kept no retrieval record: the runs of December 2025 and January 2026, the pilots of 3 and 4 May, Path A of 5 May and the qwen3.6 sub-test of 15 and 16 May. They ran with the same threshold of {{lit:0.7}}, so the thesis treats them as runs with no working retrieval.
@@ -104,9 +106,11 @@ Evidence: `coded_project/secreqgen/data/winning_prompts_idea21/system_prompt.txt
 ## 3. The May matrix (after the audit)
 
 ### SW-12 (SAFE)
-> After the audit, the May matrix ran {{lit:4}} generator models on {{n:fact.may.n_projects}} projects ({{n:may.n_cells}} cells). Each project has {{lit:8}} stories ({{n:fact.may.n_stories}} stories in total), and each story ran {{n:fact.params.repeats_may}} times in each arm. The archived timers add up to about {{n:may.count.hours_original}} of generation.
+> After the audit, the May matrix ran {{lit:4}} generator models on {{n:fact.may.n_projects}} projects ({{n:may.n_cells}} cells). Each project has {{lit:8}} stories ({{n:fact.may.n_stories}} stories in total), and each story ran {{n:fact.params.repeats_may}} times in each arm. The archived timers of the {{n:may.n_cells}} cells that the thesis uses add up to about {{n:may.count.hours_with_reruns}} of generation. The first run of the matrix, with the four first Bitwarden cells in place of their reruns, took about {{n:may.count.hours_original}}. The first Bitwarden cells searched no source files, and the thesis does not use them.
 
-Evidence: LOCK 10.1-10.2; COR:21, 24; MEM/project_review_findings_2026-11-02.md item 9.
+Two keys, two sums. `may.count.hours_with_reruns` is the sum for the cells that the thesis uses (LOCK 10.1: the folders without `_bug_pure_doc_only`). `may.count.hours_original` is the sum for the first run, with the four Bitwarden cells of the folders marked `bug_pure_doc_only`. The "about 42 hours" of COR:24 and MEM item 9 is the sum of `may.count.hours_original`. Both sums correct the notebook figure of about 30 hours (BC-04).
+
+Evidence: LOCK 10.1-10.2; COR:21, 24; MEM/project_review_findings_2026-11-02.md item 9; the definitions of the keys `may.count.hours_with_reruns` and `may.count.hours_original` in `thesis/numbers/numbers.json`.
 
 ### SW-13 (CAVEAT)
 > The unit of the May matrix is the story. For each cell, the primary test is the exact Wilcoxon test on the per-story F1 score, RAG minus the no-documentation baseline. It gave p below {{lit:0.05}} in {{n:may.summary.f1.n_cells_p_below_0_05}} of the {{n:may.n_cells}} cells.
@@ -133,7 +137,7 @@ Evidence: COR:40; LOCK 10.6; `coded_project/secreqgen/src/secreqgen/evaluation/m
 ### SW-17 (CAVEAT)
 > An automated judge (llama3:8b) gave a relevance rate of {{n:fact.judge.relevance_min}} to {{n:fact.judge.relevance_max}} in each cell and in both arms, on the first run of each May cell. The rate counts a partial rating as one half. The read of about 920 May requirements, called a "manual deep read" in the notes, was done by the AI assistant.
 
-Caveat to add: "The judge was never calibrated against humans. The result says only that this screen cannot separate the arms. It says nothing about correctness. Before the blinded review of Study 2, no human checked the correctness of a requirement."
+Caveat to add: "The judge was never calibrated against humans. The result says only that this screen cannot separate the arms. It says nothing about correctness. No human checked the correctness of a requirement in this thesis: in the blinded review of Study 2, the human rater labels only the names of each requirement (part 1), and only two AI raters label its support and correctness (part 2)."
 
 Evidence: SEALED/science_claims.md C12; COR:34-35; NB:1336-1340.
 
@@ -201,7 +205,7 @@ Evidence: line 5 of `S2/mastodon/stories.json`, `S2/keycloak/stories.json` and `
 Evidence: keys `fact.registration.commit_hash`, `fact.registration.commit_time`, `fact.registration.first_record_time`; commit `4ca9166` (2026-11-02 00:35:45), commit `70805e2` (02:25:43, run script) and commit `41c56d0` (06:55:47, analyzer: last line for each story, arm and run) in `coded_project/secreqgen`; SEALED/opus_study2_instrument.md (h); PLAN section 1 ("What is solid"); COR:42.
 
 ### SW-29 (SAFE)
-> The thesis lists these deviations from section 14. (a) The p-values come from the exact test, not from the default of the scipy library. (b) No JSON-mode option was sent, because the runtime of these models does not support it; all arms used prompt-only JSON with up to three parse attempts. (c) The Keycloak and Bitwarden stories ran while their status was "DRAFT". (d) Arms B, C and D also received instructions to use and cite the documentation. (e) The pooled tests were added after the results were read. (f) The review sheet does not show the documentation that the model received, and the raters are one human and two AI raters. (g) The registered name "unsupported" changes to "documented names absent from the supplied documentation". (h) Study 2b and the threat agent mapping step break the rule "no new inference after Friday 6 November 2026". (i) The content-quality judge is not delivered. (j) Section 15 (b) promised a new run of each story that the review changes. No story runs again: the corrected key gives a sensitivity row instead.
+> The thesis lists these deviations from section 14. (a) The p-values come from the exact test, not from the default of the scipy library. (b) No JSON-mode option was sent, because the runtime of these models does not support it; all arms used prompt-only JSON with up to three parse attempts. (c) The Keycloak and Bitwarden stories ran while their status was "DRAFT". (d) Arms B, C and D also received instructions to use and cite the documentation. (e) The pooled tests were added after the results were read. (f) The review sheet does not show the documentation that the model received. The review has two parts: one human rater (the author) and two AI raters label the names of each requirement, and the two AI raters alone label its support. No second human reviewer labels. (g) The registered name "unsupported" changes to "documented names absent from the supplied documentation". (h) Study 2b and the threat agent mapping step break the rule "no new inference after Friday 6 November 2026". (i) The content-quality judge is not delivered. (j) Section 15 (b) promised a new run of each story that the review changes. No story runs again: the corrected key gives a sensitivity row instead.
 
 Evidence: LOCK 1.4 (a) to (i) and 6.4; NB:1441, 1445-1454, 1468, 1530-1536, 1556-1559.
 
@@ -289,16 +293,32 @@ Text that goes with both variants: "The mean per-story recall ranged from {{n:ma
 
 Evidence: LOCK 1.1, 10 and 11.2; keys `may.ee1.*` (status `exploratory`); PLAN section 2, item 2 (expected verdict "not shown").
 
-### SW-40 (CAVEAT, use the variant that LOCK 11.3 gives, only after the key is opened)
-> Variant "not shown": EE2 (false positives and hallucination): not shown by the automated measures. With the human labels, the share of U (unsupported or wrong) was {{n:?}} [U share with documents, arms B to D, with exact 95 percent interval] with documents and {{n:?}} [U share in arm A, with exact 95 percent interval] in arm A, and the Fisher test gave {{n:?}} [two-sided Fisher exact p for U; the display holds "p ="].
+### SW-40 (CAVEAT, only after the key is opened; write part (a) and part (b), each with the one variant that LOCK 11.3 gives)
+EE2 (false positives and hallucination) has two fixed parts, and the verdict gives both. Never write EE2 as one verdict (BC-51).
 
-> Variant "shown": EE2 (false positives and hallucination): shown for the review sample. With the human labels, the share of U was lower with documents ({{n:?}} [U share with documents]) than in arm A ({{n:?}} [U share in arm A]); the Fisher test gave {{n:?}} [Fisher exact p for U; the display holds "p ="]; and the majority labels also gave a lower share of U with documents ({{n:?}} [items with no majority, left out]).
+Part (a), invented names (part 1 of the review, human labels):
 
-Text that goes with both variants: "The automated measures cannot answer EE2. The no-match rate measures disagreement with a small answer key, and the count of names absent from the supplied documentation only sees names on the fact sheet."
+> Variant "shown": EE2 (a), invented names, measured by the label N of part 1 (a name of the product that the search did not find in the local documentation folder and the local repository): shown. With the human labels, the share of N was lower with documents ({{n:?}} [N share with documents, arms B to D, human labels, with exact 95 percent interval]) than in arm A ({{n:?}} [N share in arm A, human labels, with exact 95 percent interval]). The Fisher test for N gave {{n:?}} [two-sided Fisher exact p for N, human labels; the display holds "p ="]. Under the majority labels the share of N was also lower with documents ({{n:?}} [N share with documents and in arm A, majority labels]; {{n:?}} [items with no majority label, left out]).
 
-Caveat to add: "The 60 items were not sized for this test, so its power is low, and "not shown" is not proof that there is no difference. The human labels come from one rater, who is also the author of the system."
+> Variant "not shown": EE2 (a), invented names, measured by the label N of part 1 (a name of the product that the search did not find in the local documentation folder and the local repository): not shown. With the human labels, the share of N was {{n:?}} [N share with documents, arms B to D, human labels, with exact 95 percent interval] with documents and {{n:?}} [N share in arm A, human labels, with exact 95 percent interval] in arm A. The Fisher test for N gave {{n:?}} [two-sided Fisher exact p for N, human labels; the display holds "p ="]. Under the majority labels the share of N was {{n:?}} [N share with documents and in arm A, majority labels] ({{n:?}} [items with no majority label, left out]).
 
-Evidence: LOCK 7.5, 7.7, 7.8 and 11.3; PLAN section 2, item 2 (expected wording "not shown by automated measures, with the review result").
+The rule of part (a): "shown" needs all three conditions: a lower N rate with documents than in arm A (human labels), p below {{lit:0.05}} in the Fisher test for N, and a lower N rate with documents under the majority labels. The verdict gives each condition with yes or no.
+
+Part (b), unsupported or wrong statements (part 2 of the review, the two AI raters only):
+
+> Variant "shown by two AI raters": EE2 (b), unsupported or wrong statements, measured by the label U of part 2: shown by two AI raters; no human expert checked these labels. For each AI rater the share of U was lower with documents than in arm A, and no human expert checked these labels: Gemini 4 Argon {{n:?}} [U share with documents and in arm A, Gemini 4 Argon labels of record, with exact 95 percent intervals] ({{n:?}} [two-sided Fisher exact p for U, Gemini 4 Argon; the display holds "p ="]), GPT {{n:?}} [U share with documents and in arm A, GPT labels of record, with exact 95 percent intervals] ({{n:?}} [two-sided Fisher exact p for U, GPT; the display holds "p ="]).
+
+> Variant "not shown": EE2 (b), unsupported or wrong statements, measured by the label U of part 2: not shown; no human expert checked these labels. The share of U with documents and in arm A was {{n:?}} [U share with documents and in arm A, Gemini 4 Argon labels of record, with exact 95 percent intervals] for Gemini 4 Argon ({{n:?}} [two-sided Fisher exact p for U, Gemini 4 Argon; the display holds "p ="]) and {{n:?}} [the same, GPT labels of record] for GPT ({{n:?}} [two-sided Fisher exact p for U, GPT; the display holds "p ="]), and no human expert checked these labels.
+
+The rule of part (b): "shown by two AI raters" needs, for Gemini 4 Argon and for GPT, a lower U rate with documents than in arm A and p below {{lit:0.05}} in the Fisher test for U of that rater. Else "not shown". The verdict gives each condition with yes or no.
+
+Text that goes with both parts: "The automated measures cannot answer EE2. The no-match rate measures disagreement with a small answer key, and the count of names absent from the supplied documentation only sees names on the fact sheet. Neither enters the verdict."
+
+Caveat to add: "The 60 items were not sized for these tests, so they have low power, and "not shown" is not proof that there is no difference. "Not found" does not prove that a name is invented (SW-71). The human labels of part 1 come from one rater, who is also the author of the system. Part 2 has two AI raters and no human rater."
+
+The lock names part (a) "invented names". Keep that name for the verdict, and each time say that N means "not found in the local documentation folder and the local repository".
+
+Evidence: LOCK 7.2, 7.3, 7.6, 7.7, 7.9 to 7.12 and 11.3; the change lines of LOCK section 12 (two parts; the definition of N); `S2/review_v2/merge_rule.md` section 5; PLAN section 2, item 2, and decision 14.
 
 ### SW-41 (CAVEAT, use the variant that LOCK 11.4 gives)
 > Variant (a) and (b) hold: EE3, level 1 (use of documented names): shown for the use of documented names, on stories that were written to need the documents.
@@ -311,18 +331,22 @@ If V4 is "not delivered", part (b) uses V2 and V3 only, and the verdict says so.
 
 Caveat to add, with the variants (a) and (b) and only (a): "The same direction in all 6 cells; no single cell of 5 stories can pass a test; the two models share the stories." With each variant: "The scope is 15 stories that were written to need the documents, 3 projects and 2 models; {{n:fact.storycheck.e6_stories}} of them were marked E6 by the cross-check. The treatment is documentation with instructions to use and cite it. The outcome counts documented names, not correctness." Change the treatment sentence only if Study 2b gives "the documents carry most of the gain" (SW-46).
 
-Note for the orchestrator: LOCK 11.4 says that the sentence "the same direction in all 6 cells" goes with each verdict. With the variant "neither", part (a) failed, so that sentence would be false. This file does not use it with "neither".
+Note for the orchestrator: LOCK 11.4 says that the sentence "the same direction in all 6 cells" goes with each verdict. With the variant "neither", part (a) failed, so that sentence would be false. This file does not use it with "neither". (The lock now says the same: change line of 14 November, section 11, point 4.)
 
-Evidence: LOCK 11.4 and 11.6; PLAN section 2, item 2.
+Beside each variant, only after the key is opened, as a description (LOCK 11.5): "In part 1 of the review, the share of P (the search found each name of the product that is left) was {{n:?}} [P share with documents, arms B to D, human labels, with exact 95 percent interval] with documents and {{n:?}} [P share in arm A, human labels, with exact 95 percent interval] in arm A, with the human labels. This share is a description. It does not change the verdict of level 1." Add: "In the arms with documentation the names were in the prompt, so the label P there mostly shows that a name was copied. Part 1 does not measure if a requirement is correct."
+
+Evidence: LOCK 7.2, 11.4, 11.5 and 11.6; PLAN section 2, item 2; deviation note of 14 November (`S2/review_v2/deviation_note_2026-11-14.md`, "Limits that are known before the first label").
 
 ### SW-42 (CAVEAT, use the variant that LOCK 11.5 gives, only after the key is opened)
-> Variant "not shown": EE3, level 2 (correct project-specific requirements): not shown for correctness.
+> Variant "not shown for correctness": EE3, level 2 (correct project-specific requirements, measured by the label S of part 2): not shown for correctness; no human expert checked these labels. The share of S with documents and in arm A was {{n:?}} [S share with documents, arms B to D, and in arm A, Gemini 4 Argon labels of record, with exact 95 percent intervals] for Gemini 4 Argon ({{n:?}} [two-sided Fisher exact p for S, Gemini 4 Argon; the display holds "p ="]) and {{n:?}} [the same, GPT labels of record] for GPT ({{n:?}} [two-sided Fisher exact p for S, GPT; the display holds "p ="]), and no human expert checked these labels.
 
-> Variant "shown": EE3, level 2 (correct project-specific requirements): shown for the review sample. With the human labels, the share of S was higher with documents ({{n:?}} [S share with documents]) than in arm A ({{n:?}} [S share in arm A]); the Fisher test for S gave {{n:?}} [Fisher exact p for S; the display holds "p ="]; and the majority labels agree.
+> Variant "shown by two AI raters": EE3, level 2 (correct project-specific requirements, measured by the label S of part 2): shown by two AI raters; no human expert checked these labels. For each AI rater the share of S was higher with documents than in arm A, and no human expert checked these labels: Gemini 4 Argon {{n:?}} [S share with documents and in arm A, Gemini 4 Argon labels of record, with exact 95 percent intervals] ({{n:?}} [two-sided Fisher exact p for S, Gemini 4 Argon; the display holds "p ="]), GPT {{n:?}} [the same, GPT labels of record] ({{n:?}} [two-sided Fisher exact p for S, GPT; the display holds "p ="]).
 
-Caveat to add: "The 60 items were not sized for this test, so its power is low, and "not shown" is not proof that there is no difference. The human labels come from one rater, who is also the author of the system."
+The rule: "shown by two AI raters" needs, for Gemini 4 Argon and for GPT, a higher S rate with documents than in arm A and p below {{lit:0.05}} in the Fisher test for S of that rater. Else "not shown for correctness". The verdict gives each condition with yes or no. No human label enters this verdict. The P rate of part 1 goes beside the verdict of level 1 (SW-41), not here.
 
-Evidence: LOCK 7.8, 7.9 and 11.5.
+Caveat to add: "The 60 items were not sized for these tests, so they have low power, and "not shown" is not proof that there is no difference. Part 2 has two AI raters and no human rater. AI raters are not human experts. The AI raters come from the same two model families that proposed corrections to the fact sheets, and Gemini and the generator Gemma come from one company."
+
+Evidence: LOCK 7.3, 7.10 to 7.12 and 11.5; the change line of LOCK section 12 (two parts); `S2/review_v2/merge_rule.md` section 5; deviation note of 14 November ("Limits that are known before the first label").
 
 ---
 
@@ -370,43 +394,109 @@ Evidence: PLAN section 6 (last paragraph).
 
 ## 8. The blinded review
 
-### SW-49 (SAFE; the last sentence only after the AI raters ran)
-> The blinded review has 60 requirements, sampled by project and arm from both models, with the seed {{lit:20261114}}. Each item of one story shows the same evidence: the story, the fact sheet with the corrections of codes E1 to E4, documentation excerpts for the fact-sheet identifiers, a table that says where a text search found each other code-like name, the system description that each generator received, and the source files of the story in the documentation folder. The fields id, category, priority and `source_references` are hidden; the form of `source_references` depends on the arm. The first sheet showed the documentation that each generator received, which revealed the arm, so it was rebuilt before the first label.
+### SW-49 (SAFE)
+> The blinded review has 60 requirements, sampled by project and arm from both models, with the seed {{lit:20261114}}. It has two parts on the same 60 items. The items are grouped by story, in random order. The fields id, category, priority and `source_references` are hidden; the form of `source_references` depends on the arm. The first sheet showed the documentation that each generator received, which revealed the arm, so it was rebuilt before the first label.
 
-Last sentence, only if the files that were sent confirm it: "Only the review sheet and its evidence files went to the AI raters: requirements, stories, fact sheets and public documentation, with no name and no personal data."
+> Part 1, the names: each item has a table of the code-like names in its own text. For each name the table shows its kind (name of the product, standard name, or not a name), whether a text search found it ("found" or "not found"), and whether the story or the system description contains it. The table does not show where the search found a name, because some arms received passages of the repository.
 
-Evidence: LOCK 1.4 (f), 7.1 and the change line of section 12; NB:1462-1464; PLAN finding 5 and section 8; SEALED/opus_study2_instrument.md (g).
+> Part 2, the support: each item of one story shows the same evidence: the story, the fact sheet with the corrections of codes E1 to E4, documentation excerpts for the fact-sheet identifiers, a table that says where a text search found each other code-like name, the system description that each generator received, and the source files of the story in the documentation folder.
+
+What was sent to the AI raters: use SW-76, and only after the AI raters ran.
+
+Evidence: LOCK 1.4 (f), 7.1 to 7.3 and the change lines of section 12; NB:1462-1464; PLAN finding 5 and section 8; `S2/review_v2/names_rules.md` section 2; `S2/review_v2/deviation_note_2026-11-14.md`; SEALED/opus_study2_instrument.md (g).
 
 ### SW-50 (SAFE)
-> The review has one human rater and two AI raters. The registered validation by 2 to 3 security professionals is "not delivered". The only human rater is the author, who also built the system, so the review can carry a self-review bias. AI raters are not human experts.
+> The review has two parts. Part 1, the names (labels P, N and G), has one human rater and two AI raters, Gemini 4 Argon and GPT. Part 2, the support (labels S, G and U), has two AI raters and no human rater. The registered validation by two human reviewers (lab notebook section 14) is "not delivered". The validation by 2 to 3 security professionals of the registered plan is also "not delivered". The only human rater is the author, who also built the system, so part 1 can carry a self-review bias. AI raters are not human experts.
 
-Evidence: PLAN section 8; LOCK 7.3 and 7.9; registered plan (`podcast-so-far/sources/registered-plan-2026-01-03.md:163, 227`).
+Why part 2 has no human rater: three adversarial checks on 14 November 2026 showed that the label S, G or U needs knowledge of the three products, and the author does not have it. He chose the two parts on 14 November, before any label existed.
+
+Evidence: LOCK 7.2, 7.3, 7.12 and the change line of section 12 (two parts); PLAN section 8 and decision 14; `S2/review_v2/deviation_note_2026-11-14.md` ("Why" and point 6); registered plan (`podcast-so-far/sources/registered-plan-2026-01-03.md:163, 227`).
 
 ### SW-51 (SAFE, use only after the events)
-> The labels are S (supported and correct project-specific constraint), G (generic but correct) and U (unsupported or wrong). Their rules were fixed before the first label. The author labelled first, and his file was locked with a commit and a SHA-256 hash before an AI rater ran. Then Gemini 4 Argon and GPT labelled the same sheet with the same rules, two times each, with no file access; run 1 is the label of record. The key was opened one time, after all label files were locked. No rater joins the main result later.
+> The rules of both parts were fixed before the first label. In part 1 the author gave each of the 60 items one letter, P, N or G. His file was locked with a commit and a SHA-256 hash before an AI rater ran. Then Gemini 4 Argon and GPT labelled both parts, part 1 with P, N or G and part 2 with S, G or U, with the same sheets and rules, two times each. Run 1 of each AI rater is its label of record, and run 2 gives only its agreement with itself. All nine label files were locked before the key was opened, one time. No rater joins the main result later. Labels from a later human rater go only into an appendix, as an addendum.
 
-Evidence: LOCK 7.2-7.4; PLAN section 8; `S2/review_v2/labelling_rules.md`.
+> An AI answer that gave no valid label for an item gave the mark X (missing). X is never a label: the item leaves each statistic with that rater, a pair of raters uses the items where both labels are valid, and a majority label needs two equal valid labels. No rater ran again to get a different label.
 
-### SW-52 (CAVEAT)
-> With the human labels, the shares of S, G and U for each arm were {{n:?}} [shares of S, G and U for each arm, with exact Clopper-Pearson 95 percent intervals], with separate rows for the Gemma items and the Qwen items.
+The words "with no file access" go with this entry only through SW-75, after the AI raters ran and the record confirms them.
 
-Caveat to add: "The 60 items were not sized for a test, so these shares are descriptive and their intervals are wide. Gemini and Gemma come from one company, so the Gemma rows stand apart."
+Evidence: LOCK 7.2 to 7.5; PLAN section 8; `S2/review_v2/names_rules.md`; `S2/review_v2/labelling_rules.md`; `S2/review_v2/merge_rule.md` sections 1 and 2; `S2/review_v2/ai_rater_procedure.md` sections 4 and 6.
 
-Evidence: LOCK 7.5 and 7.8; `thesis/numbers/stats.py` (`clopper_pearson`).
+### SW-52 (CAVEAT, use only after the key is opened)
+> Part 1, the primary result of the review: with the human labels, the shares of P, N and G for each arm were {{n:?}} [shares of P, N and G for each arm, for "with documents" (arms B to D) and for all arms, human labels, with exact Clopper-Pearson 95 percent intervals], with separate rows for the Gemma items and the Qwen items.
 
-### SW-53 (CAVEAT)
-> Cohen's kappa was {{n:?}} [unweighted kappa, percentile bootstrap 95 percent interval and Landis and Koch band, for each pair of raters], and Fleiss' kappa for the three raters of record was {{n:?}} [Fleiss kappa, items with three valid labels].
+Caveat to add: "The 60 items were not sized for these tests, so the intervals are wide. Gemini and Gemma come from one company, so the Gemma rows stand apart. "Not found" does not prove that a name is invented (SW-71). The rows for each project and the rates under the labels of each AI rater are descriptions."
 
-Caveat to add: "Agreement between two AI raters, or between the author and an AI rater, is not agreement between human experts."
+The human labels are P, N and G only. Never write a share of S, G or U "with the human labels" (BC-53).
 
-Evidence: LOCK 7.6; `thesis/numbers/stats.py` (`cohen_kappa`, `kappa_bootstrap`, `landis_koch`, `fleiss_kappa`).
+Evidence: LOCK 7.2 and 7.6; `S2/review_v2/merge_rule.md` tables 1.1 and 1.5; `thesis/numbers/stats.py` (`clopper_pearson`).
+
+### SW-53 (CAVEAT, use only after the key is opened)
+> Part 1 has three pairs of raters: the author and Gemini 4 Argon, the author and GPT, and Gemini 4 Argon and GPT. For each pair, the raw agreement and Cohen's kappa were {{n:?}} [items used, items left out for X, raw agreement, unweighted Cohen's kappa, percentile bootstrap 95 percent interval with the number of resamples with no defined kappa, and Landis and Koch band, for each of the three pairs]. Fleiss' kappa for the three raters of record was {{n:?}} [Fleiss kappa, part 1, items with three valid labels]. Run 1 against run 2 of each AI rater gave {{n:?}} [the same measures, run 1 against run 2, Gemini 4 Argon and GPT, part 1].
+
+> Part 2 has one pair of raters, Gemini 4 Argon and GPT, and no human expert checked these labels. For this pair the raw agreement and Cohen's kappa were {{n:?}} [items used, items left out for X, raw agreement, unweighted Cohen's kappa, bootstrap 95 percent interval with the number of resamples with no defined kappa, and band, part 2], and no human expert checked these labels. Run 1 against run 2 of each AI rater gave {{n:?}} [the same measures, run 1 against run 2, Gemini 4 Argon and GPT, part 2].
+
+Caveat to add: "Agreement between two AI raters, or between the author and an AI rater, is not agreement between human experts. Agreement does not show that a label is correct. Kappa removes the agreement that two raters get by chance."
+
+Evidence: LOCK 7.7 and 7.10; `S2/review_v2/merge_rule.md` tables 1.2 and 2.2; `thesis/numbers/stats.py` (`cohen_kappa`, `kappa_bootstrap`, `landis_koch`, `fleiss_kappa`).
 
 ### SW-54 (CAVEAT)
 > The sheet hides the arm and the model of each item.
 
-Caveat to add: "The review is blind to the arm label, not to the content. The human rater is the author of the system, and the text of a requirement can still hint at its arm: for example, a requirement can quote a documentation file, and arm C was told to cite a listed name in each requirement. Keycloak has no whole-corpus arm, so a Keycloak item cannot come from that arm."
+Caveat to add: "The review is blind to the arm label, not to the content. The human rater of part 1 is the author of the system, and the text of a requirement can still hint at its arm: for example, a requirement can quote a documentation file, and arm C was told to cite a listed name in each requirement. In part 1 the table of names makes the names of a requirement easy to see. Keycloak has no whole-corpus arm, so a Keycloak item cannot come from that arm."
 
-Evidence: NB:1473-1478; SEALED/opus_study2_instrument.md (g); SEALED/risk_register.md R5.
+Evidence: NB:1473-1478; SEALED/opus_study2_instrument.md (g); SEALED/risk_register.md R5; `S2/review_v2/deviation_note_2026-11-14.md` ("Limits that are known before the first label").
+
+### SW-71 (CAVEAT)
+> In part 1 of the review, "not found" means that a text search did not find the name in the local documentation folder and the local repository (the table also counts a name that the fact sheet or the system description holds as found). It does not prove that the name is invented.
+
+Caveat to add: "A real name of the product that is in no local file counts as "not found". This error is more probable for a requirement that was generated with no documentation, so it works in favour of the arms with documentation. The local Bitwarden repository holds only the server, and the three projects do not have the same coverage, so the rate of N is not comparable between projects. A row with the kind "standard name" can never give N, and the table can miss an invented hyphen word that is not in backticks."
+
+How to write it: "the search did not find the name in the local documentation folder and the local repository". Never write that a "not found" name is invented, fabricated or hallucinated as a fact (BC-52). The lock names part (a) of EE2 "invented names": keep that name for the verdict, with this caveat (SW-40).
+
+Evidence: LOCK 7.2 and the last change line of section 12; `S2/review_v2/names_rules.md` section 5, rule 4; `S2/review_v2/merge_rule.md` section 1; `S2/review_v2/deviation_note_2026-11-14.md` ("Limits that are known before the first label").
+
+### SW-72 (CAVEAT, use only after the key is opened)
+> In part 2, which no human expert checked, the shares of S, G and U for each arm were {{n:?}} [shares of S, G and U for each arm and for "with documents" (arms B to D), Gemini 4 Argon labels of record, with exact Clopper-Pearson 95 percent intervals] under the labels of Gemini 4 Argon and {{n:?}} [the same, GPT labels of record] under the labels of GPT, with separate rows for the Gemma items and the Qwen items.
+
+> On the {{n:?}} [items where the two labels of record of part 2 are equal and valid] items where the two AI raters gave the same valid label, the shares of S, G and U were {{n:?}} [shares of S, G and U on these items, for each arm]; no human expert checked these labels.
+
+Caveat to add: "Part 2 has two AI raters and no human rater. The AI raters come from the same two model families that proposed corrections to the fact sheets, and Gemini and the generator Gemma come from one company, so the Gemma rows stand apart. The 60 items were not sized for these tests, so the intervals are wide."
+
+Each sentence about a result of part 2 says that no human expert checked these labels (LOCK 7.12; BC-54).
+
+Evidence: LOCK 7.3, 7.10 and 7.12; `S2/review_v2/merge_rule.md` tables 2.1 and 2.3; `S2/review_v2/deviation_note_2026-11-14.md` ("Limits that are known before the first label").
+
+### SW-73 (CAVEAT, use only after the key is opened)
+> In part 1, the majority label of an item is the label that two or three of the three raters of record give. {{n:?}} [items of part 1 with no majority label] items had no majority, and they leave the majority rows. Under the majority labels, the shares of P, N and G for each arm were {{n:?}} [shares of P, N and G for each arm and for "with documents", majority labels].
+
+> The script label of part 1 is the letter that the rules give when step 2 of the rules removes no row. Code computes it from the tables. Its shares for each arm were {{n:?}} [shares of P, N and G of the script label, for each arm], and it was the same as the human label on {{n:?}} [items where the script label equals the human label, for each arm] items.
+
+> For each arm, the tables of part 1 held {{n:?}} [rows with the kind "name of the product" that are not in the story or the system description, for each arm] names of the product that the story and the system description did not contain, and the search did not find {{n:?}} [share of these rows that the search did not find, for each arm] of them.
+
+Caveat to add: "The majority labels are a sensitivity row, and the script label and the rate for each name are descriptions. An item with more names has more chances of the label N, so the thesis also gives a rate for each name. "Not found" does not prove that a name is invented (SW-71)."
+
+Evidence: LOCK 7.7, 7.8 and the last change line of section 12; `S2/review_v2/merge_rule.md` tables 1.3 and 1.4.
+
+### SW-74 (CAVEAT)
+> The tests of the review were fixed in advance. Part 1 has two tests: Fisher's exact test (two-sided) for N and for P, with documents (arms B to D) against arm A, with the human labels. Part 2 has four tests: for each AI rater, the Fisher test for U and for S, in the same way. No other test is used.
+
+Caveat to add: "The 60 items were not sized for these tests, so they have low power. A verdict "not shown" is not proof that there is no difference. Labels never change after the lock, and nobody resolves a disagreement by discussion."
+
+Evidence: LOCK 7.9 to 7.11; `S2/review_v2/merge_rule.md` tables 1.6 and 2.4 and section 5; `thesis/numbers/stats.py` (`fisher_exact_2x2`).
+
+### SW-75 (SAFE, use only after the AI raters ran and the record in `S2/review_v2/ai_runs/` confirms each sentence)
+> The two AI raters were Gemini 4 Argon (thinking level "high", through the command `agy`) and GPT-6 Astra (reasoning effort "high", through the command `codex`). Each rater labelled each part two times, from one message for each story. The sheet and the rules were in the message. The record holds, for each call, the model, the times in UTC, the exact message with its SHA-256 hash, the log of the call and its outcome.
+
+> Each call started in a new empty folder outside the thesis folder. For GPT each tool feature was switched off, and its sandbox was read-only. For Gemini a guard refused each tool call outside the empty folder of the call. The answer of a call whose log showed a tool step, also a refused one, was not used, and the call was sent again ({{n:?}} [calls whose log showed a tool step]). No log of a used call showed a tool step. In this sense, the AI raters labelled with no file access.
+
+Caveat to add: "The record shows only what the two commands wrote on this computer. It cannot show what the service of each provider did on its own side, or the exact model build behind each model name. The two commands give no switch for the sampling settings, so their defaults were used. The record cannot show whether a rater used its memory of the products, which the rules forbid."
+
+Evidence: LOCK 7.4 and 7.5; PLAN section 8 and decision 6; `S2/review_v2/ai_rater_procedure.md` sections 1 to 4 and 7; the smoke test of 14 November 2026 in `S2/review_v2/ai_runs_smoke/` (invented items only, so it is not evidence for the study run).
+
+### SW-76 (SAFE, use only after the AI raters ran and the saved messages in `S2/review_v2/ai_runs/prompts/` confirm it)
+> The messages to the AI raters held the rules of each part, the stories, the 60 requirements with their tables of names, the fact sheets with their corrections, the system descriptions, and excerpts and source files of the public documentation. The messages held no name and no personal data. The two commands add their own system text to each call, and that text can hold the name of the local user account in file paths.
+
+Evidence: PLAN section 8 ("What leaves your machine"); `S2/review_v2/ai_rater_procedure.md` section 2.
 
 ---
 
@@ -457,9 +547,9 @@ Do not say that the May matrix ran on the same hardware: the May records do not 
 Evidence: NB:1490-1491; the six Study 2 manifests (fields `host`, `ollama.version`).
 
 ### SW-61 (SAFE)
-> The registered validation by 2 to 3 security professionals is not delivered. These registered or planned items are also not delivered: the calibration of the {{lit:0.85}} match threshold, the content-quality judge over the Study 2 records, the renamed-identifier control, a replication on new stories, and a full threat model with a system diagram. Chapter 7 names them as future work.
+> The registered validation by 2 to 3 security professionals is not delivered. The validation by two human reviewers of lab notebook section 14 is also not delivered: part 1 of the review has one human rater, and part 2 has no human rater. These registered or planned items are also not delivered: the calibration of the {{lit:0.85}} match threshold, the content-quality judge over the Study 2 records, the renamed-identifier control, a replication on new stories, and a full threat model with a system diagram. Chapter 7 names them as future work.
 
-Evidence: SEALED/risk_register.md section 2; PLAN sections 10 and 14; LOCK 1.4 (i) and 10.7.
+Evidence: SEALED/risk_register.md section 2; PLAN sections 8, 10 and 14; LOCK 1.4 (f), 1.4 (i), 7.12 and 10.7.
 
 ### SW-62 (SAFE)
 > The three runs of a story share the story and the passages, so they are repeats, not new cases. The unit of each test is the story, and each test is paired by story within one model.
@@ -467,7 +557,7 @@ Evidence: SEALED/risk_register.md section 2; PLAN sections 10 and 14; LOCK 1.4 (
 Evidence: LOCK 5 ("Why") and 5.4; SEALED/study2.md A7.
 
 ### SW-63 (SAFE)
-> The thesis groups the threats to validity in four kinds. Construct validity: the primary outcome counts copied documented names, and F1 compares AI output with an AI-written key. Internal validity: the arms differ in instructions as well as in documentation. External validity: an AI assistant wrote the stories so that they need the documents, from the same documentation that the retriever indexes. Conclusion validity: with 5 stories no project can pass {{lit:0.05}}, and the review has 60 items and one human rater.
+> The thesis groups the threats to validity in four kinds. Construct validity: the primary outcome counts copied documented names, and F1 compares AI output with an AI-written key. Internal validity: the arms differ in instructions as well as in documentation. External validity: an AI assistant wrote the stories so that they need the documents, from the same documentation that the retriever indexes. Conclusion validity: with 5 stories no project can pass {{lit:0.05}}, and the review has 60 items that were not sized for its tests; part 1 has one human rater, and part 2 has two AI raters and no human rater.
 
 Evidence: SEALED/science_claims.md section 5; SEALED/risk_register.md R11; LOCK 3.2, 4, 7.
 
@@ -499,9 +589,9 @@ Evidence: PLAN finding 7 and section 11; `thesis/evidence/T1_T2_unit_tests_2026-
 Evidence: PLAN section 4.
 
 ### SW-67 (SAFE)
-> AI systems produced much of the material under my direction: the code (with Claude Code), the lab notebook, the audit forensics, the ground truth of the 40 May stories, the five Mastodon probe stories, the ten Keycloak and Bitwarden stories with their fact sheets, the cross-check and the corrections of all 15 fact sheets, and the audit reports of the final week. The decisions are mine: the archive of raw outputs, the manual check that led to the audit, the threshold fix, the model roles, the design of Study 2 and the reviews. Two AI models, Gemini 4 Argon and GPT, are raters in the review.
+> AI systems produced much of the material under my direction: the code (with Claude Code), the lab notebook, the audit forensics, the ground truth of the 40 May stories, the five Mastodon probe stories, the ten Keycloak and Bitwarden stories with their fact sheets, the cross-check and the corrections of all 15 fact sheets, and the audit reports of the final week. The decisions are mine: the archive of raw outputs, the manual check that led to the audit, the threshold fix, the model roles, the design of Study 2 and the reviews. Two AI models, Gemini 4 Argon and GPT, are raters in both parts of the review, and they are the only raters of part 2.
 
-Evidence: COR:6-8; MEM/project_study2_audit_2026-11-14.md ("George's answers"); PLAN decision 6.
+Evidence: COR:6-8; MEM/project_study2_audit_2026-11-14.md ("George's answers"); PLAN decisions 6 and 14.
 
 ### SW-68 (CAVEAT)
 > No public rule of the university on generative AI was found. The regulation says that the text must be the product of the student's own understanding, and a plagiarism system checks the final text.
