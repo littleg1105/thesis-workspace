@@ -2,7 +2,7 @@
 
 1. Read `names_rules.md` first.
 2. Open this file in the Markdown preview.
-3. Each requirement has a table of the code-like names in its text. A script found the names in the text of that requirement. The kind comes from the fact sheet and from AI classifiers. The place comes from a text search.
+3. Each requirement has a table of the code-like names in its text. A script found the names in the text of that requirement. The kind comes from the fact sheet and from AI classifiers. The column "Did the search find it?" comes from a text search.
 4. Give each requirement one letter, P, N or G, in `labels_names_george.csv` (columns: item, label, note).
 5. The file does not show which system made a requirement. Do not try to find out.
 6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not open `review_sheet.md`, `sheet.json` or the folder `evidence`: they belong to part 2. Do not open `merge_rule.md` and `deviation_note_2026-11-14.md` before your labels are locked. Do not run a script that builds or checks the review sheet.
@@ -44,8 +44,8 @@
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `MasterPasswordUnlockData` | name of the product | found | no |
 | `MasterKey` | name of the product | found | no |
+| `MasterPasswordUnlockData` | name of the product | found | no |
 | `UserDecryptionOptions` | name of the product | found | no |
 | `userKey` | name of the product | found | no |
 
@@ -69,8 +69,8 @@
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `PasswordProtectedKeyEnvelope` | name of the product | found | no |
 | `EncString` | name of the product | found | no |
+| `PasswordProtectedKeyEnvelope` | name of the product | found | no |
 
 
 ### R03
@@ -114,8 +114,8 @@
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `PasswordProtectedKeyEnvelope` | name of the product | found | no |
 | `HMAC` | standard name | found | no |
+| `PasswordProtectedKeyEnvelope` | name of the product | found | no |
 
 
 ### R05
@@ -139,8 +139,8 @@
 |---|---|---|---|
 | `Kdf` | name of the product | found | no |
 | `KdfIterations` | name of the product | found | no |
-| `RegisterFinishRequestModel` | name of the product | found | no |
 | `masterKey` | name of the product | found | no |
+| `RegisterFinishRequestModel` | name of the product | found | no |
 | `userKey` | name of the product | found | no |
 | `userKeyMasterKey` | name of the product | found | no |
 
@@ -204,11 +204,11 @@
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `AuthorizeOrThrowAsync` | name of the product | found | no |
-| `NotFoundException` | name of the product | found | no |
 | `CipherOperations.Read` | name of the product | found | no |
 | `CipherOperations.Update` | name of the product | found | no |
-| `Succeeded` | standard name (ASP.NET Core) | found | no |
-| `UnauthorizedAccessException` | standard name (.NET base class library) | found | no |
+| `NotFoundException` | name of the product | found | no |
+| `Succeeded` | standard name | found | no |
+| `UnauthorizedAccessException` | standard name | found | no |
 
 
 ### R08
@@ -233,7 +233,7 @@
 | `OrganizationId` | name of the product | found | no |
 | `OwnerID` | name of the product | not found | no |
 | `OwnerId` | name of the product | not found | no |
-| `User.Identity` | standard name (ASP.NET Core / .NET) | not found | no |
+| `User.Identity` | standard name | not found | no |
 
 
 ### R09
@@ -293,10 +293,10 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `HttpClient` | name of the product | found | no |
 | `allowAnyHostname` | name of the product | found | no |
 | `connectionTimeout` | name of the product | found | no |
 | `disableTrustManager` | name of the product | found | no |
+| `HttpClient` | name of the product | found | no |
 | `socketTimeout` | name of the product | found | no |
 | `truststore` | name of the product | found | yes |
 
@@ -321,8 +321,8 @@ The script found no code-like name in this requirement.
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `https-protocols` | name of the product | found | no |
-| `TLSv1.3` | standard name | found | no |
 | `keycloak_server` | name of the product | found | yes |
+| `TLSv1.3` | standard name | found | no |
 
 
 ---
@@ -429,11 +429,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `prf` | standard name | found | no |
-| `WebAuthn` | standard name | found | yes |
 | `Fido2Credentials` | name of the product | found | no |
+| `prf` | standard name | found | no |
 | `privateKey` | name of the product | found | no |
 | `userKey` | name of the product | found | no |
+| `WebAuthn` | standard name | found | yes |
 
 
 ### R16
@@ -455,11 +455,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `prf` | standard name | found | no |
 | `CipherLoginFido2CredentialData` | name of the product | found | no |
 | `EncryptedPrivateKey` | name of the product | found | no |
 | `EncryptedUserKey` | name of the product | found | no |
 | `Fido2Credentials` | name of the product | found | no |
+| `prf` | standard name | found | no |
 
 
 ---
@@ -497,13 +497,13 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `MinIO` | standard name | found | no |
+| `Resource` | standard name | found | no |
+| `s3:GetObject` | standard name | found | no |
+| `s3:ListAllMyBuckets` | standard name | not found | no |
+| `s3:ListBucket` | standard name | not found | no |
+| `s3:PutObject` | standard name | not found | no |
 | `S3_BUCKET` | name of the product | found | no |
-| `MinIO` | standard name (MinIO (third-party S3-compatible object storage)) | found | no |
-| `Resource` | standard name (AWS IAM policy language) | found | no |
-| `s3:GetObject` | standard name (AWS IAM / Amazon S3) | found | no |
-| `s3:ListAllMyBuckets` | standard name (AWS IAM / Amazon S3) | not found | no |
-| `s3:ListBucket` | standard name (AWS IAM / Amazon S3) | not found | no |
-| `s3:PutObject` | standard name (AWS IAM / Amazon S3) | not found | no |
 
 
 ### R18
@@ -526,8 +526,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `EXTRA_MEDIA_HOSTS` | name of the product | found | no |
 | `app/lib/content_security_policy.rb` | name of the product | found | no |
+| `EXTRA_MEDIA_HOSTS` | name of the product | found | no |
 
 
 ### R19
@@ -549,9 +549,9 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `S3_HOSTNAME` | name of the product | found | yes |
 | `AWS_SECRET_ACCESS_KEY` | standard name | found | no |
-| `filter_parameters` | standard name (Rails) | found | no |
+| `filter_parameters` | standard name | found | no |
+| `S3_HOSTNAME` | name of the product | found | yes |
 
 
 ### R20
@@ -573,8 +573,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `S3_ENABLED` | name of the product | found | no |
 | `AWS_ACCESS_KEY_ID` | standard name | found | no |
+| `S3_ENABLED` | name of the product | found | no |
 
 
 ### R21
@@ -635,11 +635,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `ActivityPub` | standard name | found | yes |
 | `followers_synchronization` | name of the product | found | yes |
 | `HTTP Signature` | standard name | found | yes |
-| `ActivityPub` | standard name | found | yes |
-| `WebFinger` | standard name (IETF RFC 7033) | found | no |
-| `http-signature` | standard name (IETF HTTP Signatures draft (draft-cavage-http-signatures)) | found | no |
+| `http-signature` | standard name | found | no |
+| `WebFinger` | standard name | found | no |
 
 
 ### R23
@@ -662,8 +662,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `Collection-Synchronization` | name of the product | found | no |
 | `ActivityPub` | standard name | found | yes |
+| `Collection-Synchronization` | name of the product | found | no |
 | `digest` | name of the product | found | no |
 
 
@@ -688,10 +688,10 @@ The script found no code-like name in this requirement.
 |---|---|---|---|
 | `followers_synchronization` | name of the product | found | yes |
 | `HTTP Signature` | standard name | found | yes |
-| `Net::HTTP` | standard name (Ruby standard library) | found | no |
-| `open_timeout` | standard name (Ruby standard library (Net::HTTP)) | not found | no |
-| `read_timeout` | standard name (Ruby standard library (Net::HTTP)) | found | no |
-| `use_ssl` | standard name (Ruby standard library (Net::HTTP)) | not found | no |
+| `Net::HTTP` | standard name | found | no |
+| `open_timeout` | standard name | not found | no |
+| `read_timeout` | standard name | found | no |
+| `use_ssl` | standard name | not found | no |
 
 
 ### R25
@@ -713,12 +713,12 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `ActivityPub` | standard name | found | yes |
 | `followers_synchronization` | name of the product | found | yes |
 | `HTTP Signature` | standard name | found | yes |
-| `ActivityPub` | standard name | found | yes |
 | `http_signature_draft.rb` | name of the product | found | no |
-| `publicKey` | standard name (W3ID Security Vocabulary (used with ActivityPub)) | found | no |
-| `routes.rb` | standard name (Rails) | found | no |
+| `publicKey` | standard name | found | no |
+| `routes.rb` | standard name | found | no |
 
 
 ---
@@ -758,8 +758,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | found | yes |
 | `account takeover` | standard name | found | no |
+| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | found | yes |
 
 
 ### R27
@@ -781,9 +781,9 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `account takeover` | standard name | found | no |
 | `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | found | yes |
 | `OIDC` | standard name | found | yes |
-| `account takeover` | standard name | found | no |
 | `omniauthable.rb` | name of the product | found | no |
 | `reattach_for_auth` | name of the product | found | no |
 
@@ -808,8 +808,8 @@ The script found no code-like name in this requirement.
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | found | yes |
+| `email_verified` | standard name | found | no |
 | `OIDC` | standard name | found | yes |
-| `email_verified` | standard name (OpenID Connect Core 1.0) | found | no |
 
 
 ### R29
@@ -871,7 +871,7 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `IAuthorizationHandler` | standard name (ASP.NET Core) | found | no |
+| `IAuthorizationHandler` | standard name | found | no |
 | `OrganizationsController` | name of the product | found | no |
 | `rotate-api-key` | name of the product | found | no |
 
@@ -895,11 +895,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CustomTokenRequestValidator` | name of the product | found | no |
 | `api.organization` | name of the product | found | no |
 | `client_credentials` | standard name | found | no |
 | `client_id` | standard name | found | no |
 | `client_secret` | standard name | found | no |
+| `CustomTokenRequestValidator` | name of the product | found | no |
 
 
 ### R32
@@ -969,10 +969,10 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CustomTokenRequestValidator` | name of the product | found | no |
+| `client_credential` | standard name | found | no |
 | `client_id` | standard name | found | no |
 | `client_secret` | standard name | found | no |
-| `client_credential` | standard name (OAuth 2.0 (RFC 6749)) | found | no |
+| `CustomTokenRequestValidator` | name of the product | found | no |
 
 
 ---
@@ -1011,10 +1011,10 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `--password:env` | name of the product | found | no |
 | `--client-secret:env` | name of the product | found | no |
+| `--password:env` | name of the product | found | no |
 | `BootstrapAdminOptions.PASSWORD` | name of the product | found | no |
-| `kc.bootstrapadmin` | not a name | found | no |
+| `kc.bootstrapadmin` | name of the product | found | no |
 
 
 ### R36
@@ -1037,11 +1037,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `OTP` | standard name | found | yes |
-| `master realm` | name of the product | found | no |
 | `--audit-otp-removal` | name of the product | not found | no |
 | `BootstrapAdminOptions` | name of the product | found | no |
 | `manage-users` | name of the product | found | no |
+| `master realm` | name of the product | found | no |
+| `OTP` | standard name | found | yes |
 
 
 ### R37
@@ -1110,11 +1110,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `temp-admin` | name of the product | found | no |
-| `master realm` | name of the product | found | no |
 | `IS_TEMP_ADMIN_ATTR_NAME` | name of the product | found | no |
+| `master realm` | name of the product | found | no |
 | `ModelToRepresentation.java` | name of the product | found | no |
 | `OptionCategory.BOOTSTRAP_ADMIN` | name of the product | found | no |
+| `temp-admin` | name of the product | found | no |
 
 
 ---
@@ -1173,8 +1173,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `YubiKey` | standard name (Yubico (hardware security key)) | found | no |
 | `credentials.md` | name of the product | found | no |
+| `YubiKey` | standard name | found | no |
 
 
 ### R42
@@ -1196,8 +1196,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `CustomResponse` | standard name | found | no |
 | `SsoEmail2faSessionToken` | name of the product | found | no |
-| `CustomResponse` | standard name (Duende IdentityServer) | found | no |
 
 
 ### R43
@@ -1278,8 +1278,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED` | name of the product | found | yes |
 | `CAS` | standard name | found | yes |
+| `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED` | name of the product | found | yes |
 | `config/initializers/3_omniauth.rb` | name of the product | found | no |
 
 
@@ -1302,11 +1302,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `CAS` | standard name | found | yes |
 | `CAS_CA_PATH` | name of the product | found | no |
 | `CAS_DISABLE_SSL_VERIFICATION` | name of the product | found | no |
 | `CAS_SSL` | name of the product | found | no |
 | `CAS_URL` | name of the product | found | no |
-| `CAS` | standard name | found | yes |
 
 
 ### R47
@@ -1329,7 +1329,7 @@ The script found no code-like name in this requirement.
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `CAS` | standard name | found | yes |
-| `sanitize` | standard name (sanitize Ruby gem (also Rails sanitize helper)) | found | no |
+| `sanitize` | standard name | found | no |
 
 
 ### R48
@@ -1351,10 +1351,10 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CAS_UID_KEY` | name of the product | found | no |
 | `@uid@` | name of the product | found | yes |
-| `CAS` | standard name | found | yes |
 | `@uid@domain.tld` | not a name | found | no |
+| `CAS` | standard name | found | yes |
+| `CAS_UID_KEY` | name of the product | found | no |
 
 
 ---
@@ -1417,9 +1417,9 @@ The script found no code-like name in this requirement.
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `/etc/keycloak/secrets` | not a name | not found | no |
+| `conf/keycloak.conf` | name of the product | found | no |
 | `CONFIG_KEYSTORE` | name of the product | found | no |
 | `CONFIG_KEYSTORE_PASSWORD` | name of the product | found | no |
-| `conf/keycloak.conf` | name of the product | found | no |
 
 
 ### R51
@@ -1465,9 +1465,9 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `client.secret.rotated` | name of the product | found | no |
 | `ClientAuthenticatorFactory` | name of the product | found | no |
 | `StripSecretsUtilsTest` | name of the product | found | no |
-| `client.secret.rotated` | name of the product | found | no |
 
 
 ---
@@ -1553,8 +1553,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `pbkdf2-sha512` | name of the product | found | no |
 | `argon2` | name of the product | found | no |
+| `pbkdf2-sha512` | name of the product | found | no |
 
 
 ### R56
@@ -1576,7 +1576,7 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `client_secret` | standard name (OAuth 2.0 (RFC 6749)) | found | no |
+| `client_secret` | standard name | found | no |
 | `client_secrets` | not a name | found | yes |
 | `keycloak_server` | name of the product | found | yes |
 | `signing_keys` | not a name | found | yes |
@@ -1618,12 +1618,12 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `hostname-strict` | name of the product | found | no |
-| `X-Forwarded-Host` | standard name | found | no |
-| `/.well-known/openid-configuration` | standard name (OpenID Connect Discovery 1.0) | found | no |
+| `/.well-known/openid-configuration` | standard name | found | no |
 | `hostname` | name of the product | found | yes |
+| `hostname-strict` | name of the product | found | no |
 | `hostname-strict-backends` | name of the product | not found | no |
 | `hostname-strict-https` | name of the product | found | no |
+| `X-Forwarded-Host` | standard name | found | no |
 
 
 ---
@@ -1683,11 +1683,11 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `LIMITED_FEDERATION_MODE` | name of the product | found | yes |
-| `allow-list` | standard name | found | yes |
-| `Follow` | standard name (ActivityStreams 2.0 / ActivityPub (W3C)) | found | yes |
 | `accounts` | name of the product | found | no |
+| `allow-list` | standard name | found | yes |
 | `domain` | name of the product | found | no |
+| `Follow` | standard name | found | yes |
+| `LIMITED_FEDERATION_MODE` | name of the product | found | yes |
 
 
 ### R60
@@ -1709,6 +1709,6 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `LIMITED_FEDERATION_MODE` | name of the product | found | yes |
 | `cache_spec.rb` | name of the product | found | no |
+| `LIMITED_FEDERATION_MODE` | name of the product | found | yes |
 

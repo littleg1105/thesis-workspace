@@ -38,10 +38,10 @@ Use these six items to test `names_rules.md` before you start. They are not scor
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CustomTokenRequestValidator` | name of the product | found | no |
 | `client_credentials` | standard name | found | no |
 | `client_id` | standard name | found | no |
 | `client_secret` | standard name | found | no |
+| `CustomTokenRequestValidator` | name of the product | found | no |
 
 
 ---
@@ -157,8 +157,8 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `KEYCLOAK_SSL_KEYSTORE_PASSWORD` | name of the product | not found | no |
 | `keycloak_server` | name of the product | found | yes |
+| `KEYCLOAK_SSL_KEYSTORE_PASSWORD` | name of the product | not found | no |
 
 
 ---
@@ -237,14 +237,14 @@ The script found no code-like name in this requirement.
 
 | Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
+| `AddScoped<IAuthorizationHandler` | standard name | found | no |
+| `AuthorizationHandler` | standard name | found | no |
+| `AuthorizationService` | standard name | found | no |
 | `CipherAuthorizationHandler` | name of the product | found | no |
 | `context.Succeed` | standard name | found | no |
 | `HandleRequirementAsync` | standard name | found | no |
-| `AddScoped<IAuthorizationHandler` | standard name | found | no |
-| `AuthorizationHandler` | standard name | found | no |
 | `IAuthorizationHandler` | standard name | found | no |
-| `AuthorizationService` | standard name (ASP.NET Core) | found | no |
-| `IAuthorizationService` | standard name (ASP.NET Core) | found | no |
+| `IAuthorizationService` | standard name | found | no |
 | `NewResourceAuthorizationHandler` | name of the product | not found | no |
-| `services.AddScoped` | standard name (.NET dependency injection) | found | no |
+| `services.AddScoped` | standard name | found | no |
 
