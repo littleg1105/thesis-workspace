@@ -14,6 +14,11 @@ Methods
 - May matrix: own computation from the raw run files, compared also with the
   fields of each multi_run_report.json.
 - Facts: each named source is read again with own code.
+- Keys of sections/extras.py (fact.audit.top_cosine_*, fact.judge.*, may.count.*,
+  probe.*, s2.summary.* and others): functions later_*(). They parse the cited
+  tables and lines again, recount the raw runs, and take the Study 2 summaries
+  from the check's own cell values. doc_line_check() confirms that a cited line
+  holds the value (a note, not a key).
 - Display strings: own rounding with the decimal module (half to even on the
   exact value, lock section 3.5 and its change line of 14 November 2026).
 
@@ -119,7 +124,12 @@ def d_p_full(w, exploratory=False) -> str:
     if w["n_used"] == 0:
         s = "p = 1.0000, all differences are zero"
     elif w["p"] == w["p_min"]:
-        what = f"{w['n_used']} stories" if w["n_zero"] == 0 else f"{w['n_used']} non-zero differences"
+        if w["n_zero"] == 0:
+            what = f"{w['n_used']} stories"
+        elif w["n_used"] == 1:
+            what = "1 non-zero difference"  # singular form (display rule of 14 November 2026)
+        else:
+            what = f"{w['n_used']} non-zero differences"
         s = f"{d_ptext(w['p'])}, the smallest value that {what} can give"
     else:
         s = d_ptext(w["p"])
@@ -987,6 +997,398 @@ def facts():
 
 
 # =========================================================================== #
+# Keys of the later section (fact.audit.*, fact.judge.*, may.count.*, probe.*,
+# s2.summary.*). Own code: it reads the raw files and documents again and does
+# not use sections/extras.py. Added 14 November 2026.
+# =========================================================================== #
+def _md_table(lines: list[str], start: int) -> list[list[str]]:
+    """Rows of the first Markdown table at or after 0-based index `start`
+    (header row included, separator row dropped). Each row is its stripped cells."""
+    i = start
+    while i < len(lines) and not lines[i].lstrip().startswith("|"):
+        i += 1
+    rows = []
+    while i < len(lines) and lines[i].lstrip().startswith("|"):
+        cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+        if not all(re.fullmatch(r":?-+:?", c) for c in cells):
+            rows.append(cells)
+        i += 1
+    return rows
+
+
+def _unbold(s: str) -> str:
+    return s.replace("*", "").strip()
+
+
+def later_facts():
+    # ---- audit report: top cosine scores after the fix ----
+    ap = SEC / "docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md"
+    al = ap.read_text(encoding="utf-8").split("\n")
+    scores = []
+    # (a) table "Empirical validation of the fix": cell "**5 chunks**, top sim 0.586"
+    hv = next(i for i, ln in enumerate(al) if ln.startswith("### Empirical validation of the fix"))
+    for row in _md_table(al, hv)[1:]:
+        m = re.search(r"top sim ([0-9]+\.[0-9]+)", row[-1])
+        if m:
+            scores.append(Decimal(m.group(1)))
+    n_a = len(scores)
+    # (b) the Keycloak table whose last header cell is "Similarity"
+    hk = next(i for i, ln in enumerate(al) if re.match(r"\|\s*Story\s*\|.*\|\s*Similarity\s*\|\s*$", ln))
+    for row in _md_table(al, hk)[1:]:
+        scores.append(Decimal(row[-1]))
+    if n_a != 3 or len(scores) - n_a != 6:
+        NOTES.append(f"audit top cosine: found {n_a} validation rows and {len(scores) - n_a} Keycloak rows (expected 3 and 6)")
+    put("fact.audit.top_cosine_min", min(scores), rnd(min(scores), 2))
+    put("fact.audit.top_cosine_max", max(scores), rnd(max(scores), 2))
+    to = [i for i, ln in enumerate(al, 1) if "0.55-0.60" in ln]
+    NOTES.append(f"audit: the phrase '0.55-0.60' (highest similarities) is on line(s) {to}")
+    # PKCE example: the line after 'Baseline generated: ... Enforce PKCE ...'
+    ib = next(i for i, ln in enumerate(al) if "Baseline generated" in ln and "Enforce PKCE for Public Clients" in ln)
+    mp_ = re.search(r"Cosine similarity: \*\*([0-9.]+)\*\*", al[ib + 1])
+    pk = mp_.group(1)
+    put("fact.audit.pkce_similarity", Decimal(pk), pk)
+    other = [i for i, ln in enumerate(al, 1) if pk in ln]
+    NOTES.append(f"audit: the PKCE similarity {pk} is on lines {other}")
+
+    # ---- pre-audit story-runs: every per_story_results entry of the 16 cells ----
+    n_sr = 0
+    for model in ("gemma4", "mistral_small_32", "qwen3", "qwen36"):
+        for proj in ("bitwarden", "keycloak", "mastodon", "mattermost"):
+            for f in CASES.glob(f"{proj}/results_compare_runs_{model}_n10/run_comparison_*/raw_runs/run_*.json"):
+                n_sr += len(json.loads(f.read_text())["per_story_results"])
+    put("fact.audit.story_runs_archived", n_sr, f"{n_sr:,}")
+    if n_sr != 16 * 10 * 8:
+        NOTES.append(f"pre-audit story-runs: {n_sr}, not 16 x 10 x 8")
+
+    # ---- lab notebook, section 6 Phase C: top-1 sum of idea 19 ----
+    nb = SEC / "docs/RAG_ABLATION_LAB_NOTEBOOK.md"
+    nl = nb.read_text(encoding="utf-8").split("\n")
+    hc = next(i for i, ln in enumerate(nl) if ln.startswith("### Phase C"))
+    tab = _md_table(nl, hc)
+    col = [_unbold(c) for c in tab[0]].index("top-1 sum")
+    r19 = next(r for r in tab[1:] if _unbold(r[0]).startswith("19 "))
+    v19 = int(_unbold(r19[col]))
+    put("fact.config_search.idea19_top1", v19, str(v19))
+    if not any(f"{v19}/40 top-1 relevant" in ln for ln in nl[hc:hc + 40]):
+        NOTES.append("notebook Phase C: the text line 'N/40 top-1 relevant' does not repeat the table value of idea 19")
+
+    # ---- content judge: per-cell relevance rates ----
+    jp = SEC / "docs/CROSS_FAMILY_CONTENT_QUALITY_2026-05-23.md"
+    jl = jp.read_text(encoding="utf-8").split("\n")
+    hj = next(i for i, ln in enumerate(jl) if ln.startswith("## Per-cell content-quality table"))
+    tab = _md_table(jl, hj)
+    head = tab[0]
+    cb, cr = head.index("bl relevance"), head.index("rg relevance")
+    rv = []
+    for r in tab[1:]:
+        rv += [Fr(r[cb]), Fr(r[cr])]
+    if len(tab) - 1 != 20:
+        NOTES.append(f"content judge: the per-cell table has {len(tab) - 1} rows, not 20")
+    put("fact.judge.relevance_min", min(rv), d_rate(min(rv)))
+    put("fact.judge.relevance_max", max(rv), d_rate(max(rv)))
+    if not any("run_001 of each of the 20 cells" in ln for ln in jl[:12]):
+        NOTES.append("content judge: the header does not say 'run_001 of each of the 20 cells'")
+
+    # ---- master plan: rated sample of the threat step ----
+    mpl = THESIS / "MASTER_PLAN_2026-11-14.md"
+    _, m1 = line_of(mpl, r"Rated sample: (\d+) entries")
+    _, m2 = line_of(mpl, r"rated threat sample shrinks from (\d+) to (\d+) entries")
+    put("fact.threat.rated_entries", int(m1.group(1)), m1.group(1))
+    put("fact.threat.rated_entries_cut", int(m2.group(2)), m2.group(2))
+    if m2.group(1) != m1.group(1):
+        NOTES.append("master plan: the cut-list line starts from a different sample size than the 'Rated sample' line")
+
+    # ---- May data: documentation folders (from the PROJECTS dict of the script) and ground truth ----
+    sc = (SEC / "scripts/run_cross_family_winning_config.py").read_text(encoding="utf-8")
+    dirs = dict(re.findall(r'"(\w+)":\s*\(REAL_TEST_CASES / "[^"]+",\s*REAL_TEST_CASES / "([^"]+)"\)', sc))
+    per = []
+    for p in MAY_PROJECTS:
+        dd = CASES / dirs[p]
+        n_md = sum(1 for x in dd.rglob("*.md") if x.is_file())
+        put(f"fact.may.{p}.docs_md_files", n_md, str(n_md))
+        g = json.loads((CASES / p / "ground_truth.json").read_text())["ground_truth"]
+        per += [len(x["requirements"]) for x in g]
+    put("fact.may.gt_per_story_min", min(per), str(min(per)))
+    put("fact.may.gt_per_story_max", max(per), str(max(per)))
+    if len(per) != 40:
+        NOTES.append(f"May ground truth: {len(per)} stories, not 40")
+
+
+def later_may():
+    """May counts from the check's own story values (EXP keys of may()) and from the raw runs."""
+    zs, rg = {}, {}
+    for k, e in EXP.items():
+        m = re.match(r"may\.(\w+)\.(\w+)\.story\.([\w-]+)\.f1_(zero_shot|rag)$", k)
+        if m:
+            (zs if m.group(4) == "zero_shot" else rg)[m.groups()[:3]] = Fr(e["value"])
+    assert set(zs) == set(rg)
+    n = len(zs)
+    put("may.count.story_pairs", n, str(n))
+    v = sum(1 for x in zs.values() if x == 0)
+    put("may.count.zs_f1_zero", v, str(v))
+    v = sum(1 for x in rg.values() if x == 0)
+    put("may.count.rag_f1_zero", v, str(v))
+    v = sum(1 for k in zs if zs[k] == 0 and rg[k] == 0)
+    put("may.count.both_zero", v, str(v))
+    v = sum(1 for k in zs if zs[k] == rg[k])
+    put("may.count.diff_zero", v, str(v))
+
+    # generations with no requirement (analysed folder of each cell = the one may() uses)
+    n_gen = 0
+    where = []
+    per_cell = {}
+    for mk, slug in MAY_MODELS.items():
+        for proj in MAY_PROJECTS:
+            d = sorted((CASES / proj / f"results_compare_runs_winning_{slug}_n10").glob("run_comparison_*"))[-1]
+            for f in sorted((d / "raw_runs").glob("run_*.json")):
+                run_no = int(re.search(r"run_(\d+)\.json$", f.name).group(1))
+                for s in json.loads(f.read_text())["per_story_results"]:
+                    for arm in ("baseline", "rag"):
+                        n_gen += 1
+                        res = s.get(f"{arm}_result")
+                        if res is None or len(res.get("requirements") or []) == 0:
+                            per_cell[(mk, proj)] = per_cell.get((mk, proj), 0) + 1
+                            where.append(f"{mk} {proj} run {run_no} {s['story_id']} {arm}")
+    put("may.count.generations_total", n_gen, f"{n_gen:,}")
+    tot = sum(per_cell.values())
+    put("may.count.no_requirement", tot, str(tot))
+    v = per_cell.get(("mistral", "keycloak"), 0)
+    put("may.count.no_requirement_mistral_keycloak", v, str(v))
+    put("may.count.no_requirement_where", "; ".join(where), "; ".join(where) if where else "none")
+
+    # hours of the archived timers (exact sums of the float milliseconds)
+    def secs(folders):
+        ms = Fr(0)
+        nruns = 0
+        for d in folders:
+            for f in sorted((d / "raw_runs").glob("run_*.json")):
+                c = json.loads(f.read_text())["comparative_results"]
+                ms += Fr(c["baseline_time_ms"]) + Fr(c["rag_time_ms"])
+                nruns += 1
+        return ms / 1000, nruns
+
+    orig, rerun = [], []
+    for slug in MAY_MODELS.values():
+        for proj in MAY_PROJECTS:
+            main_ = sorted((CASES / proj / f"results_compare_runs_winning_{slug}_n10").glob("run_comparison_*"))
+            rerun += main_
+            if proj == "bitwarden":
+                orig += sorted((CASES / proj / f"results_compare_runs_winning_{slug}_n10_bug_pure_doc_only").glob("run_comparison_*"))
+            else:
+                orig += main_
+    so, no = secs(orig)
+    sr, nr = secs(rerun)
+    put("may.count.hours_original", so, rnd(so / 3600, 1) + " hours")
+    put("may.count.hours_with_reruns", sr, rnd(sr / 3600, 1) + " hours")
+    NOTES.append(f"May timers: {no} raw runs in the original matrix, {nr} raw runs with the Bitwarden reruns (both should be 200)")
+
+
+def later_probe():
+    """The Mastodon adversarial probe (notebook sections 11 and 13), recounted with own code."""
+    import ast
+    src = (SEC / "scripts/analyze_adversarial_probe.py").read_text(encoding="utf-8")
+    terms = None
+    for node in ast.parse(src).body:
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "DOC_TERMS" for t in node.targets):
+            terms = ast.literal_eval(node.value)
+    assert terms and len(terms) == 19, "DOC_TERMS must have 19 terms"
+    root = CASES / "mastodon_adversarial"
+    stories = json.loads((root / "user_stories.json").read_text())["user_stories"]
+    named = {}
+    for s in stories:
+        t = "\n".join([s["title"], s["story"]] + list(s.get("acceptance_criteria", [])))
+        named[s["id"]] = {x for x in terms if x in t}
+    # the template files of the winning prompts: are the counted strings in them? (information)
+    tmpl = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (SEC / "data/winning_prompts").rglob("*") if p.is_file())
+    in_tmpl = sorted(x for x in terms if x in tmpl)
+    NOTES.append(f"probe: DOC_TERMS found in data/winning_prompts templates: {in_tmpl or 'none'}")
+    docs = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in (CASES / "mastodon/docs").rglob("*.md"))
+    not_in_docs = sorted(x for x in terms if x not in docs)
+    NOTES.append(f"probe: DOC_TERMS not found in the .md files of mastodon/docs: {not_in_docs or 'none'}")
+    means = {}
+    td_only = {}
+    for pk, slug in (("qwen3", "qwen3_30b-a3b-instruct-2507-q4_K_M"), ("qwen36", "qwen3_6_latest")):
+        rc = sorted((root / f"results_compare_runs_adversarial_{slug}_n5").glob("run_comparison_*"))[-1]
+        files = sorted((rc / "raw_runs").glob("run_*.json"))
+        if len(files) != 5:
+            NOTES.append(f"probe {pk}: {len(files)} run files, not 5")
+        runs = [json.loads(f.read_text()) for f in files]
+        for mode in ("baseline", "rag"):
+            per, per_td = [], []
+            for r in runs:
+                got, got_td = set(), set()
+                for s in r["per_story_results"]:
+                    pool = [x for x in terms if x not in named[s["story_id"]]]
+                    for q in (s.get(f"{mode}_result") or {}).get("requirements") or []:
+                        parts = []
+                        for fld in ("title", "description", "acceptance_criteria", "implementation_notes"):
+                            val = q.get(fld)
+                            if isinstance(val, list):
+                                parts += [str(x) for x in val]
+                            elif val:
+                                parts.append(str(val))
+                        txt = "\n".join(parts)
+                        got |= {x for x in pool if x in txt}
+                        td = (q.get("title") or "") + " " + (q.get("description") or "")
+                        got_td |= {x for x in pool if x in td}
+                per.append(len(got))
+                per_td.append(len(got_td))
+            m = mean_fr(Fr(x) for x in per)
+            means[(pk, mode)] = m
+            td_only[(pk, mode)] = mean_fr(Fr(x) for x in per_td)
+            put(f"probe.{pk}.{mode}.docs_only_per_run", per, ", ".join(map(str, per)))
+            put(f"probe.{pk}.{mode}.docs_only_mean", m, rnd(m, 1))
+    NOTES.append("probe, title and description only (the fields of analyze_adversarial_probe.py): means "
+                 + "; ".join(f"{k[0]} {k[1]} {rnd(v, 1)}" for k, v in td_only.items()))
+    nbt = re.sub(r"\s+", " ", (SEC / "docs/RAG_ABLATION_LAB_NOTEBOOK.md").read_text(encoding="utf-8"))
+    m13 = re.search(r"([0-9.]+) / ([0-9.]+) \(baseline\) vs ([0-9.]+) / ([0-9.]+) \(RAG\) distinct docs-only terms", nbt)
+    if not m13:
+        put("probe.check.matches_notebook_s13", "not checked: the line of section 13 was not found", "not checked")
+        return
+    nbv = [Decimal(x) for x in m13.groups()]
+    own = [Decimal(rnd(means[k], 1)) for k in (("qwen3", "baseline"), ("qwen36", "baseline"), ("qwen3", "rag"), ("qwen36", "rag"))]
+    res = "yes" if nbv == own else f"no: notebook {[str(x) for x in nbv]}, recount {[str(x) for x in own]}"
+    put("probe.check.matches_notebook_s13", res, res.split(":")[0])
+
+
+def later_study2():
+    """Study 2 summaries over the 6 cells, from the check's own cell values (EXP) and the stored files."""
+    cells = [(mk, p) for mk in S2_MODELS for p in S2_PROJECTS]
+    label = {(mk, p): f"{S2_MODELS[mk][0]} on {p.capitalize()}" for mk, p in cells}
+    put("s2.summary.n_cells", len(cells), str(len(cells)))
+
+    def extremes(pattern, key, disp):
+        vals = []
+        for c in cells:
+            v = EXP[pattern.format(m=c[0], p=c[1])]["value"]
+            if isinstance(v, (int, Fr, Decimal)) and not isinstance(v, bool):
+                vals.append((v, c))
+        lo = min(v for v, _ in vals)
+        hi = max(v for v, _ in vals)
+        lo_c = [c for v, c in vals if v == lo]
+        hi_c = [c for v, c in vals if v == hi]
+        put(f"s2.summary.{key}_min", lo, disp(lo))
+        put(f"s2.summary.{key}_max", hi, disp(hi))
+        put(f"s2.summary.{key}_min_cell", label[lo_c[0]], label[lo_c[0]])
+        put(f"s2.summary.{key}_max_cell", label[hi_c[0]], label[hi_c[0]])
+        for nm, cs in (("min", lo_c), ("max", hi_c)):
+            if len(cs) > 1:
+                NOTES.append(f"s2.summary.{key}_{nm}_cell: {len(cs)} cells share the extreme; the key names the first in model then project order")
+        return vals
+
+    for ck in ("c_minus_b", "b_minus_a"):
+        vals = extremes("s2.{m}.{p}." + ck + ".mean_pp", f"{ck}.cell_mean", d_pp)
+        npos = sum(1 for v, _ in vals if v > 0)
+        put(f"s2.summary.{ck}.n_cells_positive", npos, str(npos))
+    dzs = [EXP[f"s2.{m}.{p}.b_minus_a.dz"]["value"] for m, p in cells]
+    dzs = [x for x in dzs if x is not None]
+    put("s2.summary.b_minus_a.dz_min", min(dzs), d_dz(min(dzs)))
+    put("s2.summary.b_minus_a.dz_max", max(dzs), d_dz(max(dzs)))
+    if len(dzs) != len(cells):
+        NOTES.append(f"s2.summary.b_minus_a.dz: d_z is defined in {len(dzs)} of {len(cells)} cells")
+    extremes("s2.{m}.{p}.rate.a", "rate_a", d_rate)
+    av = [(EXP[f"s2.{m}.{p}.absent.a"]["value"], (m, p)) for m, p in cells]
+    hi = max(v for v, _ in av)
+    hc = [c for v, c in av if v == hi]
+    put("s2.summary.absent_a_max", hi, commas(rnd(hi, 2)))
+    put("s2.summary.absent_a_max_cell", label[hc[0]], label[hc[0]])
+    if len(hc) > 1:
+        NOTES.append(f"s2.summary.absent_a_max_cell: {len(hc)} cells share the highest value")
+
+    # stored arm B passages: fact-sheet coverage and code passages
+    code_n = []
+    max_passages = 0
+    for mk, (mname, slug) in S2_MODELS.items():
+        for p in S2_PROJECTS:
+            sheets = {s["id"]: s["fact_sheet"] for s in json.loads((S2 / p / "stories.json").read_text())["stories"]}
+            frozen = json.loads((S2 / p / "results" / slug / "retrieval_frozen.json").read_text())
+            nf = nt = nn = 0
+            for sid in sorted(frozen):
+                ctx = frozen[sid]["context"]
+                ids = {i for i in sheets[sid]["identifiers"] if i}
+                hit = {i for i in ids if i in ctx}
+                nf += len(hit)
+                nt += len(ids)
+                nn += 0 if hit else 1
+                cl = ctx.split("\n")
+                heads = [j for j, ln in enumerate(cl) if re.match(r"### \[\d+\]", ln)]
+                max_passages = max(max_passages, len(heads))
+                code_n.append(sum(1 for j in heads if j + 1 < len(cl) and cl[j + 1].startswith("### code search hit")))
+            pre = f"s2.summary.coverage_b.{mk}.{p}"
+            put(pre + ".n_found", nf, str(nf))
+            put(pre + ".n_total", nt, str(nt))
+            put(pre + ".share", Fr(nf, nt), d_rate(Fr(nf, nt)))
+            put(pre + ".n_stories_none", nn, str(nn))
+    if len(code_n) != 30:
+        NOTES.append(f"s2 stored passages: {len(code_n)} story contexts, not 30")
+    put("s2.summary.code_passages_min", min(code_n), str(min(code_n)))
+    put("s2.summary.code_passages_max", max(code_n), str(max(code_n)))
+    NOTES.append(f"s2 stored passages: the largest number of numbered passages in one story context is {max_passages} (SW-23 says at most 8)")
+
+    # threat mappings in the kept (last) successful records
+    ntm = 0
+    nlist = 0
+    for mk, (mname, slug) in S2_MODELS.items():
+        for p in S2_PROJECTS:
+            kept = {}
+            for x in (S2 / p / "results" / slug / "records.jsonl").read_text(encoding="utf-8").split("\n"):
+                if x.strip():
+                    r = json.loads(x)
+                    kept[(r["story_id"], r["arm"], int(r["run"]))] = r
+            for r in kept.values():
+                if r.get("error"):
+                    continue
+                ntm += int(r.get("n_threat_mappings") or 0)
+                nlist += len(r.get("threat_mappings") or [])
+                nlist += sum(len(q.get("threat_mappings") or []) for q in r.get("requirements") or [] if isinstance(q, dict))
+    put("s2.summary.n_threat_mappings", ntm, str(ntm))
+    NOTES.append(f"s2 threat mappings: {nlist} entries in any threat_mappings list of the kept successful records "
+                 "(cross-check of the field n_threat_mappings)")
+
+
+def later_storycheck():
+    cc = json.loads((S2 / "story_check/crosscheck_2026-11-14.json").read_text(encoding="utf-8"))
+    ids = {s["story_id"] for s in cc["stories"] for it in s["accepted"] if str(it["code"]).strip().upper() == "E6"}
+    put("fact.storycheck.e6_stories", len(ids), str(len(ids)))
+
+
+def doc_line_check(got: dict) -> None:
+    """For the keys whose value is a statement in a document: does a line that the
+    source field names hold the value? (information, goes to NOTES)"""
+    files = {"RAG_RETRIEVAL_AUDIT_2026-05-19.md": SEC / "docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md",
+             "RAG_ABLATION_LAB_NOTEBOOK.md": SEC / "docs/RAG_ABLATION_LAB_NOTEBOOK.md",
+             "CROSS_FAMILY_CONTENT_QUALITY_2026-05-23.md": SEC / "docs/CROSS_FAMILY_CONTENT_QUALITY_2026-05-23.md",
+             "MASTER_PLAN_2026-11-14.md": THESIS / "MASTER_PLAN_2026-11-14.md"}
+    keys = ["fact.audit.top_cosine_min", "fact.audit.top_cosine_max", "fact.audit.pkce_similarity",
+            "fact.config_search.idea19_top1", "fact.judge.relevance_min", "fact.judge.relevance_max",
+            "fact.threat.rated_entries", "fact.threat.rated_entries_cut"]
+    bad = []
+    for k in keys:
+        e = got.get(k)
+        if not e:
+            continue
+        src = e.get("source", "")
+        fn = next((n for n in files if n in src), None)
+        if fn is None:
+            bad.append(f"{k}: no known file in the source field")
+            continue
+        lines = files[fn].read_text(encoding="utf-8").split("\n")
+        nums = set()
+        for a, b in re.findall(r"lines? (\d+)(?: to (\d+))?", src):
+            nums |= set(range(int(a), int(b) + 1)) if b else {int(a)}
+        for grp in re.findall(r"lines ((?:\d+, )+\d+)", src):
+            nums |= {int(x) for x in grp.split(", ")}
+        v = e["value"]
+        forms = {str(v)}
+        if isinstance(v, float):
+            forms |= {f"{v:.3f}", f"{v:.2f}"}
+        if not any(any(f in lines[n - 1] for f in forms) for n in nums if 0 < n <= len(lines)):
+            bad.append(f"{k}: no cited line of {fn} holds the value")
+    NOTES.append("document facts: each cited source line holds the value" if not bad else
+                 "document facts, cited lines that do not hold the value: " + "; ".join(bad))
+
+
+# =========================================================================== #
 # Compare
 # =========================================================================== #
 def story_check():
@@ -1095,6 +1497,10 @@ def self_test() -> None:
     assert rnd(Fr(625, 100), 1) == "6.2" and rnd(Fr(675, 100), 1) == "6.8" and rnd(Fr(-1, 100), 1) == "0.0"
     assert d_pp(Fr(-4, 100)) == "0.0 pp" and d_pp(Fr(104, 10)) == "+10.4 pp" and d_dz(Fr(-1, 1000)) == "0.00"
     assert d_ptext(Fr(2, 2 ** 15)) == "p < 0.0001" and d_ptext(Fr(1, 16)) == "p = 0.0625"
+    w1 = wilcoxon_exact_fr([Fr(0)] * 7 + [Fr(1, 4)])
+    assert d_p_full(w1) == "p = 1.0000, the smallest value that 1 non-zero difference can give"
+    w2 = wilcoxon_exact_fr([Fr(0)] * 6 + [Fr(1, 4), Fr(1, 2)])
+    assert d_p_full(w2) == "p = 0.5000, the smallest value that 2 non-zero differences can give"
     assert commas("1234567.5") == "1,234,567.5" and commas("-1234") == "-1,234"
 
 
@@ -1105,6 +1511,12 @@ def main() -> int:
     may()
     facts()
     story_check()
+    later_facts()
+    later_may()
+    later_probe()
+    later_study2()
+    later_storycheck()
+    doc_line_check(got)
     NOTES.append(f"scipy exact comparison (tests with no zero and no tie): {SCIPY_CMP['compared']} Study 2 and May tests "
                  f"compared, {len(SCIPY_CMP['differ'])} differ"
                  + (": " + ", ".join(SCIPY_CMP["differ"]) if SCIPY_CMP["differ"] else ""))

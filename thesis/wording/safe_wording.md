@@ -35,12 +35,12 @@ Short names for sources (all under `/Users/georgeg/Documents/Uni Docs/Thesis/` u
 ## 1. The audit of 19 May 2026 and what it made not valid
 
 ### SW-01 (SAFE)
-> Until 19 May 2026, the retriever kept only passages with a cosine similarity of {{n:fact.threshold.old}} or more. With the embedding model all-mpnet-base-v2 on these documents, the best matches scored about {{n:?}} [range of real top cosine scores in the audit: about 0.45 to 0.65]. So in the audited matrix of 17 to 19 May no passage passed, and the retriever returned its fallback sentence "{{n:fact.retriever.fallback_string}}" ({{n:fact.retriever.fallback_length}} characters), with no error and no warning. The fix set the threshold to {{n:fact.threshold.locked}}. This value came from the observed top scores, with no held-out set. It is a gate for retrieval, not an outcome measure.
+> Until 19 May 2026, the retriever kept only passages with a cosine similarity of {{n:fact.threshold.old}} or more. With the embedding model all-mpnet-base-v2 on these documents, the best matches scored about {{n:fact.audit.top_cosine_min}} to {{n:fact.audit.top_cosine_max}}. So in the audited matrix of 17 to 19 May no passage passed, and the retriever returned its fallback sentence "{{n:fact.retriever.fallback_string}}" ({{n:fact.retriever.fallback_length}} characters), with no error and no warning. The fix set the threshold to {{n:fact.threshold.locked}}. This value came from the observed top scores, with no held-out set. It is a gate for retrieval, not an outcome measure.
 
 Evidence: AUD lines 12-23, 201, 242-243, 268-271, 295; `coded_project/secreqgen/src/secreqgen/config.py:101`; COR:11 and COR:14 (some December ingestion queries scored 0.722 and 0.727, so "no passage passed" is proved only for the audited matrix); SEALED/deck_qa.md section 7, Q3 (HANDOFF lines 317 and 362).
 
 ### SW-02 (SAFE)
-> The audited matrix of 17 to 19 May holds {{n:?}} [archived story-runs of the pre-audit 16-cell matrix: 1,280] story-runs ({{n:fact.audit.cells_recounted}} cells, {{lit:10}} runs, {{lit:8}} stories). Of these, {{n:fact.audit.fallback_recounted}} logged a retrieval, and each of these retrievals returned the fallback sentence. In the other two story-runs, the reply of gemma4 failed JSON parsing before the record was saved.
+> The audited matrix of 17 to 19 May holds {{n:fact.audit.story_runs_archived}} story-runs ({{n:fact.audit.cells_recounted}} cells, {{lit:10}} runs, {{lit:8}} stories). Of these, {{n:fact.audit.queries_recounted}} logged a retrieval, and each of these retrievals returned the fallback sentence. In the other two story-runs, the reply of gemma4 failed JSON parsing before the record was saved.
 
 Evidence: RECOUNT lines 3-7; AUD lines 71-74; MEM/project_review_findings_2026-11-02.md item 8.
 
@@ -104,7 +104,7 @@ Evidence: `coded_project/secreqgen/data/winning_prompts_idea21/system_prompt.txt
 ## 3. The May matrix (after the audit)
 
 ### SW-12 (SAFE)
-> After the audit, the May matrix ran {{lit:4}} generator models on {{n:fact.may.n_projects}} projects ({{n:may.n_cells}} cells). Each project has {{lit:8}} stories ({{n:fact.may.n_stories}} stories in total), and each story ran {{n:fact.params.repeats_may}} times in each arm. The archived timers add up to about {{n:?}} [hours of generation in the post-audit May matrix, from the archived timers: about 42] hours of generation.
+> After the audit, the May matrix ran {{lit:4}} generator models on {{n:fact.may.n_projects}} projects ({{n:may.n_cells}} cells). Each project has {{lit:8}} stories ({{n:fact.may.n_stories}} stories in total), and each story ran {{n:fact.params.repeats_may}} times in each arm. The archived timers add up to about {{n:may.count.hours_original}} of generation.
 
 Evidence: LOCK 10.1-10.2; COR:21, 24; MEM/project_review_findings_2026-11-02.md item 9.
 
@@ -116,7 +116,7 @@ Caveat to add: "The analysis lock fixed this method after the May values were re
 Evidence: LOCK 1.1, 1.3, 3.2, 10.3-10.5; COR:21-23; status `exploratory` of the key `may.summary.f1.n_cells_p_below_0_05`.
 
 ### SW-14 (SAFE)
-> An AI model wrote the ground truth of the {{n:fact.may.n_stories}} May stories, with 3 to 4 requirements for each story ({{n:fact.may.n_ground_truth}} in total). So the May F1 score compares AI output with an AI-written answer key. With a match threshold of {{n:fact.params.match_threshold}}, F1 depends strongly on phrasing: a correct requirement on PKCE (Proof Key for Code Exchange) scored a similarity of {{n:?}} [similarity of the PKCE example in the audit: 0.806] and counted as zero.
+> An AI model wrote the ground truth of the {{n:fact.may.n_stories}} May stories, with 3 to 4 requirements for each story ({{n:fact.may.n_ground_truth}} in total). So the May F1 score compares AI output with an AI-written answer key. With a match threshold of {{n:fact.params.match_threshold}}, F1 depends strongly on phrasing: a correct requirement on PKCE (Proof Key for Code Exchange) scored a similarity of {{n:fact.audit.pkce_similarity}} and counted as zero.
 
 Evidence: PLAN finding 13; LOCK 10.6; AUD lines 24-28, 76-90; MEM/project_study2_audit_2026-11-14.md ("AI wrote them").
 
@@ -131,14 +131,14 @@ Evidence: MEM/project_review_findings_2026-11-02.md items 1, 3 and 5; COR:27-28;
 Evidence: COR:40; LOCK 10.6; `coded_project/secreqgen/src/secreqgen/evaluation/metrics.py:30`.
 
 ### SW-17 (CAVEAT)
-> An automated judge (llama3:8b) rated {{n:?}} [range of the share of requirements that the content judge rated relevant, Codex recount: 92.2 to 100 percent] of the requirements as relevant, in both arms, on the first run of each May cell. The read of about 920 May requirements, called a "manual deep read" in the notes, was done by the AI assistant.
+> An automated judge (llama3:8b) gave a relevance rate of {{n:fact.judge.relevance_min}} to {{n:fact.judge.relevance_max}} in each cell and in both arms, on the first run of each May cell. The rate counts a partial rating as one half. The read of about 920 May requirements, called a "manual deep read" in the notes, was done by the AI assistant.
 
 Caveat to add: "The judge was never calibrated against humans. The result says only that this screen cannot separate the arms. It says nothing about correctness. Before the blinded review of Study 2, no human checked the correctness of a requirement."
 
 Evidence: SEALED/science_claims.md C12; COR:34-35; NB:1336-1340.
 
 ### SW-18 (CAVEAT)
-> On the five Mastodon probe stories of May (lab notebook section 11), the no-documentation runs cited {{n:?}} [distinct docs-only identifiers over 5 runs, baseline, qwen3 and qwen3.6, Codex recount: 0.0 and 0.2] distinct names that only the documentation contains, and the RAG runs cited {{n:?}} [the same, RAG arm: 7.2 and 6.6]. None of the counted strings is in the shared templates, and strings that a story names are left out of its count.
+> On the five Mastodon probe stories of May (lab notebook section 11), the no-documentation runs cited {{n:probe.qwen3.baseline.docs_only_mean}} (qwen3) and {{n:probe.qwen36.baseline.docs_only_mean}} (qwen3.6) distinct names that only the documentation contains, as a mean over 5 runs, and the RAG runs cited {{n:probe.qwen3.rag.docs_only_mean}} and {{n:probe.qwen36.rag.docs_only_mean}}. None of the counted strings is in the shared templates, and strings that a story names are left out of its count.
 
 Caveat to add: "The AI assistant wrote these five stories, and they cover one project and two models. They are also the Mastodon stories of Study 2, so for Mastodon Study 2 re-uses them and is not an independent replication. Together with the May F1 results, the probe is at most evidence toward two regimes (ordinary stories and stories that need the documents). This is a hypothesis."
 
@@ -169,7 +169,7 @@ Evidence: NB:1388-1403; LOCK 4.8; the six `S2/<project>/results/<model_slug>/man
 Evidence: NB:1460-1465 (its "1 JSON-parse failure" counts only the retried generation); the six `records.jsonl` files (field `llm_calls`); LOCK 4.7; SEALED/study2.md B1 and B3 (e).
 
 ### SW-23 (SAFE)
-> Retrieval ran one time for each project, model and story. Arms B and C reused the stored passages in each repeat, so C minus B isolates the extraction step. The two models received different passages, because the other model wrote the grep patterns. So the thesis compares arms only inside one model, and it does not compare the models. Code search did run: each story has at most {{lit:8}} stored passages, and {{n:?}} [lowest and highest number of code-file passages among the stored passages of one story, over the 15 stories and both models] of them are code files. The field `n_code_chunks_guess` in `retrieval_frozen.json` is always 0 because of a defect in that field.
+> Retrieval ran one time for each project, model and story. Arms B and C reused the stored passages in each repeat, so C minus B isolates the extraction step. The two models received different passages, because the other model wrote the grep patterns. So the thesis compares arms only inside one model, and it does not compare the models. Code search did run: each story has at most {{lit:8}} stored passages, and {{n:s2.summary.code_passages_min}} to {{n:s2.summary.code_passages_max}} of them are code files. The field `n_code_chunks_guess` in `retrieval_frozen.json` is always 0 because of a defect in that field.
 
 Evidence: SEALED/study2.md A4; SEALED/opus_study2_instrument.md (d); SEALED/opus_examiner.md F6; `coded_project/secreqgen/scripts/run_study2.py:309`; the passage headers in the six `retrieval_frozen.json` files. Do not copy "3 to 5 of 8" from SEALED/opus_examiner.md section 1: some Mastodon stories have only 5 to 7 stored passages, and some stories have fewer than 3 code passages.
 
@@ -222,19 +222,19 @@ Evidence: LOCK 1.4 (c) and 6.4; NB:1468; PLAN decision 5; field `dataset_sha256`
 Evidence: LOCK 3.2-3.3; NB:1488; `thesis/numbers/stats.py` (`wilcoxon_exact`, field `p_min`).
 
 ### SW-32 (SAFE)
-> The registered primary contrast, C minus B, comes first. Its mean difference ranged from {{n:?}} [lowest cell mean of C minus B, display with sign and "pp"] to {{n:?}} [highest cell mean of C minus B, display with sign and "pp"], and it was above zero in {{n:?}} [cells with a mean C minus B above zero] of 6 cells. No cell can pass {{lit:0.05}}, so the verdict for C minus B is "inconclusive". This is a design fault that the thesis reports: with 5 stories for each cell, the registered primary test could not pass {{lit:0.05}} whatever the data.
+> The registered primary contrast, C minus B, comes first. Its mean difference ranged from {{n:s2.summary.c_minus_b.cell_mean_min}} to {{n:s2.summary.c_minus_b.cell_mean_max}}, and it was above zero in {{n:s2.summary.c_minus_b.n_cells_positive}} of 6 cells. No cell can pass {{lit:0.05}}, so the verdict for C minus B is "inconclusive". This is a design fault that the thesis reports: with 5 stories for each cell, the registered primary test could not pass {{lit:0.05}} whatever the data.
 
 Evidence: LOCK 5.1-5.2 and 11.1; NB:1414; `S2/analysis_2026-11-02.json` field `per_story`; `thesis/numbers/stats.py`; keys `s2.<model>.<project>.c_minus_b.mean_pp` (six cells); SEALED/opus_examiner.md F3 and Q1.
 
 ### SW-33 (CAVEAT)
-> B minus A is a registered secondary contrast. It was above zero in {{n:?}} [cells with a mean B minus A above zero, key as run] of 6 cells; section 14 predicted "above zero in every project". Its mean difference ranged from {{n:?}} [lowest cell mean of B minus A, display with sign and "pp"] to {{n:?}} [highest cell mean of B minus A, display with sign and "pp"], and d_z ranged from {{n:?}} [lowest cell d_z of B minus A] to {{n:?}} [highest cell d_z of B minus A]. Under gemma4:26b, {{n:s2.gemma.pooled.b_minus_a.n_pos}} of 15 stories had a difference above zero; under qwen3.8:27b, {{n:s2.qwen.pooled.b_minus_a.n_pos}} of 15. These two counts add the three projects of one model; they are counts of stories, not tests.
+> B minus A is a registered secondary contrast. It was above zero in {{n:s2.summary.b_minus_a.n_cells_positive}} of 6 cells; section 14 predicted "above zero in every project". Its mean difference ranged from {{n:s2.summary.b_minus_a.cell_mean_min}} to {{n:s2.summary.b_minus_a.cell_mean_max}}, and d_z ranged from {{n:s2.summary.b_minus_a.dz_min}} to {{n:s2.summary.b_minus_a.dz_max}}. Under gemma4:26b, {{n:s2.gemma.pooled.b_minus_a.n_pos}} of 15 stories had a difference above zero; under qwen3.8:27b, {{n:s2.qwen.pooled.b_minus_a.n_pos}} of 15. These two counts add the three projects of one model; they are counts of stories, not tests.
 
 Caveat to add: "The exact p of each cell was: Mastodon {{n:s2.gemma.mastodon.b_minus_a.p}} and {{n:s2.qwen.mastodon.b_minus_a.p}}; Keycloak {{n:s2.gemma.keycloak.b_minus_a.p}} and {{n:s2.qwen.keycloak.b_minus_a.p}}; Bitwarden {{n:s2.gemma.bitwarden.b_minus_a.p}} and {{n:s2.qwen.bitwarden.b_minus_a.p}} (gemma4:26b first, then qwen3.8:27b). With 5 stories no cell can pass {{lit:0.05}}. The value of d_z is not stable with 5 stories. Arm A never saw the documentation, so the direction of B minus A was almost certain before the run (SW-27). The two models share the stories, so the 15 stories under each model are not 30 cases. The treatment is documentation with instructions to use and cite it, and the outcome counts documented names, not correctness."
 
 Evidence: NB:1419-1420 and 1490-1497; LOCK 3.4, 5.1, 5.3 and 11.4; `S2/analysis_2026-11-02.json`; `thesis/numbers/stats.py`; SEALED/opus_examiner.md Q2. The keys `s2.<model>.pooled.b_minus_a.n_pos` have the status `exploratory` because they belong to the pooled block; the count itself is the sum of the three registered `n_pos` keys of that model. Do not put the pooled p beside these counts.
 
 ### SW-34 (CAVEAT)
-> Without documentation, the rate of arm A was {{n:?}} [lowest cell rate of arm A] to {{n:?}} [highest cell rate of arm A]. A documented name that a requirement cites, but that is not in the documentation the model received, is a "documented name absent from the supplied documentation". In arm A each cited name is of this kind; the highest mean was {{n:?}} [highest mean distinct absent names per story in arm A, with its cell] distinct names for each story. This count only sees names on the fact sheet, so it cannot detect an invented name.
+> Without documentation, the rate of arm A was {{n:s2.summary.rate_a_min}} to {{n:s2.summary.rate_a_max}}. A documented name that a requirement cites, but that is not in the documentation the model received, is a "documented name absent from the supplied documentation". In arm A each cited name is of this kind; the highest mean was {{n:s2.summary.absent_a_max}} distinct names for each story (cell: {{n:s2.summary.absent_a_max_cell}}). This count only sees names on the fact sheet, so it cannot detect an invented name.
 
 Caveat to add: "These names came from the model, not from the prompt. Training-data contamination is a plausible explanation, not an established one. The design cannot exclude it or confirm it, because the renamed-identifier control did not run."
 
@@ -243,7 +243,7 @@ The cell values for a table: keys `s2.<model>.<project>.rate.a` and `s2.<model>.
 Evidence: LOCK 4.6; NB:1474-1476, 1510-1514; AN lines 47-48 and 131-147; SEALED/opus_study2_numbers.md section 9; COR:36.
 
 ### SW-35 (CAVEAT)
-> D minus B was {{n:s2.gemma.mastodon.d_minus_b.mean_pp}} ({{n:s2.gemma.mastodon.d_minus_b.p}}) on Mastodon and {{n:s2.gemma.bitwarden.d_minus_b.mean_pp}} ({{n:s2.gemma.bitwarden.d_minus_b.p}}) on Bitwarden under gemma4:26b, and {{n:s2.qwen.mastodon.d_minus_b.mean_pp}} ({{n:s2.qwen.mastodon.d_minus_b.p}}) on Mastodon and {{n:s2.qwen.bitwarden.d_minus_b.mean_pp}} ({{n:s2.qwen.bitwarden.d_minus_b.p}}) on Bitwarden under qwen3.8:27b. Section 14 predicted "similar citation at 10 times the prompt tokens or more", and the thesis says for each cell whether this prediction held. A table beside it gives, for each story, the prompt tokens (keys `s2.<model>.<project>.prompt_tokens_per_story.b` and `.d`) and the seconds (keys `s2.<model>.<project>.seconds_per_story.b` and `.d`). The coverage table gives the share of fact-sheet identifiers that the stored arm B passages contain: {{n:?}} [coverage share, Mastodon] for Mastodon, {{n:?}} [coverage share, Keycloak] for Keycloak and {{n:?}} [coverage share, Bitwarden] for Bitwarden.
+> D minus B was {{n:s2.gemma.mastodon.d_minus_b.mean_pp}} ({{n:s2.gemma.mastodon.d_minus_b.p}}) on Mastodon and {{n:s2.gemma.bitwarden.d_minus_b.mean_pp}} ({{n:s2.gemma.bitwarden.d_minus_b.p}}) on Bitwarden under gemma4:26b, and {{n:s2.qwen.mastodon.d_minus_b.mean_pp}} ({{n:s2.qwen.mastodon.d_minus_b.p}}) on Mastodon and {{n:s2.qwen.bitwarden.d_minus_b.mean_pp}} ({{n:s2.qwen.bitwarden.d_minus_b.p}}) on Bitwarden under qwen3.8:27b. Section 14 predicted "similar citation at 10 times the prompt tokens or more", and the thesis says for each cell whether this prediction held. A table beside it gives, for each story, the prompt tokens (keys `s2.<model>.<project>.prompt_tokens_per_story.b` and `.d`) and the seconds (keys `s2.<model>.<project>.seconds_per_story.b` and `.d`). The coverage table gives the share of fact-sheet identifiers that the stored arm B passages contain: {{n:s2.summary.coverage_b.gemma.mastodon.share}} under gemma4:26b and {{n:s2.summary.coverage_b.qwen.mastodon.share}} under qwen3.8:27b for Mastodon, {{n:s2.summary.coverage_b.gemma.keycloak.share}} under gemma4:26b and {{n:s2.summary.coverage_b.qwen.keycloak.share}} under qwen3.8:27b for Keycloak and {{n:s2.summary.coverage_b.gemma.bitwarden.share}} under gemma4:26b and {{n:s2.summary.coverage_b.qwen.bitwarden.share}} under qwen3.8:27b for Bitwarden.
 
 Caveat to add: "The coverage table is a description with no test. Two corpora cannot show a cause, and corpus size explains no contrast. No cell can pass {{lit:0.05}}." Only if the coverage table and D minus B agree, the thesis may add the description: "D minus B was larger where the stored passages held fewer of the documented names." Never write that pasting the corpus "helped" or "beats" retrieval.
 
@@ -278,7 +278,7 @@ Evidence: LOCK 6.6; `coded_project/secreqgen/scripts/study2_names.py` (functions
 
 ## 6. Study 2: the three verdicts
 
-Each Study 2 verdict names its scope (LOCK 11.6): "15 stories that were written to need the documents, 3 projects, 2 models". It also gives the number of stories that the cross-check marked with code E6 (a good answer is possible with no documents): {{n:?}} [stories with code E6 in `study2/story_check/crosscheck_2026-11-14.json`].
+Each Study 2 verdict names its scope (LOCK 11.6): "15 stories that were written to need the documents, 3 projects, 2 models". It also gives the number of stories that the cross-check marked with code E6 (a good answer is possible with no documents): {{n:fact.storycheck.e6_stories}}.
 
 ### SW-39 (SAFE, use the variant that LOCK 11.2 and the key `may.ee1.verdict` give)
 > Variant "not shown": EE1 (recall): the claim "RAG gives a higher recall than zero-shot" is not shown. The rule needs a mean per-story recall difference above zero, with p below {{lit:0.05}}, in 11 or more of the {{n:may.n_cells}} May cells; {{n:may.ee1.n_cells_pass}} cells passed.
@@ -309,7 +309,7 @@ Evidence: LOCK 7.5, 7.7, 7.8 and 11.3; PLAN section 2, item 2 (expected wording 
 
 If V4 is "not delivered", part (b) uses V2 and V3 only, and the verdict says so.
 
-Caveat to add, with the variants (a) and (b) and only (a): "The same direction in all 6 cells; no single cell of 5 stories can pass a test; the two models share the stories." With each variant: "The scope is 15 stories that were written to need the documents, 3 projects and 2 models; {{n:?}} [stories with code E6] of them were marked E6 by the cross-check. The treatment is documentation with instructions to use and cite it. The outcome counts documented names, not correctness." Change the treatment sentence only if Study 2b gives "the documents carry most of the gain" (SW-46).
+Caveat to add, with the variants (a) and (b) and only (a): "The same direction in all 6 cells; no single cell of 5 stories can pass a test; the two models share the stories." With each variant: "The scope is 15 stories that were written to need the documents, 3 projects and 2 models; {{n:fact.storycheck.e6_stories}} of them were marked E6 by the cross-check. The treatment is documentation with instructions to use and cite it. The outcome counts documented names, not correctness." Change the treatment sentence only if Study 2b gives "the documents carry most of the gain" (SW-46).
 
 Note for the orchestrator: LOCK 11.4 says that the sentence "the same direction in all 6 cells" goes with each verdict. With the variant "neither", part (a) failed, so that sentence would be false. This file does not use it with "neither".
 
@@ -413,7 +413,7 @@ Evidence: NB:1473-1478; SEALED/opus_study2_instrument.md (g); SEALED/risk_regist
 ## 9. The threat agent mapping step
 
 ### SW-55 (SAFE; the first three sentences only if the step was built, else use only the last sentence)
-> The threat agent mapping step produces, for each user story, a short list of threat agents. Each entry has four fields from closed lists: the category of the agent, the access route, a capability level (three levels) and a relevance rank from 1 to 5. A second step, run by the other model family, links each entry to the requirements that address it. Before this step, the output format had a field for threats that no prompt filled; it is empty in all {{n:s2.count.requirements}} Study 2 requirements ({{n:?}} [Study 2 requirements with a threat mapping, from the field `n_threat_mappings`: 0]).
+> The threat agent mapping step produces, for each user story, a short list of threat agents. Each entry has four fields from closed lists: the category of the agent, the access route, a capability level (three levels) and a relevance rank from 1 to 5. A second step, run by the other model family, links each entry to the requirements that address it. Before this step, the output format had a field for threats that no prompt filled; it is empty in all {{n:s2.count.requirements}} Study 2 requirements ({{n:s2.summary.n_threat_mappings}} threat mappings in the field `n_threat_mappings`).
 
 Evidence: PLAN section 7 and decision 2; SEALED/opus_examiner.md section 1 (threat mappings) and F10.
 
@@ -441,7 +441,7 @@ Evidence: PLAN section 7 ("The run", condition 2); LOCK 9.
 
 > Variant not built (the run did not start by Day 3 at 06:00): "The threat agent mapping step was not built. Threat modelling is not delivered, and the handover e-mail asks to drop the words from the title."
 
-With the pass or the failure variant, add: "A failure is reported with the same weight as a pass. The author rated {{n:?}} [rated threat entries: 72, or 48 under the cut list] entries blind, and Gemini and GPT rated the same entries after his file was locked."
+With the pass or the failure variant, add: "A failure is reported with the same weight as a pass. The author rated {{n:fact.threat.rated_entries}} entries blind [if the cut list applies, use {{n:fact.threat.rated_entries_cut}}], and Gemini and GPT rated the same entries after his file was locked."
 
 Evidence: PLAN section 7 (the sentences, the rated sample, the last paragraph); LOCK 9.
 

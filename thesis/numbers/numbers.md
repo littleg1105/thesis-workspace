@@ -4,6 +4,94 @@ SEALED: do not open this file before the 60 review labels are locked (rule 1 of 
 
 Made by `thesis/numbers/build_numbers.py` from the raw records. Do not edit by hand. In a chapter source write `{{n:KEY}}`; the build replaces it with the Display column.
 
+## Section extras (83 entries)
+
+| Key | Display | Unit | Status | Definition |
+|---|---|---|---|---|
+| `fact.audit.top_cosine_min` | 0.45 | fraction | fact | Lowest of the real top cosine scores that the audit report lists after the fix (all-mpnet-base-v2 on these documents). Cosine similarity, not a percentage. |
+| `fact.audit.top_cosine_max` | 0.62 | fraction | fact | Highest of the real top cosine scores that the audit report lists after the fix. The audit text also says that the highest scores 'top out around 0.55-0.60' (line 271). Cosine similarity, not a percentage. |
+| `fact.audit.pkce_similarity` | 0.806 | fraction | fact | Cosine similarity of the PKCE example in the audit report: the baseline requirement 'Enforce PKCE for Public Clients' against the ground truth 'Authorization Code PKCE Enforcement' (keycloak, qwen3, run 1, story 1). It is below the match threshold 0.85, so it counted as partial and as zero. |
+| `fact.audit.story_runs_archived` | 1,280 | count | fact | Number of story-runs archived in the raw run files of the 16 pre-audit cells (entries of per_story_results, whether or not a retrieval was logged). The audit matrix has 16 cells, 10 runs and 8 stories. |
+| `fact.config_search.idea19_top1` | 18 | count | fact | Number of stories (of the 40 May stories) for which idea 19 (combined document and code search) put a relevant passage first, in the configuration search of lab notebook section 6, Phase C. |
+| `fact.judge.relevance_min` | 92.2% | fraction | fact | Lowest relevance rate of the content judge (llama3:8b) over the 20 May cells and both arms, on run_001 of each cell. Relevance rate = (relevant + 0.5 x partial) / requirements. |
+| `fact.judge.relevance_max` | 100.0% | fraction | fact | Highest relevance rate of the content judge (llama3:8b) over the 20 May cells and both arms, on run_001 of each cell. Relevance rate = (relevant + 0.5 x partial) / requirements. |
+| `fact.threat.rated_entries` | 72 | count | fact | Number of threat entries in the rated sample of the threat agent mapping step (plan). |
+| `fact.threat.rated_entries_cut` | 48 | count | fact | Number of threat entries in the rated sample if the cut list applies (the rating of the links is dropped). |
+| `fact.may.mastodon.docs_md_files` | 20 | count | fact | Number of .md files in the documentation folder of the May project mastodon. |
+| `fact.may.keycloak.docs_md_files` | 70 | count | fact | Number of .md files in the documentation folder of the May project keycloak. |
+| `fact.may.bitwarden.docs_md_files` | 17 | count | fact | Number of .md files in the documentation folder of the May project bitwarden. |
+| `fact.may.gitlab.docs_md_files` | 47 | count | fact | Number of .md files in the documentation folder of the May project gitlab. |
+| `fact.may.mattermost.docs_md_files` | 45 | count | fact | Number of .md files in the documentation folder of the May project mattermost. |
+| `fact.may.gt_per_story_min` | 3 | count | fact | Smallest number of ground-truth requirements of one May story, over the 40 stories of the five projects. |
+| `fact.may.gt_per_story_max` | 4 | count | fact | Largest number of ground-truth requirements of one May story, over the 40 stories of the five projects. |
+| `fact.storycheck.e6_stories` | 5 | count | fact | Number of Study 2 stories that the cross-check of 14 November 2026 marked with code E6 (a story that needs the documentation only in part): stories with at least one accepted correction of code E6. |
+| `may.count.story_pairs` | 160 | count | descriptive | Number of May story pairs: 8 stories in each of the 20 cells (40 stories by 4 models). Each pair is the story F1 of the two arms. |
+| `may.count.zs_f1_zero` | 115 | count | descriptive | Number of the 160 May story values of the zero-shot arm with a mean F1 of exactly zero (no run of the story produced a match). |
+| `may.count.rag_f1_zero` | 99 | count | descriptive | Number of the 160 May story values of the RAG arm with a mean F1 of exactly zero. |
+| `may.count.both_zero` | 84 | count | descriptive | Number of the 160 May story pairs where both arms have a mean F1 of exactly zero. |
+| `may.count.diff_zero` | 85 | count | descriptive | Number of the 160 May story pairs where the mean F1 difference (RAG minus zero-shot) is zero (below 1e-9 in the lock; here equal to within 1e-12). It includes the pairs where both arms are zero. |
+| `may.count.generations_total` | 3,200 | count | fact | Number of generations (story-runs by arm) in the 20 May cells: 20 cells, 10 runs, 8 stories, 2 arms. |
+| `may.count.no_requirement` | 2 | count | fact | Number of generations in the 20 May cells whose result is missing or has no requirement. The pipeline scores each as an F1 of zero. |
+| `may.count.no_requirement_mistral_keycloak` | 2 | count | fact | Number of generations with no requirement in the cell of mistral-small3.2:24b on Keycloak. |
+| `may.count.no_requirement_where` | mistral keycloak run 5 KC-US-001 baseline; mistral keycloak run 5 KC-US-003 rag | text | fact | Where the generations with no requirement are: model, project, run, story, arm. |
+| `may.count.hours_original` | 42.4 hours | seconds | fact | Hours of recorded arm execution of the original May matrix (200 raw runs: the four Bitwarden cells in the folders marked bug_pure_doc_only, 20 to 22 May 2026), from the archived timers of both arms. The value is in seconds. |
+| `may.count.hours_with_reruns` | 44.1 hours | seconds | fact | The same sum when the four Bitwarden cells are the later reruns of 23 May (the folders the May matrix analysis uses). The value is in seconds. |
+| `probe.qwen3.baseline.docs_only_per_run` | 0, 0, 0, 0, 0 | count | descriptive | Number of distinct Mastodon names that only the documentation contains, in the no-documentation arm, qwen3, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it). |
+| `probe.qwen3.baseline.docs_only_mean` | 0.0 | count | descriptive | Mean over the 5 runs of the number of distinct names that only the documentation contains, in the no-documentation arm, qwen3 (probe of lab notebook section 11). |
+| `probe.qwen3.rag.docs_only_per_run` | 6, 7, 6, 9, 8 | count | descriptive | Number of distinct Mastodon names that only the documentation contains, in the RAG arm, qwen3, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it). |
+| `probe.qwen3.rag.docs_only_mean` | 7.2 | count | descriptive | Mean over the 5 runs of the number of distinct names that only the documentation contains, in the RAG arm, qwen3 (probe of lab notebook section 11). |
+| `probe.qwen36.baseline.docs_only_per_run` | 0, 0, 0, 1, 0 | count | descriptive | Number of distinct Mastodon names that only the documentation contains, in the no-documentation arm, qwen36, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it). |
+| `probe.qwen36.baseline.docs_only_mean` | 0.2 | count | descriptive | Mean over the 5 runs of the number of distinct names that only the documentation contains, in the no-documentation arm, qwen36 (probe of lab notebook section 11). |
+| `probe.qwen36.rag.docs_only_per_run` | 7, 5, 7, 7, 7 | count | descriptive | Number of distinct Mastodon names that only the documentation contains, in the RAG arm, qwen36, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it). |
+| `probe.qwen36.rag.docs_only_mean` | 6.6 | count | descriptive | Mean over the 5 runs of the number of distinct names that only the documentation contains, in the RAG arm, qwen36 (probe of lab notebook section 11). |
+| `probe.check.matches_notebook_s13` | yes | text | fact | Whether the four recounted means equal the values of lab notebook section 13 (0.0 and 0.2 for the no-documentation arm; 7.2 and 6.6 for the RAG arm, qwen3 and qwen3.6). |
+| `s2.summary.n_cells` | 6 | count | fact | Number of Study 2 cells (2 models by 3 projects). |
+| `s2.summary.c_minus_b.cell_mean_min` | -3.7 pp | percentage points | registered | Lowest cell mean difference of the story values, C minus B (primary) over the cells that have a value. |
+| `s2.summary.c_minus_b.cell_mean_max` | +16.0 pp | percentage points | registered | Highest cell mean difference of the story values, C minus B (primary) over the cells that have a value. |
+| `s2.summary.c_minus_b.cell_mean_min_cell` | gemma4:26b on Mastodon | text | registered | The cell with the lowest cell mean difference of the story values, C minus B (primary). |
+| `s2.summary.c_minus_b.cell_mean_max_cell` | gemma4:26b on Bitwarden | text | registered | The cell with the highest cell mean difference of the story values, C minus B (primary). |
+| `s2.summary.c_minus_b.n_cells_positive` | 5 | count | registered | Number of the 6 cells where the mean difference of C minus B (primary) is above zero (a difference below 1e-9 is a zero). |
+| `s2.summary.b_minus_a.cell_mean_min` | +30.0 pp | percentage points | registered | Lowest cell mean difference of the story values, B minus A over the cells that have a value. |
+| `s2.summary.b_minus_a.cell_mean_max` | +53.7 pp | percentage points | registered | Highest cell mean difference of the story values, B minus A over the cells that have a value. |
+| `s2.summary.b_minus_a.cell_mean_min_cell` | qwen3.8:27b on Mastodon | text | registered | The cell with the lowest cell mean difference of the story values, B minus A. |
+| `s2.summary.b_minus_a.cell_mean_max_cell` | gemma4:26b on Keycloak | text | registered | The cell with the highest cell mean difference of the story values, B minus A. |
+| `s2.summary.b_minus_a.n_cells_positive` | 6 | count | registered | Number of the 6 cells where the mean difference of B minus A is above zero (a difference below 1e-9 is a zero). |
+| `s2.summary.b_minus_a.dz_min` | 1.05 | d_z | registered | Lowest cell d_z of B minus A, over the cells where d_z is defined. Warning: d_z is not stable with 5 stories. |
+| `s2.summary.b_minus_a.dz_max` | 1.81 | d_z | registered | Highest cell d_z of B minus A, over the cells where d_z is defined. Warning: d_z is not stable with 5 stories. |
+| `s2.summary.rate_a_min` | 0.0% | fraction | registered | Lowest cell rate of the registered outcome in arm A over the cells that have a value. |
+| `s2.summary.rate_a_max` | 10.0% | fraction | registered | Highest cell rate of the registered outcome in arm A over the cells that have a value. |
+| `s2.summary.rate_a_min_cell` | qwen3.8:27b on Mastodon | text | registered | The cell with the lowest cell rate of the registered outcome in arm A. |
+| `s2.summary.rate_a_max_cell` | qwen3.8:27b on Bitwarden | text | registered | The cell with the highest cell rate of the registered outcome in arm A. |
+| `s2.summary.absent_a_max` | 0.47 | count | descriptive | Highest cell mean, in arm A, of the distinct documented names that are absent from the supplied documentation (for each story; mean over runs, then over stories). The counter only sees names on the fact sheet, so it cannot measure invented names. |
+| `s2.summary.absent_a_max_cell` | qwen3.8:27b on Keycloak | text | descriptive | The cell with the highest mean of distinct documented names absent from the supplied documentation in arm A. |
+| `s2.summary.coverage_b.qwen.mastodon.n_found` | 26 | count | descriptive | Number of fact-sheet identifiers (summed over the 5 stories of mastodon) that the stored arm B passages of their story contain, for qwen3.8:27b. |
+| `s2.summary.coverage_b.qwen.mastodon.n_total` | 30 | count | descriptive | Number of distinct fact-sheet identifiers, summed over the 5 stories of mastodon. |
+| `s2.summary.coverage_b.qwen.mastodon.share` | 86.7% | fraction | descriptive | Share of the fact-sheet identifiers of the 5 mastodon stories that the stored arm B passages contain, for qwen3.8:27b (lock 6.5; no test). |
+| `s2.summary.coverage_b.qwen.mastodon.n_stories_none` | 0 | count | descriptive | Number of the 5 mastodon stories whose stored arm B passages contain no fact-sheet identifier, for qwen3.8:27b. |
+| `s2.summary.coverage_b.qwen.keycloak.n_found` | 31 | count | descriptive | Number of fact-sheet identifiers (summed over the 5 stories of keycloak) that the stored arm B passages of their story contain, for qwen3.8:27b. |
+| `s2.summary.coverage_b.qwen.keycloak.n_total` | 66 | count | descriptive | Number of distinct fact-sheet identifiers, summed over the 5 stories of keycloak. |
+| `s2.summary.coverage_b.qwen.keycloak.share` | 47.0% | fraction | descriptive | Share of the fact-sheet identifiers of the 5 keycloak stories that the stored arm B passages contain, for qwen3.8:27b (lock 6.5; no test). |
+| `s2.summary.coverage_b.qwen.keycloak.n_stories_none` | 0 | count | descriptive | Number of the 5 keycloak stories whose stored arm B passages contain no fact-sheet identifier, for qwen3.8:27b. |
+| `s2.summary.coverage_b.qwen.bitwarden.n_found` | 22 | count | descriptive | Number of fact-sheet identifiers (summed over the 5 stories of bitwarden) that the stored arm B passages of their story contain, for qwen3.8:27b. |
+| `s2.summary.coverage_b.qwen.bitwarden.n_total` | 71 | count | descriptive | Number of distinct fact-sheet identifiers, summed over the 5 stories of bitwarden. |
+| `s2.summary.coverage_b.qwen.bitwarden.share` | 31.0% | fraction | descriptive | Share of the fact-sheet identifiers of the 5 bitwarden stories that the stored arm B passages contain, for qwen3.8:27b (lock 6.5; no test). |
+| `s2.summary.coverage_b.qwen.bitwarden.n_stories_none` | 0 | count | descriptive | Number of the 5 bitwarden stories whose stored arm B passages contain no fact-sheet identifier, for qwen3.8:27b. |
+| `s2.summary.coverage_b.gemma.mastodon.n_found` | 26 | count | descriptive | Number of fact-sheet identifiers (summed over the 5 stories of mastodon) that the stored arm B passages of their story contain, for gemma4:26b. |
+| `s2.summary.coverage_b.gemma.mastodon.n_total` | 30 | count | descriptive | Number of distinct fact-sheet identifiers, summed over the 5 stories of mastodon. |
+| `s2.summary.coverage_b.gemma.mastodon.share` | 86.7% | fraction | descriptive | Share of the fact-sheet identifiers of the 5 mastodon stories that the stored arm B passages contain, for gemma4:26b (lock 6.5; no test). |
+| `s2.summary.coverage_b.gemma.mastodon.n_stories_none` | 0 | count | descriptive | Number of the 5 mastodon stories whose stored arm B passages contain no fact-sheet identifier, for gemma4:26b. |
+| `s2.summary.coverage_b.gemma.keycloak.n_found` | 30 | count | descriptive | Number of fact-sheet identifiers (summed over the 5 stories of keycloak) that the stored arm B passages of their story contain, for gemma4:26b. |
+| `s2.summary.coverage_b.gemma.keycloak.n_total` | 66 | count | descriptive | Number of distinct fact-sheet identifiers, summed over the 5 stories of keycloak. |
+| `s2.summary.coverage_b.gemma.keycloak.share` | 45.5% | fraction | descriptive | Share of the fact-sheet identifiers of the 5 keycloak stories that the stored arm B passages contain, for gemma4:26b (lock 6.5; no test). |
+| `s2.summary.coverage_b.gemma.keycloak.n_stories_none` | 0 | count | descriptive | Number of the 5 keycloak stories whose stored arm B passages contain no fact-sheet identifier, for gemma4:26b. |
+| `s2.summary.coverage_b.gemma.bitwarden.n_found` | 22 | count | descriptive | Number of fact-sheet identifiers (summed over the 5 stories of bitwarden) that the stored arm B passages of their story contain, for gemma4:26b. |
+| `s2.summary.coverage_b.gemma.bitwarden.n_total` | 71 | count | descriptive | Number of distinct fact-sheet identifiers, summed over the 5 stories of bitwarden. |
+| `s2.summary.coverage_b.gemma.bitwarden.share` | 31.0% | fraction | descriptive | Share of the fact-sheet identifiers of the 5 bitwarden stories that the stored arm B passages contain, for gemma4:26b (lock 6.5; no test). |
+| `s2.summary.coverage_b.gemma.bitwarden.n_stories_none` | 0 | count | descriptive | Number of the 5 bitwarden stories whose stored arm B passages contain no fact-sheet identifier, for gemma4:26b. |
+| `s2.summary.code_passages_min` | 1 | count | descriptive | Smallest number of code-file passages among the stored passages of one story (15 stories, both models). |
+| `s2.summary.code_passages_max` | 5 | count | descriptive | Largest number of code-file passages among the stored passages of one story (15 stories, both models). |
+| `s2.summary.n_threat_mappings` | 0 | count | fact | Sum of the field n_threat_mappings over the successful Study 2 records (last line for each story, arm and run). It counts threat mappings in the generated requirements; the output format had a field for them that no prompt filled. |
+
 ## Section facts (158 entries)
 
 | Key | Display | Unit | Status | Definition |
@@ -786,7 +874,7 @@ Made by `thesis/numbers/build_numbers.py` from the raw records. Do not edit by h
 | `may.qwen36.mattermost.story.mm-us-008.f1_rag` | 26.7% | fraction | descriptive | Mean F1 over the runs of the RAG arm for story MM-US-008. The ground truth was written by AI. |
 | `may.qwen36.mattermost.story.mm-us-008.f1_diff` | +26.7 pp | percentage points | descriptive | Mean F1 of RAG minus mean F1 of zero-shot for story MM-US-008, in percentage points. The ground truth was written by AI. |
 | `may.qwen36.mattermost.f1.diff_mean` | +3.3 pp | percentage points | post_hoc | Mean over stories of (RAG f1 minus zero-shot f1), in percentage points. The ground truth was written by AI. |
-| `may.qwen36.mattermost.f1.wilcoxon_p` | p = 1.0000, the smallest value that 1 non-zero differences can give | p | post_hoc | Exact two-sided Wilcoxon signed-rank p over the per-story f1 differences (RAG minus zero-shot); zero differences are dropped. The ground truth was written by AI. |
+| `may.qwen36.mattermost.f1.wilcoxon_p` | p = 1.0000, the smallest value that 1 non-zero difference can give | p | post_hoc | Exact two-sided Wilcoxon signed-rank p over the per-story f1 differences (RAG minus zero-shot); zero differences are dropped. The ground truth was written by AI. |
 | `may.qwen36.mattermost.f1.wilcoxon_p_min` | 1.0000 | p | post_hoc | Smallest two-sided p that the number of non-zero differences can give. The ground truth was written by AI. |
 | `may.qwen36.mattermost.f1.d_z` | 0.35 | d_z | post_hoc | Cohen's d_z of the per-story f1 differences (mean over sample standard deviation, zeros included). The ground truth was written by AI. |
 | `may.qwen36.mattermost.f1.n_pos` | 1 | count | post_hoc | Number of stories where the RAG f1 is above the zero-shot f1. The ground truth was written by AI. |
@@ -795,7 +883,7 @@ Made by `thesis/numbers/build_numbers.py` from the raw records. Do not edit by h
 | `may.qwen36.mattermost.zero_shot.recall_story_mean` | 0.0% | fraction | descriptive | Mean over the 8 stories of the per-story recall of the zero-shot arm (each story value is the mean over its runs; lock 10.2 and 11.2a). |
 | `may.qwen36.mattermost.rag.recall_story_mean` | 5.6% | fraction | descriptive | Mean over the 8 stories of the per-story recall of the rag arm (each story value is the mean over its runs; lock 10.2 and 11.2a). |
 | `may.qwen36.mattermost.recall.diff_mean` | +5.6 pp | percentage points | post_hoc | Mean over stories of (RAG recall minus zero-shot recall), in percentage points. |
-| `may.qwen36.mattermost.recall.wilcoxon_p` | p = 1.0000, the smallest value that 1 non-zero differences can give | p | post_hoc | Exact two-sided Wilcoxon signed-rank p over the per-story recall differences (RAG minus zero-shot); zero differences are dropped. |
+| `may.qwen36.mattermost.recall.wilcoxon_p` | p = 1.0000, the smallest value that 1 non-zero difference can give | p | post_hoc | Exact two-sided Wilcoxon signed-rank p over the per-story recall differences (RAG minus zero-shot); zero differences are dropped. |
 | `may.qwen36.mattermost.recall.wilcoxon_p_min` | 1.0000 | p | post_hoc | Smallest two-sided p that the number of non-zero differences can give. |
 | `may.qwen36.mattermost.recall.d_z` | 0.35 | d_z | post_hoc | Cohen's d_z of the per-story recall differences (mean over sample standard deviation, zeros included). |
 | `may.qwen36.mattermost.recall.n_pos` | 1 | count | post_hoc | Number of stories where the RAG recall is above the zero-shot recall. |
@@ -804,7 +892,7 @@ Made by `thesis/numbers/build_numbers.py` from the raw records. Do not edit by h
 | `may.qwen36.mattermost.zero_shot.precision_story_mean` | 0.0% | fraction | descriptive | Mean over the 8 stories of the per-story precision of the zero-shot arm (each story value is the mean over its runs; lock 10.2 and 11.2a). |
 | `may.qwen36.mattermost.rag.precision_story_mean` | 2.4% | fraction | descriptive | Mean over the 8 stories of the per-story precision of the rag arm (each story value is the mean over its runs; lock 10.2 and 11.2a). |
 | `may.qwen36.mattermost.precision.diff_mean` | +2.4 pp | percentage points | post_hoc | Mean over stories of (RAG precision minus zero-shot precision), in percentage points. |
-| `may.qwen36.mattermost.precision.wilcoxon_p` | p = 1.0000, the smallest value that 1 non-zero differences can give | p | post_hoc | Exact two-sided Wilcoxon signed-rank p over the per-story precision differences (RAG minus zero-shot); zero differences are dropped. |
+| `may.qwen36.mattermost.precision.wilcoxon_p` | p = 1.0000, the smallest value that 1 non-zero difference can give | p | post_hoc | Exact two-sided Wilcoxon signed-rank p over the per-story precision differences (RAG minus zero-shot); zero differences are dropped. |
 | `may.qwen36.mattermost.precision.wilcoxon_p_min` | 1.0000 | p | post_hoc | Smallest two-sided p that the number of non-zero differences can give. |
 | `may.qwen36.mattermost.precision.d_z` | 0.35 | d_z | post_hoc | Cohen's d_z of the per-story precision differences (mean over sample standard deviation, zeros included). |
 | `may.qwen36.mattermost.precision.n_pos` | 1 | count | post_hoc | Number of stories where the RAG precision is above the zero-shot precision. |

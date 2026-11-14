@@ -52,7 +52,7 @@ def d_p(w):
     s = "p < 0.0001" if p < 0.0001 else f"p = {p:.4f}"
     if abs(p - w["p_min"]) < 1e-12:
         # lock 3.3: "N stories" when no zero difference, else "N non-zero differences"
-        what = f"{w['n_used']} stories" if w["n_zero"] == 0 else f"{w['n_used']} non-zero differences"
+        what = f"{w['n_used']} stories" if w["n_zero"] == 0 else f"{w['n_used']} non-zero difference" + ("" if w["n_used"] == 1 else "s")
         s += f", the smallest value that {what} can give"
     return s
 

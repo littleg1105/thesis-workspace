@@ -93,7 +93,7 @@ def fmt_p(w: dict, exploratory: bool = False) -> str:
         if w["n_zero"] == 0:
             what = f"{w['n_used']} stories"
         else:
-            what = f"{w['n_used']} non-zero differences"
+            what = f"{w['n_used']} non-zero difference" + ("" if w["n_used"] == 1 else "s")
         txt = f"{_p_text(w['p'])}, the smallest value that {what} can give"
     else:
         txt = _p_text(w["p"])

@@ -4,6 +4,10 @@ Steps
   1. Read numbers/numbers.json.
   2. In each chapter source, replace {{n:KEY}} with the "display" text of that key.
      {{lit:TEXT}} marks a constant that is not a result (for example a threshold); it becomes TEXT.
+     {{tbl:ID}} and {{fig:ID}} become "Table 6.3" and "Figure 6.2". A table gets its number where
+     its caption line (a line that starts with ":") holds {{tbl:ID}}. A figure gets its number where
+     its marker [[FIGURE: ID | caption | what it shows]] stands. The number is the chapter number
+     (the first two digits of the file name) and the position in the chapter.
   3. Check the text: unknown keys, banned claims, em-dashes, headings of level 4, open markers,
      and numbers that look like typed results.
   4. Write the resolved Markdown to build/resolved/ and a report to build/build_report.md.
@@ -32,6 +36,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NUM_KEY = re.compile(r"\{\{n:([^}]+)\}\}")
 LIT = re.compile(r"\{\{lit:([^}]+)\}\}")
+TBL = re.compile(r"\{\{tbl:([A-Za-z0-9_-]+)\}\}")
+FIG = re.compile(r"\{\{fig:([A-Za-z0-9_-]+)\}\}")
+FIG_DEF = re.compile(r"\[\[FIGURE:\s*([A-Za-z0-9_-]+)\s*\|")
 EM_DASH = "\u2014"
 OPEN_MARKERS = re.compile(r"TODO|TBD|XXX|\[\[|\{\{n:\?\}\}")
 # Text that looks like a typed result. Section numbers such as "6.5" do not match.
@@ -85,6 +92,32 @@ def main() -> None:
     errors: list[str] = []
     warnings: list[str] = []
     rows = []
+
+    # Numbers of tables and figures: by chapter, in the order of their definitions.
+    labels: dict[str, str] = {}
+    counters: dict[tuple[str, int], int] = {}
+    for src in sources:
+        chapter = int(src.name[:2]) if src.name[:2].isdigit() else 0
+        for line in src.read_text().splitlines():
+            found = []
+            if line.lstrip().startswith(":"):
+                found += [("tbl", m.group(1)) for m in TBL.finditer(line)]
+            found += [("fig", m.group(1)) for m in FIG_DEF.finditer(line)]
+            for kind, ident in found:
+                if (kind, ident) in labels:
+                    errors.append(f"{src.name}: the {'table' if kind == 'tbl' else 'figure'} id '{ident}' is defined two times")
+                    continue
+                counters[(kind, chapter)] = counters.get((kind, chapter), 0) + 1
+                labels[(kind, ident)] = f"{'Table' if kind == 'tbl' else 'Figure'} {chapter}.{counters[(kind, chapter)]}"
+
+    def label(kind: str, src_name: str):
+        def inner(m: re.Match) -> str:
+            got = labels.get((kind, m.group(1)))
+            if got is None:
+                (warnings if args.draft else errors).append(f"{src_name}: reference to an unknown {'table' if kind == 'tbl' else 'figure'} id '{m.group(1)}'")
+                return f"[[MISSING:{kind}:{m.group(1)}]]"
+            return got
+        return inner
     resolved_dir = args.out / "resolved"
     if resolved_dir.exists():
         shutil.rmtree(resolved_dir)
@@ -107,7 +140,7 @@ def main() -> None:
 
         # Checks on the source text (before the keys are replaced).
         for n, line in prose_lines(text):
-            bare = LIT.sub(" ", NUM_KEY.sub(" ", line))
+            bare = FIG.sub(" ", TBL.sub(" ", LIT.sub(" ", NUM_KEY.sub(" ", line))))
             if EM_DASH in line:
                 errors.append(f"{src.name}:{n}: em-dash")
             if re.match(r"\s*#{4,}\s", line):
@@ -121,6 +154,7 @@ def main() -> None:
                     errors.append(f"{src.name}:{n}: banned claim {p['id']}: {p['reason']}")
 
         resolved = LIT.sub(lambda m: m.group(1), NUM_KEY.sub(number, text))
+        resolved = FIG.sub(label("fig", src.name), TBL.sub(label("tbl", src.name), resolved))
         (resolved_dir / src.name).write_text(resolved)
         words = sum(len(line.split()) for _, line in prose_lines(resolved))
         rows.append((src.name, words, used, missing))

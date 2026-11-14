@@ -15,6 +15,14 @@
   "unit": "count",
   "value": 1278
  },
+ "fact.audit.pkce_similarity": {
+  "definition": "Cosine similarity of the PKCE example in the audit report: the baseline requirement 'Enforce PKCE for Public Clients' against the ground truth 'Authorization Code PKCE Enforcement' (keycloak, qwen3, run 1, story 1). It is below the match threshold 0.85, so it counted as partial and as zero.",
+  "display": "0.806",
+  "source": "coded_project/secreqgen/docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md line 83 (also lines 27 and 514)",
+  "status": "fact",
+  "unit": "fraction",
+  "value": 0.806
+ },
  "fact.audit.queries_documented": {
   "definition": "Number of pre-audit RAG queries that the audit document says returned the fallback string.",
   "display": "1278",
@@ -38,6 +46,54 @@
   "status": "fact",
   "unit": "text",
   "value": "yes"
+ },
+ "fact.audit.story_runs_archived": {
+  "definition": "Number of story-runs archived in the raw run files of the 16 pre-audit cells (entries of per_story_results, whether or not a retrieval was logged). The audit matrix has 16 cells, 10 runs and 8 stories.",
+  "display": "1,280",
+  "source": "coded_project/real_test_cases/<project>/results_compare_runs_<model>_n10/run_comparison_*/raw_runs/run_*.json, length of per_story_results; see also presentation/council/recount-1278.md",
+  "status": "fact",
+  "unit": "count",
+  "value": 1280
+ },
+ "fact.audit.top_cosine_max": {
+  "definition": "Highest of the real top cosine scores that the audit report lists after the fix. The audit text also says that the highest scores 'top out around 0.55-0.60' (line 271). Cosine similarity, not a percentage.",
+  "display": "0.62",
+  "source": "coded_project/secreqgen/docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md, the top cosine scores of the validation queries (lines 330, 331, 332, 378, 379, 380, 381, 382, 383); lowest at line 332, highest at line 380",
+  "status": "fact",
+  "unit": "fraction",
+  "value": 0.62
+ },
+ "fact.audit.top_cosine_min": {
+  "definition": "Lowest of the real top cosine scores that the audit report lists after the fix (all-mpnet-base-v2 on these documents). Cosine similarity, not a percentage.",
+  "display": "0.45",
+  "source": "coded_project/secreqgen/docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md, the top cosine scores of the validation queries (lines 330, 331, 332, 378, 379, 380, 381, 382, 383); lowest at line 332, highest at line 380",
+  "status": "fact",
+  "unit": "fraction",
+  "value": 0.451
+ },
+ "fact.config_search.idea19_top1": {
+  "definition": "Number of stories (of the 40 May stories) for which idea 19 (combined document and code search) put a relevant passage first, in the configuration search of lab notebook section 6, Phase C.",
+  "display": "18",
+  "source": "coded_project/secreqgen/docs/RAG_ABLATION_LAB_NOTEBOOK.md line 314 (the table of Phase C) and line 322",
+  "status": "fact",
+  "unit": "count",
+  "value": 18
+ },
+ "fact.judge.relevance_max": {
+  "definition": "Highest relevance rate of the content judge (llama3:8b) over the 20 May cells and both arms, on run_001 of each cell. Relevance rate = (relevant + 0.5 x partial) / requirements.",
+  "display": "100.0%",
+  "source": "coded_project/secreqgen/docs/CROSS_FAMILY_CONTENT_QUALITY_2026-05-23.md, per-cell table, columns bl relevance and rg relevance, lines 16 to 35",
+  "status": "fact",
+  "unit": "fraction",
+  "value": 1.0
+ },
+ "fact.judge.relevance_min": {
+  "definition": "Lowest relevance rate of the content judge (llama3:8b) over the 20 May cells and both arms, on run_001 of each cell. Relevance rate = (relevant + 0.5 x partial) / requirements.",
+  "display": "92.2%",
+  "source": "coded_project/secreqgen/docs/CROSS_FAMILY_CONTENT_QUALITY_2026-05-23.md, per-cell table, columns bl relevance and rg relevance, lines 16 to 35",
+  "status": "fact",
+  "unit": "fraction",
+  "value": 0.922
  },
  "fact.literature.angle.background_anchors": {
   "definition": "Number of sources of the literature angle 'background_anchors'.",
@@ -127,6 +183,14 @@
   "unit": "count",
   "value": 4
  },
+ "fact.may.bitwarden.docs_md_files": {
+  "definition": "Number of .md files in the documentation folder of the May project bitwarden.",
+  "display": "17",
+  "source": "files walked recursively under coded_project/real_test_cases/bitwarden-test-data; the folder is the one in PROJECTS of scripts/run_cross_family_winning_config.py",
+  "status": "fact",
+  "unit": "count",
+  "value": 17
+ },
  "fact.may.bitwarden.ground_truth_per_story_max": {
   "definition": "Largest number of ground-truth requirements of one story in bitwarden.",
   "display": "4",
@@ -166,6 +230,14 @@
   "status": "fact",
   "unit": "count",
   "value": 8
+ },
+ "fact.may.gitlab.docs_md_files": {
+  "definition": "Number of .md files in the documentation folder of the May project gitlab.",
+  "display": "47",
+  "source": "files walked recursively under coded_project/real_test_cases/gitlab/docs; the folder is the one in PROJECTS of scripts/run_cross_family_winning_config.py",
+  "status": "fact",
+  "unit": "count",
+  "value": 47
  },
  "fact.may.gitlab.ground_truth_per_story_max": {
   "definition": "Largest number of ground-truth requirements of one story in gitlab.",
@@ -215,6 +287,30 @@
   "unit": "text",
   "value": "The ground truth of the 40 May stories was written by AI."
  },
+ "fact.may.gt_per_story_max": {
+  "definition": "Largest number of ground-truth requirements of one May story, over the 40 stories of the five projects.",
+  "display": "4",
+  "source": "coded_project/real_test_cases/<project>/ground_truth.json, the five projects, length of requirements for each story",
+  "status": "fact",
+  "unit": "count",
+  "value": 4
+ },
+ "fact.may.gt_per_story_min": {
+  "definition": "Smallest number of ground-truth requirements of one May story, over the 40 stories of the five projects.",
+  "display": "3",
+  "source": "coded_project/real_test_cases/<project>/ground_truth.json, the five projects, length of requirements for each story",
+  "status": "fact",
+  "unit": "count",
+  "value": 3
+ },
+ "fact.may.keycloak.docs_md_files": {
+  "definition": "Number of .md files in the documentation folder of the May project keycloak.",
+  "display": "70",
+  "source": "files walked recursively under coded_project/real_test_cases/extracted_docs_md/keycloak; the folder is the one in PROJECTS of scripts/run_cross_family_winning_config.py",
+  "status": "fact",
+  "unit": "count",
+  "value": 70
+ },
  "fact.may.keycloak.ground_truth_per_story_max": {
   "definition": "Largest number of ground-truth requirements of one story in keycloak.",
   "display": "4",
@@ -255,6 +351,14 @@
   "unit": "count",
   "value": 8
  },
+ "fact.may.mastodon.docs_md_files": {
+  "definition": "Number of .md files in the documentation folder of the May project mastodon.",
+  "display": "20",
+  "source": "files walked recursively under coded_project/real_test_cases/mastodon/docs; the folder is the one in PROJECTS of scripts/run_cross_family_winning_config.py",
+  "status": "fact",
+  "unit": "count",
+  "value": 20
+ },
  "fact.may.mastodon.ground_truth_per_story_max": {
   "definition": "Largest number of ground-truth requirements of one story in mastodon.",
   "display": "4",
@@ -294,6 +398,14 @@
   "status": "fact",
   "unit": "count",
   "value": 8
+ },
+ "fact.may.mattermost.docs_md_files": {
+  "definition": "Number of .md files in the documentation folder of the May project mattermost.",
+  "display": "45",
+  "source": "files walked recursively under coded_project/real_test_cases/mattermost/docs; the folder is the one in PROJECTS of scripts/run_cross_family_winning_config.py",
+  "status": "fact",
+  "unit": "count",
+  "value": 45
  },
  "fact.may.mattermost.ground_truth_per_story_max": {
   "definition": "Largest number of ground-truth requirements of one story in mattermost.",
@@ -619,6 +731,14 @@
   "definition": "Number of accepted corrections with code E6: a story that needs the documentation only in part.",
   "display": "5",
   "source": "coded_project/real_test_cases/study2/story_check/crosscheck_2026-11-14.json (counted by thesis/numbers/sections/story_check.py)",
+  "status": "fact",
+  "unit": "count",
+  "value": 5
+ },
+ "fact.storycheck.e6_stories": {
+  "definition": "Number of Study 2 stories that the cross-check of 14 November 2026 marked with code E6 (a story that needs the documentation only in part): stories with at least one accepted correction of code E6.",
+  "display": "5",
+  "source": "coded_project/real_test_cases/study2/story_check/crosscheck_2026-11-14.json, field stories[].accepted[].code",
   "status": "fact",
   "unit": "count",
   "value": 5
@@ -1383,6 +1503,22 @@
   "unit": "count",
   "value": 0
  },
+ "fact.threat.rated_entries": {
+  "definition": "Number of threat entries in the rated sample of the threat agent mapping step (plan).",
+  "display": "72",
+  "source": "MASTER_PLAN_2026-11-14.md line 253",
+  "status": "fact",
+  "unit": "count",
+  "value": 72
+ },
+ "fact.threat.rated_entries_cut": {
+  "definition": "Number of threat entries in the rated sample if the cut list applies (the rating of the links is dropped).",
+  "display": "48",
+  "source": "MASTER_PLAN_2026-11-14.md line 351",
+  "status": "fact",
+  "unit": "count",
+  "value": 48
+ },
  "fact.threshold.locked": {
   "definition": "The locked retrieval similarity threshold (RetrievalConfig default).",
   "display": "0.4",
@@ -1414,6 +1550,94 @@
   "status": "fact",
   "unit": "fraction",
   "value": 0.7
+ },
+ "may.count.both_zero": {
+  "definition": "Number of the 160 May story pairs where both arms have a mean F1 of exactly zero.",
+  "display": "84",
+  "source": "sections/may_matrix.py entries may.<model>.<project>.story.<id>.f1_zero_shot and .f1_rag (story value = mean over the runs of the raw story F1; coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 84
+ },
+ "may.count.diff_zero": {
+  "definition": "Number of the 160 May story pairs where the mean F1 difference (RAG minus zero-shot) is zero (below 1e-9 in the lock; here equal to within 1e-12). It includes the pairs where both arms are zero.",
+  "display": "85",
+  "source": "sections/may_matrix.py entries may.<model>.<project>.story.<id>.f1_zero_shot and .f1_rag (story value = mean over the runs of the raw story F1; coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 85
+ },
+ "may.count.generations_total": {
+  "definition": "Number of generations (story-runs by arm) in the 20 May cells: 20 cells, 10 runs, 8 stories, 2 arms.",
+  "display": "3,200",
+  "source": "coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10/run_comparison_*/raw_runs/run_NNN.json, fields per_story_results[].baseline_result and rag_result",
+  "status": "fact",
+  "unit": "count",
+  "value": 3200
+ },
+ "may.count.hours_original": {
+  "definition": "Hours of recorded arm execution of the original May matrix (200 raw runs: the four Bitwarden cells in the folders marked bug_pure_doc_only, 20 to 22 May 2026), from the archived timers of both arms. The value is in seconds.",
+  "display": "42.4 hours",
+  "source": "coded_project/real_test_cases/<project>/results_compare_runs_winning_*/run_comparison_*/raw_runs/run_NNN.json, sum of comparative_results.baseline_time_ms + rag_time_ms; timer definition in src/secreqgen/evaluation/baseline.py",
+  "status": "fact",
+  "unit": "seconds",
+  "value": 152771.292768081
+ },
+ "may.count.hours_with_reruns": {
+  "definition": "The same sum when the four Bitwarden cells are the later reruns of 23 May (the folders the May matrix analysis uses). The value is in seconds.",
+  "display": "44.1 hours",
+  "source": "coded_project/real_test_cases/<project>/results_compare_runs_winning_*/run_comparison_*/raw_runs/run_NNN.json, sum of comparative_results.baseline_time_ms + rag_time_ms; timer definition in src/secreqgen/evaluation/baseline.py",
+  "status": "fact",
+  "unit": "seconds",
+  "value": 158746.7654954642
+ },
+ "may.count.no_requirement": {
+  "definition": "Number of generations in the 20 May cells whose result is missing or has no requirement. The pipeline scores each as an F1 of zero.",
+  "display": "2",
+  "source": "coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10/run_comparison_*/raw_runs/run_NNN.json, fields per_story_results[].baseline_result and rag_result",
+  "status": "fact",
+  "unit": "count",
+  "value": 2
+ },
+ "may.count.no_requirement_mistral_keycloak": {
+  "definition": "Number of generations with no requirement in the cell of mistral-small3.2:24b on Keycloak.",
+  "display": "2",
+  "source": "coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10/run_comparison_*/raw_runs/run_NNN.json, fields per_story_results[].baseline_result and rag_result",
+  "status": "fact",
+  "unit": "count",
+  "value": 2
+ },
+ "may.count.no_requirement_where": {
+  "definition": "Where the generations with no requirement are: model, project, run, story, arm.",
+  "display": "mistral keycloak run 5 KC-US-001 baseline; mistral keycloak run 5 KC-US-003 rag",
+  "source": "coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10/run_comparison_*/raw_runs/run_NNN.json, fields per_story_results[].baseline_result and rag_result",
+  "status": "fact",
+  "unit": "text",
+  "value": "mistral keycloak run 5 KC-US-001 baseline; mistral keycloak run 5 KC-US-003 rag"
+ },
+ "may.count.rag_f1_zero": {
+  "definition": "Number of the 160 May story values of the RAG arm with a mean F1 of exactly zero.",
+  "display": "99",
+  "source": "sections/may_matrix.py entries may.<model>.<project>.story.<id>.f1_zero_shot and .f1_rag (story value = mean over the runs of the raw story F1; coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 99
+ },
+ "may.count.story_pairs": {
+  "definition": "Number of May story pairs: 8 stories in each of the 20 cells (40 stories by 4 models). Each pair is the story F1 of the two arms.",
+  "display": "160",
+  "source": "sections/may_matrix.py entries may.<model>.<project>.story.<id>.f1_zero_shot and .f1_rag (story value = mean over the runs of the raw story F1; coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 160
+ },
+ "may.count.zs_f1_zero": {
+  "definition": "Number of the 160 May story values of the zero-shot arm with a mean F1 of exactly zero (no run of the story produced a match).",
+  "display": "115",
+  "source": "sections/may_matrix.py entries may.<model>.<project>.story.<id>.f1_zero_shot and .f1_rag (story value = mean over the runs of the raw story F1; coded_project/real_test_cases/<project>/results_compare_runs_winning_<model>_n10)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 115
  },
  "may.ee1.diff.recall_max": {
   "definition": "Highest cell mean per-story recall difference (RAG minus zero-shot) over the 20 cells (lock 11.2a).",
@@ -11281,7 +11505,7 @@
  },
  "may.qwen36.mattermost.f1.wilcoxon_p": {
   "definition": "Exact two-sided Wilcoxon signed-rank p over the per-story f1 differences (RAG minus zero-shot); zero differences are dropped. The ground truth was written by AI.",
-  "display": "p = 1.0000, the smallest value that 1 non-zero differences can give",
+  "display": "p = 1.0000, the smallest value that 1 non-zero difference can give",
   "source": "coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_093440/multi_run_report.json (arm means) and coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_093440/raw_runs/run_NNN.json (per-story values, mean over the runs); stats.wilcoxon_exact and stats.cohen_dz over the per-story mean differences",
   "status": "post_hoc",
   "unit": "p",
@@ -11361,7 +11585,7 @@
  },
  "may.qwen36.mattermost.precision.wilcoxon_p": {
   "definition": "Exact two-sided Wilcoxon signed-rank p over the per-story precision differences (RAG minus zero-shot); zero differences are dropped.",
-  "display": "p = 1.0000, the smallest value that 1 non-zero differences can give",
+  "display": "p = 1.0000, the smallest value that 1 non-zero difference can give",
   "source": "coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_093440/multi_run_report.json (arm means) and coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_093440/raw_runs/run_NNN.json (per-story values, mean over the runs); stats.wilcoxon_exact and stats.cohen_dz over the per-story mean differences",
   "status": "post_hoc",
   "unit": "p",
@@ -11465,7 +11689,7 @@
  },
  "may.qwen36.mattermost.recall.wilcoxon_p": {
   "definition": "Exact two-sided Wilcoxon signed-rank p over the per-story recall differences (RAG minus zero-shot); zero differences are dropped.",
-  "display": "p = 1.0000, the smallest value that 1 non-zero differences can give",
+  "display": "p = 1.0000, the smallest value that 1 non-zero difference can give",
   "source": "coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_093440/multi_run_report.json (arm means) and coded_project/real_test_cases/mattermost/results_compare_runs_winning_qwen3_6_latest_n10/run_comparison_20260521_093440/raw_runs/run_NNN.json (per-story values, mean over the runs); stats.wilcoxon_exact and stats.cohen_dz over the per-story mean differences",
   "status": "post_hoc",
   "unit": "p",
@@ -11862,6 +12086,102 @@
   "status": "post_hoc",
   "unit": "count",
   "value": 0
+ },
+ "probe.check.matches_notebook_s13": {
+  "definition": "Whether the four recounted means equal the values of lab notebook section 13 (0.0 and 0.2 for the no-documentation arm; 7.2 and 6.6 for the RAG arm, qwen3 and qwen3.6).",
+  "display": "yes",
+  "source": "coded_project/secreqgen/docs/RAG_ABLATION_LAB_NOTEBOOK.md, section 13 (Codex recount); this module",
+  "status": "fact",
+  "unit": "text",
+  "value": "yes"
+ },
+ "probe.qwen3.baseline.docs_only_mean": {
+  "definition": "Mean over the 5 runs of the number of distinct names that only the documentation contains, in the no-documentation arm, qwen3 (probe of lab notebook section 11).",
+  "display": "0.0",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0.0
+ },
+ "probe.qwen3.baseline.docs_only_per_run": {
+  "definition": "Number of distinct Mastodon names that only the documentation contains, in the no-documentation arm, qwen3, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it).",
+  "display": "0, 0, 0, 0, 0",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "probe.qwen3.rag.docs_only_mean": {
+  "definition": "Mean over the 5 runs of the number of distinct names that only the documentation contains, in the RAG arm, qwen3 (probe of lab notebook section 11).",
+  "display": "7.2",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 7.2
+ },
+ "probe.qwen3.rag.docs_only_per_run": {
+  "definition": "Number of distinct Mastodon names that only the documentation contains, in the RAG arm, qwen3, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it).",
+  "display": "6, 7, 6, 9, 8",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_30b-a3b-instruct-2507-q4_K_M_n5/run_comparison_20260524_055033/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": [
+   6,
+   7,
+   6,
+   9,
+   8
+  ]
+ },
+ "probe.qwen36.baseline.docs_only_mean": {
+  "definition": "Mean over the 5 runs of the number of distinct names that only the documentation contains, in the no-documentation arm, qwen36 (probe of lab notebook section 11).",
+  "display": "0.2",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0.2
+ },
+ "probe.qwen36.baseline.docs_only_per_run": {
+  "definition": "Number of distinct Mastodon names that only the documentation contains, in the no-documentation arm, qwen36, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it).",
+  "display": "0, 0, 0, 1, 0",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": [
+   0,
+   0,
+   0,
+   1,
+   0
+  ]
+ },
+ "probe.qwen36.rag.docs_only_mean": {
+  "definition": "Mean over the 5 runs of the number of distinct names that only the documentation contains, in the RAG arm, qwen36 (probe of lab notebook section 11).",
+  "display": "6.6",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 6.6
+ },
+ "probe.qwen36.rag.docs_only_per_run": {
+  "definition": "Number of distinct Mastodon names that only the documentation contains, in the RAG arm, qwen36, for each of the 5 runs (fixed list of 19 terms; 'only the documentation' means the story did not name it).",
+  "display": "7, 5, 7, 7, 7",
+  "source": "coded_project/real_test_cases/mastodon_adversarial/results_compare_runs_adversarial_qwen3_6_latest_n5/run_comparison_20260524_061412/raw_runs/run_001.json to run_005.json; DOC_TERMS and find_terms of scripts/analyze_adversarial_probe.py; text = title, description, acceptance_criteria and implementation_notes of each requirement; terms in the story title, story text and acceptance criteria are subtracted; union over the 5 stories",
+  "status": "descriptive",
+  "unit": "count",
+  "value": [
+   7,
+   5,
+   7,
+   7,
+   7
+  ]
  },
  "s2.count.empty_records": {
   "definition": "Number of successful generations with no requirement (such a record scores 0 by lock 4.5).",
@@ -18858,5 +19178,373 @@
   "status": "fact",
   "unit": "text",
   "value": "not computed"
+ },
+ "s2.summary.absent_a_max": {
+  "definition": "Highest cell mean, in arm A, of the distinct documented names that are absent from the supplied documentation (for each story; mean over runs, then over stories). The counter only sees names on the fact sheet, so it cannot measure invented names.",
+  "display": "0.47",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.<model>.<project>.absent.a",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0.4666666666666667
+ },
+ "s2.summary.absent_a_max_cell": {
+  "definition": "The cell with the highest mean of distinct documented names absent from the supplied documentation in arm A.",
+  "display": "qwen3.8:27b on Keycloak",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells)",
+  "status": "descriptive",
+  "unit": "text",
+  "value": "qwen3.8:27b on Keycloak"
+ },
+ "s2.summary.b_minus_a.cell_mean_max": {
+  "definition": "Highest cell mean difference of the story values, B minus A over the cells that have a value.",
+  "display": "+53.7 pp",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.b_minus_a.mean_pp",
+  "status": "registered",
+  "unit": "percentage points",
+  "value": 53.666666666666664
+ },
+ "s2.summary.b_minus_a.cell_mean_max_cell": {
+  "definition": "The cell with the highest cell mean difference of the story values, B minus A.",
+  "display": "gemma4:26b on Keycloak",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.b_minus_a.mean_pp",
+  "status": "registered",
+  "unit": "text",
+  "value": "gemma4:26b on Keycloak"
+ },
+ "s2.summary.b_minus_a.cell_mean_min": {
+  "definition": "Lowest cell mean difference of the story values, B minus A over the cells that have a value.",
+  "display": "+30.0 pp",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.b_minus_a.mean_pp",
+  "status": "registered",
+  "unit": "percentage points",
+  "value": 30.0
+ },
+ "s2.summary.b_minus_a.cell_mean_min_cell": {
+  "definition": "The cell with the lowest cell mean difference of the story values, B minus A.",
+  "display": "qwen3.8:27b on Mastodon",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.b_minus_a.mean_pp",
+  "status": "registered",
+  "unit": "text",
+  "value": "qwen3.8:27b on Mastodon"
+ },
+ "s2.summary.b_minus_a.dz_max": {
+  "definition": "Highest cell d_z of B minus A, over the cells where d_z is defined. Warning: d_z is not stable with 5 stories.",
+  "display": "1.81",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.<model>.<project>.b_minus_a.dz",
+  "status": "registered",
+  "unit": "d_z",
+  "value": 1.8073922282301278
+ },
+ "s2.summary.b_minus_a.dz_min": {
+  "definition": "Lowest cell d_z of B minus A, over the cells where d_z is defined. Warning: d_z is not stable with 5 stories.",
+  "display": "1.05",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.<model>.<project>.b_minus_a.dz",
+  "status": "registered",
+  "unit": "d_z",
+  "value": 1.0529697275554928
+ },
+ "s2.summary.b_minus_a.n_cells_positive": {
+  "definition": "Number of the 6 cells where the mean difference of B minus A is above zero (a difference below 1e-9 is a zero).",
+  "display": "6",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.<model>.<project>.b_minus_a.mean_pp",
+  "status": "registered",
+  "unit": "count",
+  "value": 6
+ },
+ "s2.summary.c_minus_b.cell_mean_max": {
+  "definition": "Highest cell mean difference of the story values, C minus B (primary) over the cells that have a value.",
+  "display": "+16.0 pp",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.c_minus_b.mean_pp",
+  "status": "registered",
+  "unit": "percentage points",
+  "value": 15.999999999999993
+ },
+ "s2.summary.c_minus_b.cell_mean_max_cell": {
+  "definition": "The cell with the highest cell mean difference of the story values, C minus B (primary).",
+  "display": "gemma4:26b on Bitwarden",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.c_minus_b.mean_pp",
+  "status": "registered",
+  "unit": "text",
+  "value": "gemma4:26b on Bitwarden"
+ },
+ "s2.summary.c_minus_b.cell_mean_min": {
+  "definition": "Lowest cell mean difference of the story values, C minus B (primary) over the cells that have a value.",
+  "display": "-3.7 pp",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.c_minus_b.mean_pp",
+  "status": "registered",
+  "unit": "percentage points",
+  "value": -3.66666666666667
+ },
+ "s2.summary.c_minus_b.cell_mean_min_cell": {
+  "definition": "The cell with the lowest cell mean difference of the story values, C minus B (primary).",
+  "display": "gemma4:26b on Mastodon",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.c_minus_b.mean_pp",
+  "status": "registered",
+  "unit": "text",
+  "value": "gemma4:26b on Mastodon"
+ },
+ "s2.summary.c_minus_b.n_cells_positive": {
+  "definition": "Number of the 6 cells where the mean difference of C minus B (primary) is above zero (a difference below 1e-9 is a zero).",
+  "display": "5",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.<model>.<project>.c_minus_b.mean_pp",
+  "status": "registered",
+  "unit": "count",
+  "value": 5
+ },
+ "s2.summary.code_passages_max": {
+  "definition": "Largest number of code-file passages among the stored passages of one story (15 stories, both models).",
+  "display": "5",
+  "source": "coded_project/real_test_cases/study2/<project>/results/<model>/retrieval_frozen.json, field context: passages whose numbered header line is followed by '### code search hit'; 15 stories by 2 models",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 5
+ },
+ "s2.summary.code_passages_min": {
+  "definition": "Smallest number of code-file passages among the stored passages of one story (15 stories, both models).",
+  "display": "1",
+  "source": "coded_project/real_test_cases/study2/<project>/results/<model>/retrieval_frozen.json, field context: passages whose numbered header line is followed by '### code search hit'; 15 stories by 2 models",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 1
+ },
+ "s2.summary.coverage_b.gemma.bitwarden.n_found": {
+  "definition": "Number of fact-sheet identifiers (summed over the 5 stories of bitwarden) that the stored arm B passages of their story contain, for gemma4:26b.",
+  "display": "22",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/gemma4_26b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 22
+ },
+ "s2.summary.coverage_b.gemma.bitwarden.n_stories_none": {
+  "definition": "Number of the 5 bitwarden stories whose stored arm B passages contain no fact-sheet identifier, for gemma4:26b.",
+  "display": "0",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/gemma4_26b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0
+ },
+ "s2.summary.coverage_b.gemma.bitwarden.n_total": {
+  "definition": "Number of distinct fact-sheet identifiers, summed over the 5 stories of bitwarden.",
+  "display": "71",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/gemma4_26b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 71
+ },
+ "s2.summary.coverage_b.gemma.bitwarden.share": {
+  "definition": "Share of the fact-sheet identifiers of the 5 bitwarden stories that the stored arm B passages contain, for gemma4:26b (lock 6.5; no test).",
+  "display": "31.0%",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/gemma4_26b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "fraction",
+  "value": 0.30985915492957744
+ },
+ "s2.summary.coverage_b.gemma.keycloak.n_found": {
+  "definition": "Number of fact-sheet identifiers (summed over the 5 stories of keycloak) that the stored arm B passages of their story contain, for gemma4:26b.",
+  "display": "30",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/gemma4_26b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 30
+ },
+ "s2.summary.coverage_b.gemma.keycloak.n_stories_none": {
+  "definition": "Number of the 5 keycloak stories whose stored arm B passages contain no fact-sheet identifier, for gemma4:26b.",
+  "display": "0",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/gemma4_26b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0
+ },
+ "s2.summary.coverage_b.gemma.keycloak.n_total": {
+  "definition": "Number of distinct fact-sheet identifiers, summed over the 5 stories of keycloak.",
+  "display": "66",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/gemma4_26b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 66
+ },
+ "s2.summary.coverage_b.gemma.keycloak.share": {
+  "definition": "Share of the fact-sheet identifiers of the 5 keycloak stories that the stored arm B passages contain, for gemma4:26b (lock 6.5; no test).",
+  "display": "45.5%",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/gemma4_26b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "fraction",
+  "value": 0.45454545454545453
+ },
+ "s2.summary.coverage_b.gemma.mastodon.n_found": {
+  "definition": "Number of fact-sheet identifiers (summed over the 5 stories of mastodon) that the stored arm B passages of their story contain, for gemma4:26b.",
+  "display": "26",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/gemma4_26b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 26
+ },
+ "s2.summary.coverage_b.gemma.mastodon.n_stories_none": {
+  "definition": "Number of the 5 mastodon stories whose stored arm B passages contain no fact-sheet identifier, for gemma4:26b.",
+  "display": "0",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/gemma4_26b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0
+ },
+ "s2.summary.coverage_b.gemma.mastodon.n_total": {
+  "definition": "Number of distinct fact-sheet identifiers, summed over the 5 stories of mastodon.",
+  "display": "30",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/gemma4_26b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 30
+ },
+ "s2.summary.coverage_b.gemma.mastodon.share": {
+  "definition": "Share of the fact-sheet identifiers of the 5 mastodon stories that the stored arm B passages contain, for gemma4:26b (lock 6.5; no test).",
+  "display": "86.7%",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/gemma4_26b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "fraction",
+  "value": 0.8666666666666667
+ },
+ "s2.summary.coverage_b.qwen.bitwarden.n_found": {
+  "definition": "Number of fact-sheet identifiers (summed over the 5 stories of bitwarden) that the stored arm B passages of their story contain, for qwen3.8:27b.",
+  "display": "22",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/qwen3_8_27b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 22
+ },
+ "s2.summary.coverage_b.qwen.bitwarden.n_stories_none": {
+  "definition": "Number of the 5 bitwarden stories whose stored arm B passages contain no fact-sheet identifier, for qwen3.8:27b.",
+  "display": "0",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/qwen3_8_27b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0
+ },
+ "s2.summary.coverage_b.qwen.bitwarden.n_total": {
+  "definition": "Number of distinct fact-sheet identifiers, summed over the 5 stories of bitwarden.",
+  "display": "71",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/qwen3_8_27b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 71
+ },
+ "s2.summary.coverage_b.qwen.bitwarden.share": {
+  "definition": "Share of the fact-sheet identifiers of the 5 bitwarden stories that the stored arm B passages contain, for qwen3.8:27b (lock 6.5; no test).",
+  "display": "31.0%",
+  "source": "coded_project/real_test_cases/study2/bitwarden/results/qwen3_8_27b/retrieval_frozen.json (context) and bitwarden/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "fraction",
+  "value": 0.30985915492957744
+ },
+ "s2.summary.coverage_b.qwen.keycloak.n_found": {
+  "definition": "Number of fact-sheet identifiers (summed over the 5 stories of keycloak) that the stored arm B passages of their story contain, for qwen3.8:27b.",
+  "display": "31",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/qwen3_8_27b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 31
+ },
+ "s2.summary.coverage_b.qwen.keycloak.n_stories_none": {
+  "definition": "Number of the 5 keycloak stories whose stored arm B passages contain no fact-sheet identifier, for qwen3.8:27b.",
+  "display": "0",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/qwen3_8_27b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0
+ },
+ "s2.summary.coverage_b.qwen.keycloak.n_total": {
+  "definition": "Number of distinct fact-sheet identifiers, summed over the 5 stories of keycloak.",
+  "display": "66",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/qwen3_8_27b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 66
+ },
+ "s2.summary.coverage_b.qwen.keycloak.share": {
+  "definition": "Share of the fact-sheet identifiers of the 5 keycloak stories that the stored arm B passages contain, for qwen3.8:27b (lock 6.5; no test).",
+  "display": "47.0%",
+  "source": "coded_project/real_test_cases/study2/keycloak/results/qwen3_8_27b/retrieval_frozen.json (context) and keycloak/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "fraction",
+  "value": 0.4696969696969697
+ },
+ "s2.summary.coverage_b.qwen.mastodon.n_found": {
+  "definition": "Number of fact-sheet identifiers (summed over the 5 stories of mastodon) that the stored arm B passages of their story contain, for qwen3.8:27b.",
+  "display": "26",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/qwen3_8_27b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 26
+ },
+ "s2.summary.coverage_b.qwen.mastodon.n_stories_none": {
+  "definition": "Number of the 5 mastodon stories whose stored arm B passages contain no fact-sheet identifier, for qwen3.8:27b.",
+  "display": "0",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/qwen3_8_27b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 0
+ },
+ "s2.summary.coverage_b.qwen.mastodon.n_total": {
+  "definition": "Number of distinct fact-sheet identifiers, summed over the 5 stories of mastodon.",
+  "display": "30",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/qwen3_8_27b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "count",
+  "value": 30
+ },
+ "s2.summary.coverage_b.qwen.mastodon.share": {
+  "definition": "Share of the fact-sheet identifiers of the 5 mastodon stories that the stored arm B passages contain, for qwen3.8:27b (lock 6.5; no test).",
+  "display": "86.7%",
+  "source": "coded_project/real_test_cases/study2/mastodon/results/qwen3_8_27b/retrieval_frozen.json (context) and mastodon/stories.json (fact_sheet.identifiers); match as registered: case-sensitive substring (analyze_study2.found)",
+  "status": "descriptive",
+  "unit": "fraction",
+  "value": 0.8666666666666667
+ },
+ "s2.summary.n_cells": {
+  "definition": "Number of Study 2 cells (2 models by 3 projects).",
+  "display": "6",
+  "source": "MODELS and PROJECTS of sections/study2.py",
+  "status": "fact",
+  "unit": "count",
+  "value": 6
+ },
+ "s2.summary.n_threat_mappings": {
+  "definition": "Sum of the field n_threat_mappings over the successful Study 2 records (last line for each story, arm and run). It counts threat mappings in the generated requirements; the output format had a field for them that no prompt filled.",
+  "display": "0",
+  "source": "coded_project/real_test_cases/study2/<project>/results/<model>/records.jsonl, field n_threat_mappings",
+  "status": "fact",
+  "unit": "count",
+  "value": 0
+ },
+ "s2.summary.rate_a_max": {
+  "definition": "Highest cell rate of the registered outcome in arm A over the cells that have a value.",
+  "display": "10.0%",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.rate.a",
+  "status": "registered",
+  "unit": "fraction",
+  "value": 0.1
+ },
+ "s2.summary.rate_a_max_cell": {
+  "definition": "The cell with the highest cell rate of the registered outcome in arm A.",
+  "display": "qwen3.8:27b on Bitwarden",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.rate.a",
+  "status": "registered",
+  "unit": "text",
+  "value": "qwen3.8:27b on Bitwarden"
+ },
+ "s2.summary.rate_a_min": {
+  "definition": "Lowest cell rate of the registered outcome in arm A over the cells that have a value.",
+  "display": "0.0%",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.rate.a",
+  "status": "registered",
+  "unit": "fraction",
+  "value": 0.0
+ },
+ "s2.summary.rate_a_min_cell": {
+  "definition": "The cell with the lowest cell rate of the registered outcome in arm A.",
+  "display": "qwen3.8:27b on Mastodon",
+  "source": "sections/study2.py entries s2.<model>.<project>.<field> (6 cells); key pattern s2.{m}.{p}.rate.a",
+  "status": "registered",
+  "unit": "text",
+  "value": "qwen3.8:27b on Mastodon"
  }
 }

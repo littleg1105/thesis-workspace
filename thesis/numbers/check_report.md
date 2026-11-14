@@ -4,7 +4,7 @@ SEALED: do not open this file before the 60 review labels are locked (rule 1 of 
 
 Made by `thesis/numbers/check_numbers.py`, an independent recomputation (it does not import `stats.py`, the section modules or `analyze_study2.py`). Do not edit by hand.
 
-Checked 2101 keys: 2100 ok, 0 differ, 1 not checkable.
+Checked 2184 keys: 2183 ok, 0 differ, 1 not checkable.
 
 Rules: tolerance 1e-9 for numbers; counts and text must be equal; the display must equal the check's own display, made with the rounding rules of `thesis/analysis_lock.md` section 3 (half to even on the exact value).
 
@@ -29,6 +29,16 @@ None.
 - May: 0 metric values had no small exact fraction (their binary value was used)
 - May agent models by generator: gemma4:26b -> mistral-small3.2:24b; mistral-small3.2:24b -> qwen3.6:latest; qwen3.6:latest -> mistral-small3.2:24b; qwen3:30b-a3b-instruct-2507-q4_K_M -> mistral-small3.2:24b
 - story check: identifiers removed in key_changes_v4.json = 44; accepted E1 and E2 identifiers in the cross-check = 44
+- audit: the phrase '0.55-0.60' (highest similarities) is on line(s) [271]
+- audit: the PKCE similarity 0.806 is on lines [27, 83, 514]
+- May timers: 200 raw runs in the original matrix, 200 raw runs with the Bitwarden reruns (both should be 200)
+- probe: DOC_TERMS found in data/winning_prompts templates: none
+- probe: DOC_TERMS not found in the .md files of mastodon/docs: ['CAS_DISPLAYNAME_KEY', 'followers_synchronisation']
+- probe, title and description only (the fields of analyze_adversarial_probe.py): means qwen3 baseline 0.0; qwen3 rag 6.4; qwen36 baseline 0.0; qwen36 rag 6.2
+- s2.summary.rate_a_min_cell: 2 cells share the extreme; the key names the first in model then project order
+- s2 stored passages: the largest number of numbered passages in one story context is 8 (SW-23 says at most 8)
+- s2 threat mappings: 0 entries in any threat_mappings list of the kept successful records (cross-check of the field n_threat_mappings)
+- document facts: each cited source line holds the value
 - scipy exact comparison (tests with no zero and no tie): 9 Study 2 and May tests compared, 0 differ
 
 ## All keys
@@ -37,9 +47,16 @@ None.
 |---|---|---|---|
 | `fact.audit.cells_recounted` | 16 | same | ok |
 | `fact.audit.fallback_recounted` | 1278 | same | ok |
+| `fact.audit.pkce_similarity` | 0.806 | same | ok |
 | `fact.audit.queries_documented` | 1278 | same | ok |
 | `fact.audit.queries_recounted` | 1278 | same | ok |
 | `fact.audit.recount_agrees` | "yes" | same | ok |
+| `fact.audit.story_runs_archived` | 1280 | same | ok |
+| `fact.audit.top_cosine_max` | 0.62 | same | ok |
+| `fact.audit.top_cosine_min` | 0.451 | same | ok |
+| `fact.config_search.idea19_top1` | 18 | same | ok |
+| `fact.judge.relevance_max` | 1.0 | same | ok |
+| `fact.judge.relevance_min` | 0.922 | same | ok |
 | `fact.literature.angle.background_anchors` | 19 | same | ok |
 | `fact.literature.angle.evaluation_methodology` | 12 | same | ok |
 | `fact.literature.angle.llm_requirements_engineering` | 12 | same | ok |
@@ -51,27 +68,34 @@ None.
 | `fact.literature.n_unique_sources` | 76 | same | ok |
 | `fact.literature.verdict.confirmed` | 77 | same | ok |
 | `fact.literature.verdict.corrected` | 4 | same | ok |
+| `fact.may.bitwarden.docs_md_files` | 17 | same | ok |
 | `fact.may.bitwarden.ground_truth_per_story_max` | 4 | same | ok |
 | `fact.may.bitwarden.ground_truth_per_story_min` | 3 | same | ok |
 | `fact.may.bitwarden.n_ground_truth` | 27 | same | ok |
 | `fact.may.bitwarden.n_ground_truth_stories` | 8 | same | ok |
 | `fact.may.bitwarden.n_stories` | 8 | same | ok |
+| `fact.may.gitlab.docs_md_files` | 47 | same | ok |
 | `fact.may.gitlab.ground_truth_per_story_max` | 3 | same | ok |
 | `fact.may.gitlab.ground_truth_per_story_min` | 3 | same | ok |
 | `fact.may.gitlab.n_ground_truth` | 24 | same | ok |
 | `fact.may.gitlab.n_ground_truth_stories` | 8 | same | ok |
 | `fact.may.gitlab.n_stories` | 8 | same | ok |
 | `fact.may.ground_truth_author` | "The ground truth of the 40 May stories was written by AI." | same | ok |
+| `fact.may.gt_per_story_max` | 4 | same | ok |
+| `fact.may.gt_per_story_min` | 3 | same | ok |
+| `fact.may.keycloak.docs_md_files` | 70 | same | ok |
 | `fact.may.keycloak.ground_truth_per_story_max` | 4 | same | ok |
 | `fact.may.keycloak.ground_truth_per_story_min` | 3 | same | ok |
 | `fact.may.keycloak.n_ground_truth` | 27 | same | ok |
 | `fact.may.keycloak.n_ground_truth_stories` | 8 | same | ok |
 | `fact.may.keycloak.n_stories` | 8 | same | ok |
+| `fact.may.mastodon.docs_md_files` | 20 | same | ok |
 | `fact.may.mastodon.ground_truth_per_story_max` | 4 | same | ok |
 | `fact.may.mastodon.ground_truth_per_story_min` | 3 | same | ok |
 | `fact.may.mastodon.n_ground_truth` | 25 | same | ok |
 | `fact.may.mastodon.n_ground_truth_stories` | 8 | same | ok |
 | `fact.may.mastodon.n_stories` | 8 | same | ok |
+| `fact.may.mattermost.docs_md_files` | 45 | same | ok |
 | `fact.may.mattermost.ground_truth_per_story_max` | 3 | same | ok |
 | `fact.may.mattermost.ground_truth_per_story_min` | 3 | same | ok |
 | `fact.may.mattermost.n_ground_truth` | 24 | same | ok |
@@ -113,6 +137,7 @@ None.
 | `fact.storycheck.e4` | 29 | same | ok |
 | `fact.storycheck.e5` | 7 | same | ok |
 | `fact.storycheck.e6` | 5 | same | ok |
+| `fact.storycheck.e6_stories` | 5 | same | ok |
 | `fact.storycheck.key.identifiers_added` | 1 | same | ok |
 | `fact.storycheck.key.identifiers_removed` | 44 | same | ok |
 | `fact.storycheck.key.stories_changed` | 11 | same | ok |
@@ -208,10 +233,23 @@ None.
 | `fact.tests.unit.failed` | 0 | same | ok |
 | `fact.tests.unit.passed` | 485 | same | ok |
 | `fact.tests.unit.skipped` | 0 | same | ok |
+| `fact.threat.rated_entries` | 72 | same | ok |
+| `fact.threat.rated_entries_cut` | 48 | same | ok |
 | `fact.threshold.locked` | 0.4 | same | ok |
 | `fact.threshold.locked_handoff` | 0.4 | same | ok |
 | `fact.threshold.old` | 0.7 | same | ok |
 | `fact.threshold.retriever_class_default` | 0.7 | same | ok |
+| `may.count.both_zero` | 84 | same | ok |
+| `may.count.diff_zero` | 85 | same | ok |
+| `may.count.generations_total` | 3200 | same | ok |
+| `may.count.hours_original` | 152771.292768081 | same | ok |
+| `may.count.hours_with_reruns` | 158746.7654954642 | same | ok |
+| `may.count.no_requirement` | 2 | same | ok |
+| `may.count.no_requirement_mistral_keycloak` | 2 | same | ok |
+| `may.count.no_requirement_where` | "mistral keycloak run 5 KC-US-001 baseline; mistral keycloak run 5 KC-US-003 rag" | same | ok |
+| `may.count.rag_f1_zero` | 99 | same | ok |
+| `may.count.story_pairs` | 160 | same | ok |
+| `may.count.zs_f1_zero` | 115 | same | ok |
 | `may.ee1.diff.recall_max` | 12.916666666666664 | same | ok |
 | `may.ee1.diff.recall_min` | -9.895833333333334 | same | ok |
 | `may.ee1.n_cells_pass` | 0 | same | ok |
@@ -1518,6 +1556,15 @@ None.
 | `may.summary.recall.n_cells_diff_zero` | 1 | same | ok |
 | `may.summary.recall.n_cells_p_below_0_05` | 0 | same | ok |
 | `may.summary.recall.n_cells_p_below_0_05_and_positive` | 0 | same | ok |
+| `probe.check.matches_notebook_s13` | "yes" | same | ok |
+| `probe.qwen3.baseline.docs_only_mean` | 0.0 | same | ok |
+| `probe.qwen3.baseline.docs_only_per_run` | [0, 0, 0, 0, 0] | same | ok |
+| `probe.qwen3.rag.docs_only_mean` | 7.2 | same | ok |
+| `probe.qwen3.rag.docs_only_per_run` | [6, 7, 6, 9, 8] | same | ok |
+| `probe.qwen36.baseline.docs_only_mean` | 0.2 | same | ok |
+| `probe.qwen36.baseline.docs_only_per_run` | [0, 0, 0, 1, 0] | same | ok |
+| `probe.qwen36.rag.docs_only_mean` | 6.6 | same | ok |
+| `probe.qwen36.rag.docs_only_per_run` | [7, 5, 7, 7, 7] | same | ok |
 | `s2.count.empty_records` | 0 | same | ok |
 | `s2.count.error_lines_superseded` | 1 | same | ok |
 | `s2.count.error_records_after_retry` | 0 | same | ok |
@@ -2136,3 +2183,49 @@ None.
 | `s2.run.temperature` | 0.1 | same | ok |
 | `s2.run.top_k` | 5 | same | ok |
 | `s2.sens.status` | "not computed" |  | not checkable: a reserved place holder text for the sensitivity rows of lock section 6; nothing is computed, so there is no number to recompute |
+| `s2.summary.absent_a_max` | 0.4666666666666667 | same | ok |
+| `s2.summary.absent_a_max_cell` | "qwen3.8:27b on Keycloak" | same | ok |
+| `s2.summary.b_minus_a.cell_mean_max` | 53.666666666666664 | same | ok |
+| `s2.summary.b_minus_a.cell_mean_max_cell` | "gemma4:26b on Keycloak" | same | ok |
+| `s2.summary.b_minus_a.cell_mean_min` | 30.0 | same | ok |
+| `s2.summary.b_minus_a.cell_mean_min_cell` | "qwen3.8:27b on Mastodon" | same | ok |
+| `s2.summary.b_minus_a.dz_max` | 1.8073922282301278 | same | ok |
+| `s2.summary.b_minus_a.dz_min` | 1.0529697275554928 | same | ok |
+| `s2.summary.b_minus_a.n_cells_positive` | 6 | same | ok |
+| `s2.summary.c_minus_b.cell_mean_max` | 15.999999999999993 | same | ok |
+| `s2.summary.c_minus_b.cell_mean_max_cell` | "gemma4:26b on Bitwarden" | same | ok |
+| `s2.summary.c_minus_b.cell_mean_min` | -3.66666666666667 | same | ok |
+| `s2.summary.c_minus_b.cell_mean_min_cell` | "gemma4:26b on Mastodon" | same | ok |
+| `s2.summary.c_minus_b.n_cells_positive` | 5 | same | ok |
+| `s2.summary.code_passages_max` | 5 | same | ok |
+| `s2.summary.code_passages_min` | 1 | same | ok |
+| `s2.summary.coverage_b.gemma.bitwarden.n_found` | 22 | same | ok |
+| `s2.summary.coverage_b.gemma.bitwarden.n_stories_none` | 0 | same | ok |
+| `s2.summary.coverage_b.gemma.bitwarden.n_total` | 71 | same | ok |
+| `s2.summary.coverage_b.gemma.bitwarden.share` | 0.30985915492957744 | same | ok |
+| `s2.summary.coverage_b.gemma.keycloak.n_found` | 30 | same | ok |
+| `s2.summary.coverage_b.gemma.keycloak.n_stories_none` | 0 | same | ok |
+| `s2.summary.coverage_b.gemma.keycloak.n_total` | 66 | same | ok |
+| `s2.summary.coverage_b.gemma.keycloak.share` | 0.45454545454545453 | same | ok |
+| `s2.summary.coverage_b.gemma.mastodon.n_found` | 26 | same | ok |
+| `s2.summary.coverage_b.gemma.mastodon.n_stories_none` | 0 | same | ok |
+| `s2.summary.coverage_b.gemma.mastodon.n_total` | 30 | same | ok |
+| `s2.summary.coverage_b.gemma.mastodon.share` | 0.8666666666666667 | same | ok |
+| `s2.summary.coverage_b.qwen.bitwarden.n_found` | 22 | same | ok |
+| `s2.summary.coverage_b.qwen.bitwarden.n_stories_none` | 0 | same | ok |
+| `s2.summary.coverage_b.qwen.bitwarden.n_total` | 71 | same | ok |
+| `s2.summary.coverage_b.qwen.bitwarden.share` | 0.30985915492957744 | same | ok |
+| `s2.summary.coverage_b.qwen.keycloak.n_found` | 31 | same | ok |
+| `s2.summary.coverage_b.qwen.keycloak.n_stories_none` | 0 | same | ok |
+| `s2.summary.coverage_b.qwen.keycloak.n_total` | 66 | same | ok |
+| `s2.summary.coverage_b.qwen.keycloak.share` | 0.4696969696969697 | same | ok |
+| `s2.summary.coverage_b.qwen.mastodon.n_found` | 26 | same | ok |
+| `s2.summary.coverage_b.qwen.mastodon.n_stories_none` | 0 | same | ok |
+| `s2.summary.coverage_b.qwen.mastodon.n_total` | 30 | same | ok |
+| `s2.summary.coverage_b.qwen.mastodon.share` | 0.8666666666666667 | same | ok |
+| `s2.summary.n_cells` | 6 | same | ok |
+| `s2.summary.n_threat_mappings` | 0 | same | ok |
+| `s2.summary.rate_a_max` | 0.1 | same | ok |
+| `s2.summary.rate_a_max_cell` | "qwen3.8:27b on Bitwarden" | same | ok |
+| `s2.summary.rate_a_min` | 0.0 | same | ok |
+| `s2.summary.rate_a_min_cell` | "qwen3.8:27b on Mastodon" | same | ok |
