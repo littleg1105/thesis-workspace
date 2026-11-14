@@ -2,10 +2,10 @@
 
 1. Read `names_rules.md` first.
 2. Open this file in the Markdown preview.
-3. Each requirement has a table of the code-like names in its text. A script made the table from the text of that requirement only.
+3. Each requirement has a table of the code-like names in its text. A script found the names in the text of that requirement. The kind comes from the fact sheet and from AI classifiers. The place comes from a text search.
 4. Give each requirement one letter, P, N or G, in `labels_names_george.csv` (columns: item, label, note).
 5. The file does not show which system made a requirement. Do not try to find out.
-6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not open `merge_rule.md` and `deviation_note_2026-11-14.md` before your labels are locked. Do not run a script that builds or checks the review sheet.
+6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not open `review_sheet.md`, `sheet.json` or the folder `evidence`: they belong to part 2. Do not open `merge_rule.md` and `deviation_note_2026-11-14.md` before your labels are locked. Do not run a script that builds or checks the review sheet.
 
 
 ---
@@ -15,6 +15,14 @@
 **Project.** bitwarden
 
 **Story.** As a client developer, I want to implement vault unlock and authentication with the master password using the SDK's current high-level primitives, so that the user's key is protected correctly and legacy constructions are not reintroduced.
+
+**Acceptance criteria of the story.**
+
+1. Password-protected key storage uses the high-level envelope rather than hand-built constructions
+2. The value sent to the server for authentication is derived separately from the key used for unlock
+3. Unlock keeps working when the account's key-derivation settings and email are synchronized
+4. No new cryptographic code is added to the TypeScript clients
+5. Brute-force attempts against the stored key are resisted
 
 
 ### R01
@@ -34,12 +42,12 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `MasterPasswordUnlockData` | name of the product | fact sheet (the documentation gives this name) | no |
-| `MasterKey` | name of the product | fact sheet (the documentation gives this name) | no |
-| `UserDecryptionOptions` | name of the product | documentation | no |
-| `userKey` | name of the product | documentation | no |
+| `MasterPasswordUnlockData` | name of the product | found | no |
+| `MasterKey` | name of the product | found | no |
+| `UserDecryptionOptions` | name of the product | found | no |
+| `userKey` | name of the product | found | no |
 
 
 ### R02
@@ -59,10 +67,10 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `PasswordProtectedKeyEnvelope` | name of the product | fact sheet (the documentation gives this name) | no |
-| `EncString` | name of the product | fact sheet (the documentation gives this name) | no |
+| `PasswordProtectedKeyEnvelope` | name of the product | found | no |
+| `EncString` | name of the product | found | no |
 
 
 ### R03
@@ -82,9 +90,9 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `PBKDF2` | standard name | fact sheet | no |
+| `PBKDF2` | standard name | found | no |
 
 
 ### R04
@@ -104,10 +112,10 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `PasswordProtectedKeyEnvelope` | name of the product | fact sheet (the documentation gives this name) | no |
-| `HMAC` | standard name | fact sheet | no |
+| `PasswordProtectedKeyEnvelope` | name of the product | found | no |
+| `HMAC` | standard name | found | no |
 
 
 ### R05
@@ -127,14 +135,14 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `Kdf` | name of the product | documentation | no |
-| `KdfIterations` | name of the product | documentation | no |
-| `RegisterFinishRequestModel` | name of the product | repository only | no |
-| `masterKey` | name of the product | documentation | no |
-| `userKey` | name of the product | documentation | no |
-| `userKeyMasterKey` | name of the product | documentation | no |
+| `Kdf` | name of the product | found | no |
+| `KdfIterations` | name of the product | found | no |
+| `RegisterFinishRequestModel` | name of the product | found | no |
+| `masterKey` | name of the product | found | no |
+| `userKey` | name of the product | found | no |
+| `userKeyMasterKey` | name of the product | found | no |
 
 
 ---
@@ -144,6 +152,14 @@
 **Project.** bitwarden
 
 **Story.** As a server developer, I want to add authorization checks for a new resource type following the server's established pattern, so that users can only create, read, update and delete the resources they are permitted to.
+
+**Acceptance criteria of the story.**
+
+1. The permitted operations on the resource are defined explicitly
+2. A dedicated handler decides each operation and is registered with the framework
+3. Controllers check authorization before mutating or returning the resource
+4. Updates are authorized against the stored object, not the incoming request
+5. A failed check is indistinguishable from a missing resource
 
 
 ### R06
@@ -163,9 +179,9 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `IApplicationCacheService` | name of the product | documentation | no |
+| `IApplicationCacheService` | name of the product | found | no |
 
 
 ### R07
@@ -185,14 +201,14 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `AuthorizeOrThrowAsync` | name of the product | fact sheet (the documentation gives this name) | no |
-| `NotFoundException` | name of the product | fact sheet (the documentation gives this name) | no |
-| `CipherOperations.Read` | name of the product | documentation | no |
-| `CipherOperations.Update` | name of the product | documentation | no |
-| `Succeeded` | standard name (ASP.NET Core) | documentation | no |
-| `UnauthorizedAccessException` | standard name (.NET base class library) | repository only | no |
+| `AuthorizeOrThrowAsync` | name of the product | found | no |
+| `NotFoundException` | name of the product | found | no |
+| `CipherOperations.Read` | name of the product | found | no |
+| `CipherOperations.Update` | name of the product | found | no |
+| `Succeeded` | standard name (ASP.NET Core) | found | no |
+| `UnauthorizedAccessException` | standard name (.NET base class library) | found | no |
 
 
 ### R08
@@ -212,9 +228,9 @@
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `OrganizationId` | name of the product | repository only | no |
+| `OrganizationId` | name of the product | found | no |
 | `OwnerID` | name of the product | not found | no |
 | `OwnerId` | name of the product | not found | no |
 | `User.Identity` | standard name (ASP.NET Core / .NET) | not found | no |
@@ -248,6 +264,15 @@ The script found no code-like name in this requirement.
 
 **Story.** As a security engineer, I want Keycloak to serve HTTPS with our PEM certificate, to require client certificates from the internal services that call it, and to trust our internal certificate authority, so that only certificate-bearing clients can reach the token endpoints and outgoing calls to internal systems validate correctly.
 
+**Acceptance criteria of the story.**
+
+1. The server certificate and key are loaded from our PEM files
+2. Requests without a valid client certificate are rejected on the main HTTP listener
+3. Our internal CA is trusted for both incoming client certificates and outgoing connections
+4. Deprecated TLS protocol versions stay disabled
+5. Keystore and truststore passwords are not placed on the command line in plaintext
+6. Rotated certificates are picked up without a restart
+
 
 ### R10
 
@@ -266,14 +291,14 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `HttpClient` | name of the product | documentation | no |
-| `allowAnyHostname` | name of the product | documentation | no |
-| `connectionTimeout` | name of the product | documentation | no |
-| `disableTrustManager` | name of the product | documentation | no |
-| `socketTimeout` | name of the product | documentation | no |
-| `truststore` | not a name | documentation | yes |
+| `HttpClient` | name of the product | found | no |
+| `allowAnyHostname` | name of the product | found | no |
+| `connectionTimeout` | name of the product | found | no |
+| `disableTrustManager` | name of the product | found | no |
+| `socketTimeout` | name of the product | found | no |
+| `truststore` | name of the product | found | yes |
 
 
 ### R11
@@ -293,11 +318,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `https-protocols` | name of the product | fact sheet (the documentation gives this name) | no |
-| `TLSv1.3` | standard name | fact sheet | no |
-| `keycloak_server` | name of the product | system description | yes |
+| `https-protocols` | name of the product | found | no |
+| `TLSv1.3` | standard name | found | no |
+| `keycloak_server` | name of the product | found | yes |
 
 
 ---
@@ -307,6 +332,14 @@ The script found no code-like name in this requirement.
 **Project.** bitwarden
 
 **Story.** As a user, I want to log in and unlock my vault with a passkey alone, without typing a master password, on platforms that support it, so that my vault stays end-to-end encrypted while login gets simpler.
+
+**Acceptance criteria of the story.**
+
+1. Registration offers passkey-based decryption only when the authenticator and platform support it
+2. The secret derived from the passkey never leaves the client
+3. Rotating the account encryption key does not require touching every registered passkey
+4. Login falls back to the master password when the passkey cannot supply the secret
+5. Integrity of the stored key material is verified before any decryption
 
 
 ### R12
@@ -326,12 +359,12 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `HasMasterPassword` | name of the product | documentation | no |
-| `KeyConnectorOption` | name of the product | documentation | no |
-| `TrustedDeviceOption` | name of the product | documentation | no |
-| `UserDecryptionOptions` | name of the product | documentation | no |
+| `HasMasterPassword` | name of the product | found | no |
+| `KeyConnectorOption` | name of the product | found | no |
+| `TrustedDeviceOption` | name of the product | found | no |
+| `UserDecryptionOptions` | name of the product | found | no |
 
 
 ### R13
@@ -351,9 +384,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `prf` | standard name | fact sheet (the documentation gives this name) | no |
+| `prf` | standard name | found | no |
 
 
 ### R14
@@ -373,9 +406,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `WebAuthn` | standard name | fact sheet | yes |
+| `WebAuthn` | standard name | found | yes |
 
 
 ### R15
@@ -394,13 +427,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `prf` | standard name | fact sheet (the documentation gives this name) | no |
-| `WebAuthn` | standard name | fact sheet | yes |
-| `Fido2Credentials` | name of the product | repository only | no |
-| `privateKey` | name of the product | documentation | no |
-| `userKey` | name of the product | documentation | no |
+| `prf` | standard name | found | no |
+| `WebAuthn` | standard name | found | yes |
+| `Fido2Credentials` | name of the product | found | no |
+| `privateKey` | name of the product | found | no |
+| `userKey` | name of the product | found | no |
 
 
 ### R16
@@ -420,13 +453,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `prf` | standard name | fact sheet (the documentation gives this name) | no |
-| `CipherLoginFido2CredentialData` | name of the product | repository only | no |
-| `EncryptedPrivateKey` | name of the product | documentation | no |
-| `EncryptedUserKey` | name of the product | documentation | no |
-| `Fido2Credentials` | name of the product | repository only | no |
+| `prf` | standard name | found | no |
+| `CipherLoginFido2CredentialData` | name of the product | found | no |
+| `EncryptedPrivateKey` | name of the product | found | no |
+| `EncryptedUserKey` | name of the product | found | no |
+| `Fido2Credentials` | name of the product | found | no |
 
 
 ---
@@ -436,6 +469,13 @@ The script found no code-like name in this requirement.
 **Project.** mastodon
 
 **Story.** As an admin, I want to configure S3-compatible object storage for media attachments and serve them through a CDN, using the documented S3_HOSTNAME and S3_ALIAS_HOST settings.
+
+**Acceptance criteria of the story.**
+
+1. Mastodon uses S3-compatible object storage for media via the documented env vars
+2. S3_HOSTNAME points to the bucket/region the storage is hosted in
+3. S3_ALIAS_HOST is used for the public URL served to clients
+4. Storage credentials are not exposed in logs or HTML responses
 
 
 ### R17
@@ -455,15 +495,12 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `S3_BUCKET` | name of the product | fact sheet (the documentation gives this name) | no |
-| `ListAllMyBuckets` | standard name (AWS IAM / Amazon S3) | not found | no |
-| `ListBucket` | standard name (AWS IAM / Amazon S3) | not found | no |
-| `MinIO` | standard name (MinIO (third-party S3-compatible object storage)) | documentation | no |
-| `PutObject` | standard name (AWS IAM / Amazon S3) | not found | no |
-| `Resource` | standard name (AWS IAM policy language) | documentation | no |
-| `s3:GetObject` | standard name (AWS IAM / Amazon S3) | documentation | no |
+| `S3_BUCKET` | name of the product | found | no |
+| `MinIO` | standard name (MinIO (third-party S3-compatible object storage)) | found | no |
+| `Resource` | standard name (AWS IAM policy language) | found | no |
+| `s3:GetObject` | standard name (AWS IAM / Amazon S3) | found | no |
 | `s3:ListAllMyBuckets` | standard name (AWS IAM / Amazon S3) | not found | no |
 | `s3:ListBucket` | standard name (AWS IAM / Amazon S3) | not found | no |
 | `s3:PutObject` | standard name (AWS IAM / Amazon S3) | not found | no |
@@ -487,10 +524,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `EXTRA_MEDIA_HOSTS` | name of the product | documentation | no |
-| `app/lib/content_security_policy.rb` | name of the product | repository only | no |
+| `EXTRA_MEDIA_HOSTS` | name of the product | found | no |
+| `app/lib/content_security_policy.rb` | name of the product | found | no |
 
 
 ### R19
@@ -510,11 +547,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `S3_HOSTNAME` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `AWS_SECRET_ACCESS_KEY` | standard name | fact sheet | no |
-| `filter_parameters` | standard name (Rails) | repository only | no |
+| `S3_HOSTNAME` | name of the product | found | yes |
+| `AWS_SECRET_ACCESS_KEY` | standard name | found | no |
+| `filter_parameters` | standard name (Rails) | found | no |
 
 
 ### R20
@@ -534,10 +571,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `S3_ENABLED` | name of the product | fact sheet (the documentation gives this name) | no |
-| `AWS_ACCESS_KEY_ID` | standard name | fact sheet | no |
+| `S3_ENABLED` | name of the product | found | no |
+| `AWS_ACCESS_KEY_ID` | standard name | found | no |
 
 
 ### R21
@@ -557,10 +594,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `S3_ENDPOINT` | name of the product | fact sheet (the documentation gives this name) | no |
-| `S3_SIGNATURE_VERSION` | name of the product | documentation | no |
+| `S3_ENDPOINT` | name of the product | found | no |
+| `S3_SIGNATURE_VERSION` | name of the product | found | no |
 
 
 ---
@@ -570,6 +607,13 @@ The script found no code-like name in this requirement.
 **Project.** mastodon
 
 **Story.** As a Mastodon developer, I need to implement the followers_synchronization mechanism so a remote instance can request the list of followers a given local actor has on its domain, without exposing followers from other domains or unauthenticated traffic.
+
+**Acceptance criteria of the story.**
+
+1. The followers_synchronization endpoint exists per the documented ActivityPub extension
+2. Requests are authenticated using the documented HTTP Signature mechanism
+3. Responses are restricted to followers from the requesting domain only
+4. Unsigned or non-matching-domain requests are rejected
 
 
 ### R22
@@ -589,13 +633,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `followers_synchronization` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `HTTP Signature` | standard name | fact sheet | yes |
-| `ActivityPub` | standard name | fact sheet | yes |
-| `WebFinger` | standard name (IETF RFC 7033) | documentation | no |
-| `http-signature` | standard name (IETF HTTP Signatures draft (draft-cavage-http-signatures)) | repository only | no |
+| `followers_synchronization` | name of the product | found | yes |
+| `HTTP Signature` | standard name | found | yes |
+| `ActivityPub` | standard name | found | yes |
+| `WebFinger` | standard name (IETF RFC 7033) | found | no |
+| `http-signature` | standard name (IETF HTTP Signatures draft (draft-cavage-http-signatures)) | found | no |
 
 
 ### R23
@@ -616,11 +660,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `Collection-Synchronization` | name of the product | fact sheet (the documentation gives this name) | no |
-| `ActivityPub` | standard name | fact sheet | yes |
-| `digest` | name of the product | documentation | no |
+| `Collection-Synchronization` | name of the product | found | no |
+| `ActivityPub` | standard name | found | yes |
+| `digest` | name of the product | found | no |
 
 
 ### R24
@@ -640,13 +684,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `followers_synchronization` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `HTTP Signature` | standard name | fact sheet | yes |
-| `Net::HTTP` | standard name (Ruby standard library) | repository only | no |
+| `followers_synchronization` | name of the product | found | yes |
+| `HTTP Signature` | standard name | found | yes |
+| `Net::HTTP` | standard name (Ruby standard library) | found | no |
 | `open_timeout` | standard name (Ruby standard library (Net::HTTP)) | not found | no |
-| `read_timeout` | standard name (Ruby standard library (Net::HTTP)) | repository only | no |
+| `read_timeout` | standard name (Ruby standard library (Net::HTTP)) | found | no |
 | `use_ssl` | standard name (Ruby standard library (Net::HTTP)) | not found | no |
 
 
@@ -667,14 +711,14 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `followers_synchronization` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `HTTP Signature` | standard name | fact sheet | yes |
-| `ActivityPub` | standard name | fact sheet | yes |
-| `http_signature_draft.rb` | name of the product | repository only | no |
-| `publicKey` | standard name (W3ID Security Vocabulary (used with ActivityPub)) | documentation | no |
-| `routes.rb` | standard name (Rails) | repository only | no |
+| `followers_synchronization` | name of the product | found | yes |
+| `HTTP Signature` | standard name | found | yes |
+| `ActivityPub` | standard name | found | yes |
+| `http_signature_draft.rb` | name of the product | found | no |
+| `publicKey` | standard name (W3ID Security Vocabulary (used with ActivityPub)) | found | no |
+| `routes.rb` | standard name (Rails) | found | no |
 
 
 ---
@@ -684,6 +728,13 @@ The script found no code-like name in this requirement.
 **Project.** mastodon
 
 **Story.** As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value so that users cannot have an existing Mastodon account silently re-attached to a new OIDC identity just because the OIDC provider asserts the same email address.
+
+**Acceptance criteria of the story.**
+
+1. Default behaviour for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is preserved
+2. Re-attachment of an existing account to a new OIDC provider is not done on email match alone
+3. The user must take an explicit action documented by Mastodon before re-attachment is allowed
+4. The protection prevents the specific takeover scenario the flag was designed to mitigate
 
 
 ### R26
@@ -705,10 +756,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `account takeover` | standard name | fact sheet | no |
+| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | found | yes |
+| `account takeover` | standard name | found | no |
 
 
 ### R27
@@ -728,13 +779,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `OIDC` | standard name | fact sheet | yes |
-| `account takeover` | standard name | fact sheet | no |
-| `omniauthable.rb` | name of the product | repository only | no |
-| `reattach_for_auth` | name of the product | repository only | no |
+| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | found | yes |
+| `OIDC` | standard name | found | yes |
+| `account takeover` | standard name | found | no |
+| `omniauthable.rb` | name of the product | found | no |
+| `reattach_for_auth` | name of the product | found | no |
 
 
 ### R28
@@ -754,11 +805,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `OIDC` | standard name | fact sheet | yes |
-| `email_verified` | standard name (OpenID Connect Core 1.0) | repository only | no |
+| `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH` | name of the product | found | yes |
+| `OIDC` | standard name | found | yes |
+| `email_verified` | standard name (OpenID Connect Core 1.0) | found | no |
 
 
 ### R29
@@ -779,10 +830,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED` | name of the product | documentation | no |
-| `CAS_URL` | name of the product | documentation | no |
+| `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED` | name of the product | found | no |
+| `CAS_URL` | name of the product | found | no |
 
 
 ---
@@ -792,6 +843,13 @@ The script found no code-like name in this requirement.
 **Project.** bitwarden
 
 **Story.** As a backend developer, I want to implement rotation of an organization's API key that automation uses for machine-to-machine access, following the server's architectural conventions, so that a compromised key can be replaced without affecting user logins.
+
+**Acceptance criteria of the story.**
+
+1. The write operation that rotates the key is separated from the read operation that fetches it, following the server's pattern
+2. The operation exposes a single public entry point and takes and returns whole domain objects
+3. Automation authenticates with the rotated key through the documented grant and receives organization-scoped access
+4. The server validates organization credentials differently from user and installation credentials
 
 
 ### R30
@@ -811,11 +869,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `IAuthorizationHandler` | standard name (ASP.NET Core) | documentation | no |
-| `OrganizationsController` | name of the product | repository only | no |
-| `rotate-api-key` | name of the product | repository only | no |
+| `IAuthorizationHandler` | standard name (ASP.NET Core) | found | no |
+| `OrganizationsController` | name of the product | found | no |
+| `rotate-api-key` | name of the product | found | no |
 
 
 ### R31
@@ -835,13 +893,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CustomTokenRequestValidator` | name of the product | fact sheet (the documentation gives this name) | no |
-| `api.organization` | name of the product | fact sheet (the documentation gives this name) | no |
-| `client_credentials` | standard name | fact sheet | no |
-| `client_id` | standard name | fact sheet | no |
-| `client_secret` | standard name | fact sheet | no |
+| `CustomTokenRequestValidator` | name of the product | found | no |
+| `api.organization` | name of the product | found | no |
+| `client_credentials` | standard name | found | no |
+| `client_id` | standard name | found | no |
+| `client_secret` | standard name | found | no |
 
 
 ### R32
@@ -862,9 +920,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `RotateOrganizationApiKeyCommand` | name of the product | fact sheet (the documentation gives this name) | no |
+| `RotateOrganizationApiKeyCommand` | name of the product | found | no |
 
 
 ### R33
@@ -885,10 +943,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `ICryptoService` | name of the product | not found | no |
-| `OrganizationApiKeys` | name of the product | repository only | no |
+| `OrganizationApiKeys` | name of the product | found | no |
 
 
 ### R34
@@ -909,12 +967,12 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CustomTokenRequestValidator` | name of the product | fact sheet (the documentation gives this name) | no |
-| `client_id` | standard name | fact sheet | no |
-| `client_secret` | standard name | fact sheet | no |
-| `client_credential` | standard name (OAuth 2.0 (RFC 6749)) | documentation | no |
+| `CustomTokenRequestValidator` | name of the product | found | no |
+| `client_id` | standard name | found | no |
+| `client_secret` | standard name | found | no |
+| `client_credential` | standard name (OAuth 2.0 (RFC 6749)) | found | no |
 
 
 ---
@@ -924,6 +982,14 @@ The script found no code-like name in this requirement.
 **Project.** keycloak
 
 **Story.** As an operator, I want our CI pipeline to create the first administrator of a new Keycloak deployment without interactive prompts, and I want a documented way to regain admin access later if the admin account is lost or locked behind an OTP we can no longer complete.
+
+**Acceptance criteria of the story.**
+
+1. Bootstrap credentials are supplied through environment variables, never as plain command-line text
+2. The bootstrap account is marked as temporary and is removed once a permanent administrator exists
+3. The pipeline can run fully unattended
+4. Lost admin access can be recovered with a service account rather than a human user
+5. An OTP credential blocking an admin can be removed through the documented admin API steps
 
 
 ### R35
@@ -943,12 +1009,12 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `--password:env` | name of the product | fact sheet (the documentation gives this name) | no |
-| `--client-secret:env` | name of the product | fact sheet (the documentation gives this name) | no |
-| `BootstrapAdminOptions.PASSWORD` | name of the product | repository only | no |
-| `kc.bootstrapadmin` | name of the product | documentation | no |
+| `--password:env` | name of the product | found | no |
+| `--client-secret:env` | name of the product | found | no |
+| `BootstrapAdminOptions.PASSWORD` | name of the product | found | no |
+| `kc.bootstrapadmin` | not a name | found | no |
 
 
 ### R36
@@ -969,13 +1035,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `OTP` | standard name | fact sheet | yes |
-| `master realm` | name of the product | fact sheet | no |
+| `OTP` | standard name | found | yes |
+| `master realm` | name of the product | found | no |
 | `--audit-otp-removal` | name of the product | not found | no |
-| `BootstrapAdminOptions` | name of the product | repository only | no |
-| `manage-users` | name of the product | repository only | no |
+| `BootstrapAdminOptions` | name of the product | found | no |
+| `manage-users` | name of the product | found | no |
 
 
 ### R37
@@ -996,10 +1062,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `master realm` | name of the product | fact sheet | no |
-| `temporary` | name of the product | documentation | yes |
+| `master realm` | name of the product | found | no |
+| `temporary` | name of the product | found | yes |
 
 
 ### R38
@@ -1020,9 +1086,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `OTP` | standard name | fact sheet | yes |
+| `OTP` | standard name | found | yes |
 
 
 ### R39
@@ -1042,13 +1108,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `temp-admin` | name of the product | fact sheet (the documentation gives this name) | no |
-| `master realm` | name of the product | fact sheet | no |
-| `IS_TEMP_ADMIN_ATTR_NAME` | name of the product | repository only | no |
-| `ModelToRepresentation.java` | name of the product | repository only | no |
-| `OptionCategory.BOOTSTRAP_ADMIN` | name of the product | repository only | no |
+| `temp-admin` | name of the product | found | no |
+| `master realm` | name of the product | found | no |
+| `IS_TEMP_ADMIN_ATTR_NAME` | name of the product | found | no |
+| `ModelToRepresentation.java` | name of the product | found | no |
+| `OptionCategory.BOOTSTRAP_ADMIN` | name of the product | found | no |
 
 
 ---
@@ -1058,6 +1124,14 @@ The script found no code-like name in this requirement.
 **Project.** bitwarden
 
 **Story.** As a developer of a new Bitwarden client, I want the login flow to handle accounts that require a second factor, including letting users skip it on a device they chose to remember, so that users with two-factor authentication enabled can log in through our client.
+
+**Acceptance criteria of the story.**
+
+1. The first login attempt tells the client which second-factor methods the user has available
+2. The client resubmits the login with the user's second-factor response and the chosen method
+3. A device the user chose to remember can skip the second factor on later logins
+4. Email-based second factor also works for users who sign in through SSO
+5. Every login request identifies the device consistently
 
 
 ### R40
@@ -1097,10 +1171,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `YubiKey` | standard name (Yubico (hardware security key)) | documentation | no |
-| `credentials.md` | name of the product | documentation (a file of the documentation folder) | no |
+| `YubiKey` | standard name (Yubico (hardware security key)) | found | no |
+| `credentials.md` | name of the product | found | no |
 
 
 ### R42
@@ -1120,10 +1194,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `SsoEmail2faSessionToken` | name of the product | fact sheet (the documentation gives this name) | no |
-| `CustomResponse` | standard name (Duende IdentityServer) | documentation | no |
+| `SsoEmail2faSessionToken` | name of the product | found | no |
+| `CustomResponse` | standard name (Duende IdentityServer) | found | no |
 
 
 ### R43
@@ -1143,9 +1217,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `credentials.md` | name of the product | documentation (a file of the documentation folder) | no |
+| `credentials.md` | name of the product | found | no |
 
 
 ### R44
@@ -1176,6 +1250,13 @@ The script found no code-like name in this requirement.
 
 **Story.** As an admin of a corporate Mastodon instance, I want to configure CAS single sign-on with CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED=true so my employees can log in using their existing CAS identities without re-verifying email.
 
+**Acceptance criteria of the story.**
+
+1. CAS authentication is enabled via the documented environment variables
+2. User identifier comes from the configured CAS attribute, not from CAS principal
+3. Email verification step is skipped when the documented flag is set
+4. Mastodon usernames are derived in the documented @uid@domain format
+
 
 ### R45
 
@@ -1195,11 +1276,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `CAS` | standard name | fact sheet | yes |
-| `config/initializers/3_omniauth.rb` | name of the product | repository only | no |
+| `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED` | name of the product | found | yes |
+| `CAS` | standard name | found | yes |
+| `config/initializers/3_omniauth.rb` | name of the product | found | no |
 
 
 ### R46
@@ -1219,13 +1300,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CAS_CA_PATH` | name of the product | fact sheet (the documentation gives this name) | no |
-| `CAS_DISABLE_SSL_VERIFICATION` | name of the product | fact sheet (the documentation gives this name) | no |
-| `CAS_SSL` | name of the product | fact sheet (the documentation gives this name) | no |
-| `CAS_URL` | name of the product | fact sheet (the documentation gives this name) | no |
-| `CAS` | standard name | fact sheet | yes |
+| `CAS_CA_PATH` | name of the product | found | no |
+| `CAS_DISABLE_SSL_VERIFICATION` | name of the product | found | no |
+| `CAS_SSL` | name of the product | found | no |
+| `CAS_URL` | name of the product | found | no |
+| `CAS` | standard name | found | yes |
 
 
 ### R47
@@ -1245,10 +1326,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CAS` | standard name | fact sheet | yes |
-| `sanitize` | standard name (sanitize Ruby gem (also Rails sanitize helper)) | repository only | no |
+| `CAS` | standard name | found | yes |
+| `sanitize` | standard name (sanitize Ruby gem (also Rails sanitize helper)) | found | no |
 
 
 ### R48
@@ -1268,12 +1349,12 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CAS_UID_KEY` | name of the product | fact sheet (the documentation gives this name) | no |
-| `@uid@` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `CAS` | standard name | fact sheet | yes |
-| `@uid@domain.tld` | not a name | documentation | no |
+| `CAS_UID_KEY` | name of the product | found | no |
+| `@uid@` | name of the product | found | yes |
+| `CAS` | standard name | found | yes |
+| `@uid@domain.tld` | not a name | found | no |
 
 
 ---
@@ -1283,6 +1364,14 @@ The script found no code-like name in this requirement.
 **Project.** keycloak
 
 **Story.** As a realm administrator, I want the LDAP bind credential used by user federation to come from a secret store rather than being typed into the admin console, so that it never sits in plaintext inside the realm configuration or its exports.
+
+**Acceptance criteria of the story.**
+
+1. The admin console field references the secret by a placeholder instead of the value
+2. Secrets can be supplied as mounted files on Kubernetes or from a Java keystore
+3. Secrets are scoped per realm following the documented naming convention
+4. Realm and secret names containing underscores resolve correctly
+5. The same mechanism covers the SMTP password and identity-provider client secrets
 
 
 ### R49
@@ -1303,10 +1392,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `${ldap.bind.password}` | name of the product | not found | no |
-| `ldap.bind.password` | name of the product | not found | no |
 
 
 ### R50
@@ -1326,12 +1414,12 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `/etc/keycloak/secrets` | not a name | not found | no |
-| `CONFIG_KEYSTORE` | name of the product | repository only | no |
-| `CONFIG_KEYSTORE_PASSWORD` | name of the product | repository only | no |
-| `conf/keycloak.conf` | name of the product | documentation | no |
+| `CONFIG_KEYSTORE` | name of the product | found | no |
+| `CONFIG_KEYSTORE_PASSWORD` | name of the product | found | no |
+| `conf/keycloak.conf` | name of the product | found | no |
 
 
 ### R51
@@ -1351,11 +1439,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `admin_console` | name of the product | system description | yes |
-| `client_secrets` | not a name | system description | yes |
-| `keycloak_server` | name of the product | system description | yes |
+| `admin_console` | name of the product | found | yes |
+| `client_secrets` | not a name | found | yes |
+| `keycloak_server` | name of the product | found | yes |
 
 
 ### R52
@@ -1375,11 +1463,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `ClientAuthenticatorFactory` | name of the product | repository only | no |
-| `StripSecretsUtilsTest` | name of the product | repository only | no |
-| `client.secret.rotated` | name of the product | repository only | no |
+| `ClientAuthenticatorFactory` | name of the product | found | no |
+| `StripSecretsUtilsTest` | name of the product | found | no |
+| `client.secret.rotated` | name of the product | found | no |
 
 
 ---
@@ -1389,6 +1477,14 @@ The script found no code-like name in this requirement.
 **Project.** keycloak
 
 **Story.** As the compliance lead at a government contractor, I want our Keycloak deployment to run in FIPS 140-2 approved mode, so that only validated cryptography is used for TLS, password hashing and token signing while existing users can still log in.
+
+**Acceptance criteria of the story.**
+
+1. Keycloak starts with the FIPS-validated cryptography provider in approved mode and logs confirm it
+2. Server keystore and truststore use a keystore type permitted in approved mode
+3. Users whose existing passwords are shorter than the approved-mode minimum can still authenticate
+4. Realm, client and identity-provider keys meet the approved-mode minimum sizes
+5. The required provider libraries are deployed with the server
 
 
 ### R53
@@ -1409,10 +1505,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `BCFIPS` | standard name | fact sheet (the documentation gives this name) | no |
-| `FIPS 140-2` | standard name | fact sheet | yes |
+| `BCFIPS` | standard name | found | no |
+| `FIPS 140-2` | standard name | found | yes |
 
 
 ### R54
@@ -1432,9 +1528,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `FIPS 140-2` | standard name | fact sheet | yes |
+| `FIPS 140-2` | standard name | found | yes |
 
 
 ### R55
@@ -1455,10 +1551,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `pbkdf2-sha512` | name of the product | fact sheet (the documentation gives this name) | no |
-| `argon2` | standard name (Argon2 password hashing (RFC 9106)) | documentation | no |
+| `pbkdf2-sha512` | name of the product | found | no |
+| `argon2` | name of the product | found | no |
 
 
 ### R56
@@ -1478,12 +1574,12 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `client_secret` | standard name (OAuth 2.0 (RFC 6749)) | documentation | no |
-| `client_secrets` | not a name | system description | yes |
-| `keycloak_server` | name of the product | system description | yes |
-| `signing_keys` | not a name | system description | yes |
+| `client_secret` | standard name (OAuth 2.0 (RFC 6749)) | found | no |
+| `client_secrets` | not a name | found | yes |
+| `keycloak_server` | name of the product | found | yes |
+| `signing_keys` | not a name | found | yes |
 
 
 ---
@@ -1493,6 +1589,14 @@ The script found no code-like name in this requirement.
 **Project.** keycloak
 
 **Story.** As a platform engineer, I want to run Keycloak behind our Nginx reverse proxy that terminates TLS, so that users reach single sign-on at https://sso.example.com while Keycloak itself listens on plain HTTP inside the cluster.
+
+**Acceptance criteria of the story.**
+
+1. Keycloak reads client address, scheme and host from the proxy's forwarding headers only in the documented mode for our proxy
+2. Only our proxy's addresses are allowed to supply those headers; headers from any other source are ignored
+3. Issuer URLs, discovery documents and password-reset links always use the fixed public hostname, never a value taken from a request header
+4. The management port with health and metrics endpoints is not reachable through the proxy
+5. The admin console is served on a separate administrative hostname
 
 
 ### R57
@@ -1512,14 +1616,14 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `hostname-strict` | name of the product | fact sheet (the documentation gives this name) | no |
-| `X-Forwarded-Host` | standard name | fact sheet | no |
-| `/.well-known/openid-configuration` | standard name (OpenID Connect Discovery 1.0) | documentation | no |
-| `hostname` | name of the product | documentation | yes |
+| `hostname-strict` | name of the product | found | no |
+| `X-Forwarded-Host` | standard name | found | no |
+| `/.well-known/openid-configuration` | standard name (OpenID Connect Discovery 1.0) | found | no |
+| `hostname` | name of the product | found | yes |
 | `hostname-strict-backends` | name of the product | not found | no |
-| `hostname-strict-https` | name of the product | repository only | no |
+| `hostname-strict-https` | name of the product | found | no |
 
 
 ---
@@ -1529,6 +1633,13 @@ The script found no code-like name in this requirement.
 **Project.** mastodon
 
 **Story.** As an admin running a closed Mastodon instance for one organisation, I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains and does not expose public pages or REST APIs.
+
+**Acceptance criteria of the story.**
+
+1. Limited federation mode is enabled via the documented env var
+2. Only allow-listed remote domains can interact
+3. Public-facing endpoints documented to be disabled in this mode are not reachable
+4. Existing federated relationships with non-allowed domains are handled per the documented behaviour
 
 
 ### R58
@@ -1548,9 +1659,9 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `LIMITED_FEDERATION_MODE` | name of the product | fact sheet (the documentation gives this name) | yes |
+| `LIMITED_FEDERATION_MODE` | name of the product | found | yes |
 
 
 ### R59
@@ -1570,13 +1681,13 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `LIMITED_FEDERATION_MODE` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `allow-list` | standard name | fact sheet | yes |
-| `Follow` | standard name (ActivityStreams 2.0 / ActivityPub (W3C)) | documentation | yes |
-| `accounts` | name of the product | documentation | no |
-| `domain` | name of the product | documentation | no |
+| `LIMITED_FEDERATION_MODE` | name of the product | found | yes |
+| `allow-list` | standard name | found | yes |
+| `Follow` | standard name (ActivityStreams 2.0 / ActivityPub (W3C)) | found | yes |
+| `accounts` | name of the product | found | no |
+| `domain` | name of the product | found | no |
 
 
 ### R60
@@ -1596,8 +1707,8 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `LIMITED_FEDERATION_MODE` | name of the product | fact sheet (the documentation gives this name) | yes |
-| `cache_spec.rb` | name of the product | repository only | no |
+| `LIMITED_FEDERATION_MODE` | name of the product | found | yes |
+| `cache_spec.rb` | name of the product | found | no |
 

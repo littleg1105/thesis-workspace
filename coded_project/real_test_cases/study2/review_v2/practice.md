@@ -1,6 +1,6 @@
 # Practice items (not in the sample)
 
-Use these three items to test the labelling rules before you start. They are not scored. Write your three labels, each with one line of reason, in the file `practice_labels.txt`. Do not write in this file.
+These six items are in the form of part 2 of the review (the label S, G or U). No human rater labels part 2. The file is used to test the instruction text of the AI raters. The items are not scored.
 
 
 ---

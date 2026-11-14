@@ -11,6 +11,13 @@ Use these six items to test `names_rules.md` before you start. They are not scor
 
 **Story.** As a backend developer, I want to implement rotation of an organization's API key that automation uses for machine-to-machine access, following the server's architectural conventions, so that a compromised key can be replaced without affecting user logins.
 
+**Acceptance criteria of the story.**
+
+1. The write operation that rotates the key is separated from the read operation that fetches it, following the server's pattern
+2. The operation exposes a single public entry point and takes and returns whole domain objects
+3. Automation authenticates with the rotated key through the documented grant and receives organization-scoped access
+4. The server validates organization credentials differently from user and installation credentials
+
 ### P1
 
 **Title.** Organization credentials validated differently from user and installation
@@ -29,12 +36,12 @@ Use these six items to test `names_rules.md` before you start. They are not scor
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CustomTokenRequestValidator` | name of the product | fact sheet (the documentation gives this name) | no |
-| `client_credentials` | standard name | fact sheet | no |
-| `client_id` | standard name | fact sheet | no |
-| `client_secret` | standard name | fact sheet | no |
+| `CustomTokenRequestValidator` | name of the product | found | no |
+| `client_credentials` | standard name | found | no |
+| `client_id` | standard name | found | no |
+| `client_secret` | standard name | found | no |
 
 
 ---
@@ -44,6 +51,14 @@ Use these six items to test `names_rules.md` before you start. They are not scor
 **Project.** bitwarden
 
 **Story.** As a developer of a new Bitwarden client, I want the login flow to handle accounts that require a second factor, including letting users skip it on a device they chose to remember, so that users with two-factor authentication enabled can log in through our client.
+
+**Acceptance criteria of the story.**
+
+1. The first login attempt tells the client which second-factor methods the user has available
+2. The client resubmits the login with the user's second-factor response and the chosen method
+3. A device the user chose to remember can skip the second factor on later logins
+4. Email-based second factor also works for users who sign in through SSO
+5. Every login request identifies the device consistently
 
 ### P2
 
@@ -75,6 +90,14 @@ The script found no code-like name in this requirement.
 
 **Story.** As a realm administrator, I want the LDAP bind credential used by user federation to come from a secret store rather than being typed into the admin console, so that it never sits in plaintext inside the realm configuration or its exports.
 
+**Acceptance criteria of the story.**
+
+1. The admin console field references the secret by a placeholder instead of the value
+2. Secrets can be supplied as mounted files on Kubernetes or from a Java keystore
+3. Secrets are scoped per realm following the documented naming convention
+4. Realm and secret names containing underscores resolve correctly
+5. The same mechanism covers the SMTP password and identity-provider client secrets
+
 ### P3
 
 **Title.** Audit logging of vault secret access
@@ -92,10 +115,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `REALM_UNDERSCORE_KEY` | name of the product | fact sheet (the documentation gives this name) | no |
-| `view-events` | name of the product | repository only | no |
+| `REALM_UNDERSCORE_KEY` | name of the product | found | no |
+| `view-events` | name of the product | found | no |
 
 
 ---
@@ -105,6 +128,15 @@ The script found no code-like name in this requirement.
 **Project.** keycloak
 
 **Story.** As a security engineer, I want Keycloak to serve HTTPS with our PEM certificate, to require client certificates from the internal services that call it, and to trust our internal certificate authority, so that only certificate-bearing clients can reach the token endpoints and outgoing calls to internal systems validate correctly.
+
+**Acceptance criteria of the story.**
+
+1. The server certificate and key are loaded from our PEM files
+2. Requests without a valid client certificate are rejected on the main HTTP listener
+3. Our internal CA is trusted for both incoming client certificates and outgoing connections
+4. Deprecated TLS protocol versions stay disabled
+5. Keystore and truststore passwords are not placed on the command line in plaintext
+6. Rotated certificates are picked up without a restart
 
 ### P4
 
@@ -123,10 +155,10 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
 | `KEYCLOAK_SSL_KEYSTORE_PASSWORD` | name of the product | not found | no |
-| `keycloak_server` | name of the product | system description | yes |
+| `keycloak_server` | name of the product | found | yes |
 
 
 ---
@@ -136,6 +168,13 @@ The script found no code-like name in this requirement.
 **Project.** mastodon
 
 **Story.** As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value so that users cannot have an existing Mastodon account silently re-attached to a new OIDC identity just because the OIDC provider asserts the same email address.
+
+**Acceptance criteria of the story.**
+
+1. Default behaviour for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is preserved
+2. Re-attachment of an existing account to a new OIDC provider is not done on email match alone
+3. The user must take an explicit action documented by Mastodon before re-attachment is allowed
+4. The protection prevents the specific takeover scenario the flag was designed to mitigate
 
 ### P5
 
@@ -156,11 +195,11 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `OIDC` | standard name | fact sheet | yes |
+| `OIDC` | standard name | found | yes |
 | `reattach_attempts` | name of the product | not found | no |
-| `user_id` | not a name | repository only | no |
+| `user_id` | not a name | found | no |
 
 
 ---
@@ -170,6 +209,14 @@ The script found no code-like name in this requirement.
 **Project.** bitwarden
 
 **Story.** As a server developer, I want to add authorization checks for a new resource type following the server's established pattern, so that users can only create, read, update and delete the resources they are permitted to.
+
+**Acceptance criteria of the story.**
+
+1. The permitted operations on the resource are defined explicitly
+2. A dedicated handler decides each operation and is registered with the framework
+3. Controllers check authorization before mutating or returning the resource
+4. Updates are authorized against the stored object, not the incoming request
+5. A failed check is indistinguishable from a missing resource
 
 ### P6
 
@@ -188,16 +235,16 @@ The script found no code-like name in this requirement.
 
 **Names in this requirement.**
 
-| Name | Kind | Where the search found it | Was it in the prompt? |
+| Name | Kind | Did the search find it? | In the story or the system description? |
 |---|---|---|---|
-| `CipherAuthorizationHandler` | name of the product | fact sheet (the documentation gives this name) | no |
-| `context.Succeed` | standard name | fact sheet (the documentation gives this name) | no |
-| `HandleRequirementAsync` | standard name | fact sheet (the documentation gives this name) | no |
-| `AddScoped<IAuthorizationHandler` | standard name | fact sheet (the documentation gives this name) | no |
-| `AuthorizationHandler` | standard name | fact sheet | no |
-| `IAuthorizationHandler` | standard name | fact sheet | no |
-| `AuthorizationService` | standard name (ASP.NET Core) | documentation | no |
-| `IAuthorizationService` | standard name (ASP.NET Core) | documentation | no |
+| `CipherAuthorizationHandler` | name of the product | found | no |
+| `context.Succeed` | standard name | found | no |
+| `HandleRequirementAsync` | standard name | found | no |
+| `AddScoped<IAuthorizationHandler` | standard name | found | no |
+| `AuthorizationHandler` | standard name | found | no |
+| `IAuthorizationHandler` | standard name | found | no |
+| `AuthorizationService` | standard name (ASP.NET Core) | found | no |
+| `IAuthorizationService` | standard name (ASP.NET Core) | found | no |
 | `NewResourceAuthorizationHandler` | name of the product | not found | no |
-| `services.AddScoped` | standard name (.NET dependency injection) | documentation | no |
+| `services.AddScoped` | standard name (.NET dependency injection) | found | no |
 
