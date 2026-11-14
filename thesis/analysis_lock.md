@@ -132,4 +132,4 @@ Lab notebook section 17 must fix before the run: the closed lists and sources; t
 
 Changes:
 
-- (none)
+- 14 November 2026, 19:15, before any review label and before any results text. Section 3, point 5: a tie in rounding follows the Python format function: an exact half goes to the even digit (6.25 shows as 6.2). Reason: the scoring tool and the numbers builder use that function, and one rule must hold for all three. No result was read to make this choice.
