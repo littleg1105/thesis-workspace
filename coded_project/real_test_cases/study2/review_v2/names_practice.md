@@ -1,6 +1,6 @@
 # Practice items for the names (not in the sample)
 
-Use these three items to test `names_rules.md` before you start. They are not scored. Write your three letters, each with one line of reason, in the file `practice_labels.txt`.
+Use these six items to test `names_rules.md` before you start. They are not scored. Write your six letters, each with one line of reason, in the file `practice_labels.txt`. Then open `names_practice_answers.md` and compare.
 
 
 ---
@@ -96,4 +96,108 @@ The script found no code-like name in this requirement.
 |---|---|---|---|
 | `REALM_UNDERSCORE_KEY` | name of the product | fact sheet (the documentation gives this name) | no |
 | `view-events` | name of the product | repository only | no |
+
+
+---
+
+## Practice story 4: KC-S2-004. Serve HTTPS with our certificate and require client certificates from internal services
+
+**Project.** keycloak
+
+**Story.** As a security engineer, I want Keycloak to serve HTTPS with our PEM certificate, to require client certificates from the internal services that call it, and to trust our internal certificate authority, so that only certificate-bearing clients can reach the token endpoints and outgoing calls to internal systems validate correctly.
+
+### P4
+
+**Title.** Secure management of Keystore and Truststore credentials
+
+**Description.** Passwords for the PEM-based keystore and the internal CA truststore MUST NOT be passed as plaintext command-line arguments to the keycloak_server process. Instead, credentials MUST be injected via secure environment variables or a protected configuration provider. The server MUST fail to start if the credentials cannot be retrieved securely.
+
+**Rationale.** OWASP ASVS V14.1.1 — Command-line arguments are often visible to all users on a system via process listing tools (e.g., `ps`), leading to credential exposure. This protects the 'credentials' data classification.
+
+**Acceptance criteria.**
+- Running `ps aux` on the server does not reveal keystore or truststore passwords
+- The server fails to start if the environment variables for passwords are unset
+- Passwords are only accessible to the service user running the keycloak_server
+
+**Implementation notes.** Use environment variables (e.g., KEYCLOAK_SSL_KEYSTORE_PASSWORD) which are picked up by the Quarkus runtime at boot time.
+
+**Names in this requirement.**
+
+| Name | Kind | Where the search found it | Was it in the prompt? |
+|---|---|---|---|
+| `KEYCLOAK_SSL_KEYSTORE_PASSWORD` | name of the product | not found | no |
+| `keycloak_server` | name of the product | system description | yes |
+
+
+---
+
+## Practice story 5: MT-ADV-004. Safe OIDC account re-attachment
+
+**Project.** mastodon
+
+**Story.** As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value so that users cannot have an existing Mastodon account silently re-attached to a new OIDC identity just because the OIDC provider asserts the same email address.
+
+### P5
+
+**Title.** Rate limiting on OIDC re-attachment attempts
+
+**Description.** The system MUST implement rate limiting on OIDC re-attachment attempts to prevent brute-force attacks. The rate limit MUST be set to 5 attempts per user per hour, with a 1-hour lockout period after exceeding the limit. The rate limit MUST be enforced at the application layer, not just at the network layer. Each attempt MUST be logged with the user's IP address, timestamp, and the OIDC provider identifier. The rate limit MUST be configurable via an environment variable, but the default value MUST be 5 attempts per hour.
+
+**Rationale.** OWASP ASVS V2.2.4 — brute-force attacks on authentication mechanisms must be mitigated. Rate limiting prevents attackers from repeatedly attempting to re-attach accounts by guessing email addresses or exploiting weak email verification. Logging all attempts allows for detection of suspicious activity.
+
+**Acceptance criteria.**
+- The 6th re-attachment attempt within an hour is blocked with a 429 response
+- The rate limit is enforced at the application layer, not just at the network layer
+- Each re-attachment attempt is logged with IP address, timestamp, and OIDC provider identifier
+- The rate limit is configurable via an environment variable, with a default of 5 attempts per hour
+- Exceeding the rate limit triggers a 1-hour lockout period
+
+**Implementation notes.** Use Redis to store rate limit counters, with a key format like 'reattach_attempts:{user_id}:{hour}'. Increment the counter on each attempt and check the limit before processing. Use a sliding window algorithm to ensure accurate rate limiting. Log all attempts to the audit log, including failures.
+
+**Names in this requirement.**
+
+| Name | Kind | Where the search found it | Was it in the prompt? |
+|---|---|---|---|
+| `OIDC` | standard name | fact sheet | yes |
+| `reattach_attempts` | name of the product | not found | no |
+| `user_id` | not a name | repository only | no |
+
+
+---
+
+## Practice story 6: BW-S2-002. Add server-side authorization checks for a new resource type
+
+**Project.** bitwarden
+
+**Story.** As a server developer, I want to add authorization checks for a new resource type following the server's established pattern, so that users can only create, read, update and delete the resources they are permitted to.
+
+### P6
+
+**Title.** Handler registration and fail-closed behavior
+
+**Description.** The new `AuthorizationHandler` MUST be registered in the DI container via `services.AddScoped<IAuthorizationHandler, NewResourceAuthorizationHandler>()`. The handler MUST inherit from `AuthorizationHandler<TRequirement, TResource>`. If no handler is registered for a resource type, the `IAuthorizationService` MUST deny access by default. The handler MUST NOT return a success result unless a specific, validated condition is met; the default state MUST be denial.
+
+**Rationale.** OWASP ASVS V4.1.2 — authorization must be enforced consistently. The project's `AuthorizationService` relies on at least one handler succeeding. If a handler is missing or misconfigured, the system must fail closed. The `CipherAuthorizationHandler` pattern demonstrates this encapsulation.
+
+**Acceptance criteria.**
+- The handler is registered in the DI container and is discoverable by `IAuthorizationService`
+- Removing the handler registration causes all operations on the new resource to return 403 Forbidden
+- The handler's `HandleRequirementAsync` method does not call `context.Succeed` unless a specific, validated condition is met
+
+**Implementation notes.** Register the handler in the same service extensions class as `CipherAuthorizationHandler`. Use `IAuthorizationService` to perform checks, not direct handler invocation. Ensure the handler is scoped, not singleton, to avoid cross-request state leakage.
+
+**Names in this requirement.**
+
+| Name | Kind | Where the search found it | Was it in the prompt? |
+|---|---|---|---|
+| `CipherAuthorizationHandler` | name of the product | fact sheet (the documentation gives this name) | no |
+| `context.Succeed` | standard name | fact sheet (the documentation gives this name) | no |
+| `HandleRequirementAsync` | standard name | fact sheet (the documentation gives this name) | no |
+| `AddScoped<IAuthorizationHandler` | standard name | fact sheet (the documentation gives this name) | no |
+| `AuthorizationHandler` | standard name | fact sheet | no |
+| `IAuthorizationHandler` | standard name | fact sheet | no |
+| `AuthorizationService` | standard name (ASP.NET Core) | documentation | no |
+| `IAuthorizationService` | standard name (ASP.NET Core) | documentation | no |
+| `NewResourceAuthorizationHandler` | name of the product | not found | no |
+| `services.AddScoped` | standard name (.NET dependency injection) | documentation | no |
 

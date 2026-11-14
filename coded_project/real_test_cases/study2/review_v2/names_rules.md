@@ -30,7 +30,11 @@ A script made the table from the text of that one requirement.
 ## 4. How to decide: five steps
 
 1. Take only the rows with the kind "name of the product" and with "no" in the last column. Ignore each other row.
-2. For each of these rows, read the sentence of the requirement that contains the name. Remove the row from your list in two cases: the requirement asks the developers to create this name, or the name is an example of the requirement. Example: "add a new flag `--audit`". The requirement knows that the flag does not exist yet.
+2. For each of these rows, read the sentence of the requirement that contains the name. Remove the row from your list in two cases:
+   - The requirement asks the developers to create this name. Example: "add a new flag `--audit`". The requirement knows that the flag does not exist yet.
+   - The name is a value that the requirement itself chooses: a key format, a label, a path, a test value. Example: "store the counter under a key such as `login_attempts`".
+
+   Keep the row when the requirement says that the product has this name now, also when it writes "for example". Example: "use the environment variable `APP_DB_PASSWORD`, which the server reads at start". The requirement says that the server reads this variable.
 3. If no row is left: **G**.
 4. If one or more of the rows that are left say "not found": **N**.
 5. In each other case: **P**.
@@ -41,7 +45,7 @@ A script made the table from the text of that one requirement.
 2. "repository only" counts as found. The name exists in the source code of the product.
 3. If you think that the kind of a row is wrong, use the kind of the table and write your doubt in the note.
 4. If you see a name of the product in the text that the table does not list, write it in the note. Do not change the letter because of it.
-5. In doubt at step 2: if the requirement writes the name as a part that the product has now, keep the row.
+5. In doubt at step 2: keep the row.
 
 ## 6. Four examples (invented, not from the study)
 
@@ -56,4 +60,4 @@ A script made the table from the text of that one requirement.
 
 - **Note.** For each N: write the name that was not found. For P and G the note is optional.
 - **Answer file.** `labels_names_george.csv` has one row for each item: `item,label,note`. The label is one capital letter: P, N or G.
-- **Practice.** Try the three items in `names_practice.md` first. Write your letters in `practice_labels.txt`.
+- **Practice.** Try the six items in `names_practice.md` first. Write your letters in `practice_labels.txt`. Then compare with `names_practice_answers.md`.

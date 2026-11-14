@@ -3,7 +3,7 @@
 1. Read `labelling_rules.md` first.
 2. Open this file in the Markdown preview. In the source view some characters have a backslash before them.
 3. The sheet has one section for each story. Read the story and its fact sheet. Open the evidence file of the story beside the sheet.
-4. Label each requirement with S, G or U in `labels_george.csv` (columns: item, label, note).
+4. This sheet is for part 2 of the review (the label S, G or U). Two AI raters use it. The human rater uses `names_sheet.md` (part 1).
 5. The sheet does not show which system made a requirement. Do not try to find out.
 6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not open `merge_rule.md` and `deviation_note_2026-11-14.md` before your labels are locked. Do not run a script that builds or checks the review sheet.
 7. The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
