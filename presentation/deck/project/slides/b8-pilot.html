@@ -1,0 +1,44 @@
+<section id="b8-pilot" data-transition="fade" style="background:#F6F4EE;color:#14202B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;line-height:1.2;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2A6FC9">BACKUP</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:52px;font-weight:600;line-height:1.1;color:#14202B">Why the May extract-then-cite pilot was withdrawn, and what the May templates also carried</h2>
+</div>
+<div style="flex:1;display:flex;gap:40px;align-items:stretch">
+<div style="width:812px;display:flex;flex-direction:column;gap:4px;background:#EFECE4;border-radius:16px;padding:6px 28px">
+<div style="display:flex;gap:16px;align-items:center">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;background:#EFECE4;color:#B0541C;text-decoration:line-through">Superseded</p>
+<p style="font-size:24px;line-height:1.25;color:#14202B">May pilot</p>
+</div>
+<h3 style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.1;color:#14202B">The May pilot (idea 21): mechanism stands, measurement withdrawn</h3>
+<p style="font-size:24px;line-height:1.25;color:#4A5560"><b>Mechanism:</b> Stage A (other family) lists project tokens from the passages; Stage B cites them by name. Repaired form = Study 2 arm C, pending.</p>
+<p style="font-size:24px;line-height:1.25;color:#14202B"><b>Four defects</b> (25 Oct 2026; AI review, verified by me): (1) prompt leakage, real identifiers in the templates; (2) baseline drift, 24 vs 124 lines; (3) analyzer read run_001 only and mixed arms; (4) non-verbatim extracted tokens logged, not dropped.</p>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<p style="font-size:24px;font-weight:600;line-height:1.25;color:#B0541C">leaked:</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;color:#14202B;background:#F6F4EE;border:1px solid #DAD6CB;border-radius:8px;padding:2px 10px">CAS_UID_KEY</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;color:#14202B;background:#F6F4EE;border:1px solid #DAD6CB;border-radius:8px;padding:2px 10px">S3_ALIAS_HOST</p>
+<p style="font-size:24px;line-height:1.25;color:#5F6873">+ 6 more</p>
+</div>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<p style="font-size:24px;font-weight:600;line-height:1.25;color:#2A6FC9">replaced, fictitious:</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;color:#14202B;background:#F6F4EE;border:1px solid #DAD6CB;border-radius:8px;padding:2px 10px">AUTH_PROVIDER_ATTRIBUTE_KEY</p>
+</div>
+<p style="font-size:24px;line-height:1.25;color:#4A5560"><b>Repairs</b> (commit 832f881): exemplars byte-identical again; non-verbatim tokens dropped; a leakage test added (15-item denylist + pattern scan of the winning and Stage-A templates).</p>
+<p style="font-size:24px;line-height:1.25;color:#14202B"><b>Probe (S14) unaffected:</b> none of its 19 counted strings is in the shared templates; strings a story itself names are excluded from that story’s count.</p>
+</div>
+<div style="width:812px;display:flex;flex-direction:column;gap:4px;background:#EFECE4;border-radius:16px;padding:6px 28px">
+<div style="display:flex;gap:16px;align-items:center">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;background:#F6F4EE;border:2px solid #14202B;color:#14202B">Deviation</p>
+<p style="font-size:24px;line-height:1.25;color:#14202B">found 2 Nov 2026, by diffing the templates</p>
+</div>
+<h3 style="font-family:'IBM Plex Sans', Arial, sans-serif;font-size:32px;font-weight:600;line-height:1.1;color:#14202B">The May templates (idea 15): the arms differed in more than the documentation</h3>
+<p style="font-size:24px;line-height:1.25;color:#4A5560"><b>SHARED</b>, byte-identical: system prompt · two worked examples · the story · the project’s system context</p>
+<p style="font-size:24px;line-height:1.25;color:#4A5560;border-top:1px solid #DAD6CB;padding-top:4px"><b>DIFFERS:</b> the documented arm also gets up to 8 passages, an instruction block (documentation first; specific values; 4–6 requirements) and three “documentation-derived” examples; the first repeats, verbatim, a phrase of BW-GT-002, the second reference requirement for BW-US-001:</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;color:#B0541C;background:#F6F4EE;border:1px solid #DAD6CB;border-radius:8px;padding:2px 10px">PBKDF2-SHA256 with minimum 600,000 iterations</p>
+<p style="font-size:24px;line-height:1.25;color:#4A5560"><b>Scope:</b> F1 layer only; the probe’s identifiers untouched; Study 2 holds the base template and passages constant between B and C; C additionally supplies a token list and a citation directive.</p>
+<p style="font-size:24px;line-height:1.25;font-weight:600;color:#14202B">Same system prompt, the same two examples and the same story; the documented arm also gets the retrieved passages and instructions to use them.</p>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#5F6873">Georgopoulos · SecReqGen defence</p>
+<p style="position:absolute;right:128px;bottom:64px;width:240px;font-size:24px;color:#5F6873;text-align:right">B8</p>
+<aside>For Q13 ("why report a lift in May and withdraw it?": the prompts named the answer vocabulary, the baseline drifted, I withdrew it after the commissioned October review exposed the confounds) and Q5 ("your arms differed in instructions and examples too": yes, disclosed; F1 layer only; none of the probe’s 19 counted strings is in the shared templates, and strings a story itself names are excluded from that story’s count; Study 2 holds the base template and passages constant between B and C, C adding a token list and a citation directive). It is also S05's valve content with B6: if S05 was cut at the 2:15 checkpoint, the prompt anatomy is here. If asked what the leakage test covers: selected identifier patterns and a 15-item denylist in the winning and Stage-A templates plus exemplar parity; not every identifier syntax, rendered system context, Study 2 input or phrase. Never show or voice the May values; sources EP §9.1, §9.3, §9.4, §8.3, §3.2; chair rulings R1, R13.</aside>
+</section>

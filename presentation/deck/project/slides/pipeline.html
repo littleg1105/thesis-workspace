@@ -1,0 +1,74 @@
+<section id="pipeline" data-transition="fade" style="background:#F6F4EE;color:#14202B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;line-height:1.2;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2A6FC9">I · THE QUESTION</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:52px;font-weight:600;line-height:1.1;color:#14202B">SecReqGen: a four-stage local pipeline with one silent branch</h2>
+</div>
+<div style="flex:1;display:flex;flex-direction:column">
+<div style="display:flex;align-items:stretch">
+<div style="flex:1;display:flex;flex-direction:column;gap:2px;border:1px solid #DAD6CB;border-radius:16px;padding:20px;background:#F6F4EE">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;line-height:1.35;color:#14202B;padding-bottom:6px">Ingestion</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;line-height:1.35;color:#14202B">MarkdownLoader</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">architecture-aware chunker</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">h4+ folded into h3</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">512 tokens · 50 overlap</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">Sentence-BERT (768-d)</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;line-height:1.35;color:#14202B">all-mpnet-base-v2</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">vector store</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;line-height:1.35;color:#14202B">ChromaDB</p>
+</div>
+<div style="width:48px;flex:none;display:flex;align-items:center;justify-content:center"><svg width="48" height="24" viewBox="0 0 48 24" aria-label="arrow"><line x1="0" y1="12" x2="36" y2="12" stroke="#DAD6CB" stroke-width="2"/><polygon points="34,4 48,12 34,20" fill="#DAD6CB"/></svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px;border:1px solid #DAD6CB;border-radius:16px;padding:20px;background:#F6F4EE">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;line-height:1.35;color:#14202B;padding-bottom:6px">Retrieval</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">dense top-30 by cosine</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">retrieval threshold 0.4</p>
+<p style="font-size:24px;line-height:1.35;color:#B0541C">(0.7 before 19 May)</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">cross-encoder → top-5</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;line-height:1.35;color:#14202B">ms-marco-MiniLM-L-6-v2</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">code search: other-family LLM</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">writes 3 regex searches →</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;line-height:1.35;color:#14202B">grep</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">over the project source →</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">≤ 8 passages interleaved</p>
+</div>
+<div style="width:48px;flex:none;display:flex;align-items:center;justify-content:center"><svg width="48" height="24" viewBox="0 0 48 24" aria-label="arrow"><line x1="0" y1="12" x2="36" y2="12" stroke="#DAD6CB" stroke-width="2"/><polygon points="34,4 48,12 34,20" fill="#DAD6CB"/></svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px;border:1px solid #DAD6CB;border-radius:16px;padding:20px;background:#F6F4EE">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;line-height:1.35;color:#14202B;padding-bottom:6px">Generation</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">Ollama, temperature 0.1</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">JSON → Pydantic objects</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">ASVS V1–V14 · priority</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">documented-arm template</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">requests 4–6 requirements</p>
+</div>
+<div style="width:48px;flex:none;display:flex;align-items:center;justify-content:center"><svg width="48" height="24" viewBox="0 0 48 24" aria-label="arrow"><line x1="0" y1="12" x2="36" y2="12" stroke="#DAD6CB" stroke-width="2"/><polygon points="34,4 48,12 34,20" fill="#DAD6CB"/></svg></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px;border:1px solid #DAD6CB;border-radius:16px;padding:20px;background:#F6F4EE">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;line-height:1.35;color:#14202B;padding-bottom:6px">Evaluation</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">semantic match</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">vs ground truth</p>
+<p style="font-size:24px;font-weight:600;line-height:1.35;color:#14202B">F1 match 0.85 /<br>partial 0.70</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">precision · recall · F1</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">N paired runs:</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">Wilcoxon · Cohen’s d_z</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">archive from 17 May:</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">parsed requirements,</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">retrieval context,</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">match decisions, metrics</p>
+</div>
+</div>
+<svg width="1664" height="40" viewBox="0 0 1664 40" style="display:block" aria-label="branch from retrieval"><line x1="618" y1="0" x2="618" y2="26" stroke="#D9692A" stroke-width="2"/><polygon points="608,24 628,24 618,40" fill="#D9692A"/></svg>
+<div style="display:flex;gap:48px;align-items:flex-start">
+<div style="width:380px;flex:none;display:flex;flex-direction:column;gap:4px">
+<p style="font-size:24px;line-height:1.35;color:#5F6873">10,359 lines</p>
+<p style="font-size:24px;line-height:1.35;color:#5F6873">33 Python files</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;line-height:1.35;color:#5F6873">secreqgen ingest | generate | evaluate</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:8px;border:2px solid #B0541C;border-radius:16px;padding:16px 24px;background:#F6F4EE">
+<p style="font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;line-height:1.35;color:#B0541C">Nothing above the retrieval threshold</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;font-weight:500;line-height:1.35;color:#B0541C">No relevant security documentation found.</p>
+<p style="font-size:24px;line-height:1.35;color:#4A5560">dense retriever, historical path · returns this string · no exception · no log line</p>
+</div>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#5F6873">Georgopoulos · SecReqGen defence</p>
+<p style="position:absolute;right:128px;bottom:64px;width:240px;font-size:24px;color:#5F6873;text-align:right">04 / 20</p>
+<aside>To test those questions locally, we built SecReqGen, a command-line tool, a CLI: ingest, generate, evaluate. Ingestion stores each project’s documentation as vectors in ChromaDB. Retrieval takes the thirty chunks nearest the story by cosine similarity, a closeness score clipped to zero through one, keeps those above a retrieval threshold, reranks them and passes the top five; a second model, from another family, runs three regular-expression searches over the project’s source code. Generation prompts a local model through Ollama; the JSON reply is parsed into requirement objects with ASVS category. Evaluation scores each run with F1, a ground-truth match score, and archives the parsed requirements and the retrieval context. The orange branch: when nothing passes the retrieval threshold, the dense retriever returns a literal string, No relevant security documentation found. No exception. No log line. Remember that branch.</aside>
+</section>

@@ -1,0 +1,67 @@
+<section id="b3-audit" data-transition="fade" style="background:#F6F4EE;color:#14202B;font-family:'IBM Plex Sans', Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;line-height:1.2;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#2A6FC9">BACKUP</p>
+<h2 style="font-family:'Source Serif 4', Georgia, serif;font-size:52px;font-weight:600;line-height:1.1;color:#14202B">Audit reproducer and recovery: what was checked, what is open</h2>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:40px;align-items:flex-start">
+<div style="position:relative;width:1000px;height:260px">
+<svg style="position:absolute;left:0;top:0" width="1000" height="228" viewBox="0 0 1000 228" aria-label="Retrieval cosine number line from 0.3 to 0.9: five real hits between 0.45 and 0.59, old threshold 0.7 dashed orange, new threshold 0.4 solid blue">
+<line x1="40" y1="70" x2="960" y2="70" stroke="#DAD6CB" stroke-width="2"/>
+<line x1="653" y1="20" x2="653" y2="100" stroke="#D9692A" stroke-width="4" stroke-dasharray="12 10"/>
+<line x1="193" y1="20" x2="193" y2="100" stroke="#2A6FC9" stroke-width="4"/>
+<circle cx="478" cy="70" r="8" fill="#2A6FC9" stroke="#F6F4EE" stroke-width="2"/>
+<circle cx="414" cy="70" r="8" fill="#2A6FC9" stroke="#F6F4EE" stroke-width="2"/>
+<circle cx="396" cy="70" r="8" fill="#2A6FC9" stroke="#F6F4EE" stroke-width="2"/>
+<circle cx="330" cy="70" r="8" fill="#2A6FC9" stroke="#F6F4EE" stroke-width="2"/>
+<circle cx="272" cy="70" r="8" fill="#2A6FC9" stroke="#F6F4EE" stroke-width="2"/>
+</svg>
+<p style="position:absolute;left:0;top:2px;width:180px;font-size:24px;line-height:1.25;font-weight:600;text-align:right;color:#2A6FC9">0.4 since 19 May 2026</p>
+<p style="position:absolute;left:231px;top:0;width:80px;font-size:24px;line-height:1.25;text-align:center;color:#14202B">0.451</p>
+<p style="position:absolute;left:320px;top:0;width:80px;font-size:24px;line-height:1.25;text-align:right;color:#14202B">0.532</p>
+<p style="position:absolute;left:460px;top:0;width:130px;font-size:24px;line-height:1.25;text-align:left;color:#14202B">0.586 ×2</p>
+<p style="position:absolute;left:290px;top:33px;width:80px;font-size:24px;line-height:1.25;text-align:center;color:#14202B">0.489</p>
+<p style="position:absolute;left:400px;top:33px;width:130px;font-size:24px;line-height:1.25;text-align:left;color:#14202B">0.544 ×2</p>
+<p style="position:absolute;left:665px;top:2px;width:280px;font-size:24px;line-height:1.25;font-weight:600;color:#B0541C">0.7 old threshold: rejected every audited query</p>
+<p style="position:absolute;left:20px;top:76px;width:60px;font-size:24px;line-height:1.25;color:#5F6873">0.3</p>
+<p style="position:absolute;left:940px;top:76px;width:60px;font-size:24px;line-height:1.25;color:#5F6873">0.9</p>
+<p style="position:absolute;left:0;top:112px;width:1000px;font-size:24px;line-height:1.2;color:#4A5560">Reproducer, Keycloak (548 chunks), PKCE query: 0.586 ×2, 0.544 ×2, 0.532 → 0 chunks at 0.7, 5 at 0.4. Validation queries: Session Management 0.489, authentication 0.451; all three went 0 → 5. End-to-end keycloak × qwen3 × N = 2: 8/8 real retrievals, 0.48–0.62, contexts 5,985–10,002 chars; Mastodon README-only (10 chunks) 1/8; an off-topic query still returns nothing (correct). Retrieval cosine, not the F1 match 0.85 / 0.70.</p>
+</div>
+<div style="width:624px;height:auto;display:flex;flex-direction:column;gap:2px;background:#EFECE4;border-radius:16px;padding:10px 24px">
+<p style="font-size:24px;line-height:1.25;font-weight:600;color:#14202B">Seven regression tests (19 May)</p>
+<p style="font-size:24px;line-height:1.25;color:#4A5560">formula right, docstring wrong: 0.828 → 0.586</p>
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.25;font-weight:500;color:#14202B">5 × TestSimilarityFormula · 1 × config: threshold == 0.4, &lt; 0.45</p>
+<p style="font-size:24px;line-height:1.25;color:#4A5560">1 × end-to-end whiff test, marked slow; excluded by the fast-suite command</p>
+<p style="font-size:24px;line-height:1.25;color:#14202B">Five hypotheses: collection, embedding, eager fallback, query construction, threshold; one survived.</p>
+</div>
+</div>
+<div style="display:flex;gap:24px;align-items:flex-start">
+<div style="width:740px;display:flex;flex-direction:column;gap:2px;background:#EFECE4;border-radius:16px;padding:6px 24px">
+<p style="font-size:24px;line-height:1.2;font-weight:600;color:#14202B">Still open</p>
+<p style="font-size:24px;line-height:1.2;color:#4A5560">Resolved: 1,280 story-runs; 1,278 logged a retrieval, all the fallback; the other two (mastodon × gemma4, MT-US-001, runs 4 and 6): gemma4’s reply failed JSON parsing before saving</p>
+<p style="font-size:24px;line-height:1.2;color:#4A5560">Pre-17-May pilots: no archive, failure inferred</p>
+<p style="font-size:24px;line-height:1.2;color:#4A5560">0.4 set post hoc: no held-out corpus, no sweep</p>
+<div style="display:flex;gap:12px;align-items:baseline">
+<p style="font-family:'IBM Plex Mono', 'Courier New', monospace;font-size:24px;line-height:1.2;font-weight:500;color:#14202B">retriever.py:108</p>
+<p style="font-size:24px;line-height:1.2;color:#4A5560">constructor default 0.7; main drivers pass configuration, normally 0.4; the ablation also tests 0.3</p>
+</div>
+<p style="font-size:24px;line-height:1.2;color:#4A5560">Fallback still silent: a systematic 41-character context means the treatment is absent; a sparse corpus or off-topic query can legitimately produce one</p>
+</div>
+<div style="width:900px;display:flex;flex-direction:column;gap:6px">
+<p style="font-size:24px;line-height:1.2;font-weight:600;color:#14202B">Found since, through retained payloads and outputs</p>
+<table style="font-size:24px;line-height:1.2;color:#14202B;font-family:'IBM Plex Sans', Arial, sans-serif;width:900px">
+<tr style="background:#EFECE4"><th style="width:12%;padding:2px 8px;text-align:left">Date</th><th style="width:58%;padding:2px 8px;text-align:left">Failure</th><th style="width:30%;padding:2px 8px;text-align:left">Fix</th></tr>
+<tr><td style="width:12%;padding:2px 8px">20 May</td><td style="width:58%;padding:2px 8px">retriever lacked a prompt method</td><td style="width:30%;padding:2px 8px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:500">format_result_for_prompt</td></tr>
+<tr><td style="width:12%;padding:2px 8px">20 May</td><td style="width:58%;padding:2px 8px">rg a shell function; no code search</td><td style="width:30%;padding:2px 8px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:500">grep -rEnI</td></tr>
+<tr><td style="width:12%;padding:2px 8px">23 May</td><td style="width:58%;padding:2px 8px">bitwarden repo path; 0 code chunks</td><td style="width:30%;padding:2px 8px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:500">REPO_DIR_OVERRIDE</td></tr>
+<tr><td style="width:12%;padding:2px 8px">25 Oct</td><td style="width:58%;padding:2px 8px">pilot prompts named the answers</td><td style="width:30%;padding:2px 8px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:500">withdrawn; 832f881</td></tr>
+<tr><td style="width:12%;padding:2px 8px">2 Nov</td><td style="width:58%;padding:2px 8px">agent JSON unparsed; chunks lost</td><td style="width:30%;padding:2px 8px;font-family:'IBM Plex Mono', 'Courier New', monospace;font-weight:500">_parse_agent_json; 70805e2</td></tr>
+</table>
+<p style="font-size:24px;line-height:1.2;color:#4A5560">Five episodes, six failure modes; retained payloads, not aggregate scores, exposed each. Tests and provenance records reduce recurrence; they do not detect every failure automatically.</p>
+</div>
+</div>
+</div>
+<p style="position:absolute;left:128px;bottom:64px;width:900px;font-size:24px;color:#5F6873">Georgopoulos · SecReqGen defence</p>
+<p style="position:absolute;right:128px;bottom:64px;width:240px;font-size:24px;color:#5F6873;text-align:right">B3</p>
+<aside>For Q2 ("why trust anything after 19 May"), Q3 ("was 0.4 tuned; is 0.7 gone": yes, post hoc, no held-out set, no sweep; a gate on what reaches the prompt, not an outcome) and Q12 (how many more silent failures). Say when it is up: the reproducer and the formula check were done with my AI research assistant; asking for the raw outputs on 19 May and the fix were my decisions. Also for "why 1,278 and not 1,280", answered with the recount: two gemma4 replies in mastodon × gemma4 failed JSON parsing before the record was saved; the finding is unaffected; sources EP §5.3, §5.6, §5.7, §3.5, §6.3, §10.1, §16 Q30.</aside>
+</section>
