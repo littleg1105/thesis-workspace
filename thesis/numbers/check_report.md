@@ -4,7 +4,7 @@ SEALED: do not open this file before the 60 review labels are locked (rule 1 of 
 
 Made by `thesis/numbers/check_numbers.py`, an independent recomputation (it does not import `stats.py`, the section modules or `analyze_study2.py`; for the open screen of lock 6.6 it imports `scripts/study2_names.py`, which the lock names as its definition). Do not edit by hand.
 
-Checked 3135 keys: 3135 ok, 0 differ, 0 not checkable.
+Checked 3136 keys: 3136 ok, 0 differ, 0 not checkable.
 
 Rules: tolerance 1e-9 for numbers; counts and text must be equal; the display must equal the check's own display, made with the rounding rules of `thesis/analysis_lock.md` section 3 (half to even on the exact value).
 
@@ -250,6 +250,7 @@ None.
 | `fact.threshold.locked_handoff` | 0.4 | same | ok |
 | `fact.threshold.old` | 0.7 | same | ok |
 | `fact.threshold.retriever_class_default` | 0.4 | same | ok |
+| `fact.threshold.retriever_class_default_at_experiments` | 0.7 | same | ok |
 | `may.count.both_zero` | 84 | same | ok |
 | `may.count.diff_zero` | 85 | same | ok |
 | `may.count.generations_total` | 3200 | same | ok |

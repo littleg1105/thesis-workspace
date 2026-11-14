@@ -575,9 +575,9 @@ Evidence: LOCK 2.2-2.3; the six manifests (`ollama.digests`, `dataset_sha256`); 
 
 Do not copy "452 unit tests" from PLAN finding 7: the log gives {{n:fact.tests.unit.passed}} for the whole folder, and that count includes the CLI tests.
 
-Caveat to add: "In the same check, `secreqgen --help` crashed and the retriever class still had a default threshold of {{n:fact.threshold.retriever_class_default}}. The thesis gives the state after the fixes T3 and T4 only from the logs in `thesis/evidence/`."
+Caveat to add: "In the same check, `secreqgen --help` crashed and the retriever class still had a default threshold of {{n:fact.threshold.retriever_class_default_at_experiments}} (it is {{n:fact.threshold.retriever_class_default}} after the fix T4). The thesis gives the state after the fixes T3 and T4 only from the logs in `thesis/evidence/`."
 
-Evidence: PLAN finding 7 and section 11; `thesis/evidence/T1_T2_unit_tests_2026-11-14.log`; `coded_project/secreqgen/src/secreqgen/retrieval/retriever.py:108`.
+Evidence: PLAN finding 7 and section 11; `thesis/evidence/T1_T2_unit_tests_2026-11-14.log`; `coded_project/secreqgen/src/secreqgen/retrieval/retriever.py` in commit 41c56d0 of the code repository (the code of the experiments).
 
 ---
 

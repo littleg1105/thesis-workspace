@@ -9,7 +9,7 @@
  },
  "fact.audit.fallback_recounted": {
   "definition": "Number of those story-runs whose retrieved context is exactly the fallback string.",
-  "display": "1278",
+  "display": "1,278",
   "source": "recount by code: coded_project/real_test_cases/<project>/results_compare_runs_<model>_n10/run_comparison_*/raw_runs/run_*.json, projects bitwarden, keycloak, mastodon, mattermost; models gemma4, mistral_small_32, qwen3, qwen36; each story-run with a rag_result; exact match of retrieval_context with the fallback string",
   "status": "fact",
   "unit": "count",
@@ -25,7 +25,7 @@
  },
  "fact.audit.queries_documented": {
   "definition": "Number of pre-audit RAG queries that the audit document says returned the fallback string.",
-  "display": "1278",
+  "display": "1,278",
   "source": "coded_project/secreqgen/docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md line 14 (also lines 71 and 276)",
   "status": "fact",
   "unit": "count",
@@ -33,7 +33,7 @@
  },
  "fact.audit.queries_recounted": {
   "definition": "Number of pre-audit RAG story-runs found in the raw run files of the 16 pre-audit cells.",
-  "display": "1278",
+  "display": "1,278",
   "source": "recount by code: coded_project/real_test_cases/<project>/results_compare_runs_<model>_n10/run_comparison_*/raw_runs/run_*.json, projects bitwarden, keycloak, mastodon, mattermost; models gemma4, mistral_small_32, qwen3, qwen36; each story-run with a rag_result; exact match of retrieval_context with the fallback string",
   "status": "fact",
   "unit": "count",
@@ -1544,12 +1544,20 @@
   "value": 0.7
  },
  "fact.threshold.retriever_class_default": {
-  "definition": "The default of the SimpleRetriever constructor argument. It is still the old value. The experiment scripts pass the locked value.",
+  "definition": "The default of the SimpleRetriever constructor argument in the code as it is now. It was set to the locked value on 14 November 2026, after all experiments.",
   "display": "0.4",
   "source": "coded_project/secreqgen/src/secreqgen/retrieval/retriever.py line 111",
   "status": "fact",
   "unit": "fraction",
   "value": 0.4
+ },
+ "fact.threshold.retriever_class_default_at_experiments": {
+  "definition": "The default of the SimpleRetriever constructor argument in the code of the experiments (commit 41c56d0 of the code repository). It was the old value. The experiment scripts passed the locked value, so no result used this default.",
+  "display": "0.7",
+  "source": "git show 41c56d0:src/secreqgen/retrieval/retriever.py in coded_project/secreqgen",
+  "status": "fact",
+  "unit": "fraction",
+  "value": 0.7
  },
  "may.count.both_zero": {
   "definition": "Number of the 160 May story pairs where both arms have a mean F1 of exactly zero.",

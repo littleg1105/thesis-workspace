@@ -24,6 +24,7 @@ PROJECTS5 = ["mastodon", "keycloak", "bitwarden", "gitlab", "mattermost"]
 S2_PROJECTS = ["mastodon", "keycloak", "bitwarden"]
 S2_MODELS = ["gemma4_26b", "qwen3_8_27b"]
 MAY_SLUGS = ["qwen3_30b-a3b-instruct-2507-q4_K_M", "qwen3_6_latest", "gemma4_26b", "mistral-small3_2_24b"]
+EXPERIMENT_COMMIT = "41c56d0"  # code repository: "Study 2 complete", the code of the experiments
 
 
 def _rel(p):
@@ -59,7 +60,7 @@ def build():
                     "definition": definition, "source": source, "status": "fact"}
 
     def cnt(key, v, definition, source):
-        add(key, v, "count", f"{v:,}" if v >= 10000 else str(v), definition, source)
+        add(key, v, "count", f"{v:,}" if v >= 1000 else str(v), definition, source)  # 1,278, as in the text of the thesis
 
     def txt(key, v, definition, source):
         add(key, v, "text", str(v), definition, source)
@@ -87,8 +88,17 @@ def build():
         f"{_rel(hp)} line {ln3}; also {_rel(SEC)}/docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md")
     ln4, m4 = _find(rp, r"similarity_threshold: float = ([0-9.]+),")
     add("fact.threshold.retriever_class_default", float(m4.group(1)), "fraction", m4.group(1),
-        "The default of the SimpleRetriever constructor argument. It is still the old value. The experiment scripts pass the locked value.",
+        "The default of the SimpleRetriever constructor argument in the code as it is now. It was set to the locked value on "
+        "14 November 2026, after all experiments.",
         f"{_rel(rp)} line {ln4}")
+    # The same default in the code of the experiments: the commit 'Study 2 complete' of the code repository.
+    old_code = subprocess.run(["git", "-C", SEC, "show", EXPERIMENT_COMMIT + ":src/secreqgen/retrieval/retriever.py"],
+                              capture_output=True, text=True, check=True).stdout
+    m5 = re.search(r"similarity_threshold: float = ([0-9.]+),", old_code)
+    add("fact.threshold.retriever_class_default_at_experiments", float(m5.group(1)), "fraction", m5.group(1),
+        "The default of the SimpleRetriever constructor argument in the code of the experiments (commit " + EXPERIMENT_COMMIT
+        + " of the code repository). It was the old value. The experiment scripts passed the locked value, so no result used this default.",
+        f"git show {EXPERIMENT_COMMIT}:src/secreqgen/retrieval/retriever.py in {_rel(SEC)}")
 
     # ---- audit: pre-audit queries that returned the fallback -----------------
     ap = SEC + "/docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md"

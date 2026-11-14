@@ -92,7 +92,7 @@ Made by `thesis/numbers/build_numbers.py` from the raw records. Do not edit by h
 | `s2.summary.code_passages_max` | 5 | count | descriptive | Largest number of code-file passages among the stored passages of one story (15 stories, both models). |
 | `s2.summary.n_threat_mappings` | 0 | count | fact | Sum of the field n_threat_mappings over the successful Study 2 records (last line for each story, arm and run). It counts threat mappings in the generated requirements; the output format had a field for them that no prompt filled. |
 
-## Section facts (158 entries)
+## Section facts (159 entries)
 
 | Key | Display | Unit | Status | Definition |
 |---|---|---|---|---|
@@ -101,11 +101,12 @@ Made by `thesis/numbers/build_numbers.py` from the raw records. Do not edit by h
 | `fact.threshold.locked` | 0.4 | fraction | fact | The locked retrieval similarity threshold (RetrievalConfig default). |
 | `fact.threshold.locked_handoff` | 0.4 | fraction | fact | The locked retrieval similarity threshold as written in the configuration locks of HANDOFF.md. |
 | `fact.threshold.old` | 0.7 | fraction | fact | The old threshold that caused the audit bug of 19 May 2026: no all-mpnet-base-v2 cosine score reached it on this corpus. |
-| `fact.threshold.retriever_class_default` | 0.4 | fraction | fact | The default of the SimpleRetriever constructor argument. It is still the old value. The experiment scripts pass the locked value. |
-| `fact.audit.queries_documented` | 1278 | count | fact | Number of pre-audit RAG queries that the audit document says returned the fallback string. |
+| `fact.threshold.retriever_class_default` | 0.4 | fraction | fact | The default of the SimpleRetriever constructor argument in the code as it is now. It was set to the locked value on 14 November 2026, after all experiments. |
+| `fact.threshold.retriever_class_default_at_experiments` | 0.7 | fraction | fact | The default of the SimpleRetriever constructor argument in the code of the experiments (commit 41c56d0 of the code repository). It was the old value. The experiment scripts passed the locked value, so no result used this default. |
+| `fact.audit.queries_documented` | 1,278 | count | fact | Number of pre-audit RAG queries that the audit document says returned the fallback string. |
 | `fact.audit.cells_recounted` | 16 | count | fact | Number of pre-audit cells (model by project) with raw runs, recounted. |
-| `fact.audit.queries_recounted` | 1278 | count | fact | Number of pre-audit RAG story-runs found in the raw run files of the 16 pre-audit cells. |
-| `fact.audit.fallback_recounted` | 1278 | count | fact | Number of those story-runs whose retrieved context is exactly the fallback string. |
+| `fact.audit.queries_recounted` | 1,278 | count | fact | Number of pre-audit RAG story-runs found in the raw run files of the 16 pre-audit cells. |
+| `fact.audit.fallback_recounted` | 1,278 | count | fact | Number of those story-runs whose retrieved context is exactly the fallback string. |
 | `fact.audit.recount_agrees` | yes | text | fact | Whether the documented count, the recounted number of RAG story-runs and the recounted number of fallback contexts are equal. |
 | `fact.may.mastodon.n_stories` | 8 | count | fact | Number of user stories of the May project mastodon. |
 | `fact.may.mastodon.n_ground_truth` | 25 | count | fact | Number of ground-truth requirements of the May project mastodon. |

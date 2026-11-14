@@ -1056,7 +1056,7 @@ def key_of(s):
 
 
 def cnt_disp(v):
-    return f"{v:,}" if v >= 10000 else str(v)
+    return f"{v:,}" if v >= 1000 else str(v)
 
 
 def facts():
@@ -1091,6 +1091,15 @@ def facts():
         put("fact.threshold.retriever_class_default", float(m4.group(1)), m4.group(1))
     else:
         NOT_CHECKABLE["fact.threshold.retriever_class_default"] = "could not find SimpleRetriever.__init__ in retriever.py"
+    # The same default in the code of the experiments (commit 41c56d0 of the code repository, "Study 2 complete").
+    old = subprocess.run(["git", "-C", str(SEC), "show", "41c56d0:src/secreqgen/retrieval/retriever.py"],
+                         capture_output=True, text=True)
+    mo = re.search(r"class SimpleRetriever\b.*?def __init__\((.*?)\)\s*(->[^:]*)?:", old.stdout, re.S) if old.returncode == 0 else None
+    m5 = re.search(r"similarity_threshold: float = ([0-9.]+)", mo.group(1)) if mo else None
+    if m5:
+        put("fact.threshold.retriever_class_default_at_experiments", float(m5.group(1)), m5.group(1))
+    else:
+        NOT_CHECKABLE["fact.threshold.retriever_class_default_at_experiments"] = "could not read retriever.py of commit 41c56d0"
 
     ap = SEC / "docs/RAG_RETRIEVAL_AUDIT_2026-05-19.md"
     _, m = line_of(ap, r"All ([0-9,]+) RAG queries")
