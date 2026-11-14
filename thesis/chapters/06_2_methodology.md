@@ -13,9 +13,9 @@ The matching step embeds the title and description of each generated requirement
 | Precision | Matches divided by matches plus no-matches. A partial match counts in neither group. Delivered for the May matrix (Sections 6.3 and 6.4). |
 | Recall | Matches divided by matches plus the ground-truth items that no requirement used. Delivered for the May matrix. |
 | F1 | The harmonic mean of the two. Delivered for the May matrix, where it is the primary measure for each story. For the Mastodon stories of Study 2, F1 is descriptive or not delivered (lock section 10, point 7). |
-| Hallucination rate | Not measured as registered. The pipeline field `hallucination_rate` is the no-match rate. It measures disagreement with a small answer key, not invention. For Study 2, the review label U (unsupported or wrong) takes this role (Section 6.6). |
+| Hallucination rate | Not measured as registered. The pipeline field `hallucination_rate` is the no-match rate. It measures disagreement with a small answer key, not invention. For Study 2, two labels of the blinded review take this role (Section 6.6). Part 1 gives the label N: the search did not find a name of the product in the local documentation folder and the local repository. "Not found" does not prove that a name is invented. Part 2 gives the label U (unsupported or wrong) from two AI raters, and no human expert checked these labels. |
 | Calibration of the match threshold | Not delivered. The audit found a correct requirement on PKCE (Proof Key for Code Exchange) with a similarity of {{n:fact.audit.pkce_similarity}}. It counted as zero. |
-| "Expert validation" by 2 to 3 security professionals | Not delivered. A blinded review with one human rater and two AI raters takes its place (Section 6.6). |
+| "Expert validation" by 2 to 3 security professionals | Not delivered. A blinded review in two parts takes its place (Section 6.6). Part 1 (the names) has one human rater and two AI raters. Part 2 (the support) has two AI raters and no human rater. AI raters are not human experts. |
 
 : {{tbl:measures}}: The registered measures, and how each one was measured or that it was not.
 
@@ -51,7 +51,7 @@ Section 14 of the lab notebook fixed the design of Study 2. It was committed to 
 - Outcome: a requirement scores 1 when it names a fact-sheet identifier that the non-documentation part of the prompt did not contain, else 0.
 - Contrasts in this order: C minus B (primary), then B minus A and D minus B. Each is paired by story within one model and one project. The test is the two-sided Wilcoxon signed-rank test, with Cohen's d_z (an effect size for paired data). No adjustment for three tests, and no pooling across models.
 - Predictions: B minus A above zero in every project. For C minus B, no direction was registered. For D minus B, a similar outcome at ten or more times the prompt tokens.
-- Human validation: {{lit:60}} requirements, blind to arm and model, labelled S, G or U by the author and one more reviewer (the second reviewer is not delivered). S is supported and correct. G is generic but correct. U is unsupported or wrong.
+- Human validation: {{lit:60}} requirements, blind to arm and model, to be labelled S, G or U by the author and one more reviewer, with Cohen's kappa for their agreement. S is supported and correct. G is generic but correct. U is unsupported or wrong. This validation was changed before any label existed (see the addendum below).
 - Stop rules: one retry for a failed generation, and no tuning after the first full run. No new inference after Friday 6 November 2026. Deviations are to be recorded with a date before results are read.
 
 ### Deviations from the registration
@@ -63,12 +63,12 @@ The thesis lists these deviations from section 14.
 - (c) The Keycloak and Bitwarden stories ran while their status was "DRAFT". No story ran again after the check of the fact sheets, although the notebook had promised it (Section 6.1).
 - (d) Arms B, C and D also received instructions to use and cite the documentation. Section 14 says that the arms differ only in the project information, so the thesis names the treatment "documentation with instructions to use and cite it".
 - (e) The pooled tests were added after the results were read.
-- (f) The review sheet does not show the documentation that the model received. The raters are one human and two AI raters.
+- (f) The review sheet does not show the documentation that the model received. The review has two parts. In part 1, one human rater (the author) and two AI raters label the names of each requirement. In part 2, the two AI raters alone label its support. No second human reviewer labels.
 - (g) The registered name "unsupported" changes to "documented names absent from the supplied documentation".
 - (h) Study 2b and the threat agent mapping step break the rule "no new inference after Friday 6 November 2026".
 - (i) The content-quality judge is not delivered.
 
-An addendum of 14 November 2026 changed the human validation. It was written after the Study 2 results were read, and before any review label existed. The first review sheet showed the documentation that each generator had received, so it revealed the arm. The addendum made a new sheet with a new seed ({{lit:20261114}}), the same evidence for each item of a story, and written label rules. The raters are the author and two AI raters, Gemini 4 Argon and GPT (Section 6.6).
+An addendum of 14 November 2026 changed the human validation. It was written after the Study 2 results were read, and before any review label existed. The first review sheet showed the documentation that each generator had received, so it revealed the arm. The addendum made a new sheet with a new seed ({{lit:20261114}}) and written label rules. Adversarial checks of the rules then showed that the label S, G or U needs knowledge of the three products, and the author does not have it. So, also before any label existed, the author chose a review in two parts on the same {{lit:60}} items. In part 1, the names, each item has a table of the code-like names in its own text. The author and two AI raters, Gemini 4 Argon and GPT, give each item the letter P, N or G. N means that the search did not find a name of the product in the local documentation folder and the local repository. It does not prove that the name is invented. In part 2, the support, the two AI raters alone give the registered label S, G or U, with the same evidence for each item of a story. No human expert checks the labels of part 2. So the registered validation by two human reviewers is "not delivered" (Section 6.6).
 
 ### The fixed analysis method
 
@@ -107,7 +107,7 @@ Each p-value, d_z and kappa (an agreement measure for raters) comes from `thesis
 | Study 2 (notebook section 14) | Does a model with the documentation name documented settings, and does extract-then-cite add anything? | {{n:fact.study2.n_stories}} stories with fact sheets, arms A to D, {{n:fact.params.repeats_study2}} runs | {{n:fact.params.study2_models}} | Registered before the run, with the deviations above. |
 | Study 2b (notebook section 16) | Did the documents, or the instructions to cite them, make the models name documented settings? | The same stories and stored passages; arms A, N1, I0, B and N0 | The same two models | Planned. Added in the final week. A dated note must register it before the run. |
 | Threat agent mapping step (notebook section 17) | Is the list of threat agents stable across repeats and specific to the story? | The same stories, {{lit:3}} repeats, {{n:fact.threat.rated_entries}} entries rated blind | The same two models | Planned. Added in the final week, after the main results were known. A dated note must fix it before the run. |
-| Blinded review (lock section 7) | Is each requirement labelled S, G or U? | {{lit:60}} Study 2 requirements | The author, Gemini 4 Argon, GPT | Registered in section 14 with a second human reviewer, who is not delivered. Changed by the addendum of 14 November 2026, before the first label. |
+| Blinded review in two parts (lock section 7) | Part 1: did a search find each name of the product in a requirement (P, N or G)? Part 2: is each requirement supported and correct (S, G or U)? | {{lit:60}} Study 2 requirements, the same items in both parts | Part 1: the author, Gemini 4 Argon and GPT. Part 2: Gemini 4 Argon and GPT only, with no human rater | Registered in section 14 as a validation with S, G or U by the author and a second human reviewer. Changed by the addendum of 14 November 2026, before the first label. The validation by two human reviewers is not delivered. |
 
 : {{tbl:studies}}: The studies of this thesis: question, data, models and status.
 
