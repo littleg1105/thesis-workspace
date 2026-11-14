@@ -1,185 +1,195 @@
 # Background
 
-This chapter gives the background that the later chapters use. SecReqGen is the command-line tool of this thesis. It generates security requirements from user stories with local language models. Section 2.1 explains security requirements and where they come from. Section 2.2 explains large language models, and Section 2.3 explains retrieval-augmented generation. Section 2.4 describes the ASVS standard, and Section 2.5 describes threat modelling. Chapter 4 uses Sections 2.1 to 2.5. Section 2.6 defines the measures and methods of evaluation that Chapter 6 uses.
+This chapter gives the background that the later chapters use. SecReqGen is the command-line tool of this thesis. It generates security requirements from user stories with local language models. Section 2.1 defines security requirements and user stories. It also says where security requirements come from. Section 2.2 explains large language models. Section 2.3 explains retrieval-augmented generation. Section 2.4 describes a security standard for web applications. Section 2.5 describes threat modelling. Chapter 4 uses Sections 2.1 to 2.5. Section 2.6 defines the measures and methods of evaluation that Chapter 6 uses.
 
 ## Security requirements engineering
 
 ### Terms
 
-A functional requirement states a behaviour that a user can see. An example is "A user can sign in." A security requirement states how the system must protect its assets from misuse. Firesmith says that a security requirement is typically a detailed requirement that implements an overriding security policy [@firesmith2003engineering]. An example is "The system must end a session after a set idle time."
+Requirements engineering is the work to find, write and manage the requirements of a system. A functional requirement states what the system must do. An example is "A user can sign in." A security requirement states what the system must do to protect its assets against misuse. Firesmith says that a security requirement is typically a detailed requirement that implements an overriding security policy (a set of high-level security rules) [@firesmith2003engineering]. An example is "The system must prevent another person from using an open session."
 
-A security control is a measure that meets a requirement. In this thesis, a control can be a technical measure or a process step. A session timeout option in a product is a control. The requirement states the need. The control is one way to meet it.
+In this thesis, a security control is a technical measure or a process step that meets a requirement. An example is a setting that ends idle sessions.
 
-Firesmith writes that engineers confuse security requirements with the architectural security mechanisms that fulfil them, and so they specify design constraints and not true security requirements [@firesmith2003engineering]. A good requirement says what must hold. It does not say which mechanism to use.
+Firesmith writes that most requirements engineers often confuse security requirements with the architectural security controls that fulfil them, such as passwords and encryption [@firesmith2003engineering]. As a result, they specify architecture and design constraints, not true security requirements [@firesmith2003engineering]. So, in this thesis, a good security requirement says what must hold, not which control to use.
 
 ### Where security requirements come from
 
-Security requirements have five common sources. One is a standard, such as the Application Security Verification Standard (ASVS) of the Open Worldwide Application Security Project (OWASP). Section 2.4 describes it. Another is threat analysis, which asks who can attack the system and how. Section 2.5 describes it. A third is regulation. Firesmith notes that privacy requirements may overlap legal constraints, such as laws that require certain data to be kept private [@firesmith2003engineering]. [[CITE: a regulation or law, for example from the European Union, that obliges software makers to define security requirements]]
+This section names five sources of security requirements. The first is a standard, such as the Application Security Verification Standard (ASVS) of the Open Worldwide Application Security Project (OWASP). The second is threat analysis, which asks who can attack the system and how. Sections 2.4 and 2.5 describe these two sources.
 
-A fourth is the misuse case. In a use case, a user reaches a goal. In a misuse case, a misuser, such as a cracker or a disgruntled employee, replaces the user [@firesmith2003engineering]. Firesmith states that narrative security requirements can often be analysed, refined and specified as misuse or abuse cases [@firesmith2003engineering]. The fifth is the user story, which the last part of this section describes.
+The third is regulation. In the European Union, the Cyber Resilience Act sets essential cybersecurity requirements for software and hardware products [@eu2024cra]. A manufacturer must ensure that the products that it places on the market meet them [@eu2024cra].
+
+The fourth is the misuse case. In a use case, a user reaches a goal. In a misuse case, a misuser, for example an attacker or a disgruntled employee, replaces the user [@firesmith2003engineering]. The misuser attempts to violate the security of the application [@firesmith2003engineering]. Firesmith states that narrative security requirements can often be analysed, refined and further specified as misuse cases [@firesmith2003engineering]. He adds that misuse cases may suit threat analysis better than the specification of security requirements [@firesmith2003engineering]. The fifth is the user story, which the last part of this section describes.
 
 ### The secure software development life cycle
 
-A software development life cycle (SDLC) is the set of stages through which software passes, from idea to release and upkeep. The Secure Software Development Framework (SSDF) of the National Institute of Standards and Technology (NIST) says that few SDLC models explicitly address software security in detail, so secure practices usually need to be added to each model [@souppaya2022ssdf]. The SSDF is a core set of high-level secure software development practices that fit into each SDLC implementation [@souppaya2022ssdf].
+A software development life cycle (SDLC) is the set of stages through which software passes, from idea to release and maintenance. In its Secure Software Development Framework (SSDF), the National Institute of Standards and Technology (NIST) says that few SDLC models explicitly address software security in detail [@souppaya2022ssdf]. So secure development practices usually need to be added to each SDLC model [@souppaya2022ssdf]. The SSDF is a core set of high-level secure software development practices that can be integrated into each SDLC implementation [@souppaya2022ssdf].
 
-Two maturity models help an organisation to see how far it has come. The OWASP Software Assurance Maturity Model (SAMM) is a prescriptive model [@owasp2020samm]. It has 15 security practices in 5 business functions, and each practice has 3 maturity levels [@owasp2020samm]. The Building Security In Maturity Model (BSIMM) is descriptive [@blackduck2025bsimm]. It documents the practices that organisations actually use, based on observation of more than 100 organisations [@blackduck2025bsimm]. The source is a vendor page.
+A maturity model defines levels of security practice. The OWASP Software Assurance Maturity Model (SAMM) has 15 security practices in 5 business functions (categories of activities) [@owasp2020samm]. Each practice has activities at 3 maturity levels [@owasp2020samm]. SAMM is a prescriptive model: it gives advice on how to implement its activities [@owasp2020samm]. The Building Security In Maturity Model (BSIMM) is descriptive: it documents the actual practices of an organisation [@blackduck2025bsimm]. BSIMM is built on observed practices from more than 100 organisations [@blackduck2025bsimm]. The BSIMM source is a vendor page.
 
-### Why requirements are written late or not at all
+### Why security requirements get too little attention
 
-Mead and Stehney state that requirements engineering often neglects security concerns, and that industry lacks a useful model for adding security requirements to a project [@mead2005security]. This thesis treats this gap as the reason for the tool.
+Mead and Stehney state that requirements engineering often gives too little attention to security concerns [@mead2005security]. They add that industry lacks a useful model for incorporating security requirements into project development [@mead2005security]. This gap motivates the tool.
 
 ### User stories as the input of this tool
 
-A user story is a short text, written in the words of a user, that says what the user wants. User stories are a widely used way to write requirements in agile development, but they are often poorly written [@lucassen2016improving]. A user story states a function. It may not state a security need. The tool in this thesis reads user stories and proposes security requirements for each one. Chapter 4 describes this step.
+A user story is a short text, written in the words of a user, that says what the user wants. Agile development builds software in short, repeated cycles. Lucassen and colleagues write that user stories are widely adopted in agile development, but are too often poorly written [@lucassen2016improving]. A user story states a function. It may not state a security need. The tool reads each user story and generates security requirements for it. Chapter 4 describes this step.
 
 ## Large language models (LLMs)
 
-A large language model (LLM) is a neural network that is trained on very large amounts of text. It writes text one small unit at a time. These units are called tokens. A token is a word or a part of a word. At each step, the model computes which token is likely to come next and adds one to the text. [[CITE: a primary source on the transformer architecture and next-token training of LLMs]]
+A large language model (LLM) is an artificial intelligence (AI) model that is trained on large amounts of data and can generate text in a human-like way [@fan2023large]. It writes its answer one token at a time. A token can be a word, a part of a word, a character or another piece of text [@fan2023large]. Ouyang and colleagues state that LLMs predict the probability of a word or token given the context [@ouyang2023empirical].
 
 ### Prompts and the context window
 
-The input text of a model is the prompt. A prompt can hold an instruction, background text and data. In this tool, a prompt holds an instruction, one user story and a description of the system. In the RAG arm, it also holds retrieved text (Section 2.3). In zero-shot prompting, the prompt gives only the task. In few-shot prompting, the prompt also gives a few solved examples of the task. Section 3.3 reports how studies of LLMs in requirements engineering use these two styles.
+The prompt is the input text of a model. It may include instructions, task context, input data and a specification of the output format [@baltes2025guidelines]. In SecReqGen, a prompt holds an instruction, one user story and a description of the system. With retrieval (Section 2.3), it also holds text that the system retrieved from the project documentation or code. In zero-shot prompting, the prompt gives only the task. In few-shot prompting, it also gives a few worked examples. The prompts of the experiments in this thesis hold two worked examples (Section 4.7).
 
-The context window is the largest amount of text that a model can read at one time. The prompt and the answer must both fit in it. A larger window does not mean that the model uses all of the text well. One study found that performance is often highest when the relevant information is at the beginning or at the end of the input, and that it drops when the information is in the middle [@liu2023lost]. This matters when a tool adds project documentation to the prompt (Section 2.3).
+The context window is the largest number of tokens that a model can read at one time. It must hold the prompt and the answer. A long-context model has a large window. On two tasks of finding information in the input, Liu and colleagues found that performance is often highest when this information is at the beginning or at the end [@liu2023lost]. Performance drops significantly when the information is in the middle of a long input, even for long-context models [@liu2023lost]. This matters for retrieval (Section 2.3).
 
 ### Local open-weight models
 
-An open-weight model is a model whose trained parameters, called weights, anyone can download. A user can then run the model on their own computer. A local runtime is a program that does this work. Ollama is such a runtime. Its project page says that it gives access to open models locally or in the cloud [@ollama2026ollama]. This thesis uses local open-weight models only.
+An open-weight model is a model whose weights anyone can download. The weights are the main parameters of a model: numerical values that training adjusts [@fan2023large]. A local runtime runs such a model on the computer of the user. SecReqGen uses one such runtime, Ollama (Chapter 4). Its project page says that it gives access to open models locally or in the cloud [@ollama2026ollama]. SecReqGen uses local open-weight models only.
 
-A project can prefer local models for one reason: its data stays on the machine. User stories and product documentation can be confidential. A study of code refinement states that proprietary models such as ChatGPT pose risks to data privacy, and that open-source models offer privacy-conscious solutions [@caumartin2024exploring]. A second reason concerns research. Closed-source models raise threats to the validity of a study [@sallou2024breaking]. Section 3.1 describes more of these threats.
+With local models, the data of a project stays on its own machine. User stories and product documentation can be confidential. A closed-source, or proprietary, model keeps its weights private, so the data usually goes to its owner. Caumartin and colleagues state that proprietary models such as ChatGPT pose risks to data privacy, and that open-source models have potential as privacy-conscious solutions [@caumartin2024exploring]. A second reason comes from research. Sallou and colleagues name closed-source models as one possible threat to the validity of research with LLMs [@sallou2024breaking]. A threat to validity can make the conclusions of a study wrong. Section 3.1 describes more such threats.
 
 ### Limits
 
-First, a model can invent content. People often call this hallucination. A survey of LLMs for software engineering warns that we need techniques that can reliably weed out incorrect solutions, such as hallucinations [@fan2023large]. For example, a model can invent a setting name that a product does not have.
+First, a model can invent content. This is called hallucination. A survey of LLMs for software engineering by Fan and colleagues states a need for techniques that can reliably remove incorrect solutions, such as hallucinations [@fan2023large]. An invented setting name is one example of hallucination.
 
-Second, the answer changes between runs. A study of ChatGPT on 829 code generation problems reports that the ratio of tasks with zero equal test output across different requests is {{lit:75.76%}} for one benchmark, CodeContests. The same study reports that a temperature of 0 does not guarantee determinism [@ouyang2023empirical]. Temperature is a setting that controls how random the choice of the next token is. Section 6.2 describes how the thesis handles this limit.
+Second, the answer can change between runs. Ouyang and colleagues gave ChatGPT each of 829 coding problems five times [@ouyang2023empirical]. At the default settings, no test output was equal across the five answers for {{lit:75.76%}} of the tasks in one test set, CodeContests [@ouyang2023empirical]. Temperature is a setting that controls the randomness of the predictions [@ouyang2023empirical]. A temperature of {{lit:0}} gave less variation than the default temperature, but it did not guarantee determinism, that is, the same answer for the same prompt [@ouyang2023empirical]. Sections 4.6 and 6.2 describe how the thesis handles this.
 
-Third, the answer depends on the wording of the prompt. [[CITE: a source that shows that LLM output changes with small changes in the wording of the prompt]]
+Third, Fan and colleagues state that, whatever the temperature, subtle changes in the prompt can lead to very different outputs [@fan2023large].
 
-Fourth, structured output may not parse. A program often needs the answer in a fixed format, for example JSON (JavaScript Object Notation), with fields such as priority. A model can break the format, and the program then cannot read the answer. [[CITE: a source on LLM failures to follow a requested output format]]
+Fourth, a program often needs the answer in a fixed format, for example JSON (JavaScript Object Notation) with fields such as priority. A model can break this format, and the program then cannot read the answer (Section 4.5). In 24 experiments with two models, Shorten and colleagues found an average success rate of {{lit:82.55%}} in following instructions for a JSON answer [@shorten2024structuredrag].
 
 ## Retrieval-augmented generation (RAG)
 
 ### The idea
 
-A language model keeps its knowledge in its weights. It does not know the private documents of a project. RAG adds a search step. The original RAG paper describes models that combine "pre-trained parametric and non-parametric memory for language generation" [@lewis2020retrieval]. The system first searches a collection of documents, called the corpus. Then it gives the best passages and the question to the model. The same paper states that providing provenance for model decisions and updating the knowledge of a model remain open research problems [@lewis2020retrieval]. In SecReqGen, the question is a user story. The corpus is the documentation of one product, for example a page that describes a session timeout option. A run without retrieval is the baseline arm. A run with retrieval is the RAG arm (Chapter 4).
+A language model keeps its knowledge in its weights (Section 2.2). It does not know the private documents of a project. RAG adds a search step. The retriever, the search part of the system, uses the input text as a query (a search text). It searches a collection of documents, called the corpus. Then the system gives the best passages and the input text to the model. In the RAG models of Lewis et al., a pre-trained neural retriever searches an index of Wikipedia, and a pre-trained model generates the text [@lewis2020retrieval].
+
+In SecReqGen, the input text is a user story, and the retriever builds the query from it (Section 4.3). The corpus is the documentation of one product, for example a page on a session timeout option. An arm is one way to run the stories in a comparison. A run without retrieval is the baseline arm. A run with retrieval is the RAG arm (Chapter 4).
 
 ### Embeddings, chunks and vector search
 
-A text embedding is a list of numbers (a vector) that stands for the meaning of a text. A sentence encoder is a model that makes such vectors. Sentence-BERT makes sentence embeddings that can be compared with cosine similarity [@reimers2019sentence]. Cosine similarity measures the angle between two vectors. A value near one means that the two texts are close in meaning. The same paper states that finding the most similar pair in 10,000 sentences with plain BERT needs about {{lit:50 million}} inference computations [@reimers2019sentence]. So a retrieval system computes the vector of each text once and compares the vectors later.
+A text embedding is a list of numbers (a vector) that stands for the meaning of a text. Sentence-BERT is a modification of the pre-trained BERT network (BERT: Bidirectional Encoder Representations from Transformers) [@reimers2019sentence]. Its sentence embeddings can be compared with cosine similarity [@reimers2019sentence]. Cosine similarity is the cosine of the angle between two vectors. A value near one means that the texts are close in meaning.
 
-A document is long, so the system cuts it into chunks and embeds each chunk. Section 4.2 describes how SecReqGen cuts a document along its headings.
+BERT must read the two sentences of a pair together [@reimers2019sentence]. So a search for the most similar pair in 10,000 sentences needs about 50 million runs of BERT [@reimers2019sentence]. A retrieval system therefore computes the embedding of each text once and compares embeddings later.
 
-Dense retrieval compares vectors, not words. One study shows that retrieval can use dense representations alone, with embeddings that a dual-encoder framework learns from a small number of questions and passages [@karpukhin2020dense]. The system embeds the query and returns the chunks with the highest cosine similarity. A similarity threshold adds a rule: the system keeps only the chunks with a score at or above a fixed value. The threshold can remove every chunk. A designer must then decide what the retriever returns. Section 4.3 describes what SecReqGen does.
+A document is long, so the system cuts it into short passages, called chunks, and embeds each chunk. Section 4.2 describes how SecReqGen cuts a document along its headings.
+
+Dense retrieval compares embeddings, not shared words. A study of question answering shows that retrieval can use dense representations (embeddings) alone [@karpukhin2020dense]. The system embeds the query and returns the chunks with the highest cosine similarity. A similarity threshold keeps only the chunks with a score at or above a fixed value. The threshold can remove every chunk. A designer must then decide what the retriever returns. Section 4.3 describes what SecReqGen does.
 
 ### Reranking with a cross-encoder
 
-A bi-encoder embeds the query and the chunk apart. A cross-encoder reads both together and gives one relevance score. A study of passage re-ranking describes a re-implementation of BERT for query-based passage re-ranking [@nogueira2019passage]. A cross-encoder is slower, so a system often applies it only to the best candidates of the vector search. A model that does this is a reranker. Section 4.3 gives the settings of SecReqGen.
+A bi-encoder embeds the query and the chunk apart. A cross-encoder reads both together and gives one relevance score. In the system of Nogueira and Cho, a standard method first retrieves many possibly relevant passages [@nogueira2019passage]. A more computationally intensive method then scores and reranks each of them [@nogueira2019passage]. A model that does this second step is a reranker. Their reranker is BERT, which reads the query and the passage as one input [@nogueira2019passage]. It gives the probability that the passage is relevant [@nogueira2019passage]. Section 4.3 gives the settings of SecReqGen.
 
 ### Known failure points
 
-A RAG system can fail at many steps, and Section 3.2 reports studies of such failures. A builder must therefore check what the retriever returns in each run. Chapter 6 describes the checks of this thesis.
+Barnett et al. present seven points at which a RAG system can fail [@barnett2024seven]. Section 3.2 reports this study. A builder must therefore check what the retriever returns in each run. Section 6.2 describes the check of this thesis.
 
 ### The whole corpus in a long context
 
-A second option skips retrieval. The system puts the whole corpus into the context window of a long-context model (Section 2.2). Section 3.2 reports studies that compare this option with RAG. Section 6.2 describes how the thesis tests retrieval.
+A second option skips retrieval. The system puts the whole corpus into the context window of a long-context model (Section 2.2). This works only when the corpus fits. Section 3.2 reports a study that compares this option with RAG. One arm of a study in this thesis gives the model the whole corpus when it fits (Section 6.2).
 
 ### Search in source code
 
-Source code is also a corpus. A search tool such as `grep` finds lines that match a pattern. It matches characters and does not compare meaning. A model can write the patterns, and a script can run them on a repository. Each hit then becomes a short chunk with a file path and a line number, for example the line that reads a configuration key. Section 4.7 describes this code-search agent. [[CITE: a source that describes search in source code, or agent-driven search over a repository, as a form of retrieval for language models]]
+Source code is also a corpus. A search tool such as `grep` finds lines that match a pattern of characters. It does not compare meaning. In the experiments, a second language model writes the patterns, and a script runs them on the source repository of the project. This model is the code-search agent (Section 4.7). Each hit becomes a short chunk with a file path and a line number, for example the line that reads a configuration key.
 
 ## The OWASP ASVS standard
 
-The ASVS is an open standard of OWASP. The project aims to provide an open application security standard for web apps and web services of all types [@owasp2021asvs403]. The current stable version of the standard, 5.0.0, provides a basis for testing the technical security controls of web applications [@owasp2025asvs].
+The ASVS project aims to provide an open application security standard for web apps and web services of all types [@owasp2021asvs403]. The project provides a basis for testing the technical security controls of web applications [@owasp2025asvs]. The latest stable version is 5.0.0 [@owasp2025asvs].
 
 ### Who uses the ASVS
 
-The ASVS site lists three uses. First, it gives application developers and application owners a yardstick. Second, it guides the developers of security controls on what to build into them. Third, it gives a basis to specify application security verification requirements in contracts [@owasp2025asvs].
+The ASVS home page lists three uses [@owasp2025asvs]. First, application developers and application owners can use it as a metric, to assess how much they can trust their web applications [@owasp2025asvs]. Second, developers of security controls can use it as guidance on what to build into them [@owasp2025asvs]. Third, it gives a basis to specify application security verification requirements in contracts [@owasp2025asvs].
 
 ### Structure
 
-The ASVS groups its requirements into chapters. Each requirement has an identifier in the format chapter.section.requirement, where each part is a number [@owasp2025asvs]. In version 5.0.0, all requirements that start with 1 belong to the chapter "Encoding and Sanitization" [@owasp2025asvs]. In version 4.0.3, the same prefix meant the chapter "Architecture" [@owasp2021asvs403]. For this reason, a bare identifier is not enough. A text must also name the version.
+Version 5.0.0 divides its requirements into 17 chapters, and each chapter into sections [@owasp2025asvs]. Each requirement has an identifier in the format chapter.section.requirement, where each part is a number [@owasp2025asvs]. In version 5.0.0, chapter 1 is "Encoding and Sanitization" [@owasp2025asvs]. In version 4.0.3, chapter 1 is "Architecture" [@owasp2021asvs403]. Because identifiers can change between versions, the standard advises that other texts add the version, as in v5.0.0-1.2.5 [@owasp2025asvs].
 
-The ASVS also has verification levels. Version 4.x describes them as L1 ("Minimum"), L2 ("Standard") and L3 ("Advanced") [@owasp2025asvschanges]. A higher level asks for more requirements. Version 5.0.0 has 70 level 1 requirements out of 345 in total, which is {{lit:20%}} [@owasp2025asvschanges]. [[CITE: a source page that states the number of chapters of version 5.0.0 and the definition of the three levels]]
+Version 5.0.0 defines three security verification levels, and each level increases in depth and complexity [@owasp2025asvs]. Level 1 contains the minimum requirements [@owasp2025asvs]. To comply with level 2, an application needs to implement all level 1 and level 2 requirements [@owasp2025asvs]. Level 3 is for applications that aim to show the highest levels of security [@owasp2025asvs]. Version 4.x described the levels as L1 ("Minimum"), L2 ("Standard") and L3 ("Advanced") [@owasp2025asvschanges]. Version 5.0.0 has 70 level 1 requirements out of 345 in total, which is {{lit:20%}} [@owasp2025asvschanges].
 
 ### Versions
 
 Version 4.0.3 is dated October 2021 [@owasp2021asvs403]. Version 5.0.0 was published on 30 May 2025 [@owasp2025asvs].
 
-The OWASP page "Changes Compared to v4.x" states several differences. Of the 286 requirements in version 4.0.3, only 11 remain unchanged [@owasp2025asvschanges]. In total, 109 requirements ({{lit:38%}}) are no longer separate requirements in version 5.0 [@owasp2025asvschanges]. The former chapter "V1 Architecture" has been removed, and new chapters exist, such as "Self-contained Tokens" and "Web Frontend Security" [@owasp2025asvschanges]. Direct mappings to the Common Weakness Enumeration (CWE) and to NIST are no longer maintained in the main body of the standard [@owasp2025asvschanges].
+According to the OWASP page "Changes Compared to v4.x", only 11 of the 286 requirements in version 4.0.3 remain unchanged [@owasp2025asvschanges]. In total, 109 requirements ({{lit:38%}}) are no longer separate requirements in version 5.0 [@owasp2025asvschanges]. Version 5.0 removes the former chapter "V1 Architecture" [@owasp2025asvschanges]. It adds new chapters, such as "Self-contained Tokens" and "Web Frontend Security" [@owasp2025asvschanges]. It removes direct mappings to other standards, such as the Common Weakness Enumeration (CWE) and NIST, from its main body [@owasp2025asvschanges].
 
 ### The version in this tool
 
-The tool asks the model to label each requirement with an ASVS category. Chapter 4 describes the category as one of the chapters V1 to V14 of ASVS version 4.0, cited as version 4.0.3. The registered plan of the thesis names version 5.0. The label is a topical mapping, not a compliance verdict. No measure in this thesis checks how well the output covers the ASVS. For example, a requirement about a session timeout option can carry the label for session management. The label shows the topic only. It does not show that the product meets the standard.
+The tool asks the model to label each requirement with one of the chapters V1 to V14 of ASVS version 4.0 (Section 4.5). In the tool, V1 is "Architecture, Design and Threat Modeling", not "Encoding and Sanitization". The registered plan of 3 January 2026 names version 5.0. The label is a topical mapping: it names a topic only, for example "V3: Session Management" for a requirement about a session timeout. It is not a compliance verdict: it does not show that the product meets the standard. No measure in this thesis checks how well the output covers the ASVS.
 
 ## Threat modelling and threat agents
 
-Threat modelling is a way to find security problems in a system before an attacker finds them. The Threat Modeling Manifesto defines it as "analyzing representations of a system to highlight concerns about security and privacy characteristics" [@braiterman2020threat].
+The Threat Modeling Manifesto defines threat modelling as "analyzing representations of a system to highlight concerns about security and privacy characteristics" [@braiterman2020threat]. NIST Special Publication 800-30, a guide for risk assessments, defines a threat as "any circumstance or event with the potential to adversely impact" an organisation, people or the nation "through an information system" [@jointtaskforce2012guide].
 
 ### What a threat model contains
 
-The Manifesto gives four questions: "What are we working on?", "What can go wrong?", "What are we going to do about it?" and "Did we do a good enough job?" [@braiterman2020threat]. Each question points to one part of a threat model.
+The Manifesto gives four key questions: "What are we working on?", "What can go wrong?", "What are we going to do about it?" and "Did we do a good enough job?" [@braiterman2020threat]. The OWASP Threat Modeling Cheat Sheet has "four major phases", one for each question: system modelling, threat identification, response and mitigations, and review and validation [@owasp2026threat].
 
-The first part is a model of the system. The OWASP Threat Modeling Cheat Sheet says that data flow diagrams "visually model a system, its data flows, and interactions with external entities" [@owasp2026threat]. It also says that the diagram should give "a clear view of trust boundaries, data flows, data stores" [@owasp2026threat]. A trust boundary is a place where data passes between parts of the system that have different levels of trust. One example is the line between the browser of a user and the server.
+The first phase makes a model of the system. The cheat sheet says that data flow diagrams "visually model a system, its data flows, and interactions with external entities" [@owasp2026threat]. It says that the model should give "a clear view of trust boundaries, data flows, data stores, processes, and the external entities" [@owasp2026threat]. A trust boundary is a place where data passes between parts of the system that have different levels of trust.
 
-The second part is the list of threats. The cheat sheet calls STRIDE "a mature and popular threat modeling technique and mnemonic originally developed by Microsoft employees" [@owasp2026threat]. It adds that "Each STRIDE threat may be considered a violation of a desirable security attribute" [@owasp2026threat]. A threat for a login page is a flood of password guesses.
+The second phase identifies the threats. The cheat sheet uses the STRIDE technique, which groups threats into six categories: spoofing, tampering, repudiation, information disclosure, denial of service and elevation of privileges [@owasp2026threat]. The first letters of the names form the word STRIDE. The cheat sheet links each category to the security attribute that it violates: spoofing violates authentication, tampering violates integrity, repudiation violates accounting, information disclosure violates confidentiality, denial of service violates availability, and elevation of privileges violates authorisation [@owasp2026threat].
 
-The third part is a response to each threat. The cheat sheet names four options: mitigate, eliminate, transfer and accept [@owasp2026threat]. It describes mitigation as "Take action to reduce the likelihood that the threat will materialize" [@owasp2026threat]. A security requirement is one written form of a response. For example, a requirement can say that a product ends an idle session after a set time.
+The third phase gives a response to each threat [@owasp2026threat]. The cheat sheet lists four responses: mitigate, eliminate, transfer and accept [@owasp2026threat]. It describes mitigation as action "to reduce the likelihood that the threat will materialize" [@owasp2026threat]. It tells the team to "turn agreed mitigations into actionable security requirements" [@owasp2026threat].
 
-The fourth part is a check of the work. It answers the last question of the Manifesto: did the team do a good enough job?
+The fourth phase is a review of the threat model by "all stakeholders, not just the development or security teams" [@owasp2026threat].
 
 ### Threat agents
 
-Standards also describe who or what causes a threat. NIST SP 800-30 states: "Threat events are caused by threat sources" [@jointtaskforce2012guide]. It defines a threat source as "(i) the intent and method targeted at the exploitation of a vulnerability; or (ii) a situation and method that may accidentally exploit a vulnerability" [@jointtaskforce2012guide]. This thesis uses the term threat agent for a threat source.
+The NIST guide characterises a threat source, the cause of a threat, as "(i) the intent and method targeted at the exploitation of a vulnerability; or (ii) a situation and method that may accidentally exploit a vulnerability" [@jointtaskforce2012guide]. It defines a vulnerability as "a weakness in an information system ... that could be exploited by a threat source" [@jointtaskforce2012guide]. This thesis uses the term threat agent for a threat source.
 
-The same standard gives properties to a threat source. It says that "a threat source of type adversary has associated characteristics of capabilities, intent, and targeting, which are directly assessable characteristics" [@jointtaskforce2012guide]. Capability is what the adversary can do. Intent is what the adversary wants. Targeting is whom the adversary aims at. An appendix of the standard gives assessment scales for these three properties [@jointtaskforce2012guide].
+The glossary of the guide defines an adversary as an individual, group, organisation or government that "conducts or has the intent to conduct detrimental activities" [@jointtaskforce2012guide]. The guide says that "a threat source of type adversary has associated characteristics of capabilities, intent, and targeting" [@jointtaskforce2012guide]. Appendix D of the guide gives example scales for these three properties [@jointtaskforce2012guide]. For example, the scale for capability describes the resources, expertise and opportunities of the adversary [@jointtaskforce2012guide].
 
-Another property is the route by which an agent reaches the system. The Common Vulnerability Scoring System (CVSS) names this route the attack vector [[CITE: CVSS 3.1 specification, definition of the Attack Vector metric; the entry first2019cvss31 is not yet verified]].
+Another property is the route of an agent to the system. For a vulnerability, the Common Vulnerability Scoring System (CVSS) version 3.1 has a related metric, Attack Vector, which "reflects the context by which vulnerability exploitation is possible" [@first2019cvss31]. Its four values are Network, Adjacent, Local and Physical [@first2019cvss31].
 
 ### The place of this thesis
 
-This thesis adds a threat agent mapping step (Sections 4.8 and 6.7). For each user story, the step fills a short list of threat agents. It is not a threat model. It has no system diagram with trust boundaries. It has no threats for each element of the system. It has no designed response, and it gives no risk value. It also has no check against real attacks. Section 6.7 describes how the thesis tests the step.
+Section 4.8 describes the threat agent mapping step of this thesis. For each user story, the step asks a language model for a short list of threat agents. The step is not a threat model. It has no system diagram with trust boundaries, no threats for each element of the system, no designed response to each threat, no risk value and no check against real attacks. Section 6.7 describes how the thesis checks the step.
 
 ## How studies with language models are evaluated
 
-Chapter 6 uses several measures and methods. This section defines each one in plain words.
+This section defines the measures and methods of Chapter 6.
 
 ### Matching, precision, recall and F1
 
-A ground truth is a list of answers that people wrote and accepted as correct. Here, it is a short list of requirements for each user story. The tool generates requirements, and each one is compared with the ground truth. Matching by meaning does not need equal words. A model turns each text into a vector of numbers. Two texts match when the cosine similarity of their vectors reaches a threshold. For example, "Set the session timeout to 15 minutes" can match a ground-truth item about a session timeout. [[CITE: matching by embedding similarity]]
+A ground truth is a list of reference answers that a study accepts as correct. Here, it is a short list of requirements for each user story. The evaluation compares each generated requirement with the ground truth. The matcher turns each text into a sentence embedding (Section 2.3). Two texts match when their cosine similarity reaches a threshold. For example, "Set the session timeout to 15 minutes" can match a ground-truth item about a session timeout.
 
-Precision is the share of generated requirements that match a ground-truth item. Recall is the share of ground-truth items that a generated requirement matches. The F1 score is the harmonic mean of the two. [[CITE: precision, recall and F1]]
+Precision is the share of generated requirements that match a ground-truth item [@powers2011evaluation]. Recall is the share of ground-truth items that a generated requirement matches [@powers2011evaluation]. The F1 score is their harmonic mean [@powers2011evaluation].
 
 ### Paired designs and tests
 
-In a paired design, the same story is scored under two conditions, for example with and without project documentation. The analysis then uses the difference for each story. Miller presents formulas for "measuring differences between two models" in language model evaluations [@miller2024adding]. [[CITE: paired design]]
+In a paired design, the same story is scored under two conditions, for example with and without project documentation. The analysis then uses the difference for each story. When two models are compared, Miller recommends "statistical inference on the question-level paired differences" [@miller2024adding]. Here, the two conditions take the place of the two models.
 
-The Wilcoxon signed-rank test works on such differences. It ranks the size of the differences and compares the ranks of positive and negative differences. [[CITE: Wilcoxon signed-rank test]] The exact form lists all possible sign patterns. With n pairs, there are 2^n patterns. With 5 pairs, there are 32. Two of them are the most extreme: all differences positive, or all negative. If no difference is zero or tied, the smallest two-sided p-value is therefore 2 divided by 32, which is {{lit:0.0625}}. With 5 pairs, no result can reach the usual limit of {{lit:0.05}}.
+A p-value is the chance of a result at least this extreme if the conditions do not differ. The Wilcoxon signed-rank test [@wilcoxon1945individual] ranks the size of the paired differences and compares the ranks of positive and negative differences. The exact form lists all 2^n sign patterns of n pairs. With 5 pairs, there are 32. Two of them are the most extreme: all differences positive, or all negative. If no difference is zero or tied, the smallest two-sided p-value (both directions counted) is 2 divided by 32, or {{lit:0.0625}}. So with 5 pairs, no result can reach the usual significance level (the limit for p) of {{lit:0.05}}.
 
-The effect size d_z is the mean of the paired differences divided by their standard deviation. [[CITE: d_z]]
+The effect size d_z is the mean of the paired differences divided by their standard deviation [@cohen1988statistical]. It tells how large a difference is.
 
 ### Proportions and several tests
 
-The Clopper-Pearson interval is an exact confidence interval for a proportion. [[CITE: Clopper-Pearson interval]] Fisher's exact test compares two proportions in a table of counts. [[CITE: Fisher's exact test]]
+A confidence interval is a range that holds the true value with a stated chance. The Clopper-Pearson interval [@clopper1934use] is an exact confidence interval for a proportion. Fisher's exact test compares two proportions in a table of counts. [[CITE: original source of Fisher's exact test]]
 
-When a study runs several tests, the chance of a false positive grows. The Bonferroni correction divides the allowed error rate by the number of tests. [[CITE: Bonferroni correction]]
+The Bonferroni correction adjusts for the higher risk of a false positive when a study runs several tests [@armstrong2014when]. It divides the significance level by the number of tests.
 
 ### Agreement between raters
 
-Cohen's kappa measures how much two raters agree, after it removes the agreement that chance alone gives. [[CITE: Cohen's kappa]] Fleiss' kappa does the same for more than two raters. [[CITE: Fleiss' kappa]] Landis and Koch gave named bands for the size of kappa, from slight to almost perfect. [[CITE: Landis and Koch bands]]
+A rater is a person or a model that labels items. Cohen's kappa [@cohen1960coefficient] measures how much two raters agree, after it removes the agreement that chance alone gives. Fleiss' kappa [@fleiss1971measuring] does the same for more than two raters. Landis and Koch gave a label to each range of kappa, from "Poor" to "Almost Perfect" [@landis1977measurement].
 
 ### Independent units
 
-Repeated runs of one story use the same story text. They are not independent units. Treating them as independent is called pseudo-replication. [[CITE: pseudo-replication]] Miller treats evaluation questions as "drawn from an unseen super-population" [@miller2024adding]. In this view, the story is the unit that the study samples. Runs are still needed, because the output of a model changes between runs (Section 2.2).
+Repeated runs of one story use the same story text. So they are not independent units. Miller writes that "multiple answers to the same question would violate the assumption of independent draws" [@miller2024adding]. He treats evaluation questions as "drawn from an unseen super-population" [@miller2024adding]. Here, the user story takes the place of the question and is the unit of each test (Section 6.2). Runs are still needed, because the output of a model changes between runs (Section 2.2).
 
 ### A language model as judge
 
-A judge model rates the output of another model. Zheng and colleagues report that strong judges such as GPT-4 reached {{lit:over 80%}} agreement with human preferences, the same level as agreement between humans [@zheng2023judging]. The same paper names limits: position, verbosity and self-enhancement biases, and limited reasoning ability [@zheng2023judging]. The figure comes from strong judges. It does not transfer by itself to a small local model. Ahmed and colleagues tested six models on ten annotation tasks in software engineering. They found that agreement with humans can be equal or close to human agreement on some tasks [@ahmed2024can].
+A judge model rates the output of another model. Zheng and colleagues report that strong judges such as GPT-4 reached {{lit:over 80%}} agreement with human preferences, the same level as agreement between humans [@zheng2023judging]. The same paper names limits: position, verbosity and self-enhancement biases, and limited reasoning ability [@zheng2023judging]. The figure comes from strong judges. It does not transfer by itself to another judge or task.
+
+Ahmed and colleagues applied six LLMs to ten annotation tasks on code and code-related artifacts [@ahmed2024can]. They report that "replacing some human annotation effort with LLMs can produce inter-rater agreements equal or close to human-rater agreement" [@ahmed2024can].
 
 ### Registration, reproducibility and guidelines
 
-In a registered report, peers review the research protocol before the study runs [@ernst2023registered]. Ernst and Baldassarre state that registered reports "can prevent several questionable research practices" [@ernst2023registered].
+In a registered report, peers review and approve "the detailed research protocol" before the analysis and the results [@ernst2023registered]. Ernst and Baldassarre state that registered reports "can prevent several questionable research practices" [@ernst2023registered].
 
-Goodman and colleagues write that the language of reproducibility is "nonstandard and unsettled across the sciences" [@goodman2016what]. Section 3.1 names threats to the validity of studies with language models. Bean and colleagues reviewed 445 benchmarks and found patterns in scoring that undermine the validity of claims [@bean2025measuring].
+Goodman and colleagues write that the language of research reproducibility is "nonstandard and unsettled across the sciences" [@goodman2016what]. Here, a result is repeatable when the same setup gives it again. It is reproducible when another person can rebuild the setup and get it.
 
-Baltes and colleagues wrote eight guidelines for empirical studies in software engineering with language models. They ask authors to declare model versions and configurations, to document the prompt design and to validate outputs against human judgment [@baltes2025guidelines]. Section 6.2 describes how the thesis tests this.
+A benchmark is a fixed set of test tasks. Bean and colleagues reviewed 445 LLM benchmarks and found patterns in the measured phenomena, tasks and scoring metrics "which undermine the validity of the resulting claims" [@bean2025measuring].
+
+Baltes and colleagues wrote eight guidelines for designing and reporting empirical studies in software engineering that involve LLMs [@baltes2025guidelines]. They recommend that researchers report model versions and configurations, document the prompt design and validate LLM outputs against human judgment [@baltes2025guidelines].
