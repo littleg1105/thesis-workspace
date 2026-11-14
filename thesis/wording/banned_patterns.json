@@ -1,0 +1,852 @@
+[
+  {
+    "id": "BC-01",
+    "regex": "\\b(?:Path A|qwen3\\.6 sub-?test|first cross-family matrix|pre-audit (?:runs?|results?|matrix|F1))\\b[^.]{0,80}\\b(?:shows?|showed|shown|proves?|proved|demonstrat\\w*|confirms?|confirmed)\\b[^.]{0,40}\\b(?:RAG|retrieval|documentation)\\b",
+    "flags": "i",
+    "reason": "A result from before 19 May 2026 measures prompt structure, not RAG (audit of 19 May).",
+    "say_instead": "SW-04",
+    "should_match": [
+      "Path A showed that RAG improves F1 on four projects",
+      "The pre-audit results confirm that retrieval helps"
+    ],
+    "should_not_match": [
+      "Path A measured a change of prompt structure, not RAG",
+      "Pre-audit results appear only in Appendix E"
+    ]
+  },
+  {
+    "id": "BC-01",
+    "regex": "\\+\\s?100\\s?%|\\b4 positive\\s*/\\s*2 negative\\b|\\bpooled p\\s*=\\s*0\\.528\\b|\\bhallucination rates? of 55\\b",
+    "flags": "i",
+    "reason": "A pre-audit figure (Path A verdicts, capped +100 percent, early no-match rates) is not valid.",
+    "say_instead": "SW-04",
+    "should_match": [
+      "F1 improved by +100% over the baseline",
+      "Path A gave 4 positive / 2 negative cells"
+    ],
+    "should_not_match": [
+      "Appendix E lists the results that are not valid",
+      "the relative F1 change is not reported"
+    ]
+  },
+  {
+    "id": "BC-02",
+    "regex": "\\b(?:prov\\w*|show\\w*|found)\\s+(?:that\\s+)?(?:every|all|each)\\s+(?:\\w+\\s+){0,2}(?:retrievals?|quer(?:y|ies))\\s+(?:since|from|in)\\s+(?:December|the first commit|27 December|2025)",
+    "flags": "i",
+    "reason": "The audit proved the fallback only for the archived matrix of 17 to 19 May; earlier runs are treated as broken.",
+    "say_instead": "SW-03",
+    "should_match": [
+      "The audit proved that every retrieval since December returned the fallback",
+      "it showed that all RAG queries since the first commit were empty"
+    ],
+    "should_not_match": [
+      "The audit proved the fallback for the archived matrix of 17 to 19 May",
+      "The earlier experiments kept no retrieval record"
+    ]
+  },
+  {
+    "id": "BC-03",
+    "regex": "\\b(?:all\\s+(?:of\\s+the\\s+)?)?1,?280\\s+(?:RAG\\s+)?(?:quer(?:y|ies)|retrievals?)\\b|\\b1,?278\\s+(?:of|out of)\\s+1,?280\\s+(?:RAG\\s+)?(?:quer(?:y|ies)|retrievals)\\b",
+    "flags": "i",
+    "reason": "1,280 story-runs; 1,278 logged a retrieval; the other two failed JSON parsing (recount-1278.md).",
+    "say_instead": "SW-02",
+    "should_match": [
+      "All 1,280 RAG queries returned the fallback",
+      "1,278 of 1,280 retrievals were empty"
+    ],
+    "should_not_match": [
+      "The matrix holds 1,280 story-runs",
+      "1,278 of them logged a retrieval"
+    ]
+  },
+  {
+    "id": "BC-04",
+    "regex": "(?<!notebook's )\\b(?:about|approximately|roughly|around|some|~|≈)\\s*30\\s*(?:hours|h)\\b",
+    "flags": "i",
+    "reason": "The archived timers of the May matrix add up to about 42 hours, not 30 (corrections.md:24).",
+    "say_instead": "SW-12",
+    "should_match": [
+      "The May matrix took about 30 hours",
+      "roughly 30 h of generation"
+    ],
+    "should_not_match": [
+      "about 42 hours of generation",
+      "about 3.7 hours"
+    ]
+  },
+  {
+    "id": "BC-05",
+    "regex": "\\b0\\.(?:4|85)0?\\b[^.]{0,60}(?<!not )(?<!never )\\b(?:calibrated|validated|optimi[sz]ed|tuned on a held-out|chosen on a held-out)\\b|\\b(?:similarity|retrieval|match(?:ing)?)\\s+threshold\\s+(?:was|is|has been)\\s+(?:carefully\\s+)?(?:calibrated|validated|optimi[sz]ed)\\b",
+    "flags": "i",
+    "reason": "0.4 came from observed top scores with no held-out set; the registered calibration of 0.85 is not delivered.",
+    "say_instead": "SW-01",
+    "should_match": [
+      "The retrieval threshold was calibrated on held-out data",
+      "0.85 was validated against human judgement"
+    ],
+    "should_not_match": [
+      "The 0.85 threshold was not calibrated",
+      "an uncalibrated judge"
+    ]
+  },
+  {
+    "id": "BC-06",
+    "regex": "\\bidea[- ]?21\\b[^.]{0,80}\\b(?:lift\\w*|raised|increased|improv\\w*|boost\\w*|headline)\\b(?![^.]{0,80}\\b(?:withdrawn|confounded|not cited|never cited|artefact|artifact))",
+    "flags": "i",
+    "reason": "The idea-21 pilot is withdrawn: prompt leakage and baseline drift (notebook section 13).",
+    "say_instead": "SW-19",
+    "should_match": [
+      "Idea 21 lifted citation density by 16 points",
+      "extract-then-cite (idea 21) is the headline contribution"
+    ],
+    "should_not_match": [
+      "The idea-21 pilot was withdrawn because its prompts leaked the answers",
+      "Idea 21's reported lift is confounded and is never cited"
+    ]
+  },
+  {
+    "id": "BC-06",
+    "regex": "\\b76\\.6\\s*(?:%|percent)|\\b89\\.6\\s*(?:%|percent)|\\+\\s?16\\s*(?:/|and)\\s*\\+?18\\s*(?:pp|points|percentage)",
+    "flags": "i",
+    "reason": "These are the withdrawn idea-21 numbers (notebook section 13).",
+    "say_instead": "SW-19",
+    "should_match": [
+      "utilisation rose to 76.6 % and 89.6 %",
+      "a lift of +16/+18 pp"
+    ],
+    "should_not_match": [
+      "The May pilot of extract-then-cite is withdrawn",
+      "Arm C tests extract-then-cite again"
+    ]
+  },
+  {
+    "id": "BC-07",
+    "regex": "\\bper[- ]run\\s+(?:\\w+\\s+){0,2}(?:is|was|as|becomes|became)\\s+(?:the\\s+)?primary\\b|\\b1\\s+of\\s+(?:the\\s+)?20\\s+cells\\b|\\bpromot\\w+\\s+(?:the\\s+)?per[- ]run\\b|\\bsurviv\\w*\\s+(?:a\\s+)?Bonferroni\\b|\\bper[- ]run\\b[^.]{0,40}\\bsensitivity\\s+(?:check|analysis)\\b",
+    "flags": "i",
+    "reason": "Per-story tests are primary; per-run tests are not independent; the notebook count '1 of 20' is wrong.",
+    "say_instead": "SW-13",
+    "should_match": [
+      "The per-run Wilcoxon test is primary",
+      "1 of 20 cells reaches p below 0.05",
+      "Three cells survive Bonferroni at 0.0025",
+      "The per-run test is a sensitivity check"
+    ],
+    "should_not_match": [
+      "Per-run tests appear only in an appendix",
+      "Per-story F1 is the primary test",
+      "The thesis uses no Bonferroni level for 20 cells"
+    ]
+  },
+  {
+    "id": "BC-08",
+    "regex": "(?<!not )(?<!never )\\bunaided\\b|\\b(?:pure|true|plain|real)\\s+zero[- ]shot\\b|\\bzero[- ]shot\\s+(?:arm|baseline)\\s+(?:is|was|measures|shows)\\s+(?:the\\s+)?(?:model'?s?\\s+)?(?:memory|prior knowledge|what the model knows)\\b|\\barm\\s+A\\s+measures\\s+(?:how\\s+much\\s+is\\s+)?(?:already\\s+)?memori[sz]ed",
+    "flags": "i",
+    "reason": "The baseline carries the system prompt, the system context and the worked examples (corrections.md:31).",
+    "say_instead": "SW-10",
+    "should_match": [
+      "Arm A shows what the model knows unaided",
+      "a pure zero-shot baseline",
+      "arm A measures how much is already memorised"
+    ],
+    "should_not_match": [
+      "It is not unaided memory",
+      "6.3 Zero-shot baseline results"
+    ]
+  },
+  {
+    "id": "BC-09",
+    "regex": "(?:Argon2id?|19\\s*MiB|parallelism)[^.]{0,60}(?<!not )\\bRFC\\s*9106\\b|\\bPBKDF2\\b[^.]{0,80}(?<!never )(?<!not )\\b(?:shows?|showed|proves?|proved|evidence|because (?:of )?the documentation|from the documentation)\\b",
+    "flags": "i",
+    "reason": "The values came from the shared worked example; Argon2id 19 MiB is the OWASP cheat-sheet minimum, not RFC 9106.",
+    "say_instead": "SW-15",
+    "should_match": [
+      "the Argon2id parameters of RFC 9106",
+      "PBKDF2 with 600,000 iterations shows that the model used the documentation"
+    ],
+    "should_not_match": [
+      "The Argon2id values come from the OWASP Password Storage Cheat Sheet, not RFC 9106",
+      "PBKDF2 at 600,000 iterations came from the shared worked example"
+    ]
+  },
+  {
+    "id": "BC-10",
+    "regex": "\\b(?:expert|human|manually|hand)[- ](?:written|authored|curated|annotated|labell?ed)\\s+ground[- ]truth\\b|\\bground[- ]truth\\b[^.]{0,40}\\b(?:written|authored|curated|created|annotated)\\s+by\\s+(?:the\\s+author|me|George|security experts|experts|humans?|hand|a human)\\b|\\bgold[- ]standard\\b|\\bF1\\b[^.]{0,40}\\bmeasures?\\s+(?:the\\s+)?(?:quality|correctness|security value)\\b",
+    "flags": "i",
+    "reason": "An AI wrote the May ground truth; F1 against 3 to 4 items mostly measures phrasing.",
+    "say_instead": "SW-14",
+    "should_match": [
+      "The expert-written ground truth of the May stories",
+      "F1 measures the quality of the requirements"
+    ],
+    "should_not_match": [
+      "An AI model wrote the ground truth of the 40 May stories",
+      "F1 mostly measures phrasing"
+    ]
+  },
+  {
+    "id": "BC-11",
+    "regex": "(?<!not a )(?<![\\\"“])\\bhallucination rates?\\s+(?:of\\s+(?:\\d|about|only|just)|was\\b(?!\\s+not)|were\\b(?!\\s+not)|fell|rose|dropped|increased|decreased|went\\s+(?:up|down)|is\\s+(?:near|close|low|high|below|above|zero)|(?:near|close to)\\s+(?:zero|0))",
+    "flags": "i",
+    "reason": "The pipeline field is a no-match rate against a small answer key, not a rate of invention (corrections.md:40).",
+    "say_instead": "SW-16",
+    "should_match": [
+      "The hallucination rate fell with RAG",
+      "a hallucination rate near zero"
+    ],
+    "should_not_match": [
+      "It is not a hallucination rate",
+      "The field hallucination_rate is the no-match rate"
+    ]
+  },
+  {
+    "id": "BC-12",
+    "regex": "\\b97\\s*(?:to|–|-)\\s*100\\s*(?:%|percent)|\\bzero bad (?:requirements|reqs)\\b|\\b(?:judge|deep read|manual read)\\b[^.]{0,60}(?<!not )\\b(?:validat(?:es|ed)|confirm(?:s|ed)|show(?:s|ed)|prov(?:es|ed))\\b[^.]{0,30}\\b(?:correct|correctness|high[- ]quality|quality)\\b",
+    "flags": "i",
+    "reason": "The judge was never calibrated (recount 92.2 to 100 percent); the 'manual deep read' was done by the AI.",
+    "say_instead": "SW-17",
+    "should_match": [
+      "The judge confirmed that the requirements are correct",
+      "The manual deep read found zero bad requirements"
+    ],
+    "should_not_match": [
+      "The judge was never calibrated against humans",
+      "The AI read is not a human check"
+    ]
+  },
+  {
+    "id": "BC-13",
+    "regex": "(?<!says that the arms )\\bdiffer(?:s|ed|ing)?\\s+only\\s+in\\s+(?:the\\s+)?(?:project\\s+)?(?:documentation|documents|information supplied|retrieved (?:text|context|passages))\\b|\\b(?:the\\s+)?(?:documentation|documents?)\\s+(?:alone\\s+)?(?:caused|causes|drove|drives|explains?)\\s+(?:the|most of the|all of the)\\s+(?:gain|effect|difference|increase)\\b",
+    "flags": "i",
+    "reason": "Arms B, C and D also got instructions to use and cite the documentation (plan finding 3).",
+    "say_instead": "SW-24",
+    "should_match": [
+      "The arms differ only in the documentation",
+      "four arms, differing only in the project information supplied"
+    ],
+    "should_not_match": [
+      "Arms B, C and D also received instructions to use and cite the documentation",
+      "The arms share the system prompt and differ in the project information and the instructions that refer to it"
+    ]
+  },
+  {
+    "id": "BC-13",
+    "regex": "\\bdocumentation\\s+access\\s+(?:is\\s+the\\s+effect|raises|raised|increases|increased|matters|causes|caused)\\b",
+    "flags": "i",
+    "reason": "The treatment is documentation with instructions to use and cite it, not documentation access alone (plan finding 3).",
+    "say_instead": "SW-24",
+    "should_match": [
+      "Documentation access is the effect",
+      "Documentation access raises the share of requirements"
+    ],
+    "should_not_match": [
+      "documentation with instructions to use and cite it",
+      "Arm A has no access to the documentation"
+    ]
+  },
+  {
+    "id": "BC-14",
+    "regex": "(?<![\\\"“])\\b(?:about|almost|nearly|near|approximately|essentially|virtually)\\s+(?:zero|no|none)\\b[^.]{0,20}\\b(?:invented|hallucinated|fabricated|made-up)\\b|≈\\s*0\\s+invented|\\b(?:invented|hallucinated|fabricated)\\s+(?:identifiers|names)\\s+(?:are|were)\\s+(?:rare|absent|zero)\\b|\\bhallucination\\s+rate\\s+(?:near|close to|of)\\s+(?:zero|0)\\b|\\binvent(?:s|ed)?\\s+almost\\s+none\\b",
+    "flags": "i",
+    "reason": "The counter only sees names on the fact sheet, so it cannot see an invented name (plan finding 4).",
+    "say_instead": "SW-38",
+    "should_match": [
+      "Retrieval adds about zero invented identifiers",
+      "Hallucinated identifiers are rare in every arm"
+    ],
+    "should_not_match": [
+      "\"About zero invented identifiers\" was never measured",
+      "The count only sees names on the fact sheet"
+    ]
+  },
+  {
+    "id": "BC-15",
+    "regex": "\\bunsupported\\s+(?:identifiers|names|count)\\b[^.]{0,50}\\b(?:invented|hallucinat\\w*|fabricat\\w*)|\\b(?:arm\\s+A|memori[sz]ed)\\b[^.]{0,40}\\b(?:invented|hallucinated)\\s+(?:identifiers|names)\\b",
+    "flags": "i",
+    "reason": "These are documented names absent from the supplied documentation, never 'invented' (analysis lock 4.6).",
+    "say_instead": "SW-34",
+    "should_match": [
+      "the unsupported identifiers are hallucinations",
+      "arm A invented names"
+    ],
+    "should_not_match": [
+      "documented names absent from the supplied documentation",
+      "Arm A cited few documented names"
+    ]
+  },
+  {
+    "id": "BC-16",
+    "regex": "\\b(?:documentation|RAG|retrieval|arms?\\s+[BCD]|the documents)\\b[^.]{0,60}\\b(?:more correct|higher[- ]quality|better(?:\\s+security)?\\s+requirements|improv\\w*\\s+(?:the\\s+)?(?:quality|correctness))\\b(?![^.]{0,40}\\bnot shown)",
+    "flags": "i",
+    "reason": "Study 2 counts copied documented names, not correctness; correctness comes only from the review.",
+    "say_instead": "SW-26",
+    "should_match": [
+      "Documentation makes the requirements more correct",
+      "RAG produces higher-quality requirements"
+    ],
+    "should_not_match": [
+      "The outcome does not measure that a requirement is correct",
+      "Documentation with instructions raised the share of requirements that name a documented name"
+    ]
+  },
+  {
+    "id": "BC-17",
+    "regex": "(?<!no )\\b(?:each|every|all|the|this|one|a|six|6)\\s+(?:\\w+\\s+){0,3}cells?\\s+(?:\\w+\\s+){0,3}(?:was|were|is|are|became|reached)\\s+(?:statistically\\s+)?significant\\b|\\bB\\s*(?:minus|−|-)\\s*A\\b[^.]{0,60}(?<!not )(?<!non-)\\b(?:statistically\\s+)?significant\\b(?![^.]{0,60}exploratory)",
+    "flags": "i",
+    "reason": "With 5 stories the smallest p is 0.0625, so no cell of Study 2 can pass 0.05.",
+    "say_instead": "SW-31",
+    "should_match": [
+      "B minus A was significant in each cell",
+      "All six cells were significant"
+    ],
+    "should_not_match": [
+      "No cell was significant",
+      "No single project of Study 2 can pass 0.05"
+    ]
+  },
+  {
+    "id": "BC-17",
+    "regex": "\\b(?:documentation|RAG|retrieval)\\b[^.?]{0,40}\\bsignificantly\\s+(?:raised|increased|improved|reduced|lowered)\\b(?![^.?]*\\?)",
+    "flags": "i",
+    "reason": "No single cell can pass 0.05; the pooled tests are exploratory.",
+    "say_instead": "SW-33",
+    "should_match": [
+      "Documentation significantly improved the citation rate",
+      "RAG significantly raised the share of documented names"
+    ],
+    "should_not_match": [
+      "does adding knowledge through RAG significantly reduce false positives and hallucination rates compared with zero-shot generation?",
+      "B minus A was above zero in each cell"
+    ]
+  },
+  {
+    "id": "BC-18",
+    "regex": "(?<![\\\"“])\\b(?:almost|nearly|marginally|borderline|approaching|close to)[- ]significan\\w*|\\bmarginal(?:ly)?\\s+(?:significan\\w*|effect|result|evidence)\\b|(?<![\\\"“])\\b(?:a|clear|positive|upward|statistical|non-significant|weak)\\s+trend\\b|\\btrend(?:ed|ing|s)?\\s+towards?\\b",
+    "flags": "i",
+    "reason": "Analysis lock 3.3: write the p floor with its meaning, never 'almost significant', 'trend' or 'marginal'.",
+    "say_instead": "SW-31",
+    "should_match": [
+      "the result was almost significant",
+      "a positive trend in C minus B"
+    ],
+    "should_not_match": [
+      "Never write \"almost significant\", \"trend\" or \"marginal\".",
+      "p = 0.0625, the smallest value that 5 stories can give"
+    ]
+  },
+  {
+    "id": "BC-19",
+    "regex": "\\bp\\s*(?:≤|<=)\\s*0\\.0006\\b|\\bpooled\\b[^.]{0,60}(?<!not )\\b(?:confirm(?:s|ed)?|prov(?:es|ed)|establish(?:es|ed)?|pre-?registered)\\b|\\bpre-?registered\\s+pooled\\b",
+    "flags": "i",
+    "reason": "The pooled tests were added after the results were read; they are exploratory and enter no verdict.",
+    "say_instead": "SW-36",
+    "should_match": [
+      "The pooled test confirms the effect",
+      "pooled over 15 stories, p ≤ 0.0006"
+    ],
+    "should_not_match": [
+      "The pooled tests are exploratory and were added after the results were read",
+      "The pooled tests are not two pieces of evidence"
+    ]
+  },
+  {
+    "id": "BC-20",
+    "regex": "\\b(?:all\\s+)?30\\s+(?:of\\s+(?:the\\s+)?30\\s+)?(?:model[- ]?(?:(?:by|x|×)[- ]?)?story\\s+|story\\s+)?pairs\\b|\\b(?:treat(?:ed|ing|s)?|count(?:ed|ing|s)?|us(?:ed|ing|es?))\\s+(?:the\\s+)?(?:\\w+\\s+)?(?:runs|repeats|generations)\\s+as\\s+(?:independent\\s+)?(?:units|samples|cases)\\b(?![^.]{0,60}\\b(?:would|pseudo))",
+    "flags": "i",
+    "reason": "The 15 stories count once for each model; runs are repeats, not cases (pseudo-replication).",
+    "say_instead": "SW-62",
+    "should_match": [
+      "B minus A was positive in 30 of 30 pairs",
+      "We treated the runs as independent samples",
+      "in every one of the 30 model-story pairs"
+    ],
+    "should_not_match": [
+      "15 of 15 stories under each model",
+      "Treating runs as units would make p too small"
+    ]
+  },
+  {
+    "id": "BC-21",
+    "regex": "\\b(?:C\\s*(?:minus|−|-)\\s*B|extract[- ]then[- ]cite|arm\\s+C)\\b[^.]{0,60}\\b(?:no effect|null|equivalent|does not help|did not help|has no benefit|useless|(?<!not )works|(?<!not )helps|(?<!not )improves|(?<!not )(?<!non-)(?<!none )significant(?:ly)?)\\b",
+    "flags": "i",
+    "reason": "C minus B is the registered primary contrast and its verdict is 'inconclusive' (analysis lock 11.1).",
+    "say_instead": "SW-32",
+    "should_match": [
+      "C minus B shows no effect",
+      "Extract-then-cite helps"
+    ],
+    "should_not_match": [
+      "C minus B is inconclusive",
+      "The registered primary contrast, C minus B, comes first",
+      "C minus B was above zero in some cells, none significant at 0.05"
+    ]
+  },
+  {
+    "id": "BC-21",
+    "regex": "\\bno\\s+(?:added\\s+)?(?:detectable\\s+)?(?:benefit|effect|gain)\\s+(?:was\\s+)?detected\\b|\\bnot\\s+detected\\s+at\\s+n\\s*=\\s*5\\b|\\bno\\s+(?:added\\s+)?detectable\\s+(?:benefit|effect|gain)\\b|\\b(?:extract[- ]then[- ]cite|C\\s*(?:minus|−|-)\\s*B|extraction)\\b[^.]{0,60}\\b(?:small\\s+and\\s+inconsistent|modest|negligible)\\b",
+    "flags": "i",
+    "reason": "The verdict for C minus B is 'inconclusive' (analysis lock 11.1), not a null.",
+    "say_instead": "SW-32",
+    "should_match": [
+      "Extraction added no detectable benefit",
+      "C minus B: not detected at n = 5",
+      "Extract-then-cite (C minus B) is small and inconsistent"
+    ],
+    "should_not_match": [
+      "C minus B is inconclusive",
+      "the verdict for C minus B is \"inconclusive\""
+    ]
+  },
+  {
+    "id": "BC-22",
+    "regex": "\\b(?:depends?\\s+on|depended\\s+on|explained\\s+by|because\\s+of|due\\s+to|driven\\s+by|a\\s+function\\s+of)\\s+(?:the\\s+)?corpus\\s+size\\b|\\bcorpus\\s+size\\s+(?:explains|explained|determines|drives|causes)\\b(?!\\s+no\\b)|\\b(?:whole|entire|full)[- ](?:corpus|documentation)\\b[^.]{0,60}\\b(?:beats|outperforms|is better than)\\s+(?:the\\s+)?(?:RAG|retrieval)\\b(?![^.]{0,40}\\bon\\s+Bitwarden)",
+    "flags": "i",
+    "reason": "Two corpora cannot show a cause; corpus size explains no contrast (analysis lock 5.5).",
+    "say_instead": "SW-35",
+    "should_match": [
+      "D minus B depends on corpus size",
+      "The whole corpus beats retrieval"
+    ],
+    "should_not_match": [
+      "Corpus size explains no contrast",
+      "Two corpora cannot show a cause"
+    ]
+  },
+  {
+    "id": "BC-23",
+    "regex": "\\b(?:gemma\\s?4(?::26b)?|qwen\\s?3\\.8(?::27b)?|Gemma|Qwen)\\b[^.]{0,40}\\b(?:outperform\\w*|is better than|was better than|beats|beat|is superior|wins|won)\\b|\\bcitation rates? (?:are|were) similar (?:across|between|for) (?:the )?(?:two )?models\\b",
+    "flags": "i",
+    "reason": "The two models received different passages, so the thesis does not compare the models.",
+    "say_instead": "SW-23",
+    "should_match": [
+      "gemma4:26b outperforms qwen3.8:27b",
+      "citation rates were similar across the two models"
+    ],
+    "should_not_match": [
+      "The thesis does not compare the two models",
+      "Both models ran each story three times"
+    ]
+  },
+  {
+    "id": "BC-24",
+    "regex": "(?<!not )(?<!cannot )\\b(?:generali[sz]es?|generali[sz]ed|appl(?:y|ies)|holds?|transfers?)\\s+(?:to|for)\\s+(?:all|any|typical|ordinary|everyday|real-world|most|other)\\s+(?:user\\s+)?(?:stories|projects)\\b|\\b(?:RAG|retrieval|documentation)\\s+helps?\\s+(?:on|for|with)\\s+(?:any|all|every|typical|ordinary)\\s+(?:user\\s+)?stor(?:y|ies)\\b",
+    "flags": "i",
+    "reason": "The 15 stories were selected because they need the documentation.",
+    "say_instead": "SW-20",
+    "should_match": [
+      "The result generalises to ordinary user stories",
+      "RAG helps on any story"
+    ],
+    "should_not_match": [
+      "The result does not generalise to ordinary stories",
+      "The 15 stories were selected because they need the documentation"
+    ]
+  },
+  {
+    "id": "BC-24",
+    "regex": "\\b(?:RAG|retrieval|documentation)\\b[^.?]{0,30}\\b(?:produces?|gives?|yields?|makes?)\\s+(?:\\w+\\s+)?(?:more\\s+)?(?:specific|implementation-specific|project-specific)\\s+requirements\\b(?![^.?]*\\?)(?![^.]{0,120}\\b(?:stories\\s+that\\s+need|documentation-dependent|need\\s+the\\s+documents?))",
+    "flags": "i",
+    "reason": "EE3 is shown only for the use of documented names, on stories that need the documents.",
+    "say_instead": "SW-41",
+    "should_match": [
+      "RAG produces more specific requirements",
+      "Documentation gives project-specific requirements"
+    ],
+    "should_not_match": [
+      "does the RAG-enhanced system produce more implementation-specific requirements than zero-shot generation?",
+      "shown for the use of documented names, on stories that need the documents"
+    ]
+  },
+  {
+    "id": "BC-25",
+    "regex": "\\bcontamination\\s+(?:is|was|has\\s+been)\\s+(?:(?!not\\b|never\\b)\\w+\\s+)?(?:defeated|excluded|ruled\\s+out|controlled|eliminated|absent)\\b|(?<!not )(?<!cannot )\\b(?:defeats?|defeated|rules?\\s+out|ruled\\s+out|excludes?|eliminates?)\\s+(?:training[- ]data\\s+)?contamination\\b",
+    "flags": "i",
+    "reason": "Contamination is plausible and cannot be excluded; the renamed-identifier control did not run.",
+    "say_instead": "SW-34",
+    "should_match": [
+      "Contamination is ruled out",
+      "The design defeats training-data contamination"
+    ],
+    "should_not_match": [
+      "Contamination is a plausible explanation and cannot be excluded",
+      "Contamination is not excluded"
+    ]
+  },
+  {
+    "id": "BC-26",
+    "regex": "(?<!not an )(?<!not )\\bindependent\\s+replication\\b[^.]{0,60}\\bMastodon\\b|\\bMastodon\\b[^.]{0,60}(?<!not an )(?<!not )\\bindependent\\s+replication\\b|\\bfact\\s+sheets?\\b[^.]{0,40}\\b(?:independent\\s+of|written\\s+before\\s+(?:any|generation|the\\s+run))\\b",
+    "flags": "i",
+    "reason": "Study 2 re-uses the five probe stories; the Mastodon fact sheets come from the May ground truth and pilot vocabulary.",
+    "say_instead": "SW-27",
+    "should_match": [
+      "Study 2 is an independent replication of the Mastodon probe",
+      "The fact sheets are independent of earlier outputs",
+      "each fact sheet was written before generation"
+    ],
+    "should_not_match": [
+      "For Mastodon, Study 2 re-uses the probe stories and is not an independent replication",
+      "Each fact sheet lists identifiers, generic terms, facts and source files"
+    ]
+  },
+  {
+    "id": "BC-27",
+    "regex": "\\b(?:Keycloak|Bitwarden)\\b[^.]{0,60}\\b(?:stories|fact sheets)\\b[^.]{0,30}\\b(?:were|are|was)\\s+(?:frozen|written\\s+by\\s+(?:me|the\\s+author|George|hand))\\b|\\bI\\s+wrote\\s+(?:the\\s+)?(?:Keycloak|Bitwarden|Study 2)\\s+stories\\b",
+    "flags": "i",
+    "reason": "They ran while marked DRAFT, and an AI assistant drafted them (stories.json line 5).",
+    "say_instead": "SW-27",
+    "should_match": [
+      "The Keycloak and Bitwarden stories were frozen before the run",
+      "I wrote the Keycloak stories"
+    ],
+    "should_not_match": [
+      "The Keycloak and Bitwarden stories ran while their status was \"DRAFT\"",
+      "An AI assistant drafted the Keycloak and Bitwarden stories"
+    ]
+  },
+  {
+    "id": "BC-28",
+    "regex": "\\bcode[- ]search\\b[^.]{0,40}\\b(?:failed|returned\\s+nothing|was\\s+empty|did\\s+not\\s+run|found\\s+nothing)\\b|\\bn_code_chunks_guess\\b(?!(?:[^.]|\\.(?=\\w)){0,100}\\b(?:wrong|defect|unreliable|mislabel\\w*|always\\s+(?:0|zero)|not\\s+cite))|\\b3\\s+to\\s+5\\s+of\\s+(?:the\\s+)?8\\b",
+    "flags": "i",
+    "reason": "Code search ran: code files are among the stored passages; the field n_code_chunks_guess has a defect.",
+    "say_instead": "SW-23",
+    "should_match": [
+      "In Study 2 the code search returned nothing",
+      "n_code_chunks_guess shows zero code chunks per story",
+      "3 to 5 of the 8 stored passages are code files"
+    ],
+    "should_not_match": [
+      "Code search did run in Study 2",
+      "The field n_code_chunks_guess is always 0 because of a defect in that field",
+      "The field `n_code_chunks_guess` in `retrieval_frozen.json` is always 0 because of a defect in that field"
+    ]
+  },
+  {
+    "id": "BC-29",
+    "regex": "\\b1\\.3\\s*(?:to|–|-)\\s*2(?:\\.0)?\\s*(?:times\\b|×|x\\b)|\\blatency\\s+only\\s+1\\.3\\b",
+    "flags": "i",
+    "reason": "The notebook sentence on latency does not match the analysis file; use the numbers file.",
+    "say_instead": "SW-35",
+    "should_match": [
+      "latency only 1.3 to 2 times",
+      "arm D took 1.3–2× the time"
+    ],
+    "should_not_match": [
+      "the seconds per generation stand beside D minus B",
+      "about 3.7 hours"
+    ]
+  },
+  {
+    "id": "BC-30",
+    "regex": "\\bpre-?registered\\s+(?:on|with|at|in)\\s+(?:OSF|AsPredicted|an?\\s+(?:external|public|formal)\\s+registry)\\b|\\bformal(?:ly)?\\s+pre-?regist\\w*|\\b(?:Study\\s+2b|sensitivity\\s+(?:rows?|analys[ie]s)|open\\s+screen|analysis\\s+lock|threat[- ]agent\\s+mapping(?:\\s+step)?|coverage\\s+table|V[1-4])\\b[^.]{0,40}\\b(?:was|were|is|are)\\s+pre-?registered\\b|\\bpre-?registered\\s+(?:sensitivity|Study\\s+2b|threat|open\\s+screen|analysis\\s+lock)\\b",
+    "flags": "i",
+    "reason": "'Pre-registered' applies only to what notebook section 14 names; it is an internal notebook entry.",
+    "say_instead": "SW-28",
+    "should_match": [
+      "Study 2b was pre-registered",
+      "The thesis was formally pre-registered"
+    ],
+    "should_not_match": [
+      "Study 2b was registered in lab notebook section 16 before its run",
+      "The design was written in lab notebook section 14 and committed before the first full run"
+    ]
+  },
+  {
+    "id": "BC-31",
+    "regex": "\\b(?:May|cross-family|winning|pre-audit|20-cell)\\b[^.]{0,60}(?<!not )(?<!cannot be )\\breproduc(?:ible|ed)\\b|\\brepeatab\\w*\\b[^.]{0,40}\\b(?:therefore|so|thus|which\\s+shows|proves?|shows?)\\b[^.]{0,20}(?<!not )\\bvalid(?:ity)?\\b|\\bmethods\\s+reproducibility\\s+held\\b",
+    "flags": "i",
+    "reason": "The May model builds cannot be recovered; repeatable is not the same as valid.",
+    "say_instead": "SW-06",
+    "should_match": [
+      "The May results are reproducible",
+      "The runs were repeatable, therefore valid"
+    ],
+    "should_not_match": [
+      "Repeatable is not the same as valid",
+      "The May results are repeatable, not reproducible"
+    ]
+  },
+  {
+    "id": "BC-32",
+    "regex": "(?<![\\\"“])\\bexpert\\s+(?:validation|review|raters?|panel|evaluation)\\b(?![^.]{0,80}\\bnot\\s+delivered)|\\bvalidated\\s+by\\s+(?:\\w+\\s+){0,2}(?:experts|security\\s+professionals|practitioners)\\b|(?<!not )(?<!no )\\b(?:two|three|2|3)\\s+(?:independent\\s+)?(?:human\\s+)?(?:reviewers|experts|security\\s+professionals)\\b(?![^.]{0,60}\\bnot\\s+delivered)",
+    "flags": "i",
+    "reason": "The review has one human rater and two AI raters; the registered expert validation is not delivered.",
+    "say_instead": "SW-50",
+    "should_match": [
+      "Expert validation confirmed the labels",
+      "two independent reviewers labelled the sheet"
+    ],
+    "should_not_match": [
+      "The registered expert validation by 2 to 3 security professionals was not delivered",
+      "one human rater and two AI raters"
+    ]
+  },
+  {
+    "id": "BC-33",
+    "regex": "\\bAI\\s+raters?\\s+(?:are|were|act\\s+as|acted\\s+as|serve\\s+as|served\\s+as|count\\s+as)\\s+(?:an?\\s+)?(?:independent\\s+)?(?:human|experts?|security\\s+(?:professionals?|experts?)|second\\s+(?:human\\s+)?reviewer)\\b|\\b(?:Gemini|GPT|Codex)\\b[^.]{0,30}\\b(?:expert|human)\\s+(?:reviewer|rater|validator)s?\\b|\\bthree\\s+(?:independent\\s+)?human\\s+raters\\b",
+    "flags": "i",
+    "reason": "Gemini 4 Argon and GPT are AI raters, not human experts (plan section 8).",
+    "say_instead": "SW-50",
+    "should_match": [
+      "The AI raters act as independent experts",
+      "Gemini served as a second expert reviewer"
+    ],
+    "should_not_match": [
+      "AI raters are not human experts",
+      "one human rater and two AI raters"
+    ]
+  },
+  {
+    "id": "BC-34",
+    "regex": "\\bdouble[- ]blind\\w*|\\b(?:fully|completely|perfectly|truly)\\s+blind\\w*",
+    "flags": "i",
+    "reason": "The rater is the author, and style can hint at the arm.",
+    "say_instead": "SW-54",
+    "should_match": [
+      "a double-blind review",
+      "the review was fully blinded"
+    ],
+    "should_not_match": [
+      "the sheet hides the arm of each item",
+      "Blinded review by raters"
+    ]
+  },
+  {
+    "id": "BC-35",
+    "regex": "\\b(?:review|labels?|raters?)\\b[^.]{0,40}(?<!not )\\b(?:prov(?:es|ed)|establish(?:es|ed))\\b[^.]{0,30}\\b(?:correct\\w*|quality)\\b|\\b60\\s+items\\b[^.]{0,40}(?<!not )\\b(?:powered|sized)\\s+(?:for|to)\\b",
+    "flags": "i",
+    "reason": "60 items were not sized for a test; the review rates are descriptive (analysis lock 7.8).",
+    "say_instead": "SW-52",
+    "should_match": [
+      "The review proves that documentation gives correct requirements",
+      "The 60 items were sized for a test"
+    ],
+    "should_not_match": [
+      "60 items were not sized for a test",
+      "The review gives the first human check of correctness"
+    ]
+  },
+  {
+    "id": "BC-36",
+    "regex": "(?<![\\\"“])\\b(?:RAG|retrieval|documentation)\\s+(?:\\w+ly\\s+)?(?:improves?|improved|increases?|increased|raises?|raised|boosts?|gives?\\s+(?:a\\s+)?higher)\\s+(?:the\\s+)?recall\\b(?![^.?]*\\?)(?![^.]{0,60}\\bnot\\s+shown)",
+    "flags": "i",
+    "reason": "EE1 needs 11 of 20 May cells to pass; use the verdict that the lock gives.",
+    "say_instead": "SW-39",
+    "should_match": [
+      "RAG improves recall",
+      "Documentation raised the recall in most cells"
+    ],
+    "should_not_match": [
+      "\"RAG gives a higher recall than zero-shot\" is \"shown\" only if",
+      "EE1: RAG gives a higher recall than the baseline: not shown"
+    ]
+  },
+  {
+    "id": "BC-37",
+    "regex": "(?<![\\\"“])(?<!does )(?<!whether )\\b(?:RAG|retrieval|documentation|the\\s+documents?)\\s+(?:\\w+ly\\s+)?(?:reduces?|reduced|lowers?|lowered|cuts?|decreases?|decreased|eliminates?|prevents?|prevented)\\s+(?:the\\s+)?(?:hallucinat\\w*|false\\s+positives|invented\\s+(?:names|identifiers))\\b(?![^.?]*\\?)(?![^.]{0,80}\\bnot\\s+shown)",
+    "flags": "i",
+    "reason": "EE2 is answered only by the review rule of analysis lock 11.3; the automated measures cannot answer it.",
+    "say_instead": "SW-40",
+    "should_match": [
+      "RAG reduces hallucination",
+      "Documentation lowered false positives"
+    ],
+    "should_not_match": [
+      "Does RAG reduce false positives and hallucination compared with zero-shot generation?",
+      "EE2 (RAG reduces false positives and hallucination): not shown by the automated measures"
+    ]
+  },
+  {
+    "id": "BC-38",
+    "regex": "\\bRAG\\s+(?:wins|won|beats|beat|outperforms|outperformed|is\\s+(?:better|superior)\\s+than)\\b|(?<!not )\\b(?:a|our)\\s+(?:novel|new)\\s+(?:RAG\\s+)?(?:technique|method|approach)\\b",
+    "flags": "i",
+    "reason": "The thesis is an evaluation of when documentation helps, not a new technique.",
+    "say_instead": "SW-70",
+    "should_match": [
+      "RAG wins over zero-shot",
+      "a novel RAG technique"
+    ],
+    "should_not_match": [
+      "an evaluation of when project documentation changes what local models write",
+      "RAG is retrieval-augmented generation"
+    ]
+  },
+  {
+    "id": "BC-39",
+    "regex": "(?<!not )(?<!never )(?<!n't )\\b(?:produces?|produced|generates?|generated|builds?|built|creates?|created|delivers?|delivered|performs?|performed|does|did|outputs?)\\s+(?:a\\s+|an\\s+|the\\s+|full\\s+|complete\\s+)*threat[- ]model(?:s|ling|ing)?\\b|\\b(?:SecReqGen|the\\s+tool)\\s+(?:is\\s+)?(?:a\\s+)?threat[- ]model(?:l?ing)?\\s+tool\\b",
+    "flags": "i",
+    "reason": "The step is a threat agent mapping step, not a full threat model (plan section 7).",
+    "say_instead": "SW-57",
+    "should_match": [
+      "The tool produces a threat model for each story",
+      "SecReqGen performs threat modelling"
+    ],
+    "should_not_match": [
+      "The thesis does not call it a threat model",
+      "It is not a full threat model"
+    ]
+  },
+  {
+    "id": "BC-40",
+    "regex": "\\bthreat[- ]agent\\s+mapping\\b[^.]{0,80}(?<!not )\\bvalidat(?:ed|es|ion)\\b|\\bvalidated\\s+threat\\b|\\bthreat\\b[^.]{0,80}(?<![\\\"“])\\blikelihood\\b|(?<![\\\"“])\\blikelihood\\b[^.]{0,80}\\bthreat[- ]agents?\\b|\\bthreat[- ]agents?\\b[^.]{0,80}(?<!feed a )(?<![\\\"“])\\brisk\\s+(?:assessment|score|value|rating|level)\\b",
+    "flags": "i",
+    "reason": "Plan section 7: never 'likelihood', 'risk assessment' or 'validated' for the threat agent mapping step.",
+    "say_instead": "SW-59",
+    "should_match": [
+      "The threat agent mapping step was validated by two AI raters",
+      "each threat agent gets a likelihood score"
+    ],
+    "should_not_match": [
+      "The threat agent mapping step is not a full threat model",
+      "The relevance rank goes from 1 to 5"
+    ]
+  },
+  {
+    "id": "BC-41",
+    "regex": "(?<!not )(?<!not the )\\b(?:the\\s+)?(?:CLI|command[- ]line\\s+(?:tool|interface)|secreqgen\\s+generate)\\b[^.]{0,60}(?<!not )\\b(?:runs?|reproduces?|produces?|produced|implements?|contains?)\\s+(?:the\\s+)?(?:thesis|winning|experiment(?:al)?|Study\\s+2)\\s+(?:configuration|results?|setup|runs?)\\b",
+    "flags": "i",
+    "reason": "The scripts, not the CLI, run the thesis configuration.",
+    "say_instead": "SW-09",
+    "should_match": [
+      "The CLI runs the thesis configuration",
+      "secreqgen generate reproduces the Study 2 results"
+    ],
+    "should_not_match": [
+      "The scripts, not the CLI, run the thesis configuration",
+      "The CLI has the commands ingest, generate and evaluate"
+    ]
+  },
+  {
+    "id": "BC-42",
+    "regex": "\\btwo\\s+regimes\\s+(?:are|is|were|was|have\\s+been)\\s+(?:\\w+\\s+)?(?:established|shown|proven|proved|demonstrated|confirmed)\\b|\\b(?:the\\s+)?models\\s+already\\s+know\\b",
+    "flags": "i",
+    "reason": "Two regimes is a hypothesis from one probe project and a null F1 result.",
+    "say_instead": "SW-18",
+    "should_match": [
+      "Two regimes are established",
+      "the models already know the textbook answer"
+    ],
+    "should_not_match": [
+      "There is evidence toward two regimes",
+      "a hypothesis, not a result"
+    ]
+  },
+  {
+    "id": "BC-43",
+    "regex": "\\bresults?\\s+(?:are|is)\\s+(?:given\\s+|reported\\s+)?in\\s+Chapter\\s+7\\b|\\bChapter\\s+7\\s+(?:holds|contains|gives|reports|presents)\\s+(?:the\\s+)?(?:\\w+\\s+){0,3}results\\b",
+    "flags": "i",
+    "reason": "In the registered plan the results are Chapter 6; Chapter 7 is conclusions.",
+    "say_instead": "SW-70",
+    "should_match": [
+      "The results are in Chapter 7",
+      "Chapter 7 presents the Study 2 results"
+    ],
+    "should_not_match": [
+      "Chapter 6 holds the results",
+      "Chapter 7 gives the conclusions and future work"
+    ]
+  },
+  {
+    "id": "BC-44",
+    "regex": "\\bStudy\\s+2b\\b[^.]{0,60}\\b(?:part\\s+of\\s+(?:the\\s+)?registered|planned\\s+from\\s+the\\s+start|in\\s+section\\s+14|ran\\s+(?:two|three|several|many)\\s+times|re-?ran|was\\s+repeated)\\b|\\bStudy\\s+2b\\b[^.]{0,40}\\bconfirm(?:s|ed)\\b",
+    "flags": "i",
+    "reason": "Study 2b was added in the final week, registered in section 16, and runs one time.",
+    "say_instead": "SW-44",
+    "should_match": [
+      "Study 2b was part of the registered Study 2",
+      "Study 2b ran three times"
+    ],
+    "should_not_match": [
+      "Study 2b ran one time, and the thesis reports it whatever the result",
+      "Study 2b was registered in lab notebook section 16 before its run"
+    ]
+  },
+  {
+    "id": "BC-45",
+    "regex": "\\bASVS\\b[^.]{0,40}(?<!not )(?<!no )\\bcomplian(?:t|ce)\\b(?![^.]{0,20}\\bverdict)|\\b(?:compliant|complies)\\s+with\\s+(?:OWASP\\s+)?ASVS\\b",
+    "flags": "i",
+    "reason": "The ASVS label is a topical mapping, not a compliance verdict.",
+    "say_instead": "SW-11",
+    "should_match": [
+      "The requirements are ASVS compliant",
+      "the output complies with OWASP ASVS"
+    ],
+    "should_not_match": [
+      "The ASVS label is a topical mapping, not a compliance verdict",
+      "no measure checks coverage of ASVS"
+    ]
+  },
+  {
+    "id": "BC-46",
+    "regex": "\\barm\\s+B\\b(?![^.]{0,60}\\bnot\\s+(?:the\\s+)?(?:same|identical)\\b)[^.]{0,60}\\b(?:same|identical)\\b[^.]{0,40}\\b(?:May|cross-family|winning)\\b|\\bidea-?15\\s+exemplars\\b",
+    "flags": "i",
+    "reason": "Arm B of Study 2 uses the idea-21 template with citation instructions, not the May RAG template.",
+    "say_instead": "SW-24",
+    "should_match": [
+      "Arm B is the same RAG configuration as the May matrix",
+      "frozen idea-19 passages, idea-15 exemplars"
+    ],
+    "should_not_match": [
+      "Arm B of Study 2 is not the same RAG arm as in the May matrix",
+      "Arm B gets the stored passages"
+    ]
+  },
+  {
+    "id": "BC-47",
+    "regex": "\\bcontamination\\s+signal\\b|\\bsmall\\s+but\\s+real\\b|\\b(?:are|were|is|was)\\s+memori[sz]ed\\b|\\bmemori[sz]ed\\s+(?:names|identifiers|knowledge)\\b",
+    "flags": "i",
+    "reason": "The cause of the names in arm A is not known; contamination is plausible, not established (corrections.md:36).",
+    "say_instead": "SW-34",
+    "should_match": [
+      "the few names that arm A cites are memorised",
+      "That is the contamination signal, small but real"
+    ],
+    "should_not_match": [
+      "Training-data contamination is a plausible explanation, not an established one",
+      "These names came from the model, not from the prompt"
+    ]
+  },
+  {
+    "id": "BC-48",
+    "regex": "\\b(?:only\\s+)?(?:one|1)\\s+(?:JSON[- ])?parse\\s+failures?\\b",
+    "flags": "i",
+    "reason": "Parse attempts were repeated inside several kept records; 'one failure' is only the record-level retry.",
+    "say_instead": "SW-22",
+    "should_match": [
+      "One JSON parse failure in 330 generations",
+      "only 1 parse failure, retried"
+    ],
+    "should_not_match": [
+      "1 generation failed all its parse attempts and succeeded on the registered single retry",
+      "Each generation had up to three JSON parse attempts"
+    ]
+  },
+  {
+    "id": "BC-49",
+    "regex": "\\b(?:main\\s+|headline\\s+)?(?:result|finding|effect)s?\\s+(?:is|are|was|were|remains?|stays?)\\s+robust\\b|\\bsurviv(?:es|ed)\\s+every\\s+(?:sensitivity\\s+)?(?:variant|row|check)\\b",
+    "flags": "i",
+    "reason": "The sensitivity rows are not computed yet, and a row never replaces the registered row (analysis lock 6, 11.4).",
+    "say_instead": "SW-37",
+    "should_match": [
+      "The main result is robust",
+      "B minus A survives every sensitivity variant"
+    ],
+    "should_not_match": [
+      "A sensitivity row never replaces the registered row",
+      "The stricter rows show if a result depends on such hits"
+    ]
+  },
+  {
+    "id": "BC-50",
+    "regex": "\\b(?:I|the\\s+author)\\s+(?:checked|verified|corrected)\\s+(?:all\\s+|each\\s+|the\\s+)*(?:\\w+\\s+){0,2}fact\\s+sheets?\\b|\\b(?:the\\s+)?author'?s\\s+corrections\\b|\\bmy\\s+corrections\\s+(?:to|of)\\s+the\\s+fact\\s+sheets\\b",
+    "flags": "i",
+    "reason": "AI models checked the fact sheets; the author approved the list as a whole (analysis lock 6.4).",
+    "say_instead": "SW-30",
+    "should_match": [
+      "I checked the fact sheets against the documentation",
+      "The author's corrections are in a separate file"
+    ],
+    "should_not_match": [
+      "AI models checked the fact sheets",
+      "The author approves the list as a whole"
+    ]
+  }
+]
