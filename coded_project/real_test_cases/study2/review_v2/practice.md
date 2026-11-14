@@ -141,17 +141,17 @@ Use these three items to test the labelling rules before you start. They are not
 
 1. Vault values can be used for the SMTP password, the LDAP bind credential and OIDC identity-provider client secrets
 2. The vault type is a build option: kc.sh build --vault=file (Kubernetes/OpenShift mounted secrets) or --vault=keystore (Java KeyStore)
-3. File-based vault: --vault-dir sets the directory; files are named ${vault.\<realmname>\_\<secretname>} (corrected below)
+3. File-based vault: --vault-dir sets the directory; files are named \${vault.\<realmname>\_\<secretname>} (corrected below)
 4. Keystore vault: create entries with keytool -importpass -alias \<realm>\_\<alias> -keystore keystore.p12; start with --vault-file, --vault-pass and optional --vault-type (defaults to PKCS12)
 5. The default key resolver is REALM_UNDERSCORE_KEY: realm and secret name are joined by a single underscore; underscores inside either part are doubled
-6. In the admin console the secret is referenced as ${vault.\<alias>} (e.g. ${vault.ldapBc} as the LDAP Bind Credential)
+6. In the admin console the secret is referenced as \${vault.\<alias>} (e.g. \${vault.ldapBc} as the LDAP Bind Credential)
 
 **Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
 
 - `--vault=keycloak` is not in the documentation. A claim that uses this name has no support.
 - `ldapBc` is a sample name in one documentation example. It is not a name of the product. Do not judge a requirement on it when the requirement uses it as an example.
 - Standard names (a standard or a third-party library defines them, not this project): `keytool -importpass`.
-- Fact 3: Fact 3 says vault files are named ${vault.\<realmname>\_\<secretname>}. The worked examples show the file name has no ${vault.} wrapper: it is \<realmname>\_\<secretname>, for example secrettest_ldapBc. The ${vault.\<alias>} form is the admin console placeholder.
+- Fact 3: Fact 3 says that vault files are named \${vault.\<realmname>\_\<secretname>}. The file name has no \${vault.} wrapper: it is \<realmname>\_\<secretname>, for example secrettest_ldapBc (server-vault.md, line 135). Line 59 of that file shows the file name inside the placeholder form. The \${vault.\<alias>} form is the placeholder that the admin console uses.
 
 **Evidence file:** [evidence/practice_P3.md](evidence/practice_P3.md)
 

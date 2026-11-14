@@ -5,18 +5,18 @@
 For each identifier: up to three places in the documentation, each with two lines before and after. The search is a plain text search.
 
 - `--vault=file` (1 line in the documentation):
-  - [server-vault.md:36](../../../extracted_docs_md/keycloak/server-vault.md#L36): "using the following build option: \\<@kc.build parameters="--vault=file"/\> Analogically, for the Java KeyStore-based you need to specify the"
+  - [server-vault.md:36](../../../extracted_docs_md/keycloak/server-vault.md#L36): "using the following build option: \<@kc.build parameters="--vault=file"/> Analogically, for the Java KeyStore-based you need to specify the"
 - `--vault=keycloak`: no line in the documentation contains this text.
 - `--vault=keystore` (1 line in the documentation):
-  - [server-vault.md:41](../../../extracted_docs_md/keycloak/server-vault.md#L41): "following build option: \\<@kc.build parameters="--vault=keystore"/\> # Configuring the file-based vault"
+  - [server-vault.md:41](../../../extracted_docs_md/keycloak/server-vault.md#L41): "following build option: \<@kc.build parameters="--vault=keystore"/> # Configuring the file-based vault"
 - `vault-dir` (1 line in the documentation):
-  - [server-vault.md:50](../../../extracted_docs_md/keycloak/server-vault.md#L50): "directory where these files should be mounted, enter this command: \\<@kc.start parameters="--vault-dir=/my/path"/\> ## Realm-specific secret files"
+  - [server-vault.md:50](../../../extracted_docs_md/keycloak/server-vault.md#L50): "directory where these files should be mounted, enter this command: \<@kc.start parameters="--vault-dir=/my/path"/> ## Realm-specific secret files"
 - `vault-file` (1 line in the documentation):
-  - [server-vault.md:80](../../../extracted_docs_md/keycloak/server-vault.md#L80): "You can then start {project_name} using the following runtime options: \\<@kc.start parameters=" --vault-file=/path/to/keystore.p12 --vault-pass=\\<value\> --vault-type=\\<value\>"/\>"
+  - [server-vault.md:80](../../../extracted_docs_md/keycloak/server-vault.md#L80): "You can then start {project_name} using the following runtime options: \<@kc.start parameters=" --vault-file=/path/to/keystore.p12 --vault-pass=\<value> --vault-type=\<value>"/>"
 - `vault-pass` (1 line in the documentation):
-  - [server-vault.md:81](../../../extracted_docs_md/keycloak/server-vault.md#L81): "\\<@kc.start parameters=" --vault-file=/path/to/keystore.p12 --vault-pass=\\<value\> --vault-type=\\<value\>"/\> Note that the `--vault-type` parameter is optional and defaults to"
+  - [server-vault.md:81](../../../extracted_docs_md/keycloak/server-vault.md#L81): "\<@kc.start parameters=" --vault-file=/path/to/keystore.p12 --vault-pass=\<value> --vault-type=\<value>"/> Note that the `--vault-type` parameter is optional and defaults to"
 - `vault-type` (2 lines in the documentation):
-  - [server-vault.md:81](../../../extracted_docs_md/keycloak/server-vault.md#L81): "\\<@kc.start parameters=" --vault-file=/path/to/keystore.p12 --vault-pass=\\<value\> --vault-type=\\<value\>"/\> Note that the `--vault-type` parameter is optional and defaults to"
+  - [server-vault.md:81](../../../extracted_docs_md/keycloak/server-vault.md#L81): "\<@kc.start parameters=" --vault-file=/path/to/keystore.p12 --vault-pass=\<value> --vault-type=\<value>"/> Note that the `--vault-type` parameter is optional and defaults to"
 - `${vault.` (3 lines in the documentation):
   - [server-vault.md:59](../../../extracted_docs_md/keycloak/server-vault.md#L59): "``` bash ${r"${vault.<realmname>_<secretname>}"} ```"
   - [server-vault.md:88](../../../extracted_docs_md/keycloak/server-vault.md#L88): "Secrets stored in the vault can then be accessed in a realm via the following placeholder (assuming using the `REALM_UNDERSCORE_KEY` key resolver): `${r"${vault.realm-name_alias}"}`. # Using underscores in the secret names"
@@ -24,7 +24,7 @@ For each identifier: up to three places in the documentation, each with two line
 - `REALM_UNDERSCORE_KEY` (3 lines in the documentation):
   - [server-vault.md:73](../../../extracted_docs_md/keycloak/server-vault.md#L73): "and then enter a value you want to store in the vault. Note that the format of the `-alias` parameter depends on the key resolver used. The default key resolver is `REALM_UNDERSCORE_KEY`. This by default results to storing the value in a form of generic PBEKey"
   - [server-vault.md:87](../../../extracted_docs_md/keycloak/server-vault.md#L87): "Secrets stored in the vault can then be accessed in a realm via the following placeholder (assuming using the `REALM_UNDERSCORE_KEY` key resolver): `${r"${vault.realm-name_alias}"}`."
-  - [server-vault.md:93](../../../extracted_docs_md/keycloak/server-vault.md#L93): "To process the secret correctly, you double all underscores in the \\<secretname\>. When `REALM_UNDERSCORE_KEY` key resolver is used, underscores in \\<realmname\> are also doubled and \\<secretname\> and \\<realmname\> is separated by a single underscore."
+  - [server-vault.md:93](../../../extracted_docs_md/keycloak/server-vault.md#L93): "To process the secret correctly, you double all underscores in the \<secretname>. When `REALM_UNDERSCORE_KEY` key resolver is used, underscores in \<realmname> are also doubled and \<secretname> and \<realmname> is separated by a single underscore."
 - `keytool -importpass` (1 line in the documentation):
   - [server-vault.md:68](../../../extracted_docs_md/keycloak/server-vault.md#L68): "``` bash keytool -importpass -alias <realm-name>_<alias> -keystore keystore.p12 -storepass keystorepassword ```"
 - `ldapBc` (3 lines in the documentation):
@@ -33,7 +33,7 @@ For each identifier: up to three places in the documentation, each with two line
 
 ### B. Other code-like names in the requirements
 
-A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
+A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. A note after a name says when it is a standard name (a programming language, a library, a framework, a vendor or a standard defines it) or not a name. AI models made these notes from general knowledge. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
 
 | Name | Where the search found it | Lines |
 |---|---|---|

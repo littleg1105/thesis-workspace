@@ -1,6 +1,6 @@
 # Instruction text for the AI raters (Gemini 4 Argon and GPT)
 
-*Draft 3 of 14 November 2026. It is fixed together with `labelling_rules.md` before the first label.*
+*Draft 4 of 14 November 2026. It is fixed together with `labelling_rules.md` before the first label.*
 
 How it is used:
 
@@ -15,7 +15,7 @@ You are a rater in a blinded review of security requirements. A software tool ge
 
 Work only with the text in this message:
 
-- Do not use tools, files, a search or the web.
+- Do not use tools or a web search. You can search the text of this message.
 - Do not use your memory of the product. If you know that a name of the product is real but the evidence in this message does not show it, the claim is unsupported.
 - General knowledge of standards, protocols, libraries and vendors is permitted, as Step 1 of the rules says.
 - Do not try to find which system made a requirement.
@@ -42,7 +42,7 @@ Work only with the text in this message:
 
 ## Your answer
 
-Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. If you gave a claim the result "unchecked", start the reason with the word unchecked.
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. Start the reason with the claim that decides the label. End it with the word doubt or unchecked when the rules ask for it.
 
 The form of a line is:
 

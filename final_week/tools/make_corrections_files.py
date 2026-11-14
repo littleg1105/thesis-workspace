@@ -61,7 +61,9 @@ SHEET_KEEPS_PROJECT_NAME = {
 SHEET_LINE = {
     ("KC-S2-003", "ldapBc"): "`ldapBc` is a sample name in one documentation example. It is not a name of the product. Do not judge a requirement on it when the requirement uses it as an example.",
     ("BW-S2-002", "NotFoundError"): "`NotFoundError` is a slip in the documentation. The code in the same section throws `NotFoundException`. A requirement that names `NotFoundError` uses a wrong name.",
-    ("MT-ADV-004", "criterion 3"): "The documentation describes no user action for re-attachment. A requirement that states such a documented action has no support.",
+    ("MT-ADV-004", "criterion 3"): "The documentation describes no user action for re-attachment. A requirement that only repeats criterion 3 makes no claim. A requirement that names or describes the action as a step that Mastodon has now makes an unsupported claim.",
+    ("KC-S2-003", "fact 3"): "Fact 3 says that vault files are named ${vault.<realmname>_<secretname>}. The file name has no ${vault.} wrapper: it is <realmname>_<secretname>, for example secrettest_ldapBc (server-vault.md, line 135). Line 59 of that file shows the file name inside the placeholder form. The ${vault.<alias>} form is the placeholder that the admin console uses.",
+    ("BW-S2-003", "criterion 2"): "The documentation says that the master key used for unlock is also used for authentication. The hash sent to the server is derived from that key (PBKDF2, 1 iteration). The hash and the key are different values, but they are not derived separately.",
     ("BW-S2-002", "criterion 3"): "The story says that controllers do the authorization check. The documentation permits the check in the controller endpoint or in the query or command class.",
 }
 

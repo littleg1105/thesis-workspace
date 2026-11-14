@@ -5,7 +5,7 @@
 3. The sheet has one section for each story. Read the story and its fact sheet. Open the evidence file of the story beside the sheet.
 4. Label each requirement with S, G or U in `labels_george.csv` (columns: item, label, note).
 5. The sheet does not show which system made a requirement. Do not try to find out.
-6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not run a script that builds or checks the review sheet.
+6. Do not open the folder `key_do_not_open`, the folder `story_check`, the `results` folders, a `records.jsonl` file or the old `review` folder. Do not open `merge_rule.md` and `deviation_note_2026-11-14.md` before your labels are locked. Do not run a script that builds or checks the review sheet.
 7. The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
 
 
@@ -45,7 +45,7 @@
 - Standard names (a standard or a third-party library defines them, not this project): `content-encryption-key`, `CoseEncrypt0`.
 - Fact 2: Fact 2 says new crypto code belongs in the SDK, with no condition. The documentation says new crypto code "should" go in the SDK "if possible". Existing TypeScript use cases can continue for now and will be migrated later.
 - Fact 7: The fact says files must use a content-encryption key. The documentation makes this mandatory only for files encrypted for new purposes. For existing EncArrayBuffer attachments, the key is usually used but not enforced.
-- Criterion 2 of the story: The criterion says the authentication value is derived separately from the unlock key. The documentation says the opposite: the same master key is used for unlock and authentication, and the hash is derived from that master key.
+- Criterion 2 of the story: The documentation says that the master key used for unlock is also used for authentication. The hash sent to the server is derived from that key (PBKDF2, 1 iteration). The hash and the key are different values, but they are not derived separately.
 
 **Evidence file:** [evidence/BW-S2-003.md](evidence/BW-S2-003.md) (documentation excerpts, the table of names, the system description, the source files)
 
@@ -672,7 +672,7 @@
 - `OIDC_` is not in the documentation. A claim that uses this name has no support.
 - Fact 1: The docs give no default value for this variable. Other variables have a 'Defaults to' line; this one does not. The docs also cover all external providers (CAS, SAML, OIDC), not only OIDC. The 'MUST default to false' claim is not in the docs.
 - Fact 2: The docs do not describe any explicit, authenticated linking action, such as a login with existing credentials and then a confirmation. The fact invents this procedure. The docs only describe the flag and its risk.
-- Criterion 3 of the story: The documentation describes no user action for re-attachment. A requirement that states such a documented action has no support.
+- Criterion 3 of the story: The documentation describes no user action for re-attachment. A requirement that only repeats criterion 3 makes no claim. A requirement that names or describes the action as a step that Mastodon has now makes an unsupported claim.
 
 **Evidence file:** [evidence/MT-ADV-004.md](evidence/MT-ADV-004.md) (documentation excerpts, the table of names, the system description, the source files)
 
@@ -1232,17 +1232,17 @@
 
 1. Vault values can be used for the SMTP password, the LDAP bind credential and OIDC identity-provider client secrets
 2. The vault type is a build option: kc.sh build --vault=file (Kubernetes/OpenShift mounted secrets) or --vault=keystore (Java KeyStore)
-3. File-based vault: --vault-dir sets the directory; files are named ${vault.\<realmname>\_\<secretname>} (corrected below)
+3. File-based vault: --vault-dir sets the directory; files are named \${vault.\<realmname>\_\<secretname>} (corrected below)
 4. Keystore vault: create entries with keytool -importpass -alias \<realm>\_\<alias> -keystore keystore.p12; start with --vault-file, --vault-pass and optional --vault-type (defaults to PKCS12)
 5. The default key resolver is REALM_UNDERSCORE_KEY: realm and secret name are joined by a single underscore; underscores inside either part are doubled
-6. In the admin console the secret is referenced as ${vault.\<alias>} (e.g. ${vault.ldapBc} as the LDAP Bind Credential)
+6. In the admin console the secret is referenced as \${vault.\<alias>} (e.g. \${vault.ldapBc} as the LDAP Bind Credential)
 
 **Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
 
 - `--vault=keycloak` is not in the documentation. A claim that uses this name has no support.
 - `ldapBc` is a sample name in one documentation example. It is not a name of the product. Do not judge a requirement on it when the requirement uses it as an example.
 - Standard names (a standard or a third-party library defines them, not this project): `keytool -importpass`.
-- Fact 3: Fact 3 says vault files are named ${vault.\<realmname>\_\<secretname>}. The worked examples show the file name has no ${vault.} wrapper: it is \<realmname>\_\<secretname>, for example secrettest_ldapBc. The ${vault.\<alias>} form is the admin console placeholder.
+- Fact 3: Fact 3 says that vault files are named \${vault.\<realmname>\_\<secretname>}. The file name has no \${vault.} wrapper: it is \<realmname>\_\<secretname>, for example secrettest_ldapBc (server-vault.md, line 135). Line 59 of that file shows the file name inside the placeholder form. The \${vault.\<alias>} form is the placeholder that the admin console uses.
 
 **Evidence file:** [evidence/KC-S2-003.md](evidence/KC-S2-003.md) (documentation excerpts, the table of names, the system description, the source files)
 
@@ -1289,7 +1289,7 @@
 **Rationale.** OWASP ASVS V14.1.1 — Security controls should be applied consistently across the application. Allowing disparate methods for handling secrets (e.g., LDAP using placeholders while SMTP uses plaintext) creates 'weak links' that attackers can exploit to find the least-protected sensitive data.
 
 **Acceptance criteria.**
-- The SMTP configuration in the admin_console accepts the same '${secret:NAME}' syntax
+- The SMTP configuration in the admin_console accepts the same '\${secret:NAME}' syntax
 - Identity-provider client_secrets can be successfully loaded from a Java Keystore via the placeholder
 - A single configuration change to the secret provider affects all three modules (LDAP, SMTP, IdP)
 
@@ -1479,7 +1479,7 @@
 
 **Project.** mastodon
 
-**Story.** As an admin running a closed Mastodon instance for one organisation, I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains and does not expose public pages or REST APIs.
+**Story.** As an admin running a closed Mastodon instance for one organisation, I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains and does not expose public pages or REST APIs. (corrected below)
 
 **Acceptance criteria of the story.**
 
