@@ -2,9 +2,9 @@ SEALED: do not open this file before the 60 review labels are locked (rule 1 of 
 
 # Check of numbers.json
 
-Made by `thesis/numbers/check_numbers.py`, an independent recomputation (it does not import `stats.py`, the section modules or `analyze_study2.py`). Do not edit by hand.
+Made by `thesis/numbers/check_numbers.py`, an independent recomputation (it does not import `stats.py`, the section modules or `analyze_study2.py`; for the open screen of lock 6.6 it imports `scripts/study2_names.py`, which the lock names as its definition). Do not edit by hand.
 
-Checked 2184 keys: 2183 ok, 0 differ, 1 not checkable.
+Checked 3135 keys: 3135 ok, 0 differ, 0 not checkable.
 
 Rules: tolerance 1e-9 for numbers; counts and text must be equal; the display must equal the check's own display, made with the rounding rules of `thesis/analysis_lock.md` section 3 (half to even on the exact value).
 
@@ -24,6 +24,16 @@ None.
 
 - provenance: each B and C record has doc_context_sha256 equal to the hash of its frozen passages, and each corpus_D.txt has the corpus_sha256 of its manifest
 - arm C: the plain token list and the analyzer's JSON rendering of the token list give the same supported sets
+- key_changes_v4.json: the file on disk equals the committed version (HEAD)
+- V4 key: the removals equal the accepted E1 and E2 identifiers, and the additions equal the accepted E3 terms
+- V4 key: 0 removed names are not in the as-run list; 0 added names were already there
+- V3: a case-insensitive removal of the 35 names would remove the same identifiers as the exact (case-sensitive) removal
+- V3: 0 of the 35 generic names are in no as-run identifier list
+- V2: identifiers that end in '_' (no end check): ['OIDC_']
+- as-run identifier lists: 0 duplicate entries in all 15 lists
+- V1: str.casefold() in place of str.lower() gives the same story values in each cell
+- records: 0 superseded record lines hold requirements
+- open screen: the rule 'all occurrences not found' gives another count in 0 of 22 cells; a plain substring test of the prompt gives another name set in 3 of 22 cells
 - May: report d_z (paired_test_per_story_<metric>) differs from the own d_z in 0 of 60 tests
 - May: report per_run_per_story_f1 story means differ from the raw runs in 0 stories
 - May: 0 metric values had no small exact fraction (their binary value was used)
@@ -39,7 +49,8 @@ None.
 - s2 stored passages: the largest number of numbered passages in one story context is 8 (SW-23 says at most 8)
 - s2 threat mappings: 0 entries in any threat_mappings list of the kept successful records (cross-check of the field n_threat_mappings)
 - document facts: each cited source line holds the value
-- scipy exact comparison (tests with no zero and no tie): 9 Study 2 and May tests compared, 0 differ
+- lock 6 keys: each status field is as expected
+- scipy exact comparison (tests with no zero and no tie): 37 Study 2 and May tests compared, 0 differ
 
 ## All keys
 
@@ -238,7 +249,7 @@ None.
 | `fact.threshold.locked` | 0.4 | same | ok |
 | `fact.threshold.locked_handoff` | 0.4 | same | ok |
 | `fact.threshold.old` | 0.7 | same | ok |
-| `fact.threshold.retriever_class_default` | 0.7 | same | ok |
+| `fact.threshold.retriever_class_default` | 0.4 | same | ok |
 | `may.count.both_zero` | 84 | same | ok |
 | `may.count.diff_zero` | 85 | same | ok |
 | `may.count.generations_total` | 3200 | same | ok |
@@ -1592,6 +1603,41 @@ None.
 | `s2.count.record_lines` | 331 | same | ok |
 | `s2.count.requirements` | 1749 | same | ok |
 | `s2.count.stories` | 15 | same | ok |
+| `s2.cov.bitwarden.n_identifiers` | 71 | same | ok |
+| `s2.cov.gemma.bitwarden.b.n_found` | 22 | same | ok |
+| `s2.cov.gemma.bitwarden.b.n_stories_none` | 0 | same | ok |
+| `s2.cov.gemma.bitwarden.b.share` | 0.30985915492957744 | same | ok |
+| `s2.cov.gemma.bitwarden.b.stories_none` | [] | same | ok |
+| `s2.cov.gemma.bitwarden.d.n_found` | 71 | same | ok |
+| `s2.cov.gemma.bitwarden.d.share` | 1.0 | same | ok |
+| `s2.cov.gemma.keycloak.b.n_found` | 30 | same | ok |
+| `s2.cov.gemma.keycloak.b.n_stories_none` | 0 | same | ok |
+| `s2.cov.gemma.keycloak.b.share` | 0.45454545454545453 | same | ok |
+| `s2.cov.gemma.keycloak.b.stories_none` | [] | same | ok |
+| `s2.cov.gemma.mastodon.b.n_found` | 26 | same | ok |
+| `s2.cov.gemma.mastodon.b.n_stories_none` | 0 | same | ok |
+| `s2.cov.gemma.mastodon.b.share` | 0.8666666666666667 | same | ok |
+| `s2.cov.gemma.mastodon.b.stories_none` | [] | same | ok |
+| `s2.cov.gemma.mastodon.d.n_found` | 26 | same | ok |
+| `s2.cov.gemma.mastodon.d.share` | 0.8666666666666667 | same | ok |
+| `s2.cov.keycloak.n_identifiers` | 66 | same | ok |
+| `s2.cov.mastodon.n_identifiers` | 30 | same | ok |
+| `s2.cov.qwen.bitwarden.b.n_found` | 22 | same | ok |
+| `s2.cov.qwen.bitwarden.b.n_stories_none` | 0 | same | ok |
+| `s2.cov.qwen.bitwarden.b.share` | 0.30985915492957744 | same | ok |
+| `s2.cov.qwen.bitwarden.b.stories_none` | [] | same | ok |
+| `s2.cov.qwen.bitwarden.d.n_found` | 71 | same | ok |
+| `s2.cov.qwen.bitwarden.d.share` | 1.0 | same | ok |
+| `s2.cov.qwen.keycloak.b.n_found` | 31 | same | ok |
+| `s2.cov.qwen.keycloak.b.n_stories_none` | 0 | same | ok |
+| `s2.cov.qwen.keycloak.b.share` | 0.4696969696969697 | same | ok |
+| `s2.cov.qwen.keycloak.b.stories_none` | [] | same | ok |
+| `s2.cov.qwen.mastodon.b.n_found` | 26 | same | ok |
+| `s2.cov.qwen.mastodon.b.n_stories_none` | 0 | same | ok |
+| `s2.cov.qwen.mastodon.b.share` | 0.8666666666666667 | same | ok |
+| `s2.cov.qwen.mastodon.b.stories_none` | [] | same | ok |
+| `s2.cov.qwen.mastodon.d.n_found` | 26 | same | ok |
+| `s2.cov.qwen.mastodon.d.share` | 0.8666666666666667 | same | ok |
 | `s2.gemma.bitwarden.absent.a` | 0.2 | same | ok |
 | `s2.gemma.bitwarden.absent.b` | 0.2 | same | ok |
 | `s2.gemma.bitwarden.absent.c` | 0.06666666666666667 | same | ok |
@@ -1857,6 +1903,38 @@ None.
 | `s2.gemma.pooled.d_minus_b.per_story` | [["mastodon/MT-ADV-001", -24.999999999999993], ["mastodon/MT-ADV-002", 4.999999999999999], ["mastodon/MT-ADV-003", 6.666666666666677], ["mastodon/MT-ADV-004", -8.333333333333332], ["mastodon/MT-ADV-005", -50.0], ["bitwarden/BW-S2-001", 59.999999999999986], ["bitwarden/BW-S2-002", 46.666666666666664], ["bitwarden/BW-S2-003", 13.333333333333307], ["bitwarden/BW-S2-004", 25.0], ["bitwarden/BW-S2-005" ...(cut) | same | ok |
 | `s2.gemma.pooled.d_minus_b.w_minus` | 16.5 | same | ok |
 | `s2.gemma.pooled.d_minus_b.w_plus` | 38.5 | same | ok |
+| `s2.open.bitwarden.names_screened` | 368 | same | ok |
+| `s2.open.bitwarden.pooled_not_found` | 115 | same | ok |
+| `s2.open.bitwarden.repo_commit` | "f82552fba93a9a68f7cf71f2d54f72d6bfce4ad1" | same | ok |
+| `s2.open.gemma.bitwarden.not_found.a` | 35 | same | ok |
+| `s2.open.gemma.bitwarden.not_found.b` | 9 | same | ok |
+| `s2.open.gemma.bitwarden.not_found.c` | 7 | same | ok |
+| `s2.open.gemma.bitwarden.not_found.d` | 2 | same | ok |
+| `s2.open.gemma.keycloak.not_found.a` | 33 | same | ok |
+| `s2.open.gemma.keycloak.not_found.b` | 8 | same | ok |
+| `s2.open.gemma.keycloak.not_found.c` | 12 | same | ok |
+| `s2.open.gemma.mastodon.not_found.a` | 55 | same | ok |
+| `s2.open.gemma.mastodon.not_found.b` | 23 | same | ok |
+| `s2.open.gemma.mastodon.not_found.c` | 25 | same | ok |
+| `s2.open.gemma.mastodon.not_found.d` | 10 | same | ok |
+| `s2.open.keycloak.names_screened` | 497 | same | ok |
+| `s2.open.keycloak.pooled_not_found` | 171 | same | ok |
+| `s2.open.keycloak.repo_commit` | "b567372d2070f1a05017a0739132749df18755f2" | same | ok |
+| `s2.open.mastodon.names_screened` | 369 | same | ok |
+| `s2.open.mastodon.pooled_not_found` | 139 | same | ok |
+| `s2.open.mastodon.repo_commit` | "4bae3da85c8ee935539aacc92429bdb55aaf145e" | same | ok |
+| `s2.open.pooled_not_found` | 425 | same | ok |
+| `s2.open.qwen.bitwarden.not_found.a` | 26 | same | ok |
+| `s2.open.qwen.bitwarden.not_found.b` | 22 | same | ok |
+| `s2.open.qwen.bitwarden.not_found.c` | 18 | same | ok |
+| `s2.open.qwen.bitwarden.not_found.d` | 21 | same | ok |
+| `s2.open.qwen.keycloak.not_found.a` | 80 | same | ok |
+| `s2.open.qwen.keycloak.not_found.b` | 31 | same | ok |
+| `s2.open.qwen.keycloak.not_found.c` | 30 | same | ok |
+| `s2.open.qwen.mastodon.not_found.a` | 34 | same | ok |
+| `s2.open.qwen.mastodon.not_found.b` | 9 | same | ok |
+| `s2.open.qwen.mastodon.not_found.c` | 29 | same | ok |
+| `s2.open.qwen.mastodon.not_found.d` | 6 | same | ok |
 | `s2.qwen.bitwarden.absent.a` | 0.2 | same | ok |
 | `s2.qwen.bitwarden.absent.b` | 0.2 | same | ok |
 | `s2.qwen.bitwarden.absent.c` | 0.06666666666666667 | same | ok |
@@ -2182,7 +2260,891 @@ None.
 | `s2.run.started_at` | "2026-11-02T02:25:59" | same | ok |
 | `s2.run.temperature` | 0.1 | same | ok |
 | `s2.run.top_k` | 5 | same | ok |
-| `s2.sens.status` | "not computed" |  | not checkable: a reserved place holder text for the sensitivity rows of lock section 6; nothing is computed, so there is no number to recompute |
+| `s2.sens.status` | "computed" | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.dz` | 1.7618716232366272 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.mean_pp` | 48.00000000000001 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 40.00000000000001], ["BW-S2-002", 26.66666666666667], ["BW-S2-003", 80.00000000000001], ["BW-S2-004", 73.33333333333334], ["BW-S2-005", 20.0]] | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.dz` | 0.6459120936065877 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.mean_pp` | 16.333333333333325 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.p` | 0.125 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.per_story` | [["BW-S2-001", 13.333333333333325], ["BW-S2-002", 59.999999999999986], ["BW-S2-003", 6.666666666666654], ["BW-S2-004", -5.000000000000016], ["BW-S2-005", 6.666666666666665]] | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.w_minus` | 1.0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.c_minus_b.w_plus` | 14.0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.dz` | 1.62673520657837 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.mean_pp` | 42.33333333333332 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 59.999999999999986], ["BW-S2-002", 46.666666666666664], ["BW-S2-003", 13.333333333333307], ["BW-S2-004", 18.333333333333325], ["BW-S2-005", 73.33333333333334]] | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate.a` | 0.04 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate.b` | 0.5200000000000001 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate.c` | 0.6833333333333333 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate.d` | 0.9433333333333334 | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.0], ["BW-S2-002", 0.13333333333333333], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.06666666666666667]] | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.4000000000000001], ["BW-S2-002", 0.4000000000000001], ["BW-S2-003", 0.8000000000000002], ["BW-S2-004", 0.7333333333333334], ["BW-S2-005", 0.26666666666666666]] | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.5333333333333333], ["BW-S2-002", 1.0], ["BW-S2-003", 0.8666666666666667], ["BW-S2-004", 0.6833333333333332], ["BW-S2-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v1.gemma.bitwarden.rate_per_story.d` | [["BW-S2-001", 1.0], ["BW-S2-002", 0.8666666666666667], ["BW-S2-003", 0.9333333333333332], ["BW-S2-004", 0.9166666666666666], ["BW-S2-005", 1.0]] | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.dz` | 1.7796724921311542 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.mean_pp` | 52.33333333333333 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.per_story` | [["KC-S2-001", 54.99999999999999], ["KC-S2-002", 83.33333333333334], ["KC-S2-003", 41.66666666666667], ["KC-S2-004", 8.333333333333334], ["KC-S2-005", 73.33333333333333]] | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v1.gemma.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.dz` | 0.3844468570233446 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.mean_pp` | 6.333333333333332 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.p` | 0.4375 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.per_story` | [["KC-S2-001", 11.66666666666667], ["KC-S2-002", 16.666666666666664], ["KC-S2-003", -8.333333333333337], ["KC-S2-004", 24.999999999999993], ["KC-S2-005", -13.33333333333333]] | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.w_minus` | 4.0 | same | ok |
+| `s2.sens.v1.gemma.keycloak.c_minus_b.w_plus` | 11.0 | same | ok |
+| `s2.sens.v1.gemma.keycloak.rate.a` | 0.04 | same | ok |
+| `s2.sens.v1.gemma.keycloak.rate.b` | 0.5633333333333332 | same | ok |
+| `s2.sens.v1.gemma.keycloak.rate.c` | 0.6266666666666667 | same | ok |
+| `s2.sens.v1.gemma.keycloak.rate_per_story.a` | [["KC-S2-001", 0.0], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.13333333333333333], ["KC-S2-005", 0.06666666666666667]] | same | ok |
+| `s2.sens.v1.gemma.keycloak.rate_per_story.b` | [["KC-S2-001", 0.5499999999999999], ["KC-S2-002", 0.8333333333333334], ["KC-S2-003", 0.4166666666666667], ["KC-S2-004", 0.21666666666666667], ["KC-S2-005", 0.7999999999999999]] | same | ok |
+| `s2.sens.v1.gemma.keycloak.rate_per_story.c` | [["KC-S2-001", 0.6666666666666666], ["KC-S2-002", 1.0], ["KC-S2-003", 0.3333333333333333], ["KC-S2-004", 0.4666666666666666], ["KC-S2-005", 0.6666666666666666]] | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.dz` | 1.4299932815974155 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.mean_pp` | 45.0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 65.0], ["MT-ADV-002", 21.666666666666668], ["MT-ADV-003", 73.33333333333334], ["MT-ADV-004", 1.6666666666666663], ["MT-ADV-005", 63.33333333333333]] | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.dz` | -0.3002171777522146 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.mean_pp` | -3.66666666666667 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.p` | 1.0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.per_story` | [["MT-ADV-001", 1.6666666666666607], ["MT-ADV-002", 1.6666666666666634], ["MT-ADV-003", -6.666666666666677], ["MT-ADV-004", 8.333333333333332], ["MT-ADV-005", -23.333333333333332]] | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.w_minus` | 8.0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.c_minus_b.w_plus` | 7.0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.dz` | -0.6061450512455975 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.mean_pp` | -14.333333333333332 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.n_neg` | 3 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.p` | 0.3125 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -24.999999999999993], ["MT-ADV-002", 4.999999999999999], ["MT-ADV-003", 6.666666666666677], ["MT-ADV-004", -8.333333333333332], ["MT-ADV-005", -50.0]] | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.w_minus` | 12.0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.d_minus_b.w_plus` | 3.0 | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate.a` | 0.013333333333333332 | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate.b` | 0.4633333333333334 | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate.c` | 0.42666666666666664 | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate.d` | 0.32000000000000006 | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.06666666666666667], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.65], ["MT-ADV-002", 0.21666666666666667], ["MT-ADV-003", 0.7333333333333334], ["MT-ADV-004", 0.08333333333333333], ["MT-ADV-005", 0.6333333333333333]] | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.2333333333333333], ["MT-ADV-003", 0.6666666666666666], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.39999999999999997]] | same | ok |
+| `s2.sens.v1.gemma.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.4000000000000001], ["MT-ADV-002", 0.26666666666666666], ["MT-ADV-003", 0.8000000000000002], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.13333333333333333]] | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.dz` | 1.9549701090319715 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.mean_pp` | 57.77777777777777 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 38.888888888888886], ["BW-S2-002", 66.66666666666666], ["BW-S2-003", 77.77777777777779], ["BW-S2-004", 88.8888888888889], ["BW-S2-005", 16.666666666666664]] | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.dz` | 0.14722575053341458 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.mean_pp` | 3.1111111111111156 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.p` | 0.6875 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.per_story` | [["BW-S2-001", -6.666666666666665], ["BW-S2-002", 27.77777777777779], ["BW-S2-003", 11.111111111111116], ["BW-S2-004", -27.77777777777779], ["BW-S2-005", 11.111111111111127]] | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.w_minus` | 5.5 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.c_minus_b.w_plus` | 9.5 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.dz` | 0.9742817558168344 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.mean_pp` | 18.44444444444445 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 50.000000000000014], ["BW-S2-002", 5.555555555555558], ["BW-S2-003", 8.888888888888891], ["BW-S2-004", 5.555555555555558], ["BW-S2-005", 22.222222222222232]] | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate.a` | 0.1 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate.b` | 0.6777777777777778 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate.c` | 0.7088888888888889 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate.d` | 0.8622222222222223 | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.05555555555555555], ["BW-S2-002", 0.0], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.4444444444444444]] | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.4444444444444444], ["BW-S2-002", 0.6666666666666666], ["BW-S2-003", 0.7777777777777778], ["BW-S2-004", 0.888888888888889], ["BW-S2-005", 0.611111111111111]] | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.37777777777777777], ["BW-S2-002", 0.9444444444444445], ["BW-S2-003", 0.888888888888889], ["BW-S2-004", 0.611111111111111], ["BW-S2-005", 0.7222222222222223]] | same | ok |
+| `s2.sens.v1.qwen.bitwarden.rate_per_story.d` | [["BW-S2-001", 0.9444444444444445], ["BW-S2-002", 0.7222222222222222], ["BW-S2-003", 0.8666666666666667], ["BW-S2-004", 0.9444444444444445], ["BW-S2-005", 0.8333333333333334]] | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.dz` | 1.6817674795788158 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.mean_pp` | 48.88888888888889 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.per_story` | [["KC-S2-001", 18.88888888888889], ["KC-S2-002", 88.8888888888889], ["KC-S2-003", 53.333333333333336], ["KC-S2-004", 22.22222222222222], ["KC-S2-005", 61.11111111111111]] | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v1.qwen.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.dz` | 0.9832895492628266 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.mean_pp` | 15.111111111111114 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.p` | 0.125 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.per_story` | [["KC-S2-001", 12.222222222222229], ["KC-S2-002", 11.111111111111105], ["KC-S2-003", 41.11111111111112], ["KC-S2-004", 11.11111111111111], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v1.qwen.keycloak.c_minus_b.w_plus` | 10.0 | same | ok |
+| `s2.sens.v1.qwen.keycloak.rate.a` | 0.06666666666666665 | same | ok |
+| `s2.sens.v1.qwen.keycloak.rate.b` | 0.5555555555555556 | same | ok |
+| `s2.sens.v1.qwen.keycloak.rate.c` | 0.7066666666666667 | same | ok |
+| `s2.sens.v1.qwen.keycloak.rate_per_story.a` | [["KC-S2-001", 0.27777777777777773], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.0], ["KC-S2-005", 0.05555555555555555]] | same | ok |
+| `s2.sens.v1.qwen.keycloak.rate_per_story.b` | [["KC-S2-001", 0.4666666666666666], ["KC-S2-002", 0.888888888888889], ["KC-S2-003", 0.5333333333333333], ["KC-S2-004", 0.2222222222222222], ["KC-S2-005", 0.6666666666666666]] | same | ok |
+| `s2.sens.v1.qwen.keycloak.rate_per_story.c` | [["KC-S2-001", 0.5888888888888889], ["KC-S2-002", 1.0], ["KC-S2-003", 0.9444444444444445], ["KC-S2-004", 0.3333333333333333], ["KC-S2-005", 0.6666666666666666]] | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.dz` | 1.0529697275554928 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.mean_pp` | 30.0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 77.77777777777779], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", 5.555555555555555], ["MT-ADV-005", 33.33333333333333]] | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.dz` | 0.578201577257006 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.mean_pp` | 10.444444444444445 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.p` | 0.375 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.per_story` | [["MT-ADV-001", -16.666666666666675], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 33.333333333333336], ["MT-ADV-004", 11.11111111111111], ["MT-ADV-005", 7.777777777777784]] | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.w_minus` | 3.5 | same | ok |
+| `s2.sens.v1.qwen.mastodon.c_minus_b.w_plus` | 11.5 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.dz` | -0.018593592822160544 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.mean_pp` | -0.22222222222222202 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.n_neg` | 3 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.p` | 1.0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -11.111111111111116], ["MT-ADV-002", 7.77777777777778], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", -5.555555555555555], ["MT-ADV-005", -8.888888888888886]] | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.w_minus` | 8.0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.d_minus_b.w_plus` | 7.0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate.a` | 0.0 | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate.b` | 0.3 | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate.c` | 0.40444444444444444 | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate.d` | 0.2977777777777778 | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.7777777777777778], ["MT-ADV-002", 0.16666666666666666], ["MT-ADV-003", 0.16666666666666666], ["MT-ADV-004", 0.05555555555555555], ["MT-ADV-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.611111111111111], ["MT-ADV-002", 0.3333333333333333], ["MT-ADV-003", 0.5], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.41111111111111115]] | same | ok |
+| `s2.sens.v1.qwen.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.24444444444444446], ["MT-ADV-003", 0.3333333333333333], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.24444444444444446]] | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.dz` | 1.908126013105467 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.mean_pp` | 45.33333333333333 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 40.00000000000001], ["BW-S2-002", 26.66666666666667], ["BW-S2-003", 73.33333333333334], ["BW-S2-004", 66.66666666666666], ["BW-S2-005", 20.0]] | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.dz` | 0.6875516509523285 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.mean_pp` | 17.33333333333333 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.p` | 0.1875 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.per_story` | [["BW-S2-001", 13.333333333333325], ["BW-S2-002", 59.999999999999986], ["BW-S2-003", 13.33333333333333], ["BW-S2-004", -6.666666666666665], ["BW-S2-005", 6.666666666666665]] | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.w_minus` | 1.5 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.c_minus_b.w_plus` | 13.5 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.dz` | 1.9850794796532802 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.mean_pp` | 44.99999999999999 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 59.999999999999986], ["BW-S2-002", 46.666666666666664], ["BW-S2-003", 19.999999999999986], ["BW-S2-004", 25.0], ["BW-S2-005", 73.33333333333334]] | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate.a` | 0.04 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate.b` | 0.49333333333333335 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate.c` | 0.6666666666666667 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate.d` | 0.9433333333333334 | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.0], ["BW-S2-002", 0.13333333333333333], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.06666666666666667]] | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.4000000000000001], ["BW-S2-002", 0.4000000000000001], ["BW-S2-003", 0.7333333333333334], ["BW-S2-004", 0.6666666666666666], ["BW-S2-005", 0.26666666666666666]] | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.5333333333333333], ["BW-S2-002", 1.0], ["BW-S2-003", 0.8666666666666667], ["BW-S2-004", 0.6], ["BW-S2-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v2.gemma.bitwarden.rate_per_story.d` | [["BW-S2-001", 1.0], ["BW-S2-002", 0.8666666666666667], ["BW-S2-003", 0.9333333333333332], ["BW-S2-004", 0.9166666666666666], ["BW-S2-005", 1.0]] | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.dz` | 1.8007326956471224 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.mean_pp` | 52.0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.per_story` | [["KC-S2-001", 54.99999999999999], ["KC-S2-002", 75.0], ["KC-S2-003", 41.66666666666667], ["KC-S2-004", 8.333333333333334], ["KC-S2-005", 80.0]] | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.dz` | 0.44150182091133017 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.mean_pp` | 7.999999999999999 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.p` | 0.375 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.per_story` | [["KC-S2-001", 11.66666666666667], ["KC-S2-002", 25.0], ["KC-S2-003", -8.333333333333337], ["KC-S2-004", 24.999999999999993], ["KC-S2-005", -13.33333333333333]] | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.w_minus` | 4.0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.c_minus_b.w_plus` | 11.0 | same | ok |
+| `s2.sens.v2.gemma.keycloak.rate.a` | 0.026666666666666665 | same | ok |
+| `s2.sens.v2.gemma.keycloak.rate.b` | 0.5466666666666666 | same | ok |
+| `s2.sens.v2.gemma.keycloak.rate.c` | 0.6266666666666667 | same | ok |
+| `s2.sens.v2.gemma.keycloak.rate_per_story.a` | [["KC-S2-001", 0.0], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.13333333333333333], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v2.gemma.keycloak.rate_per_story.b` | [["KC-S2-001", 0.5499999999999999], ["KC-S2-002", 0.75], ["KC-S2-003", 0.4166666666666667], ["KC-S2-004", 0.21666666666666667], ["KC-S2-005", 0.7999999999999999]] | same | ok |
+| `s2.sens.v2.gemma.keycloak.rate_per_story.c` | [["KC-S2-001", 0.6666666666666666], ["KC-S2-002", 1.0], ["KC-S2-003", 0.3333333333333333], ["KC-S2-004", 0.4666666666666666], ["KC-S2-005", 0.6666666666666666]] | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.dz` | 1.584824030711231 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.mean_pp` | 46.333333333333336 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 65.0], ["MT-ADV-002", 21.666666666666668], ["MT-ADV-003", 73.33333333333334], ["MT-ADV-004", 8.333333333333332], ["MT-ADV-005", 63.33333333333333]] | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.dz` | -0.3002171777522146 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.mean_pp` | -3.66666666666667 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.p` | 1.0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.per_story` | [["MT-ADV-001", 1.6666666666666607], ["MT-ADV-002", 1.6666666666666634], ["MT-ADV-003", -6.666666666666677], ["MT-ADV-004", 8.333333333333332], ["MT-ADV-005", -23.333333333333332]] | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.w_minus` | 8.0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.c_minus_b.w_plus` | 7.0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.dz` | -0.6061450512455975 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.mean_pp` | -14.333333333333332 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.n_neg` | 3 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.p` | 0.3125 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -24.999999999999993], ["MT-ADV-002", 4.999999999999999], ["MT-ADV-003", 6.666666666666677], ["MT-ADV-004", -8.333333333333332], ["MT-ADV-005", -50.0]] | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.w_minus` | 12.0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.d_minus_b.w_plus` | 3.0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate.a` | 0.0 | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate.b` | 0.4633333333333334 | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate.c` | 0.42666666666666664 | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate.d` | 0.32000000000000006 | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.65], ["MT-ADV-002", 0.21666666666666667], ["MT-ADV-003", 0.7333333333333334], ["MT-ADV-004", 0.08333333333333333], ["MT-ADV-005", 0.6333333333333333]] | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.2333333333333333], ["MT-ADV-003", 0.6666666666666666], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.39999999999999997]] | same | ok |
+| `s2.sens.v2.gemma.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.4000000000000001], ["MT-ADV-002", 0.26666666666666666], ["MT-ADV-003", 0.8000000000000002], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.13333333333333333]] | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.dz` | 2.056899852789456 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.mean_pp` | 54.44444444444445 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 16.666666666666664], ["BW-S2-002", 66.66666666666666], ["BW-S2-003", 66.66666666666666], ["BW-S2-004", 83.33333333333334], ["BW-S2-005", 38.888888888888886]] | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.dz` | 0.39765410857479705 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.mean_pp` | 8.222222222222229 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.p` | 0.5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.per_story` | [["BW-S2-001", -3.3333333333333326], ["BW-S2-002", 27.77777777777779], ["BW-S2-003", 22.222222222222232], ["BW-S2-004", -22.222222222222232], ["BW-S2-005", 16.666666666666686]] | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.w_minus` | 4.5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.c_minus_b.w_plus` | 10.5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.dz` | 0.9556927533982872 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.mean_pp` | 26.222222222222225 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 72.22222222222223], ["BW-S2-002", 5.555555555555558], ["BW-S2-003", 20.000000000000007], ["BW-S2-004", 5.555555555555558], ["BW-S2-005", 27.77777777777779]] | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate.a` | 0.04444444444444444 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate.b` | 0.5888888888888888 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate.c` | 0.6711111111111111 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate.d` | 0.8511111111111112 | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.05555555555555555], ["BW-S2-002", 0.0], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.16666666666666666]] | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.2222222222222222], ["BW-S2-002", 0.6666666666666666], ["BW-S2-003", 0.6666666666666666], ["BW-S2-004", 0.8333333333333334], ["BW-S2-005", 0.5555555555555555]] | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.18888888888888888], ["BW-S2-002", 0.9444444444444445], ["BW-S2-003", 0.888888888888889], ["BW-S2-004", 0.611111111111111], ["BW-S2-005", 0.7222222222222223]] | same | ok |
+| `s2.sens.v2.qwen.bitwarden.rate_per_story.d` | [["BW-S2-001", 0.9444444444444445], ["BW-S2-002", 0.7222222222222222], ["BW-S2-003", 0.8666666666666667], ["BW-S2-004", 0.888888888888889], ["BW-S2-005", 0.8333333333333334]] | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.dz` | 2.3163995100795667 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.mean_pp` | 38.666666666666664 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.per_story` | [["KC-S2-001", 24.44444444444445], ["KC-S2-002", 50.0], ["KC-S2-003", 35.55555555555556], ["KC-S2-004", 22.22222222222222], ["KC-S2-005", 61.11111111111111]] | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v2.qwen.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.dz` | 0.9075285217652237 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.mean_pp` | 9.555555555555554 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.n_used` | 3 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.n_zero` | 2 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.p` | 0.25 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.p_min` | 0.25 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.per_story` | [["KC-S2-001", 0.0], ["KC-S2-002", 11.111111111111105], ["KC-S2-003", 25.555555555555546], ["KC-S2-004", 11.11111111111111], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v2.qwen.keycloak.c_minus_b.w_plus` | 6.0 | same | ok |
+| `s2.sens.v2.qwen.keycloak.rate.a` | 0.04444444444444444 | same | ok |
+| `s2.sens.v2.qwen.keycloak.rate.b` | 0.4311111111111111 | same | ok |
+| `s2.sens.v2.qwen.keycloak.rate.c` | 0.5266666666666666 | same | ok |
+| `s2.sens.v2.qwen.keycloak.rate_per_story.a` | [["KC-S2-001", 0.16666666666666666], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.0], ["KC-S2-005", 0.05555555555555555]] | same | ok |
+| `s2.sens.v2.qwen.keycloak.rate_per_story.b` | [["KC-S2-001", 0.41111111111111115], ["KC-S2-002", 0.5], ["KC-S2-003", 0.35555555555555557], ["KC-S2-004", 0.2222222222222222], ["KC-S2-005", 0.6666666666666666]] | same | ok |
+| `s2.sens.v2.qwen.keycloak.rate_per_story.c` | [["KC-S2-001", 0.41111111111111115], ["KC-S2-002", 0.611111111111111], ["KC-S2-003", 0.611111111111111], ["KC-S2-004", 0.3333333333333333], ["KC-S2-005", 0.6666666666666666]] | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.dz` | 1.0529697275554928 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.mean_pp` | 30.0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 77.77777777777779], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", 5.555555555555555], ["MT-ADV-005", 33.33333333333333]] | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.dz` | 0.578201577257006 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.mean_pp` | 10.444444444444445 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.p` | 0.375 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.per_story` | [["MT-ADV-001", -16.666666666666675], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 33.333333333333336], ["MT-ADV-004", 11.11111111111111], ["MT-ADV-005", 7.777777777777784]] | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.w_minus` | 3.5 | same | ok |
+| `s2.sens.v2.qwen.mastodon.c_minus_b.w_plus` | 11.5 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.dz` | -0.018593592822160544 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.mean_pp` | -0.22222222222222202 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.n_neg` | 3 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.p` | 1.0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -11.111111111111116], ["MT-ADV-002", 7.77777777777778], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", -5.555555555555555], ["MT-ADV-005", -8.888888888888886]] | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.w_minus` | 8.0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.d_minus_b.w_plus` | 7.0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate.a` | 0.0 | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate.b` | 0.3 | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate.c` | 0.40444444444444444 | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate.d` | 0.2977777777777778 | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.7777777777777778], ["MT-ADV-002", 0.16666666666666666], ["MT-ADV-003", 0.16666666666666666], ["MT-ADV-004", 0.05555555555555555], ["MT-ADV-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.611111111111111], ["MT-ADV-002", 0.3333333333333333], ["MT-ADV-003", 0.5], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.41111111111111115]] | same | ok |
+| `s2.sens.v2.qwen.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.24444444444444446], ["MT-ADV-003", 0.3333333333333333], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.24444444444444446]] | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.dz` | 2.2140748992693244 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.mean_pp` | 32.0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 40.00000000000001], ["BW-S2-002", 13.333333333333334], ["BW-S2-003", 46.666666666666664], ["BW-S2-004", 40.0], ["BW-S2-005", 20.0]] | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.dz` | 0.6372818322412269 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.mean_pp` | 18.000000000000004 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.p` | 0.3125 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.per_story` | [["BW-S2-001", 13.333333333333325], ["BW-S2-002", 60.00000000000001], ["BW-S2-003", 26.66666666666668], ["BW-S2-004", -16.666666666666664], ["BW-S2-005", 6.666666666666665]] | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.w_minus` | 3.0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.c_minus_b.w_plus` | 12.0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.dz` | 1.6017807462384002 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.mean_pp` | 40.0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 59.999999999999986], ["BW-S2-002", 26.66666666666667], ["BW-S2-003", 18.33333333333334], ["BW-S2-004", 21.66666666666667], ["BW-S2-005", 73.33333333333334]] | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate.a` | 0.013333333333333332 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate.b` | 0.33333333333333337 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate.c` | 0.5133333333333334 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate.d` | 0.7333333333333334 | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.0], ["BW-S2-002", 0.0], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.06666666666666667]] | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.4000000000000001], ["BW-S2-002", 0.13333333333333333], ["BW-S2-003", 0.4666666666666666], ["BW-S2-004", 0.39999999999999997], ["BW-S2-005", 0.26666666666666666]] | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.5333333333333333], ["BW-S2-002", 0.7333333333333334], ["BW-S2-003", 0.7333333333333334], ["BW-S2-004", 0.2333333333333333], ["BW-S2-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v3.gemma.bitwarden.rate_per_story.d` | [["BW-S2-001", 1.0], ["BW-S2-002", 0.4000000000000001], ["BW-S2-003", 0.65], ["BW-S2-004", 0.6166666666666667], ["BW-S2-005", 1.0]] | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.dz` | 1.497078867724333 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.mean_pp` | 40.0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.per_story` | [["KC-S2-001", 54.99999999999999], ["KC-S2-002", 75.0], ["KC-S2-003", 41.66666666666667], ["KC-S2-004", 8.333333333333334], ["KC-S2-005", 20.000000000000004]] | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.dz` | 1.050301815257835 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.mean_pp` | 14.666666666666666 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.p` | 0.125 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.per_story` | [["KC-S2-001", 11.66666666666667], ["KC-S2-002", 25.0], ["KC-S2-003", -8.333333333333337], ["KC-S2-004", 24.999999999999993], ["KC-S2-005", 20.000000000000004]] | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.w_minus` | 1.0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.c_minus_b.w_plus` | 14.0 | same | ok |
+| `s2.sens.v3.gemma.keycloak.rate.a` | 0.026666666666666665 | same | ok |
+| `s2.sens.v3.gemma.keycloak.rate.b` | 0.42666666666666664 | same | ok |
+| `s2.sens.v3.gemma.keycloak.rate.c` | 0.5733333333333334 | same | ok |
+| `s2.sens.v3.gemma.keycloak.rate_per_story.a` | [["KC-S2-001", 0.0], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.13333333333333333], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v3.gemma.keycloak.rate_per_story.b` | [["KC-S2-001", 0.5499999999999999], ["KC-S2-002", 0.75], ["KC-S2-003", 0.4166666666666667], ["KC-S2-004", 0.21666666666666667], ["KC-S2-005", 0.20000000000000004]] | same | ok |
+| `s2.sens.v3.gemma.keycloak.rate_per_story.c` | [["KC-S2-001", 0.6666666666666666], ["KC-S2-002", 1.0], ["KC-S2-003", 0.3333333333333333], ["KC-S2-004", 0.4666666666666666], ["KC-S2-005", 0.4000000000000001]] | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.dz` | 1.0066084102972477 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.mean_pp` | 33.666666666666664 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.n_pos` | 4 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.n_used` | 4 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.n_zero` | 1 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.p` | 0.125 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.p_min` | 0.125 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 65.0], ["MT-ADV-002", 21.666666666666668], ["MT-ADV-003", 73.33333333333334], ["MT-ADV-004", 8.333333333333332], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.b_minus_a.w_plus` | 10.0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.dz` | 0.18695308585492593 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.mean_pp` | 0.9999999999999962 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.p` | 0.625 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.per_story` | [["MT-ADV-001", 1.6666666666666607], ["MT-ADV-002", 1.6666666666666634], ["MT-ADV-003", -6.666666666666677], ["MT-ADV-004", 8.333333333333332], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.w_minus` | 3.0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.c_minus_b.w_plus` | 7.0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.dz` | -0.33482254402404393 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.mean_pp` | -4.33333333333333 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.p` | 0.625 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -24.999999999999993], ["MT-ADV-002", 4.999999999999999], ["MT-ADV-003", 6.666666666666677], ["MT-ADV-004", -8.333333333333332], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.w_minus` | 7.0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.d_minus_b.w_plus` | 3.0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate.a` | 0.0 | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate.b` | 0.33666666666666667 | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate.c` | 0.3466666666666666 | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate.d` | 0.29333333333333333 | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.65], ["MT-ADV-002", 0.21666666666666667], ["MT-ADV-003", 0.7333333333333334], ["MT-ADV-004", 0.08333333333333333], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.2333333333333333], ["MT-ADV-003", 0.6666666666666666], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.gemma.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.4000000000000001], ["MT-ADV-002", 0.26666666666666666], ["MT-ADV-003", 0.8000000000000002], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.identifiers_removed` | 35 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.dz` | 1.877905911446284 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.mean_pp` | 40.0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 16.666666666666664], ["BW-S2-002", 55.55555555555555], ["BW-S2-003", 66.66666666666666], ["BW-S2-004", 22.22222222222222], ["BW-S2-005", 38.888888888888886]] | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.dz` | 0.19620101552958025 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.mean_pp` | 3.777777777777784 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.p` | 0.875 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.per_story` | [["BW-S2-001", -3.3333333333333326], ["BW-S2-002", 27.77777777777779], ["BW-S2-003", 0.0], ["BW-S2-004", -22.22222222222222], ["BW-S2-005", 16.666666666666686]] | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.w_minus` | 4.0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.c_minus_b.w_plus` | 6.0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.dz` | 1.5611984761884214 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.mean_pp` | 29.555555555555564 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 61.111111111111114], ["BW-S2-002", 11.111111111111116], ["BW-S2-003", 20.000000000000007], ["BW-S2-004", 27.77777777777778], ["BW-S2-005", 27.77777777777779]] | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate.a` | 0.04444444444444444 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate.b` | 0.44444444444444436 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate.c` | 0.4822222222222223 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate.d` | 0.74 | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.05555555555555555], ["BW-S2-002", 0.0], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.16666666666666666]] | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.2222222222222222], ["BW-S2-002", 0.5555555555555555], ["BW-S2-003", 0.6666666666666666], ["BW-S2-004", 0.2222222222222222], ["BW-S2-005", 0.5555555555555555]] | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.18888888888888888], ["BW-S2-002", 0.8333333333333334], ["BW-S2-003", 0.6666666666666666], ["BW-S2-004", 0.0], ["BW-S2-005", 0.7222222222222223]] | same | ok |
+| `s2.sens.v3.qwen.bitwarden.rate_per_story.d` | [["BW-S2-001", 0.8333333333333334], ["BW-S2-002", 0.6666666666666666], ["BW-S2-003", 0.8666666666666667], ["BW-S2-004", 0.5], ["BW-S2-005", 0.8333333333333334]] | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.dz` | 2.251385521810811 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.mean_pp` | 29.777777777777782 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.per_story` | [["KC-S2-001", 24.44444444444445], ["KC-S2-002", 50.0], ["KC-S2-003", 35.55555555555556], ["KC-S2-004", 22.22222222222222], ["KC-S2-005", 16.666666666666664]] | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v3.qwen.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.dz` | 0.9075285217652237 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.mean_pp` | 9.555555555555554 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.n_used` | 3 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.n_zero` | 2 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.p` | 0.25 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.p_min` | 0.25 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.per_story` | [["KC-S2-001", 0.0], ["KC-S2-002", 11.111111111111105], ["KC-S2-003", 25.555555555555546], ["KC-S2-004", 11.11111111111111], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v3.qwen.keycloak.c_minus_b.w_plus` | 6.0 | same | ok |
+| `s2.sens.v3.qwen.keycloak.rate.a` | 0.03333333333333333 | same | ok |
+| `s2.sens.v3.qwen.keycloak.rate.b` | 0.33111111111111113 | same | ok |
+| `s2.sens.v3.qwen.keycloak.rate.c` | 0.42666666666666664 | same | ok |
+| `s2.sens.v3.qwen.keycloak.rate_per_story.a` | [["KC-S2-001", 0.16666666666666666], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.0], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.keycloak.rate_per_story.b` | [["KC-S2-001", 0.41111111111111115], ["KC-S2-002", 0.5], ["KC-S2-003", 0.35555555555555557], ["KC-S2-004", 0.2222222222222222], ["KC-S2-005", 0.16666666666666666]] | same | ok |
+| `s2.sens.v3.qwen.keycloak.rate_per_story.c` | [["KC-S2-001", 0.41111111111111115], ["KC-S2-002", 0.611111111111111], ["KC-S2-003", 0.611111111111111], ["KC-S2-004", 0.3333333333333333], ["KC-S2-005", 0.16666666666666666]] | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.dz` | 0.7459670749916572 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.mean_pp` | 23.333333333333332 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.n_pos` | 4 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.n_used` | 4 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.n_zero` | 1 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.p` | 0.125 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.p_min` | 0.125 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 77.77777777777779], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", 5.555555555555555], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v3.qwen.mastodon.b_minus_a.w_plus` | 10.0 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.dz` | 0.4759712938469835 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.mean_pp` | 8.888888888888888 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.p` | 0.5 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.per_story` | [["MT-ADV-001", -16.666666666666675], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 33.333333333333336], ["MT-ADV-004", 11.11111111111111], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.w_minus` | 2.5 | same | ok |
+| `s2.sens.v3.qwen.mastodon.c_minus_b.w_plus` | 7.5 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.dz` | 0.14192915448239066 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.mean_pp` | 1.555555555555555 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.p` | 0.875 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -11.111111111111116], ["MT-ADV-002", 7.77777777777778], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", -5.555555555555555], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.w_minus` | 4.0 | same | ok |
+| `s2.sens.v3.qwen.mastodon.d_minus_b.w_plus` | 6.0 | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate.a` | 0.0 | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate.b` | 0.23333333333333334 | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate.c` | 0.3222222222222222 | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate.d` | 0.24888888888888888 | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.7777777777777778], ["MT-ADV-002", 0.16666666666666666], ["MT-ADV-003", 0.16666666666666666], ["MT-ADV-004", 0.05555555555555555], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.611111111111111], ["MT-ADV-002", 0.3333333333333333], ["MT-ADV-003", 0.5], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.qwen.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.24444444444444446], ["MT-ADV-003", 0.3333333333333333], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v3.stories_changed` | 8 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.dz` | 1.3270175619621987 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.mean_pp` | 25.33333333333333 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.n_pos` | 4 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.n_used` | 4 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.n_zero` | 1 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.p` | 0.125 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.p_min` | 0.125 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 26.666666666666668], ["BW-S2-002", 0.0], ["BW-S2-003", 46.666666666666664], ["BW-S2-004", 40.0], ["BW-S2-005", 13.333333333333336]] | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.b_minus_a.w_plus` | 10.0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.dz` | 0.7777777777777778 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.mean_pp` | 23.333333333333332 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.p` | 0.1875 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.per_story` | [["BW-S2-001", 26.666666666666668], ["BW-S2-002", 66.66666666666666], ["BW-S2-003", 26.66666666666668], ["BW-S2-004", -16.666666666666664], ["BW-S2-005", 13.333333333333327]] | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.w_minus` | 2.0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.c_minus_b.w_plus` | 13.0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.dz` | 1.6878464290222128 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.mean_pp` | 45.33333333333333 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 73.33333333333334], ["BW-S2-002", 40.00000000000001], ["BW-S2-003", 18.33333333333334], ["BW-S2-004", 21.66666666666667], ["BW-S2-005", 73.33333333333331]] | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate.a` | 0.013333333333333332 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate.b` | 0.26666666666666666 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate.c` | 0.5 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate.d` | 0.72 | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.0], ["BW-S2-002", 0.0], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.06666666666666667]] | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.26666666666666666], ["BW-S2-002", 0.0], ["BW-S2-003", 0.4666666666666666], ["BW-S2-004", 0.39999999999999997], ["BW-S2-005", 0.20000000000000004]] | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.5333333333333333], ["BW-S2-002", 0.6666666666666666], ["BW-S2-003", 0.7333333333333334], ["BW-S2-004", 0.2333333333333333], ["BW-S2-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v4.gemma.bitwarden.rate_per_story.d` | [["BW-S2-001", 1.0], ["BW-S2-002", 0.4000000000000001], ["BW-S2-003", 0.65], ["BW-S2-004", 0.6166666666666667], ["BW-S2-005", 0.9333333333333332]] | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.dz` | 1.4731337423489763 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.mean_pp` | 49.00000000000001 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.per_story` | [["KC-S2-001", 54.99999999999999], ["KC-S2-002", 100.0], ["KC-S2-003", 41.66666666666667], ["KC-S2-004", 8.333333333333334], ["KC-S2-005", 40.00000000000001]] | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v4.gemma.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.dz` | 0.6997608241839428 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.mean_pp` | 9.666666666666664 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.p` | 0.25 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.per_story` | [["KC-S2-001", 11.66666666666667], ["KC-S2-002", 0.0], ["KC-S2-003", -8.333333333333337], ["KC-S2-004", 24.999999999999993], ["KC-S2-005", 19.99999999999999]] | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.w_minus` | 1.0 | same | ok |
+| `s2.sens.v4.gemma.keycloak.c_minus_b.w_plus` | 9.0 | same | ok |
+| `s2.sens.v4.gemma.keycloak.rate.a` | 0.026666666666666665 | same | ok |
+| `s2.sens.v4.gemma.keycloak.rate.b` | 0.5166666666666667 | same | ok |
+| `s2.sens.v4.gemma.keycloak.rate.c` | 0.6133333333333333 | same | ok |
+| `s2.sens.v4.gemma.keycloak.rate_per_story.a` | [["KC-S2-001", 0.0], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.13333333333333333], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v4.gemma.keycloak.rate_per_story.b` | [["KC-S2-001", 0.5499999999999999], ["KC-S2-002", 1.0], ["KC-S2-003", 0.4166666666666667], ["KC-S2-004", 0.21666666666666667], ["KC-S2-005", 0.4000000000000001]] | same | ok |
+| `s2.sens.v4.gemma.keycloak.rate_per_story.c` | [["KC-S2-001", 0.6666666666666666], ["KC-S2-002", 1.0], ["KC-S2-003", 0.3333333333333333], ["KC-S2-004", 0.4666666666666666], ["KC-S2-005", 0.6]] | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.dz` | 1.584824030711231 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.mean_pp` | 46.333333333333336 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 65.0], ["MT-ADV-002", 21.666666666666668], ["MT-ADV-003", 73.33333333333334], ["MT-ADV-004", 8.333333333333332], ["MT-ADV-005", 63.33333333333333]] | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.dz` | -0.3002171777522146 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.mean_pp` | -3.66666666666667 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.n_neg` | 2 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.n_pos` | 3 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.p` | 1.0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.per_story` | [["MT-ADV-001", 1.6666666666666607], ["MT-ADV-002", 1.6666666666666634], ["MT-ADV-003", -6.666666666666677], ["MT-ADV-004", 8.333333333333332], ["MT-ADV-005", -23.333333333333332]] | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.w_minus` | 8.0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.c_minus_b.w_plus` | 7.0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.dz` | -0.6061450512455975 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.mean_pp` | -14.333333333333332 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.n_neg` | 3 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.p` | 0.3125 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -24.999999999999993], ["MT-ADV-002", 4.999999999999999], ["MT-ADV-003", 6.666666666666677], ["MT-ADV-004", -8.333333333333332], ["MT-ADV-005", -50.0]] | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.w_minus` | 12.0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.d_minus_b.w_plus` | 3.0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate.a` | 0.0 | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate.b` | 0.4633333333333334 | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate.c` | 0.42666666666666664 | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate.d` | 0.32000000000000006 | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.65], ["MT-ADV-002", 0.21666666666666667], ["MT-ADV-003", 0.7333333333333334], ["MT-ADV-004", 0.08333333333333333], ["MT-ADV-005", 0.6333333333333333]] | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.2333333333333333], ["MT-ADV-003", 0.6666666666666666], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.39999999999999997]] | same | ok |
+| `s2.sens.v4.gemma.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.4000000000000001], ["MT-ADV-002", 0.26666666666666666], ["MT-ADV-003", 0.8000000000000002], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.13333333333333333]] | same | ok |
+| `s2.sens.v4.key_sha256` | "ffaa6746108c0bf732eefef93dad7c14a62a94b8904c95b8b3f3bd0b93a7cc3b" | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.dz` | 0.9575913178780765 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.mean_pp` | 29.999999999999993 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.n_neg` | 1 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.n_pos` | 4 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.p` | 0.125 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.per_story` | [["BW-S2-001", 16.666666666666664], ["BW-S2-002", 55.55555555555555], ["BW-S2-003", 66.66666666666666], ["BW-S2-004", 22.22222222222222], ["BW-S2-005", -11.11111111111111]] | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.w_minus` | 1.0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.b_minus_a.w_plus` | 14.0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.dz` | -0.09556710578898633 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.mean_pp` | -1.7777777777777746 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.n_neg` | 3 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.n_pos` | 1 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.n_used` | 4 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.n_zero` | 1 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.p` | 0.875 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.p_min` | 0.125 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.per_story` | [["BW-S2-001", -3.3333333333333326], ["BW-S2-002", 27.77777777777779], ["BW-S2-003", 0.0], ["BW-S2-004", -22.22222222222222], ["BW-S2-005", -11.11111111111111]] | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.w_minus` | 6.0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.c_minus_b.w_plus` | 4.0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.dz` | 1.3022890897628545 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.mean_pp` | 31.777777777777782 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.n_neg` | 0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.n_pos` | 5 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.p` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.per_story` | [["BW-S2-001", 72.22222222222223], ["BW-S2-002", 11.111111111111116], ["BW-S2-003", 14.44444444444446], ["BW-S2-004", 27.77777777777778], ["BW-S2-005", 33.33333333333333]] | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.w_minus` | 0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.d_minus_b.w_plus` | 15.0 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate.a` | 0.1 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate.b` | 0.39999999999999997 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate.c` | 0.3822222222222222 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate.d` | 0.7177777777777778 | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate_per_story.a` | [["BW-S2-001", 0.05555555555555555], ["BW-S2-002", 0.0], ["BW-S2-003", 0.0], ["BW-S2-004", 0.0], ["BW-S2-005", 0.4444444444444444]] | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate_per_story.b` | [["BW-S2-001", 0.2222222222222222], ["BW-S2-002", 0.5555555555555555], ["BW-S2-003", 0.6666666666666666], ["BW-S2-004", 0.2222222222222222], ["BW-S2-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate_per_story.c` | [["BW-S2-001", 0.18888888888888888], ["BW-S2-002", 0.8333333333333334], ["BW-S2-003", 0.6666666666666666], ["BW-S2-004", 0.0], ["BW-S2-005", 0.2222222222222222]] | same | ok |
+| `s2.sens.v4.qwen.bitwarden.rate_per_story.d` | [["BW-S2-001", 0.9444444444444445], ["BW-S2-002", 0.6666666666666666], ["BW-S2-003", 0.8111111111111112], ["BW-S2-004", 0.5], ["BW-S2-005", 0.6666666666666666]] | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.dz` | 1.504457662130396 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.mean_pp` | 43.33333333333333 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.per_story` | [["KC-S2-001", 18.88888888888889], ["KC-S2-002", 88.8888888888889], ["KC-S2-003", 53.333333333333336], ["KC-S2-004", 22.22222222222222], ["KC-S2-005", 33.33333333333333]] | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v4.qwen.keycloak.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.dz` | 0.6941007623119527 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.mean_pp` | 12.888888888888891 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.p` | 0.25 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.per_story` | [["KC-S2-001", 12.222222222222229], ["KC-S2-002", 11.111111111111105], ["KC-S2-003", 41.11111111111112], ["KC-S2-004", 11.11111111111111], ["KC-S2-005", -11.11111111111111]] | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.w_minus` | 2.0 | same | ok |
+| `s2.sens.v4.qwen.keycloak.c_minus_b.w_plus` | 13.0 | same | ok |
+| `s2.sens.v4.qwen.keycloak.rate.a` | 0.055555555555555546 | same | ok |
+| `s2.sens.v4.qwen.keycloak.rate.b` | 0.48888888888888893 | same | ok |
+| `s2.sens.v4.qwen.keycloak.rate.c` | 0.6177777777777778 | same | ok |
+| `s2.sens.v4.qwen.keycloak.rate_per_story.a` | [["KC-S2-001", 0.27777777777777773], ["KC-S2-002", 0.0], ["KC-S2-003", 0.0], ["KC-S2-004", 0.0], ["KC-S2-005", 0.0]] | same | ok |
+| `s2.sens.v4.qwen.keycloak.rate_per_story.b` | [["KC-S2-001", 0.4666666666666666], ["KC-S2-002", 0.888888888888889], ["KC-S2-003", 0.5333333333333333], ["KC-S2-004", 0.2222222222222222], ["KC-S2-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v4.qwen.keycloak.rate_per_story.c` | [["KC-S2-001", 0.5888888888888889], ["KC-S2-002", 1.0], ["KC-S2-003", 0.9444444444444445], ["KC-S2-004", 0.3333333333333333], ["KC-S2-005", 0.2222222222222222]] | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.dz` | 1.0529697275554928 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.mean_pp` | 30.0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.n_neg` | 0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.n_pos` | 5 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.n_used` | 5 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.n_zero` | 0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.p` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.per_story` | [["MT-ADV-001", 77.77777777777779], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", 5.555555555555555], ["MT-ADV-005", 33.33333333333333]] | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.w_minus` | 0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.b_minus_a.w_plus` | 15.0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.dz` | 0.578201577257006 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.mean_pp` | 10.444444444444445 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.n_neg` | 1 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.n_pos` | 4 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.p` | 0.375 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.per_story` | [["MT-ADV-001", -16.666666666666675], ["MT-ADV-002", 16.666666666666664], ["MT-ADV-003", 33.333333333333336], ["MT-ADV-004", 11.11111111111111], ["MT-ADV-005", 7.777777777777784]] | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.w_minus` | 3.5 | same | ok |
+| `s2.sens.v4.qwen.mastodon.c_minus_b.w_plus` | 11.5 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.dz` | -0.018593592822160544 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.mean_pp` | -0.22222222222222202 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.n_neg` | 3 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.n_pos` | 2 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.n_used` | 5 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.n_zero` | 0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.p` | 1.0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.p_min` | 0.0625 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.per_story` | [["MT-ADV-001", -11.111111111111116], ["MT-ADV-002", 7.77777777777778], ["MT-ADV-003", 16.666666666666664], ["MT-ADV-004", -5.555555555555555], ["MT-ADV-005", -8.888888888888886]] | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.w_minus` | 8.0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.d_minus_b.w_plus` | 7.0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate.a` | 0.0 | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate.b` | 0.3 | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate.c` | 0.40444444444444444 | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate.d` | 0.2977777777777778 | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate_per_story.a` | [["MT-ADV-001", 0.0], ["MT-ADV-002", 0.0], ["MT-ADV-003", 0.0], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.0]] | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate_per_story.b` | [["MT-ADV-001", 0.7777777777777778], ["MT-ADV-002", 0.16666666666666666], ["MT-ADV-003", 0.16666666666666666], ["MT-ADV-004", 0.05555555555555555], ["MT-ADV-005", 0.3333333333333333]] | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate_per_story.c` | [["MT-ADV-001", 0.611111111111111], ["MT-ADV-002", 0.3333333333333333], ["MT-ADV-003", 0.5], ["MT-ADV-004", 0.16666666666666666], ["MT-ADV-005", 0.41111111111111115]] | same | ok |
+| `s2.sens.v4.qwen.mastodon.rate_per_story.d` | [["MT-ADV-001", 0.6666666666666666], ["MT-ADV-002", 0.24444444444444446], ["MT-ADV-003", 0.3333333333333333], ["MT-ADV-004", 0.0], ["MT-ADV-005", 0.24444444444444446]] | same | ok |
+| `s2.sens.v4.status` | "delivered" | same | ok |
 | `s2.summary.absent_a_max` | 0.4666666666666667 | same | ok |
 | `s2.summary.absent_a_max_cell` | "qwen3.8:27b on Keycloak" | same | ok |
 | `s2.summary.b_minus_a.cell_mean_max` | 53.666666666666664 | same | ok |

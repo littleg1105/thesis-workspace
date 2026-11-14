@@ -12,9 +12,9 @@ Method: thesis/analysis_lock.md, sections 3, 4 and 5.
   coded_project/real_test_cases/study2/analysis_2026-11-02.json (tolerance 1e-9).
   The pooled means must equal analysis_pooled_exploratory_2026-11-02.json.
   If they differ, build() raises AssertionError. Do not weaken the assertions.
-- Not computed here (job for later, after the story check exists): the
-  sensitivity rows V1 to V4, the coverage table and the open screen of lock
-  section 6. Their keys are reserved under s2.sens.<variant>.
+- Not computed here: the sensitivity rows V1 to V4, the coverage table and the
+  open screen of lock section 6. sections/sensitivity.py computes them (keys
+  s2.sens.*, s2.cov.* and s2.open.*).
 """
 
 from __future__ import annotations
@@ -386,11 +386,8 @@ def build() -> dict:
         run(f"{mk}.{proj}.corpus_est_tokens", m["corpus_est_tokens"], "tokens", f"{m['corpus_est_tokens']:,}", f"Estimated size in tokens of the {proj} documentation corpus, as the manifest of {m['model']} records it.", src)
         run(f"{mk}.{proj}.n_chunks_ingested", m["n_chunks_ingested"], "count", f"{m['n_chunks_ingested']:,}", f"Number of chunks ingested for {proj}, as the manifest of {m['model']} records it.", src)
 
-    # ---- reserved place for tomorrow (lock section 6) ----
-    add("s2.sens.status", "not computed", "text", "not computed yet",
-        "The sensitivity rows V1 to V4, the coverage table and the open screen of lock section 6 are not computed yet; "
-        "they will use keys s2.sens.<variant>.<model>.<project>.<contrast>.<field> after the story check is complete.",
-        "thesis/analysis_lock.md, section 6", "fact")
+    # The sensitivity rows, the coverage table and the open screen of lock section 6 (and the key
+    # s2.sens.status) are in sections/sensitivity.py.
     return out
 
 

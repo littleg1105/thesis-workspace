@@ -36,9 +36,9 @@ HERE = Path(__file__).resolve().parent
 SECTIONS = HERE / "sections"
 THESIS = HERE.parents[1]
 REPOS = {"thesis_root": THESIS, "secreqgen": THESIS / "coded_project" / "secreqgen"}
-EXPECTED = ["facts", "may_matrix", "study2", "story_check", "extras"]  # sections the thesis needs
+EXPECTED = ["facts", "may_matrix", "study2", "story_check", "extras", "sensitivity"]  # sections the thesis needs
 FIELDS = ("value", "unit", "display", "definition", "source", "status")
-STATUSES = {"registered", "exploratory", "post_hoc", "descriptive", "corrected", "fact"}
+STATUSES = {"registered", "exploratory", "post_hoc", "sensitivity", "descriptive", "corrected", "fact"}
 UNITS = {"fraction", "percentage points", "p", "count", "seconds", "tokens", "text", "d_z", "characters"}
 SEAL = ("SEALED: do not open this file before the 60 review labels are locked "
         "(rule 1 of MASTER_PLAN_2026-11-14.md). It holds Study 2 results.")

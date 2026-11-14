@@ -38,13 +38,14 @@ Each key has one entry with six fields:
 | `display` | The string for the thesis text, rounded by the rules of lock section 3.5. |
 | `definition` | One sentence: what the number is. |
 | `source` | The files, and the function that computed the value. |
-| `status` | One of: `registered`, `exploratory`, `post_hoc`, `descriptive`, `corrected`, `fact`. |
+| `status` | One of: `registered`, `exploratory`, `post_hoc`, `sensitivity`, `descriptive`, `corrected`, `fact`. |
 
 Status values:
 
 - `registered`: lab notebook section 14 named this outcome or contrast before the run.
 - `exploratory`: added after the results were read (for example the pooled tests). The text must carry that word each time.
 - `post_hoc`: the analysis lock names this analysis, but the lock was fixed after these results were read (the tests, the summary counts and the EE1 verdict of the May matrix). The text says this one time in the section that reports them.
+- `sensitivity`: a Study 2 sensitivity row of lock section 6 (V1 to V4). It repeats a registered contrast with another match rule or another identifier list. It never replaces the registered row, and it gets no pooled test. The lock added these rows after the Study 2 results were read; the text says this one time in the section that reports them.
 - `descriptive`: a count, a mean or a table value with no test.
 - `corrected`: a value that replaces an earlier wrong value and is not registered or exploratory. Study 2 uses no entry with this status: its corrected p-values keep the status `registered` or `exploratory`, and their definition points to `corrections_to_earlier_documents.md`.
 - `fact`: a fact about the run (a model digest, a time, a setting).
@@ -79,7 +80,12 @@ Keys are lower case, with dots. A key never changes its meaning. The prefix give
 | `s2.<model>.<project>.supported.<arm>`, `.absent.<arm>` | Mean distinct fact-sheet names found in, or absent from, the supplied documentation (lock 4.6). The counter cannot measure invented names. |
 | `s2.count.<name>` | Counts over all of Study 2 (generations, requirements, parse retries, error records, stories, and so on). |
 | `s2.run.<name>` | Run facts from the manifests and records (Ollama version, digests, num_ctx, temperature, repeats, json_mode, start and end times). |
-| `s2.sens.<variant>.<model>.<project>.<contrast>.<field>` | **Reserved, not computed yet.** The sensitivity rows V1 to V4, the coverage table and the open screen of lock section 6. They are a job for after the story check (`study2/story_check/`) is complete. `s2.sens.status` says "not computed yet" until then. |
+| `s2.sens.<variant>.<model>.<project>.<contrast>.<field>` | A sensitivity row of lock 6.1 to 6.4 (`sections/sensitivity.py`). `<variant>` is `v1` (case-insensitive match), `v2` (whole token), `v3` (V2 without the 35 generic names) or `v4` (corrected key). The fields are those of the registered contrasts. Status `sensitivity`. |
+| `s2.sens.<variant>.<model>.<project>.rate.<arm>`, `.rate_per_story.<arm>` | The cell rate and the 5 story values of the outcome under the variant. Status `sensitivity`. |
+| `s2.sens.status`, `s2.sens.v3.*`, `s2.sens.v4.*` | Facts: the rows are computed (and the date of the method), the names that V3 removes, the approval and the SHA-256 of the V4 key. |
+| `s2.cov.<model>.<project>.<b\|d>.<field>`, `s2.cov.<project>.n_identifiers` | The coverage table of lock 6.5 (no test): identifiers found in the arm B passages and in `corpus_D.txt`, as a count and a share; for B also the stories with no identifier. |
+| `s2.open.<model>.<project>.not_found.<arm>` | The open screen of lock 6.6: distinct code-like names that the text search did not find. An upper bound, no test, not a hallucination rate. |
+| `s2.open.<project>.pooled_not_found`, `s2.open.pooled_not_found`, `s2.open.<project>.names_screened`, `s2.open.<project>.repo_commit` | Open screen totals with arm and model hidden (the rows of the marking list), the number of names looked up, and the repository commit that the search used. |
 
 ### Other sections
 
@@ -101,9 +107,11 @@ The build prints only the number of entries of each section. It never prints a v
 
 Exit codes:
 
-- 0: each expected section (`facts`, `may_matrix`, `study2`) built.
+- 0: each expected section (`facts`, `may_matrix`, `study2`, `story_check`, `extras`, `sensitivity`) built.
 - 1: a section file is missing, or its import or `build()` failed. The build says which section and why, and it still writes the sections that work.
 - 2: two sections give the same key. Nothing is written.
+
+The section `sensitivity` runs many read-only `git grep` searches in the three source repositories (the open screen of lock 6.6). A build takes about 2 minutes 20 seconds on this machine. The check takes about the same time.
 
 ## How to check the build
 
@@ -116,7 +124,7 @@ Exit codes:
    $P thesis/numbers/build_numbers.py && shasum thesis/numbers/numbers.json
    ```
 
-4. Run `$P thesis/numbers/check_numbers.py`. It computes each key again with independent code: it does not import `stats.py`, the section modules or `analyze_study2.py`. It uses exact fractions, so a zero and a tie are exact. On screen it prints only "checked N keys: N ok, M differ, K not checkable". The details go to `check_report.md` (sealed). Exit code 1 means that a key differs: find which side is wrong in the raw records.
+4. Run `$P thesis/numbers/check_numbers.py`. It computes each key again with independent code: it does not import `stats.py`, the section modules or `analyze_study2.py`. It has its own code for the match rules V1 to V4 and the coverage table. For the open screen (lock 6.6) it imports `scripts/study2_names.py`, because the lock names the functions of that module as the definition of the screen; the check has its own code for the prompt test and the counts. It uses exact fractions, so a zero and a tie are exact. On screen it prints only "checked N keys: N ok, M differ, K not checkable". The details go to `check_report.md` (sealed). Exit code 1 means that a key differs: find which side is wrong in the raw records.
 
 ## How to add a section
 

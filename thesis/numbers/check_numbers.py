@@ -2,7 +2,10 @@
 
 This script computes each number of numbers.json again from the raw files and
 compares. It does NOT import thesis/numbers/stats.py, the modules in
-thesis/numbers/sections/, or scripts/analyze_study2.py. All code is new.
+thesis/numbers/sections/, or scripts/analyze_study2.py. All code is new. One
+exception: the open screen of lock 6.6 imports scripts/study2_names.py, because
+the lock names its functions (extract_names, requirement_text,
+ProjectSources.lookup) as the definition of that screen.
 
 Methods
 - Study 2 outcome: lab notebook section 14 and thesis/analysis_lock.md
@@ -13,6 +16,9 @@ Methods
   the p-value is also compared with scipy.stats.wilcoxon(method="exact").
 - May matrix: own computation from the raw run files, compared also with the
   fields of each multi_run_report.json.
+- Study 2 sensitivity rows V1 to V4, coverage table and open screen (lock
+  section 6): function sensitivity(). Own match rules (case-insensitive,
+  whole token of lock 6.2), own V3 and V4 identifier lists, own coverage counts.
 - Facts: each named source is read again with own code.
 - Keys of sections/extras.py (fact.audit.top_cosine_*, fact.judge.*, may.count.*,
   probe.*, s2.summary.* and others): functions later_*(). They parse the cited
@@ -525,8 +531,6 @@ def study2():
     if nr != 3:
         NOTES.append("n_runs differs from N = 3 of notebook section 14")
 
-    NOT_CHECKABLE["s2.sens.status"] = ("a reserved place holder text for the sensitivity rows of lock section 6; "
-                                       "nothing is computed, so there is no number to recompute")
     if prov_bad:
         NOTES.append(f"provenance: {len(prov_bad)} hash problems: " + "; ".join(prov_bad[:10]))
     else:
@@ -539,6 +543,311 @@ def study2():
             f"in {len(c_join_vs_json)} arm C records. The check uses the plain list.")
     else:
         NOTES.append("arm C: the plain token list and the analyzer's JSON rendering of the token list give the same supported sets")
+
+
+# =========================================================================== #
+# Study 2: sensitivity rows V1 to V4, coverage table, open screen (lock 6)
+# =========================================================================== #
+# Own code for the four match rules and the corrected key. It does not import
+# sections/sensitivity.py or scripts/analyze_study2.py. The open screen (lock 6.6)
+# imports scripts/study2_names.py, because the lock names its functions as the
+# definition of that screen (extract_names, requirement_text, ProjectSources.lookup).
+TOKEN_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")
+SENS_DATE_DISPLAY = "computed on 14 November 2026"
+
+
+def hit_v2(ident: str, text: str) -> bool:
+    """Lock 6.2. Where the identifier starts with a character of [A-Za-z0-9_-], the
+    character just before an occurrence must not be one. Where it ends with one, the
+    character just after must not be one, except for an identifier that ends in '_'."""
+    n = len(ident)
+    if n == 0:
+        return False
+    check_left = ident[0] in TOKEN_CHARS
+    check_right = ident[-1] in TOKEN_CHARS and not ident.endswith("_")
+    pos = text.find(ident)
+    while pos != -1:
+        left_ok = not (check_left and pos > 0 and text[pos - 1] in TOKEN_CHARS)
+        right_ok = not (check_right and pos + n < len(text) and text[pos + n] in TOKEN_CHARS)
+        if left_ok and right_ok:
+            return True
+        pos = text.find(ident, pos + 1)
+    return False
+
+
+# Each rule: (prepare the text one time, test one identifier against the prepared text)
+MATCH_RULES = {
+    "registered": (lambda t: t, lambda i, t: i in t),
+    "v1": (lambda t: t.lower(), lambda i, t: i.lower() in t),
+    "v1_casefold": (lambda t: t.casefold(), lambda i, t: i.casefold() in t),
+    "v2": (lambda t: t, hit_v2),
+}
+
+
+def s2_kept_records(proj: str, slug: str) -> dict:
+    """Lock 4.1: the last line of records.jsonl for each (story, arm, run)."""
+    kept = {}
+    for line in (S2 / proj / "results" / slug / "records.jsonl").read_text(encoding="utf-8").split("\n"):
+        if line.strip():
+            rec = json.loads(line)
+            kept[(rec["story_id"], rec["arm"], int(rec["run"]))] = rec
+    return kept
+
+
+def s2_story_values(kept: dict, idlists: dict, rule: str) -> dict:
+    """Lock 4.2 to 4.5 under one match rule and one set of identifier lists.
+    Returns {arm: {story: Fraction}} (story value = mean over successful runs)."""
+    prep, hit = MATCH_RULES[rule]
+    runs = {}  # (arm, sid) -> list of record values
+    for (sid, arm, _run), rec in sorted(kept.items()):
+        if rec.get("error"):
+            continue
+        ids = [i for i in idlists[sid] if i]
+        ps = prep(rec.get("prompt_system") or "")
+        pu = prep(rec.get("prompt_user_non_doc") or "")
+        free = [i for i in ids if not (hit(i, ps) or hit(i, pu))]
+        reqs = rec.get("requirements") or []
+        scores = []
+        for q in reqs:
+            t = prep(req_text_own(q))
+            scores.append(1 if any(hit(i, t) for i in free) else 0)
+        runs.setdefault((arm, sid), []).append(Fr(sum(scores), len(scores)) if scores else Fr(0))
+    out = {}
+    for (arm, sid), vals in runs.items():
+        out.setdefault(arm, {})[sid] = mean_fr(vals)
+    return out
+
+
+def sensitivity():
+    """Keys s2.sens.*, s2.cov.* and s2.open.* (lock section 6, points 1 to 6)."""
+    gen = json.loads((HERE / "sensitivity_generic_names.json").read_text(encoding="utf-8"))
+    generic = set(gen["names"])
+    if len(generic) != 35 or len(gen["names"]) != 35:
+        NOTES.append(f"sensitivity_generic_names.json holds {len(gen['names'])} names, lock 6.3 says 35")
+    sc_dir = S2 / "story_check"
+    key_file = sc_dir / "key_changes_v4.json"
+    key_bytes = key_file.read_bytes()
+    key_sha = hashlib.sha256(key_bytes).hexdigest()
+    changes = json.loads(key_bytes.decode("utf-8"))
+    try:
+        head = subprocess.run(["git", "-C", str(THESIS), "show",
+                               "HEAD:coded_project/real_test_cases/study2/story_check/key_changes_v4.json"],
+                              capture_output=True, timeout=60).stdout
+        if hashlib.sha256(head).hexdigest() != key_sha:
+            NOTES.append("key_changes_v4.json: the file on disk differs from the committed version")
+        else:
+            NOTES.append("key_changes_v4.json: the file on disk equals the committed version (HEAD)")
+    except Exception as exc:  # noqa: BLE001
+        NOTES.append(f"key_changes_v4.json: git show failed ({exc})")
+    approval = json.loads((sc_dir / "approval.json").read_text(encoding="utf-8"))
+    approved = str(approval.get("approved_at", "")).startswith("2026-11-14") and bool(approval.get("his_words"))
+
+    # cross-check of the key changes against the accepted codes of the cross-check (not a key)
+    cc = json.loads((sc_dir / "crosscheck_2026-11-14.json").read_text(encoding="utf-8"))
+    want_rm = {(st["story_id"], it["target"]) for st in cc["stories"] for it in st["accepted"]
+               if it["code"] in ("E1", "E2") and it["target_kind"] == "identifier"}
+    want_add = {(st["story_id"], it["target"]) for st in cc["stories"] for it in st["accepted"]
+                if it["code"] == "E3"}
+    got_rm = {(s, n) for s, e in changes.items() for n in e["remove_identifiers"]}
+    got_add = {(s, n) for s, e in changes.items() for n in e["add_identifiers"]}
+    NOTES.append("V4 key: the removals equal the accepted E1 and E2 identifiers, and the additions equal the accepted "
+                 "E3 terms" if (want_rm == got_rm and want_add == got_add) else
+                 f"V4 key: {len(want_rm ^ got_rm)} removals and {len(want_add ^ got_add)} additions differ from the "
+                 "accepted E1, E2 and E3 items of the cross-check")
+
+    # identifier lists of each variant
+    sheets_all = {}
+    for proj in S2_PROJECTS:
+        for s in json.loads((S2 / proj / "stories.json").read_text(encoding="utf-8"))["stories"]:
+            sheets_all[s["id"]] = s["fact_sheet"]
+    as_run = {sid: list(fs["identifiers"]) for sid, fs in sheets_all.items()}
+    v3_lists = {sid: [i for i in ids if i not in generic] for sid, ids in as_run.items()}
+    v4_lists, rm_missing, add_present = {}, 0, 0
+    for sid, ids in as_run.items():
+        e = changes.get(sid, {"remove_identifiers": [], "add_identifiers": []})
+        rm = set(e["remove_identifiers"])
+        rm_missing += len(rm - set(ids))
+        new = [i for i in ids if i not in rm]
+        for a in e["add_identifiers"]:
+            if a in new:
+                add_present += 1
+            else:
+                new.append(a)
+        v4_lists[sid] = new
+    if set(changes) - set(as_run):
+        NOTES.append(f"V4 key: {len(set(changes) - set(as_run))} story ids of key_changes_v4.json are not Study 2 stories")
+    NOTES.append(f"V4 key: {rm_missing} removed names are not in the as-run list; {add_present} added names were already there")
+    n_v3_removed = sum(len(as_run[s]) - len(v3_lists[s]) for s in as_run)
+    n_v3_stories = sum(1 for s in as_run if len(as_run[s]) != len(v3_lists[s]))
+    ci_removed = sum(1 for s in as_run for i in as_run[s] if i.lower() in {g.lower() for g in generic})
+    NOTES.append("V3: a case-insensitive removal of the 35 names would remove "
+                 + ("the same identifiers" if ci_removed == n_v3_removed else "more identifiers")
+                 + " as the exact (case-sensitive) removal")
+    unused = sorted(g for g in generic if not any(g in as_run[s] for s in as_run))
+    NOTES.append(f"V3: {len(unused)} of the 35 generic names are in no as-run identifier list")
+    ends_ = sorted({i for ids in as_run.values() for i in ids if i.endswith("_")})
+    NOTES.append(f"V2: identifiers that end in '_' (no end check): {ends_}")
+    if any("\n" in i for ids in as_run.values() for i in ids):
+        NOTES.append("an identifier holds a line break: the separate prompt searches may differ from one joined text")
+    dup = sum(len(ids) - len(set(ids)) for ids in as_run.values())
+    NOTES.append(f"as-run identifier lists: {dup} duplicate entries in all 15 lists")
+
+    put("s2.sens.status", "computed", SENS_DATE_DISPLAY)
+    put("s2.sens.v3.identifiers_removed", n_v3_removed, str(n_v3_removed))
+    put("s2.sens.v3.stories_changed", n_v3_stories, str(n_v3_stories))
+    put("s2.sens.v4.status", "delivered" if approved else "not delivered", "delivered" if approved else "not delivered")
+    put("s2.sens.v4.key_sha256", key_sha, key_sha)
+
+    variants = [("v1", "v1", as_run), ("v2", "v2", as_run), ("v3", "v2", v3_lists), ("v4", "registered", v4_lists)]
+    casefold_cells = 0
+    superseded_with_reqs = 0
+    kept_all = {}
+    for proj in S2_PROJECTS:
+        for mk, (_mname, slug) in S2_MODELS.items():
+            kept = s2_kept_records(proj, slug)
+            kept_all[(mk, proj)] = kept
+            lines_ = [json.loads(x) for x in (S2 / proj / "results" / slug / "records.jsonl").read_text(
+                encoding="utf-8").split("\n") if x.strip()]
+            last_at = {}
+            for idx, rec in enumerate(lines_):
+                last_at[(rec["story_id"], rec["arm"], int(rec["run"]))] = idx
+            superseded_with_reqs += sum(
+                1 for idx, rec in enumerate(lines_)
+                if last_at[(rec["story_id"], rec["arm"], int(rec["run"]))] != idx and (rec.get("requirements") or []))
+            for vk, rule, lists in variants:
+                sv = s2_story_values(kept, lists, rule)
+                pre = f"s2.sens.{vk}.{mk}.{proj}"
+                for arm in "ABCD":
+                    if arm not in sv:
+                        continue
+                    sids = sorted(sv[arm])
+                    rate = mean_fr(sv[arm].values())
+                    put(f"{pre}.rate.{arm.lower()}", rate, d_rate(rate))
+                    put(f"{pre}.rate_per_story.{arm.lower()}", [[s, sv[arm][s]] for s in sids],
+                        "; ".join(f"{s}: {d_rate(sv[arm][s])}" for s in sids))
+                for ck, x, y in S2_CONTRASTS:
+                    if x not in sv or y not in sv:
+                        continue
+                    common = sorted(set(sv[x]) & set(sv[y]))
+                    contrast_expect(f"{pre}.{ck}", [sv[x][s] - sv[y][s] for s in common], common, pooled=False)
+                if vk == "v1":
+                    cf = s2_story_values(kept, lists, "v1_casefold")
+                    casefold_cells += 0 if cf == sv else 1
+    NOTES.append("V1: str.casefold() in place of str.lower() gives "
+                 + ("the same story values in each cell" if casefold_cells == 0 else f"other story values in {casefold_cells} cells"))
+    NOTES.append(f"records: {superseded_with_reqs} superseded record lines hold requirements")
+
+    # ---- coverage table (lock 6.5): as-run lists, registered match ----
+    for proj in S2_PROJECTS:
+        sids = sorted(x["id"] for x in json.loads((S2 / proj / "stories.json").read_text(encoding="utf-8"))["stories"])
+        total = sum(len(set(i for i in as_run[s] if i)) for s in sids)
+        put(f"s2.cov.{proj}.n_identifiers", total, str(total))
+        for mk, (_mname, slug) in S2_MODELS.items():
+            rd = S2 / proj / "results" / slug
+            frozen = json.loads((rd / "retrieval_frozen.json").read_text(encoding="utf-8"))
+            nb, none = 0, []
+            for s in sids:
+                ids = set(i for i in as_run[s] if i)
+                found_b = {i for i in ids if i in frozen[s]["context"]}
+                nb += len(found_b)
+                if not found_b:
+                    none.append(s)
+            pre = f"s2.cov.{mk}.{proj}"
+            put(f"{pre}.b.n_found", nb, str(nb))
+            put(f"{pre}.b.share", Fr(nb, total), d_rate(Fr(nb, total)))
+            put(f"{pre}.b.n_stories_none", len(none), str(len(none)))
+            put(f"{pre}.b.stories_none", none, ", ".join(none) if none else "none")
+            d_ran = any(k[1] == "D" and not r.get("error") for k, r in kept_all[(mk, proj)].items())
+            corpus_p = rd / "corpus_D.txt"
+            if d_ran:
+                corpus = corpus_p.read_text(encoding="utf-8")
+                nd = sum(len({i for i in set(as_run[s]) if i and i in corpus}) for s in sids)
+                put(f"{pre}.d.n_found", nd, str(nd))
+                put(f"{pre}.d.share", Fr(nd, total), d_rate(Fr(nd, total)))
+            elif corpus_p.exists():
+                NOTES.append(f"{pre}: corpus_D.txt exists but arm D has no successful record")
+
+    # ---- open screen (lock 6.6) ----
+    sys.path.insert(0, str(SEC / "scripts"))
+    old_flag = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True  # write no bytecode file under coded_project/
+    try:
+        import study2_names as s2n  # the registered definition of the screen (lock 6.6)
+    finally:
+        sys.dont_write_bytecode = old_flag
+
+    pooled_total = 0
+    rule_all_differs = 0
+    rule_substring_differs = 0
+    for proj in S2_PROJECTS:
+        src = s2n.ProjectSources(proj)
+        commit = subprocess.run(["git", "-C", str(src.repo_dir), "rev-parse", "HEAD"], capture_output=True,
+                                text=True, timeout=60).stdout.strip()
+        put(f"s2.open.{proj}.repo_commit", commit, commit)
+        status_cache: dict = {}
+        screened: set = set()
+        pooled: set = set()
+        for mk, (_mname, slug) in S2_MODELS.items():
+            any_nf: dict = {}   # arm -> names with one or more "not found" occurrences
+            all_nf: dict = {}   # arm -> name -> [occurrences, not found occurrences]
+            sub_nf: dict = {}   # arm -> names, with a plain substring test of the prompt
+            for (sid, arm, _run), rec in sorted(kept_all[(mk, proj)].items()):
+                if rec.get("error"):
+                    continue
+                p_sys = rec.get("prompt_system") or ""
+                p_user = rec.get("prompt_user_non_doc") or ""
+                any_nf.setdefault(arm, set())
+                all_nf.setdefault(arm, {})
+                sub_nf.setdefault(arm, set())
+                for q in rec.get("requirements") or []:
+                    for nm in s2n.extract_names(s2n.requirement_text(q), src.vocab):
+                        screened.add(nm)
+                        if (nm, sid) not in status_cache:
+                            status_cache[(nm, sid)] = src.lookup(nm, sid, use_frozen=True)["status"]
+                        lost = status_cache[(nm, sid)] == "not found"
+                        rx = s2n.whole_rx(nm)
+                        in_prompt = bool(rx.search(p_sys) or rx.search(p_user))
+                        nf = lost and not in_prompt
+                        cnt_ = all_nf[arm].setdefault(nm, [0, 0])
+                        cnt_[0] += 1
+                        cnt_[1] += 1 if nf else 0
+                        if nf:
+                            any_nf[arm].add(nm)
+                        if lost and not (nm in p_sys or nm in p_user):
+                            sub_nf[arm].add(nm)
+            for arm in sorted(any_nf):
+                put(f"s2.open.{mk}.{proj}.not_found.{arm.lower()}", len(any_nf[arm]), str(len(any_nf[arm])))
+                pooled |= any_nf[arm]
+                n_all = sum(1 for c in all_nf[arm].values() if c[1] == c[0] and c[0] > 0)
+                rule_all_differs += 0 if n_all == len(any_nf[arm]) else 1
+                rule_substring_differs += 0 if sub_nf[arm] == any_nf[arm] else 1
+        put(f"s2.open.{proj}.names_screened", len(screened), str(len(screened)))
+        put(f"s2.open.{proj}.pooled_not_found", len(pooled), str(len(pooled)))
+        pooled_total += len(pooled)
+    put("s2.open.pooled_not_found", pooled_total, str(pooled_total))
+    NOTES.append(f"open screen: the rule 'all occurrences not found' gives another count in {rule_all_differs} of 22 cells; "
+                 f"a plain substring test of the prompt gives another name set in {rule_substring_differs} of 22 cells")
+
+
+def sensitivity_status_check(got: dict) -> None:
+    """Status field of the lock 6 keys (README): 'sensitivity' for the rows V1 to V4, 'descriptive'
+    for the coverage table and the open screen, 'fact' for facts. A note, not a key."""
+    fact_keys = {"s2.sens.status", "s2.sens.v3.identifiers_removed", "s2.sens.v3.stories_changed",
+                 "s2.sens.v4.status", "s2.sens.v4.key_sha256"}
+    bad = []
+    for k, e in got.items():
+        if not k.startswith(("s2.sens.", "s2.cov.", "s2.open.")):
+            continue
+        if k in fact_keys or k.endswith((".repo_commit", ".n_identifiers")):
+            want = "fact"
+        elif k.startswith("s2.sens."):
+            want = "sensitivity"
+        else:
+            want = "descriptive"
+        if e.get("status") != want:
+            bad.append(k)
+    NOTES.append("lock 6 keys: each status field is as expected" if not bad else
+                 f"lock 6 keys: {len(bad)} status fields differ from the expected status: " + ", ".join(bad[:10]))
 
 
 # =========================================================================== #
@@ -1502,12 +1811,20 @@ def self_test() -> None:
     w2 = wilcoxon_exact_fr([Fr(0)] * 6 + [Fr(1, 4), Fr(1, 2)])
     assert d_p_full(w2) == "p = 0.5000, the smallest value that 2 non-zero differences can give"
     assert commas("1234567.5") == "1,234,567.5" and commas("-1234") == "-1,234"
+    # whole token of lock 6.2 (hand cases)
+    assert not hit_v2("strict", "restricted") and not hit_v2("strict", "non-strict") and hit_v2("strict", "a strict.")
+    assert hit_v2("strict", "restricted, then strict") and not hit_v2("--import", "--import-realm")
+    assert hit_v2("OIDC_", "OIDC_CLIENT_ID") and not hit_v2("OIDC_", "XOIDC_CLIENT_ID")
+    assert not hit_v2("keycloak.conf", "keycloak.config") and hit_v2("keycloak.conf", "in keycloak.conf.")
+    assert hit_v2("/api/v1", "x/api/v1 y") and not hit_v2("/api/v1", "/api/v12")
+    assert MATCH_RULES["v1"][1]("BCFKS", MATCH_RULES["v1"][0]("use bcfks")) and not ("BCFKS" in "use bcfks")
 
 
 def main() -> int:
     self_test()
     got = json.loads(NUMBERS.read_text())
     study2()
+    sensitivity()
     may()
     facts()
     story_check()
@@ -1517,6 +1834,7 @@ def main() -> int:
     later_study2()
     later_storycheck()
     doc_line_check(got)
+    sensitivity_status_check(got)
     NOTES.append(f"scipy exact comparison (tests with no zero and no tie): {SCIPY_CMP['compared']} Study 2 and May tests "
                  f"compared, {len(SCIPY_CMP['differ'])} differ"
                  + (": " + ", ".join(SCIPY_CMP["differ"]) if SCIPY_CMP["differ"] else ""))
@@ -1554,7 +1872,8 @@ def main() -> int:
 
     out = [SEAL, "", "# Check of numbers.json", "",
            "Made by `thesis/numbers/check_numbers.py`, an independent recomputation (it does not import "
-           "`stats.py`, the section modules or `analyze_study2.py`). Do not edit by hand.", "",
+           "`stats.py`, the section modules or `analyze_study2.py`; for the open screen of lock 6.6 it imports "
+           "`scripts/study2_names.py`, which the lock names as its definition). Do not edit by hand.", "",
            f"Checked {len(got)} keys: {n_ok} ok, {n_diff} differ, {n_nc} not checkable.", "",
            "Rules: tolerance 1e-9 for numbers; counts and text must be equal; the display must equal the "
            "check's own display, made with the rounding rules of `thesis/analysis_lock.md` section 3 "
