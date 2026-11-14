@@ -32,9 +32,10 @@ Each file is in this folder. It has the columns `item,label,note` and 60 rows in
 
 ## 3. The commands
 
-Run them from the folder `/Users/georgeg/Documents/Uni Docs/Thesis`. First set two short names:
+Run them from the workspace folder. First go there and set four short names:
 
 ```
+cd "/Users/georgeg/Documents/Uni Docs/Thesis"
 PY="coded_project/secreqgen/.venv/bin/python"
 S="coded_project/secreqgen/scripts/score_study2_review.py"
 A="coded_project/secreqgen/scripts/run_study2_ai_raters.py"
@@ -47,8 +48,8 @@ R="coded_project/real_test_cases/study2/review_v2"
 4. Show the state of the nine files: `"$PY" "$S" status`
 5. Score: `"$PY" "$S" score`
 6. Commit your file: `git add "$R/labels_names_george.csv" "$R/locks.json"` then `git commit -m "Study 2 review: lock human labels"`
-7. Commit the AI files: `git add "$R"/labels_names_g*_run*.csv "$R"/labels_support_*.csv "$R/locks.json"` then `git commit -m "Study 2 review: lock AI labels"`. Never add the folder `key_do_not_open`.
-8. Test the two rater commands with invented items: `"$PY" "$A" smoke` (it must print "smoke test: PASS"). Then run the AI raters: `caffeinate -i "$PY" "$A" run` (`caffeinate -i` keeps the computer awake). It refuses to start until your file is locked and committed. Show how far it is: `"$PY" "$A" status` (counts only). It writes the eight AI label files and the folder `ai_runs` (the record of each call). Commit `ai_runs` and `ai_runs_smoke` together with the AI files in command 7: `git add "$R/ai_runs" "$R/ai_runs_smoke"`. To stop the run, press Ctrl-C one time: no new call starts, and a later start continues. If the script says that a rater stopped, wait until the service works and start the same command again. If it says that a call of an earlier start still runs, wait: it uses the answer of that call. If one rater fails the short test call at the start, you can run the other one with `--rater gpt` (or `--rater gemini`) at the end of the command, and run the first one later.
+7. Commit the AI files and the record of the calls: `git add "$R"/labels_names_g*_run*.csv "$R"/labels_support_*.csv "$R/locks.json" "$R/ai_runs" "$R/ai_runs_smoke"` then `git commit -m "Study 2 review: lock AI labels"`. Never add the folder `key_do_not_open`. After this commit, do not start the rater script again: each start adds a line to `ai_runs/settings.json`.
+8. Test the two rater commands with invented items: `"$PY" "$A" smoke` (it must print "smoke test: PASS"). Then run the AI raters: `caffeinate -i "$PY" "$A" run` (`caffeinate -i` keeps the computer awake). It refuses to start until your file is locked and committed. Show how far it is: `"$PY" "$A" status` (counts only). It writes the eight AI label files and the folder `ai_runs` (the record of each call). Both folders, `ai_runs` and `ai_runs_smoke`, go into the commit of command 7. To stop the run, press Ctrl-C one time: no new call starts, and a later start continues. If the script says that a rater stopped, wait until the service works and start the same command again. If it says that a call of an earlier start still runs, wait: it uses the answer of that call. If one rater fails the short test call at the start, you can run the other one with `--rater gpt` (or `--rater gemini`) at the end of the command, and run the first one later.
 
 `lock` prints the file name, its SHA-256 and the time. It never prints a count of labels. If a file has a fault, it names the item or the line and locks nothing. A locked file cannot be locked again ("already locked"). The tool refuses an AI file until your file is locked. `status` prints one line for each file: missing, present and not locked, locked (hash check ok), or CHANGED AFTER LOCK. `score` prints only "written:" and two paths. It keeps the key closed when a file is missing, not locked or changed, when an AI file was locked before your file, when a file with an old name is in the folder or in `locks.json`, when `manifest.json` still holds a hash of the key (the old layout), or when `sheet.json` is not the file that `manifest.json` records. It does all these checks before it opens the key. It records each opening of the key in `locks.json`. A second `score` is refused. `score --again` is a recorded escape: use it only if you must.
 
