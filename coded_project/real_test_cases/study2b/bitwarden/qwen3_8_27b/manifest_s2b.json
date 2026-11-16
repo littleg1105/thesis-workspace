@@ -1,0 +1,139 @@
+{
+  "study": "study2b",
+  "project": "bitwarden",
+  "model": "qwen3.8:27b",
+  "agent_model_of_stored_passages": "gemma4:26b",
+  "arms_planned": {
+    "N1": {
+      "runs": 3,
+      "prompts_dir": "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/data/winning_prompts_s2b/n1",
+      "mode": "rag",
+      "context": "frozen",
+      "description": "documents only: the arm A prompt plus the stored passages in a plain block"
+    },
+    "B2": {
+      "runs": 1,
+      "prompts_dir": "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/data/winning_prompts_s2b/rep",
+      "mode": "rag",
+      "context": "frozen",
+      "description": "drift check: arm B again, byte copies of the registered prompt files"
+    },
+    "A2": {
+      "runs": 1,
+      "prompts_dir": "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/data/winning_prompts_s2b/rep",
+      "mode": "zero_shot",
+      "context": "none",
+      "description": "drift check: arm A again, byte copies of the registered prompt files"
+    },
+    "I0": {
+      "runs": 3,
+      "prompts_dir": "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/data/winning_prompts_s2b/i0",
+      "mode": "rag",
+      "context": "fixed_line",
+      "description": "instructions only: the arm B prompt with the passages replaced by one fixed line"
+    },
+    "N0": {
+      "runs": 3,
+      "prompts_dir": "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/data/winning_prompts_s2b/n0",
+      "mode": "rag",
+      "context": "frozen",
+      "description": "documents, no cite sentence: arm N1 with the deletions S1, S2, S3, U0 and U1"
+    }
+  },
+  "arms_complete": [
+    "N1",
+    "B2",
+    "A2",
+    "I0",
+    "N0"
+  ],
+  "complete_means": "each story of the project has each run of the design (N1, I0, N0: 3; A2, B2: 1) with a parsed answer, or with a failure after the one retry",
+  "stories_planned": [
+    "BW-S2-001",
+    "BW-S2-002",
+    "BW-S2-003",
+    "BW-S2-004",
+    "BW-S2-005"
+  ],
+  "run_order": "arm first, then model, then run, then project, then story",
+  "dataset_sha256": "a7d1991e4852dcebe004fc1b0776454d499314a38044e1221ab4e60d5e5e6f2b",
+  "frozen_source": "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/real_test_cases/study2/bitwarden/results/qwen3_8_27b/retrieval_frozen.json",
+  "frozen_sha256": "af0e7b11e929720dc671841c65679e4f16c49a575358fe2cf55c824a0f7bf08c",
+  "frozen_copy": "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/real_test_cases/study2b/bitwarden/qwen3_8_27b/retrieval_frozen.json",
+  "fixed_line_I0": "No project documentation was retrieved for this story.",
+  "started_at_utc": "2026-11-15T19:43:27Z",
+  "finished_at_utc": "2026-11-15T23:40:12Z",
+  "stop_reason": "the plan is done",
+  "hard_stop_hours": 5.0,
+  "ollama": {
+    "version": "0.40.11",
+    "digests": {
+      "qwen3.8:27b": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+      "gemma4:26b": "48eb98ec778c163d87f69d735fcdd79e345063af9af4685613fd018ae5debf5e"
+    },
+    "drift": []
+  },
+  "allow_drift": false,
+  "drift_from_registered": [],
+  "prompt_sha256": {
+    "n1/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+    "n1/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+    "n1/rag_user_prompt.txt": "54f84982e492593787dd8463de201532f8142195555baa78c99d64db70c5965f",
+    "i0/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+    "i0/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+    "i0/rag_user_prompt.txt": "bab4639429934b7fe8844aa94075f1d4edabb82e51a842415e2dae6f50e9ffc0",
+    "n0/system_prompt.txt": "cc9b4988a922be07c30c3ebac0fed107015c13e13e3f4eeb6a94e84b2a94727a",
+    "n0/zero_shot_user_prompt.txt": "e27affac537475811a9aae1729e087fb311d7ef391a71165eceb8c96df972062",
+    "n0/rag_user_prompt.txt": "1adae6f7ddb5a419cdeb06c1897e980e8f009f6e41c996d34b35de3768428393",
+    "rep/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+    "rep/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+    "rep/rag_user_prompt.txt": "bab4639429934b7fe8844aa94075f1d4edabb82e51a842415e2dae6f50e9ffc0"
+  },
+  "script_sha256": {
+    "run_study2.py": "f3330cea150d366e189480bbb3afff9a82bfa9e0ac3549bbd47a897bb7d769bb",
+    "analyze_study2.py": "78e613b45b7d0c6310f8243a4f780e743e2f2025b82eb23790b237140df886d2",
+    "run_study2b.py": "25639f289f7b3f83a4e3bb0cd0a1b01d4d91acc72ac5967f5676f192b0995e9c",
+    "check_s2b_prompts.py": "fe13d794567ea5c57b637edeba3568d2e7cd6d676a53bd7cee8bde6712f189c0",
+    "analyze_study2b.py": "36e169ea92a7dfd138169833fd56be5e58ae664b8423c402c508c6d31c4e367e",
+    "src/secreqgen/generation/__init__.py": "3acf03ff972a2abc3f84e7779817a7267a48a3f0fb74b83f752146627cb162cc",
+    "src/secreqgen/generation/generator.py": "60441c6781ddac008e030f01ce674d75548c48442bf4db20846a78e9a80d59d0",
+    "src/secreqgen/generation/grounded_citation.py": "7a3b2e197327aa62aa88603eb464b14aedd6673faec828ce870dede98e0665de",
+    "src/secreqgen/generation/llm_client.py": "ed2d4edb48a23f8800b391500d5599f31983c1acc7eb9306372fc9386a85bd80",
+    "src/secreqgen/generation/prompts.py": "53c91b3e197aadccfd3aa674c7cf1d4bab35994bed8e98a090b8e1f9c1ac33e1",
+    "src/secreqgen/generation/schemas.py": "c376019168c1c3cc1d2a17dfd6c62f31f49a8bf6586c8964edfbf8621411f457"
+  },
+  "generation_options": {
+    "base_url": "http://localhost:11434",
+    "temperature": 0.1,
+    "max_tokens": 4096,
+    "num_ctx": 16384,
+    "timeout_s": 900.0,
+    "structured_output": false,
+    "think": false,
+    "format_sent": null,
+    "generator_max_retries": 3,
+    "generator_retry_delay_s": 1.0
+  },
+  "generation_options_source": {
+    "base_url": "SecReqGenConfig().llm.base_url, as run_study2.py:269",
+    "temperature": "SecReqGenConfig().llm.temperature, as run_study2.py:270; equal to the registered manifests",
+    "max_tokens": "SecReqGenConfig().llm.max_tokens, as run_study2.py:270; equal to the registered manifests",
+    "num_ctx": "config.num_ctx of the six registered manifests (run_study2.py:414 default 16384)",
+    "timeout_s": "literal timeout=900.0 at run_study2.py:271 (checked by a unit test)",
+    "structured_output": "literal structured_output=False at run_study2.py:271 (checked by a unit test)",
+    "think": "OllamaClient.generate payload (src/secreqgen/generation/llm_client.py)",
+    "format_sent": "not sent, because structured_output is False (llm_client.py)",
+    "generator_max_retries": "SecurityRequirementsGenerator default, as run_study2.py:339-340",
+    "generator_retry_delay_s": "SecurityRequirementsGenerator default, as run_study2.py:339-340"
+  },
+  "host": "Georges-MacBook-Pro.local",
+  "argv": [],
+  "new_records": 330,
+  "arms_complete_for_model": [
+    "N1",
+    "B2",
+    "A2",
+    "I0",
+    "N0"
+  ]
+}
