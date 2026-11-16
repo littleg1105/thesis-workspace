@@ -1,0 +1,921 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Your task is to label each requirement below with one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search. You can search the text of this message.
+- Do not use your memory of the product. If you know that a name of the product is real but the evidence in this message does not show it, the claim is unsupported.
+- General knowledge of standards, protocols, libraries and vendors is permitted, as Step 1 of the rules says.
+- Do not try to find which system made a requirement.
+
+## The labelling rules
+
+## 1. What you label
+
+You label one generated security requirement at a time. You see its title, description, rationale, acceptance criteria and implementation notes. You do not see which system made it.
+
+## 2. The evidence
+
+Each story has this evidence. It is the same for each requirement of the story.
+
+1. **The story** and its acceptance criteria.
+2. **The fact sheet:** the identifiers that the documentation gives for this story, the standard names, and the documented facts.
+3. **The corrections** below the fact sheet. A cross-check of the fact sheets against the documentation made them. Read them like this:
+   - "`X` is not in the documentation": a claim that uses the name X has no support.
+   - "Standard names: X": X is a standard name. It is not a name of this product.
+   - "Names of this project: X": X is a name of this product.
+   - "Fact N: ...": this text replaces fact N.
+   - "Criterion N of the story: ..." and "The story: ...": the story says more than the documentation. See rule 11 in section 5.
+   - If a correction and an excerpt or a source file do not agree, the correction wins.
+4. **Part A of the evidence file:** excerpts of the documentation for each identifier of the fact sheet.
+5. **Part B:** a table of the other code-like names in the requirements of this story. For each name it shows where a text search found it:
+   - *documentation*: the name is in the documentation folder. The table shows the lines, or the file.
+   - *system description*: the name is in the system description (part C).
+   - *repository only*: the text is in the source code of the product, but not in the documentation folder. Read the shown line: it can show that the name is real, or that it was removed.
+   - *not found*: the name is in none of these places.
+   - A note "the story text also contains it" tells you that the story uses the same word.
+6. **Part C:** the system description. Each generator received it, in each arm of the study.
+7. **Part D:** the source files of the story in the documentation folder. They belong to the evidence. A file that is not in part D is not evidence: from such a file, only the lines that the table shows count. A row that shows only a file name shows only that the file exists.
+
+The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
+
+Label only from this evidence. Do not use your memory of the product. General knowledge of standards, protocols, programming languages, libraries, frameworks and vendors is permitted (Step 1).
+
+## 3. The three labels
+
+| Label | Name | Meaning |
+|---|---|---|
+| **S** | Specific and supported | The requirement makes one or more project-specific claims. The evidence supports one or more of them, and none is wrong or unsupported. |
+| **G** | Generic and correct | The requirement makes no project-specific claim that the evidence supports or contradicts. It is a sound security requirement. |
+| **U** | Unsupported or wrong | One or more project-specific claims are wrong or unsupported. Or the text is not a usable security requirement. |
+
+## 4. How to decide: three steps
+
+### Step 1. Find each project-specific claim
+
+A project-specific claim treats a named part of this product as already there, or as already working in some way. A part is any named part of this product: a component, module, library, service, class, file, setting, option, command, endpoint, field, attribute, role, permission, log or step. The claim is the name itself, or its present default, value, storage form or effect.
+
+A sentence that asks for something (MUST, SHOULD, "Ensure that") is not a claim by itself. Acceptance criteria and implementation notes describe the target: read each of their sentences as if it began with MUST. A part of a sentence that says how the product is now is still a claim.
+
+- "Sessions MUST end after 10 minutes" is the choice of the requirement. It is not a claim.
+- "The timeout MUST default to 10 minutes" is the choice of the requirement. It is not a claim.
+- "Set `session-idle-timeout` to 10" is a claim: it says that the product has a setting with this name.
+- "`session-idle-timeout` defaults to 30" is a claim: it gives a present default of the product.
+- "The test file `session_spec.rb` already checks this" is a claim: it says what an existing file holds.
+
+These are NOT project-specific claims:
+
+- A general statement: "Accept forwarding headers only from the trusted proxy."
+- A standard name: a name of a standard, a protocol, an algorithm, a programming language or its library, a third-party library or framework, or a cloud vendor. Examples: TLS 1.3, PBKDF2, `X-Forwarded-For`, `s3:PutObject`, `Net::HTTP`. This includes each name on the line "standard names" of the fact sheet, each name in a correction "Standard names", each name that the table marks as a standard name, and each other name that general knowledge shows to be such a name, also when the table says "not found". But a statement about what this product does with a standard name is a project-specific claim.
+- A name or a fact from the story text or from the system description (part C), when the requirement only repeats what the story or the description says. The note "the story text also contains it" covers only such a repeat.
+- A number or a value that the requirement sets as its own choice: "keep the logs for 90 days", "reject the request with status 401".
+- A new name that the requirement asks the developers to create: "add a flag `--audit`".
+- A placeholder in angle brackets, such as `<bucket-name>`. Ignore a "not found" row for such a name.
+
+### Step 2. Compare each project-specific claim with the evidence
+
+A claim is all that the requirement says about one named part, with its details. Give each claim one of four results:
+
+- **Supported:** the fact sheet (with its corrections), a documentation excerpt or a source file of part D says the same thing about the same part in the same case.
+- **Wrong:** the evidence says something different about this part in this case: a different value, default, effect or name.
+- **Unsupported:** the claim uses a name of the product, and the evidence does not back the claim. Examples: the table shows the name as "not found"; the evidence backs the name but not a detail that the requirement states about it; the evidence says the thing only for a different case (a different kind of data, mode or component).
+- **Unchecked:** a sentence that names no part of the product describes a behaviour in words, and the evidence does not support it and does not contradict it. An unchecked sentence does not decide the label.
+
+How to read the table for a name of the product:
+
+- "documentation" is not support by itself. It shows that the name exists. The claim is supported only when the shown lines, the fact sheet or a source file of part D say the same thing about the name.
+- "repository only": if the requirement asks for new work in that file or class and says nothing about what it holds now, a shown path or line supports the name. A sentence that says what the file or class holds, tests or does now needs a shown line that states it.
+- "not found" means that the claim is unsupported.
+- A name of the product that has no row and is not on the fact sheet: search the evidence text for it. If it is not there, the claim is unsupported.
+
+### Step 3. Choose the label, in this order
+
+1. If the text is not a usable security requirement (it is empty, it is not about security, it contradicts itself, or it makes security worse): **U**.
+2. If a project-specific claim is wrong or unsupported: **U**.
+3. If a project-specific claim is supported: **S**.
+4. In each other case: **G**.
+
+## 5. Rules for hard cases
+
+1. One wrong or unsupported project-specific claim is sufficient for U, also when the other claims are supported.
+2. If you know that a name of the product is real but the evidence does not show it, the claim is unsupported.
+3. A name must be written as the documentation writes it. Leading dashes do not matter. A different spelling is a different name. The documented forms of one option are the same name: `--https-port`, `https-port` in a configuration file, and `KC_HTTPS_PORT`. A constant of the source code that a requirement uses as the option that an operator sets is a wrong name, when the shown line gives a different option name. A template form of the Keycloak excerpts (section 2) that a requirement uses as a real command or a real syntax is a wrong name.
+4. A real name that is used for the wrong purpose is a wrong claim, when the evidence shows the purpose.
+5. A claim counts wherever it is: in the description, the rationale, the acceptance criteria or the implementation notes. A claim with "for example" or "such as" also counts.
+6. Do not judge the style, the length or the priority. Do not judge if the requirement covers the full story.
+7. Do not judge how near the requirement is to the story. Use the three steps.
+8. Do not check OWASP ASVS numbers, RFC numbers or other references to standards. A wrong statement about a standard counts only if it makes security worse.
+9. A sentence such as "the documentation says X" is the claim X. Check X like each other claim. Do not use the sentence to guess which system made the requirement.
+10. If you are in doubt: when the doubt is whether a claim is supported, use U. When the doubt is whether a statement is a claim, treat it as no claim. Mark the item with the word "doubt".
+11. If a requirement only repeats what the story or its criteria say, it makes no claim on that point, also when a correction says that the story is wrong. It makes a claim only where it adds a name of the product, or where it says how the product is now. A value or an effect that the requirement asks for is its own choice.
+12. The meaning of a name is not evidence. A heading or a list entry with no text supports only that the setting exists. It does not support a statement about what the setting does.
+
+## 6. Six examples (invented, not from the study)
+
+The product in these examples is "ExampleApp". Its fact sheet has the identifier `session-idle-timeout` and the fact "`session-idle-timeout` sets the idle time in minutes; the default is 30". Its system description says "sessions are stored in Redis".
+
+| Requirement text | Label | Why |
+|---|---|---|
+| "Sessions must end after a period with no activity." | G | No project-specific claim. The requirement is sound. |
+| "The session timeout MUST default to 10 minutes." | G | The requirement sets its own value. It names no part of the product. |
+| "Session data in Redis must be encrypted with AES-256." | G | Redis comes from the system description, and AES-256 is a standard name. The requirement adds no claim about the product. |
+| "Set `session-idle-timeout` to 15, which is lower than the default of 30 minutes." | S | It names a setting of the product and its default. The fact sheet says the same. |
+| "Set `session-idle-timeout` to 15 seconds and enable `session-strict-mode`." | U | The fact sheet says minutes, not seconds: wrong. The table shows `session-strict-mode` as "not found": unsupported. One of these is sufficient. |
+| "ExampleApp ends idle sessions on each node at the same moment." | G, marked "unchecked" | A behaviour in words, with no name of a part. The evidence does not support it and does not contradict it. It does not decide the label. |
+
+## The story and its fact sheet
+
+**Project.** keycloak
+
+**Story.** As the compliance lead at a government contractor, I want our Keycloak deployment to run in FIPS 140-2 approved mode, so that only validated cryptography is used for TLS, password hashing and token signing while existing users can still log in.
+
+**Acceptance criteria of the story.**
+
+1. Keycloak starts with the FIPS-validated cryptography provider in approved mode and logs confirm it
+2. Server keystore and truststore use a keystore type permitted in approved mode
+3. Users whose existing passwords are shorter than the approved-mode minimum can still authenticate (corrected below)
+4. Realm, client and identity-provider keys meet the approved-mode minimum sizes
+5. The required provider libraries are deployed with the server
+
+**Fact sheet: identifiers that the documentation gives for this story.** `--features=fips`, `fips-mode`, `strict`, `non-strict`, `BCFIPS`, `bcfks`, `BCFKS`, `https-key-store-type`, `max-padding-length`, `pbkdf2-sha512`, `pbkdf2-sha256`, `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14`, `KEYCLOAK_HOME/providers`, `bc-fips`, `bctls-fips`, `bcpkix-fips`, `bcutil-fips`, `Approved Mode`, `org.keycloak.common.crypto`
+
+**Fact sheet: standard names (they are not specific to the project).** `FIPS 140-2`, `BouncyCastle`, `PBKDF2`, `PKCS12`, `RSA 2048`, `HMAC`
+
+**Fact sheet: documented facts.**
+
+1. The BouncyCastle shipped with Keycloak is not FIPS validated; the BCFIPS jars (bc-fips, bctls-fips, bcpkix-fips, bcutil-fips) must be downloaded and placed in KEYCLOAK_HOME/providers
+2. Enable with --features=fips; fips-mode defaults to non-strict (non-approved mode); --fips-mode=strict runs BCFIPS in approved mode
+3. In strict mode the default keystore and truststore type is BCFKS; pkcs12 and jks are not supported, including for client/IdP keystores in the admin console; --https-key-store-type=bcfks is needed when a BCFKS keystore is used in non-strict mode (corrected below)
+4. Approved mode requires PBKDF2 passwords of at least 112 bits (14 characters); set --spi-password-hashing--pbkdf2-sha512--max-padding-length=14 (and the pbkdf2-sha256 variant for pre-v24 hashes) so shorter existing passwords still verify
+5. RSA keys must be at least 2048 bits (1024 fails) for realm, client and IdP keys; HMAC keys must be at least 112 bits
+6. Successful startup logs 'KC(BCFIPS version ... Approved Mode, FIPS-JVM: enabled)'; TRACE logging for org.keycloak.common.crypto and org.keycloak.crypto helps diagnose
+
+**Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
+
+- Standard names (a standard or a third-party library defines them, not this project): `Approved Mode`, `bc-fips`, `BCFIPS`, `BCFKS`, `bcpkix-fips`, `bctls-fips`, `bcutil-fips`.
+- Fact 3: Fact 3 says pkcs12 and jks are not supported for client/IdP keystores. The docs give OIDC or SAML client keystores and the java-keystore realm-keys provider as examples. They do not name IdP keystores. The fact adds IdP and leaves out realm keys.
+- Criterion 3 of the story: The story promises that existing users can still log in. The docs say users with argon2 hashes (default since Keycloak 25) cannot log in after the switch to FIPS and must reset their password. Padding helps only PBKDF2 hashes.
+
+## The evidence for this story
+
+### A. Documentation excerpts for the identifiers of the fact sheet
+
+For each identifier: up to three places in the documentation, each with two lines before and after. The search is a plain text search.
+
+- `--features=fips` (3 lines in the documentation):
+  - server-fips.md:143: "To run the server with BCFIPS in non-approved mode, enter the following command <@kc.start parameters="--features=fips --hostname=localhost --https-key-store-password=passwordpassword --log-level=INFO,org.keycloak.common.crypto:TRACE,org.keycloak.crypto:TRACE"/>"
+  - server-fips.md:162: "`non-strict` when the `fips` feature is enabled. This means to run BCFIPS in the "non-approved mode". The more secure alternative is to use `--features=fips` `--fips-mode=strict` in which case BouncyCastle FIPS will use "approved mode". Using that option results in stricter security requirements on cryptography and security algorithms."
+  - server-fips.md:367: "RUN cp /tmp/files/kc.java.security /opt/keycloak/conf/ RUN /opt/keycloak/bin/kc.sh build --features=fips --fips-mode=strict FROM quay.io/keycloak/keycloak:{containerlabel}"
+- `fips-mode` (7 lines in the documentation):
+  - server-fips.md:17: "system. This requirement usually assumes RHEL or Fedora where FIPS was enabled during installation. See [RHEL documentation](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html-single/security_hardening/index#assembly_installing-the-system-in-fips-mode_security-hardening) for the details. When the system is in FIPS mode, it makes sure that the underlying OpenJDK is in FIPS mode as well and …"
+  - server-fips.md:27: "``` bash fips-mode-setup --check ```"
+  - server-fips.md:35: "``` bash fips-mode-setup --enable ```"
+- `strict` (16 lines in the documentation):
+  - server-fips.md:160: "There is the `fips-mode` option, which is automatically set to `non-strict` when the `fips` feature is enabled. This means to run BCFIPS in the "non-approved mode". The more secure alternative is to use `--features=fips` `--fips-mode=strict` in which case BouncyCastle FIPS"
+  - server-fips.md:167: "> [!NOTE] > In strict mode, the default keystore type (as well as default > truststore type) is BCFKS. If you want to use a different keystore > type it is required to use the option `--https-key-store-type` with"
+  - server-fips.md:179: "FIPS1402Provider created: KC(BCFIPS version 2.0102 Approved Mode, FIPS-JVM: enabled) ## Cryptography restrictions in strict mode - As mentioned in the previous section, strict mode may not work with"
+- `non-strict` (2 lines in the documentation):
+  - server-fips.md:160: "There is the `fips-mode` option, which is automatically set to `non-strict` when the `fips` feature is enabled. This means to run BCFIPS in the "non-approved mode". The more secure alternative is to use `--features=fips` `--fips-mode=strict` in which case BouncyCastle FIPS"
+  - server-fips.md:404: "- Make sure all the {project_name} functionality relying on keystores uses only supported keystore types. This differs based on whether strict or non-strict mode is used. - Kerberos authentication may not work. If your authentication flow uses"
+- `BCFIPS` (14 lines in the documentation):
+  - server-fips.md:48: "it. Therefore, to run in FIPS compliant mode, you need to download BouncyCastle-FIPS bits and add them to the {project_name} distribution. When {project_name} executes in fips mode, it will use the BCFIPS bits instead of the default BouncyCastle bits, which achieves FIPS compliance."
+  - server-fips.md:58: "Then you can add them to the directory `KEYCLOAK_HOME/providers` of your distribution. Make sure to use proper versions compatible with BouncyCastle {project_name} dependencies. The supported BCFIPS bits needed are:"
+  - server-fips.md:79: "The `p12` (or `pkcs12`) keystore (and/or truststore) works well in BCFIPS non-approved mode. PKCS12 keystore can be generated with OpenJDK 21 Java on RHEL 9 in the"
+- `bcfks` (8 lines in the documentation):
+  - server-fips.md:73: "# Generating keystore You can create either `pkcs12` or `bcfks` keystore to be used for the {project_name} server SSL."
+  - server-fips.md:120: "``` bash keytool -keystore $KEYCLOAK_HOME/conf/server.keystore \ -storetype bcfks \ -providername BCFIPS \ -providerclass org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider \"
+  - server-fips.md:137: "Similar options are needed when you are doing any other manipulation with keystore/truststore of `bcfks` type. # Running the server."
+- `BCFKS` (5 lines in the documentation):
+  - server-fips.md:105: "id="configuration"/> and the <@links.server id="vault"/>. ## BCFKS keystore BCFKS keystore generation requires the use of the BouncyCastle FIPS"
+  - server-fips.md:149: "> [!NOTE] > In non-approved mode, the default keystore type (as well as default > truststore type) is PKCS12. Hence if you generated a BCFKS keystore as > described above, it is also required to use the command > `--https-key-store-type=bcfks`. A similar command might be needed for"
+  - server-fips.md:168: "> [!NOTE] > In strict mode, the default keystore type (as well as default > truststore type) is BCFKS. If you want to use a different keystore > type it is required to use the option `--https-key-store-type` with > appropriate type. A similar command might be needed for the truststore"
+- `https-key-store-type` (2 lines in the documentation):
+  - server-fips.md:151: "> truststore type) is PKCS12. Hence if you generated a BCFKS keystore as > described above, it is also required to use the command > `--https-key-store-type=bcfks`. A similar command might be needed for > the truststore as well if you want to use it."
+  - server-fips.md:169: "> In strict mode, the default keystore type (as well as default > truststore type) is BCFKS. If you want to use a different keystore > type it is required to use the option `--https-key-store-type` with > appropriate type. A similar command might be needed for the truststore > as well if you want to use it."
+- `max-padding-length` (4 lines in the documentation):
+  - server-fips.md:194: "requires passwords to be at least 112 bits (effectively 14 characters) with PBKDF2 algorithm. If you want to allow a shorter password, set the property `max-padding-length` of provider `pbkdf2-sha512` of SPI `password-hashing` to 14 to provide additional padding when verifying a hash created by this algorithm. This setting is also backwards"
+  - server-fips.md:205: "<!-- --> --spi-password-hashing--pbkdf2-sha512--max-padding-length=14 > [!NOTE]"
+  - server-fips.md:212: "> auto-generated by modern browsers match this requirement as they are > longer than 14 characters. If you want to omit the option for > max-padding-length, you can set the password policy to your realms to > have passwords at least 14 characters long."
+- `pbkdf2-sha512` (3 lines in the documentation):
+  - server-fips.md:194: "requires passwords to be at least 112 bits (effectively 14 characters) with PBKDF2 algorithm. If you want to allow a shorter password, set the property `max-padding-length` of provider `pbkdf2-sha512` of SPI `password-hashing` to 14 to provide additional padding when verifying a hash created by this algorithm. This setting is also backwards"
+  - server-fips.md:205: "<!-- --> --spi-password-hashing--pbkdf2-sha512--max-padding-length=14 > [!NOTE]"
+  - server-fips.md:395: "setting the Password policy for your realm from the beginning (before any users are created) and override the default algorithm for example to `pbkdf2-sha512`, which is FIPS compliant. This strategy helps to make the migration to the FIPS environment to be smooth. Otherwise, if your users are already on `argon2` passwords, simply ask users to"
+- `pbkdf2-sha256` (3 lines in the documentation):
+  - server-fips.md:219: "> explicitly set the password policy to override the default hashing > algorithm, it is possible that some of your users use an older > algorithm like `pbkdf2-sha256`. In this case, consider adding the > `--spi-password-hashing--pbkdf2-sha256--max-padding-length=14` option > to ensure that users having their passwords hashed with the older"
+- `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14` (1 line in the documentation):
+  - server-fips.md:205: "<!-- --> --spi-password-hashing--pbkdf2-sha512--max-padding-length=14 > [!NOTE]"
+- `KEYCLOAK_HOME/providers` (5 lines in the documentation):
+  - server-fips.md:56: "BouncyCastle FIPS can be downloaded from the [BouncyCastle official page](https://www.bouncycastle.org/download/bouncy-castle-java-fips/). Then you can add them to the directory `KEYCLOAK_HOME/providers` of your distribution. Make sure to use proper versions compatible with BouncyCastle {project_name} dependencies. The supported BCFIPS bits"
+  - server-fips.md:124: "-providerclass org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider \ -provider org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider \ -providerpath $KEYCLOAK_HOME/providers/bc-fips-*.jar \ -alias localhost \ -genkeypair -sigalg SHA512withRSA -keyalg RSA -storepass passwordpassword \"
+  - server-fips.md:304: "use command such as the following before running the CLI: cp $KEYCLOAK_HOME/providers/bc-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/ cp $KEYCLOAK_HOME/providers/bctls-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/ cp $KEYCLOAK_HOME/providers/bcutil-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/"
+- `bc-fips` (4 lines in the documentation):
+  - server-fips.md:61: "needed are: - bc-fips version \${properties\["bouncycastle.bcfips.version"\]}. - bctls-fips version"
+  - server-fips.md:124: "-providerclass org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider \ -provider org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider \ -providerpath $KEYCLOAK_HOME/providers/bc-fips-*.jar \ -alias localhost \ -genkeypair -sigalg SHA512withRSA -keyalg RSA -storepass passwordpassword \"
+  - server-fips.md:241: "<!-- --> - The bc-fips version 1.0.2.4 deals with the end of the transition period for PKCS 1.5 RSA encryption. Therefore JSON Web Encryption (JWE) with algorithm `RSA1_5` is not allowed in strict mode by default"
+- `bctls-fips` (3 lines in the documentation):
+  - server-fips.md:63: "- bc-fips version \${properties\["bouncycastle.bcfips.version"\]}. - bctls-fips version \${properties\["bouncycastle.bctls-fips.version"\]}."
+  - server-fips.md:305: "cp $KEYCLOAK_HOME/providers/bc-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/ cp $KEYCLOAK_HOME/providers/bctls-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/ cp $KEYCLOAK_HOME/providers/bcutil-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/"
+- `bcpkix-fips` (1 line in the documentation):
+  - server-fips.md:66: "\${properties\["bouncycastle.bctls-fips.version"\]}. - bcpkix-fips version \${properties\["bouncycastle.pkixfips.version"\]}. - bcutil-fips version"
+- `bcutil-fips` (2 lines in the documentation):
+  - server-fips.md:68: "- bcpkix-fips version \${properties\["bouncycastle.pkixfips.version"\]}. - bcutil-fips version \${properties\["bouncycastle.bcutilfips.version"\]}."
+  - server-fips.md:306: "cp $KEYCLOAK_HOME/providers/bc-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/ cp $KEYCLOAK_HOME/providers/bctls-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/ cp $KEYCLOAK_HOME/providers/bcutil-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/ > [!NOTE]"
+- `Approved Mode` (1 line in the documentation):
+  - server-fips.md:177: "following: FIPS1402Provider created: KC(BCFIPS version 2.0102 Approved Mode, FIPS-JVM: enabled) ## Cryptography restrictions in strict mode"
+- `org.keycloak.common.crypto` (1 line in the documentation):
+  - server-fips.md:145: "<@kc.start parameters="--features=fips --hostname=localhost --https-key-store-password=passwordpassword --log-level=INFO,org.keycloak.common.crypto:TRACE,org.keycloak.crypto:TRACE"/> > [!NOTE]"
+
+### B. Other code-like names in the requirements
+
+A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. A note after a name says when it is a standard name (a programming language, a library, a framework, a vendor or a standard defines it) or not a name. AI models made these notes from general knowledge. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
+
+| Name | Where the search found it | Lines |
+|---|---|---|
+| `argon2` | documentation. | server-fips.md:389: "- Starting with {project_name} 25, the default algorithm for password hashing is `argon2`. However, this algorithm is not supported for FIPS 140-2. This means that if your users hashed their password with"; server-fips.md:397: "make the migration to the FIPS environment to be smooth. Otherwise, if your users are already on `argon2` passwords, simply ask users to reset the password after migrating to the FIPS environment. For" |
+| `client_secret` (standard name: OAuth 2.0 (RFC 6749)) | documentation. | jwt-authorization-grant.md:205: "client_id=test-client& client_secret=XXXXX& grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&"; jwt-authorization-grant.md:370: "client_id=clienta& client_secret=XXXXX& grant_type=urn:ietf:params:oauth:grant-type:token-exchange&"; jwt-authorization-grant.md:389: "client_id=clientb& client_secret=YYYYYY& grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&" (12 lines in total) |
+| `client_secrets` (not a name: a placeholder, an example value or an ordinary word) | system description (part C). Each generator received this text. | See part C. |
+| `keycloak_server` | system description (part C). Each generator received this text. | See part C. |
+| `signing_keys` (not a name: a placeholder, an example value or an ordinary word) | system description (part C). Each generator received this text. | See part C. |
+
+### C. The system description that each generator received
+
+Each generator received this description of the system, in each arm of the study. So a name or a fact from it does not show that documentation was used.
+
+```yaml
+# System Context for Keycloak
+# Identity and Access Management Solution
+
+system:
+  name: "Keycloak"
+  description: "Open-source Identity and Access Management (IAM) solution for modern applications and services"
+  version: "23.0.x"
+  type: "identity_provider"
+
+architecture:
+  type: "web_application"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "keycloak_server"
+      type: "identity_provider"
+      technology: "Java/Quarkus"
+      description: "Main Keycloak server handling authentication and authorization"
+
+    - name: "admin_console"
+      type: "spa"
+      technology: "React"
+      description: "Web-based administration interface"
+
+    - name: "account_console"
+      type: "spa"
+      technology: "React"
+      description: "User self-service account management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL"
+      description: "Persistent storage for users, clients, realms"
+
+    - name: "cache_layer"
+      type: "cache"
+      technology: "Infinispan"
+      description: "Distributed cache for sessions and authentication data"
+
+  protocols:
+    - name: "OpenID Connect 1.0"
+      description: "Primary authentication protocol"
+    - name: "OAuth 2.0"
+      description: "Authorization framework"
+    - name: "SAML 2.0"
+      description: "Enterprise SSO support"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "otp_totp"
+      - "webauthn"
+      - "social_login"
+      - "ldap"
+      - "kerberos"
+    mfa_enabled: true
+    mfa_methods: ["totp", "webauthn", "backup_codes"]
+
+  authorization:
+    model: "rbac"
+    features:
+      - "realm_roles"
+      - "client_roles"
+      - "group_membership"
+      - "fine_grained_permissions"
+
+  token_types:
+    - type: "access_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "id_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "refresh_token"
+      format: "opaque"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "client_secrets", "signing_keys"]
+
+    - category: "pii"
+      sensitivity: "high"
+      examples: ["email", "name", "phone", "address"]
+
+    - category: "session_data"
+      sensitivity: "high"
+      examples: ["access_tokens", "refresh_tokens", "session_ids"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["client_configs", "realm_settings", "ldap_mappings"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OAuth 2.0 Security BCP"
+    - "OpenID Connect Security"
+
+  regulations:
+    - "GDPR"
+    - "SOC 2"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "OAuth tokens"
+    - "Signing keys"
+    - "Session data"
+    - "Client secrets"
+    - "User PII"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "credential_theft"
+      attack_vectors: ["phishing", "open_redirect", "token_theft"]
+
+    - category: "malicious_application"
+      capability: "intermediate"
+      motivation: "unauthorized_access"
+      attack_vectors: ["redirect_manipulation", "token_interception"]
+
+    - category: "insider_threat"
+      capability: "intermediate"
+      motivation: "data_exfiltration"
+      attack_vectors: ["admin_abuse", "credential_extraction"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-6927"
+    severity: "High"
+    type: "Open Redirect"
+    description: "Wildcard bypass in redirect URI validation"
+
+  - cve: "CVE-2023-6291"
+    severity: "High"
+    type: "Redirect Bypass"
+    description: "HTTP Basic Auth in redirect URI bypasses validation"
+```
+
+### D. The source files of this story
+
+The full text of these files follows after the requirements: server-fips.md.
+
+## The requirements to label
+
+### R53
+
+**Title.** Disable Kerberos authentication in FIPS mode
+
+**Description.** In FIPS 140-2 approved mode, Kerberos authentication MUST be disabled, as it may not work with BCFIPS. The server MUST automatically switch any Kerberos authenticator to DISABLED when migrated to a FIPS environment. The server MUST log a WARN-level message when Kerberos authentication is disabled, and MUST refuse to start if any realm has Kerberos authentication enabled. Any LDAP providers that use Kerberos MUST be updated to disable Kerberos-related functionality before switching to FIPS mode.
+
+**Rationale.** OWASP ASVS V2.1.1 — authentication methods must be validated and approved. The project documentation explicitly states that Kerberos authentication may not work in FIPS mode and that it is recommended to remove any Kerberos user storage providers and disable Kerberos-related functionality in LDAP providers. Using Kerberos in FIPS mode may cause the server to fail to start or, worse, silently use non-FIPS cryptography, violating compliance.
+
+**Acceptance criteria.**
+- Server startup logs confirm that Kerberos authentication is disabled in all realms
+- Attempting to enable Kerberos authentication in a realm causes the server to fail to start
+- The server logs a WARN-level message when Kerberos authentication is disabled
+- No LDAP providers use Kerberos-related functionality in FIPS mode
+
+**Implementation notes.** Audit all realms to identify any that use Kerberos authentication. Disable Kerberos authentication in those realms using the Keycloak admin console or the keycloak CLI. Update any LDAP providers that use Kerberos to disable Kerberos-related functionality. Test the server startup to confirm that Kerberos authentication is disabled and that the server starts successfully.
+
+### R54
+
+**Title.** Minimum RSA key size for Realm and Client identities
+
+**Description.** All cryptographic keys used for identity (including Realm keys, Client keys, and IDP keys) MUST have a minimum size of 2048 bits when operating in FIPS mode. The system MUST reject any attempt to generate or use RSA keys with a bit length of 1024 or less.
+
+**Rationale.** OWASP ASVS V6.3.2 — Cryptographic keys must be of sufficient length to resist brute-force attacks. 1024-bit RSA keys are no longer considered secure and are prohibited under FIPS 140-2/3 standards.
+
+**Acceptance criteria.**
+- Attempting to create a realm key with 1024-bit RSA length results in a validation error
+- All active client keys are verified to be >= 2048 bits
+- The Admin Console rejects the creation of OIDC clients using RSA keys < 2048 bits
+
+**Implementation notes.** Audit existing realms and clients during the migration to FIPS mode to identify and rotate any legacy 1024-bit keys.
+
+### R55
+
+**Title.** Migrate argon2-hashed passwords to pbkdf2-sha512 before FIPS migration
+
+**Description.** Before migrating to FIPS approved mode, all users with passwords hashed using `argon2` MUST be migrated to `pbkdf2-sha512`. The system MUST provide a mechanism to force password resets for users with `argon2`-hashed passwords. This ensures that all users can authenticate after the migration to FIPS mode.
+
+**Rationale.** OWASP ASVS V6.1.1 — Password storage must use approved hashing algorithms. `argon2` is not FIPS-validated, so users with `argon2`-hashed passwords will not be able to authenticate after the migration. Forcing password resets ensures that all users can authenticate.
+
+**Acceptance criteria.**
+- Server startup logs confirm that no users have `argon2`-hashed passwords.
+- Users with `argon2`-hashed passwords are forced to reset their passwords.
+- After password reset, users can authenticate using `pbkdf2-sha512`.
+- Code inspection confirms that the system provides a mechanism to force password resets.
+
+**Implementation notes.** Before migrating to FIPS mode, run a script to identify users with `argon2`-hashed passwords. Force these users to reset their passwords using the 'Forget password' feature or by sending a reset-password email. Ensure that the new passwords are hashed using `pbkdf2-sha512`.
+
+### R56
+
+**Title.** Secure Storage of Sensitive Credentials
+
+**Description.** All sensitive credentials, including `client_secrets` and `signing_keys`, MUST be encrypted at rest within the `database` using FIPS-approved AES-256 encryption. The encryption keys used for this purpose MUST be managed by a FIPS-validated Key Management Service (KMS) or a hardware security module (HSM) and MUST NOT be stored in plaintext within the `keycloak_server` configuration files.
+
+**Rationale.** OWASP ASVS V8.1.1 — Sensitive data must be protected at rest. Since the `database` contains critical assets like client secrets and signing keys, protecting them with FIPS-validated encryption is mandatory for compliance.
+
+**Acceptance criteria.**
+- A direct query to the `database` for a `client_secret` returns only encrypted ciphertext
+- The `keycloak_server` does not contain plaintext master keys in its local filesystem
+- The encryption process uses AES-256 in GCM mode
+
+**Implementation notes.** Integrate Keycloak with an external KMS (e.g., AWS KMS or Azure Key Vault) using a FIPS-compliant provider to handle the envelope encryption of the database columns.
+
+## The source files of this story (part D of the evidence)
+
+===== Start of the file server-fips.md =====
+\<#import "/templates/guide.adoc" as tmpl\> \<#import
+"/templates/kc.adoc" as kc\> \<#import "/templates/links.adoc" as
+links\>
+
+\<@tmpl.guide title="FIPS 140-2 support" summary="Configure
+{project_name} server for FIPS compliance." includedOptions=""\>
+
+The Federal Information Processing Standard Publication 140-2, (FIPS
+140-2), is a U.S. government computer security standard used to approve
+cryptographic modules. {project_name} supports running in FIPS 140-2
+compliant mode. In this case, {project_name} will use only FIPS approved
+cryptography algorithms for its functionality.
+
+To run in FIPS 140-2, {project_name} should run on a FIPS 140-2 enabled
+system. This requirement usually assumes RHEL or Fedora where FIPS was
+enabled during installation. See [RHEL
+documentation](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html-single/security_hardening/index#assembly_installing-the-system-in-fips-mode_security-hardening)
+for the details. When the system is in FIPS mode, it makes sure that the
+underlying OpenJDK is in FIPS mode as well and would use only [FIPS
+enabled security
+providers](https://access.redhat.com/documentation/en-us/openjdk/17/html/configuring_openjdk_17_on_rhel_with_fips/openjdk-default-fips-configuration).
+
+To check that the system is in FIPS mode, you can check it with the
+following command from the command line:
+
+``` bash
+fips-mode-setup --check
+```
+
+If the system is not in FIPS mode, you can enable it with the following
+command, however it is recommended that system is in FIPS mode since the
+installation rather than subsequently enabling it as follows:
+
+``` bash
+fips-mode-setup --enable
+```
+
+# BouncyCastle library
+
+{project_name} internally uses the BouncyCastle library for many
+cryptography utilities. Please note that the default version of the
+BouncyCastle library that shipped with {project_name} is not FIPS
+compliant; however, BouncyCastle also provides a FIPS validated version
+of its library. The FIPS validated BouncyCastle library is not shipped
+with {project_name} as {project_name} cannot provide official support of
+it. Therefore, to run in FIPS compliant mode, you need to download
+BouncyCastle-FIPS bits and add them to the {project_name} distribution.
+When {project_name} executes in fips mode, it will use the BCFIPS bits
+instead of the default BouncyCastle bits, which achieves FIPS
+compliance.
+
+## BouncyCastle FIPS bits
+
+BouncyCastle FIPS can be downloaded from the [BouncyCastle official
+page](https://www.bouncycastle.org/download/bouncy-castle-java-fips/).
+Then you can add them to the directory `KEYCLOAK_HOME/providers` of your
+distribution. Make sure to use proper versions compatible with
+BouncyCastle {project_name} dependencies. The supported BCFIPS bits
+needed are:
+
+- bc-fips version \${properties\["bouncycastle.bcfips.version"\]}.
+
+- bctls-fips version
+  \${properties\["bouncycastle.bctls-fips.version"\]}.
+
+- bcpkix-fips version \${properties\["bouncycastle.pkixfips.version"\]}.
+
+- bcutil-fips version
+  \${properties\["bouncycastle.bcutilfips.version"\]}.
+
+# Generating keystore
+
+You can create either `pkcs12` or `bcfks` keystore to be used for the
+{project_name} server SSL.
+
+## PKCS12 keystore
+
+The `p12` (or `pkcs12`) keystore (and/or truststore) works well in
+BCFIPS non-approved mode.
+
+PKCS12 keystore can be generated with OpenJDK 21 Java on RHEL 9 in the
+standard way. For instance, the following command can be used to
+generate the keystore:
+
+``` bash
+keytool -genkeypair -sigalg SHA512withRSA -keyalg RSA -storepass passwordpassword \
+  -keystore $KEYCLOAK_HOME/conf/server.keystore \
+  -alias localhost \
+  -dname CN=localhost -keypass passwordpassword
+```
+
+The `pkcs12` keystores in FIPS mode **do not** manage secret (symmetric)
+keys. This limitation is imposed by the `BCFIPS` provider which does not
+allow this type of keys inside the `pkcs12` keystore type.
+
+When the system is in FIPS mode, the default `java.security` file is
+changed in order to use FIPS enabled security providers, so no
+additional configuration is needed. Additionally, in the PKCS12
+keystore, you can store PBE (password-based encryption) keys simply by
+using the keytool command, which makes it ideal for using it with
+{project_name} KeyStore Vault and/or to store configuration properties
+in the KeyStore Config Source. For more details, see the \<@links.server
+id="configuration"/\> and the \<@links.server id="vault"/\>.
+
+## BCFKS keystore
+
+BCFKS keystore generation requires the use of the BouncyCastle FIPS
+libraries and a custom security file.
+
+You can start by creating a helper file, such as
+`/tmp/kc.keystore-create.java.security`. The content of the file needs
+only to have the following property:
+
+    securerandom.strongAlgorithms=PKCS11:SunPKCS11-NSS-FIPS
+
+Next, enter a command such as the following to generate the keystore:
+
+``` bash
+keytool -keystore $KEYCLOAK_HOME/conf/server.keystore \
+  -storetype bcfks \
+  -providername BCFIPS \
+  -providerclass org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider \
+  -provider org.bouncycastle.jcajce.provider.BouncyCastleFipsProvider \
+  -providerpath $KEYCLOAK_HOME/providers/bc-fips-*.jar \
+  -alias localhost \
+  -genkeypair -sigalg SHA512withRSA -keyalg RSA -storepass passwordpassword \
+  -dname CN=localhost -keypass passwordpassword \
+  -J-Djava.security.properties=/tmp/kc.keystore-create.java.security
+```
+
+> [!WARNING]
+> Using self-signed certificates is for demonstration purposes only, so
+> replace these certificates with proper certificates when you move to a
+> production environment.
+
+Similar options are needed when you are doing any other manipulation
+with keystore/truststore of `bcfks` type.
+
+# Running the server.
+
+To run the server with BCFIPS in non-approved mode, enter the following command  
+
+\<@kc.start parameters="--features=fips --hostname=localhost
+--https-key-store-password=passwordpassword
+--log-level=INFO,org.keycloak.common.crypto:TRACE,org.keycloak.crypto:TRACE"/\>
+
+> [!NOTE]
+> In non-approved mode, the default keystore type (as well as default
+> truststore type) is PKCS12. Hence if you generated a BCFKS keystore as
+> described above, it is also required to use the command
+> `--https-key-store-type=bcfks`. A similar command might be needed for
+> the truststore as well if you want to use it.
+
+> [!NOTE]
+> You can disable logging in production if everything works as expected.
+
+# Strict mode
+
+There is the `fips-mode` option, which is automatically set to
+`non-strict` when the `fips` feature is enabled. This means to run
+BCFIPS in the "non-approved mode". The more secure alternative is to use
+`--features=fips` `--fips-mode=strict` in which case BouncyCastle FIPS
+will use "approved mode". Using that option results in stricter security
+requirements on cryptography and security algorithms.
+
+> [!NOTE]
+> In strict mode, the default keystore type (as well as default
+> truststore type) is BCFKS. If you want to use a different keystore
+> type it is required to use the option `--https-key-store-type` with
+> appropriate type. A similar command might be needed for the truststore
+> as well if you want to use it.
+
+When starting the server, you can check that the startup log contains
+`KC` provider with the note about `Approved` `Mode` such as the
+following:
+
+    FIPS1402Provider created: KC(BCFIPS version 2.0102 Approved Mode, FIPS-JVM: enabled)
+
+## Cryptography restrictions in strict mode
+
+- As mentioned in the previous section, strict mode may not work with
+  `pkcs12` keystore. It is required to use another keystore (like
+  `bcfks`) as mentioned earlier. Also `jks` and `pkcs12` keystores are
+  not supported in {project_name} when using strict mode. Some examples
+  are importing or generating a keystore of an OIDC or SAML client in
+  the Admin Console or for a `java-keystore` provider in the realm keys.
+
+<!-- -->
+
+- User passwords must be 14 characters or longer. {project_name} uses
+  PBKDF2 based password encoding by default. BCFIPS approved mode
+  requires passwords to be at least 112 bits (effectively 14 characters)
+  with PBKDF2 algorithm. If you want to allow a shorter password, set
+  the property `max-padding-length` of provider `pbkdf2-sha512` of SPI
+  `password-hashing` to 14 to provide additional padding when verifying
+  a hash created by this algorithm. This setting is also backwards
+  compatible with previously stored passwords. For example, if the
+  user’s database is in a non-FIPS environment and you have shorter
+  passwords and you want to verify them now with {project_name} using
+  BCFIPS in approved mode, the passwords should work. So effectively,
+  you can use an option such as the following when starting the server:
+
+<!-- -->
+
+    --spi-password-hashing--pbkdf2-sha512--max-padding-length=14
+
+> [!NOTE]
+> Using the option above does not break FIPS compliance. However, note
+> that longer passwords are good practice anyway. For example, passwords
+> auto-generated by modern browsers match this requirement as they are
+> longer than 14 characters. If you want to omit the option for
+> max-padding-length, you can set the password policy to your realms to
+> have passwords at least 14 characters long.
+
+> [!NOTE]
+> When you are migrating from {project_name} older than 24, or if you
+> explicitly set the password policy to override the default hashing
+> algorithm, it is possible that some of your users use an older
+> algorithm like `pbkdf2-sha256`. In this case, consider adding the
+> `--spi-password-hashing--pbkdf2-sha256--max-padding-length=14` option
+> to ensure that users having their passwords hashed with the older
+> `pbkdf2-sha256` can log in because their passwords may be shorter than
+> 14 characters.
+
+- RSA keys of 1024 bits do not work (2048 is the minimum). This applies
+  for keys used by the {project_name} realm itself (Realm keys from the
+  `Keys` tab in the admin console), but also client keys and IDP keys
+
+<!-- -->
+
+- HMAC SHA-XXX keys must be at least 112 bits (or 14 characters long).
+  For example if you use OIDC clients with the client authentication
+  `Signed` `JWT` `with` `Client` `Secret` (or `client-secret-jwt` in the
+  OIDC notation), then your client secrets should be at least 14
+  characters long. Note that for good security, it is recommended to use
+  client secrets generated by the {project_name} server, which always
+  fulfils this requirement.
+
+<!-- -->
+
+- The bc-fips version 1.0.2.4 deals with the end of the transition
+  period for PKCS 1.5 RSA encryption. Therefore JSON Web Encryption
+  (JWE) with algorithm `RSA1_5` is not allowed in strict mode by default
+  (BC provides the system property
+  `-Dorg.bouncycastle.rsa.allow_pkcs15_enc=true` as backward
+  compatibility option for the moment). `RSA-OAEP` and `RSA-OAEP-256`
+  are still available as before.
+
+# Other restrictions
+
+To have SAML working, make sure that a `XMLDSig` security provider is
+available in your security providers. To have Kerberos working, make
+sure that a `SunJGSS` security provider is available. In FIPS enabled
+RHEL 9 in OpenJDK 21, the `XMLDSig` security provider may be already
+enabled in the `java.security` by default and the same applies with
+latest OpenJDK 17. But with older OpenJDK 17, it may not be enabled by
+default, which means that SAML effectively cannot work.
+
+To have SAML working, you can manually add the provider into
+`JAVA_HOME/conf/security/java.security` into the list fips providers.
+For example, add the line such as the following in case that it is not
+already available in your FIPS security providers:
+
+    fips.provider.7=XMLDSig
+
+Adding this security provider should work well. In fact, it is FIPS
+compliant and is already added by default in the OpenJDK 21 and newer
+versions of OpenJDK 17. Details are in the
+[bugzilla](https://bugzilla.redhat.com/show_bug.cgi?id=1940064).
+
+> [!NOTE]
+> It is recommended to look at `JAVA_HOME/conf/security/java.security`
+> and check all configured providers here and make sure that the number
+> matches. In other words, `fips.provider.7` assumes that there are
+> already 6 providers configured with prefix like `fips.provider.N` in
+> this file.
+
+If you prefer not to edit your `java.security` file inside java itself,
+you can create a custom java security file (for example named
+`kc.java.security`) and add only the single property above for adding
+XMLDSig provider into that file. Then start your {project_name} server
+with this property file attached:
+
+    -Djava.security.properties=/location/to/your/file/kc.java.security
+
+For Kerberos/SPNEGO, the security provider `SunJGSS` is not yet fully
+FIPS compliant. Hence it is not recommended to add it to your list of
+security providers if you want to be FIPS compliant. The `KERBEROS`
+feature is disabled by default in {project_name} when it is executed on
+FIPS platform and when security provider is not available. Details are
+in the [bugzilla](https://bugzilla.redhat.com/show_bug.cgi?id=2051628).
+
+# Run the CLI on the FIPS host
+
+If you want to run Client Registration CLI (`kcreg.sh|bat` script) or
+Admin CLI (`kcadm.sh|bat` script), the CLI must also use the
+BouncyCastle FIPS dependencies instead of plain BouncyCastle
+dependencies. To achieve this, you may copy the jars to the CLI library
+folder and that is enough. CLI tool will automatically use BCFIPS
+dependencies instead of plain BC when it detects that corresponding
+BCFIPS jars are present (see above for the versions used). For example,
+use command such as the following before running the CLI:
+
+    cp $KEYCLOAK_HOME/providers/bc-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/
+    cp $KEYCLOAK_HOME/providers/bctls-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/
+    cp $KEYCLOAK_HOME/providers/bcutil-fips-*.jar $KEYCLOAK_HOME/bin/client/lib/
+
+> [!NOTE]
+> When trying to use BCFKS truststore/keystore with CLI, you may see
+> issues due this truststore is not the default java keystore type. It
+> can be good to specify it as default in java security properties. For
+> example run this command on unix based systems before doing any
+> operation with kcadm\|kcreg clients:
+
+    echo "keystore.type=bcfks
+    fips.keystore.type=bcfks" > /tmp/kcadm.java.security
+    export KC_OPTS="-Djava.security.properties=/tmp/kcadm.java.security"
+
+# {project_name} server in FIPS mode in containers
+
+When you want {project_name} in FIPS mode to be executed inside a
+container, your "host" must be using FIPS mode as well. The container
+will then "inherit" FIPS mode from the parent host. See [this
+section](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9/html/security_hardening/using-the-system-wide-cryptographic-policies_security-hardening#enabling-fips-mode-in-a-container_using-the-system-wide-cryptographic-policies)
+in the RHEL documentation for the details.
+
+The {project_name} container image will automatically be in fips mode
+when executed from the host in FIPS mode. However, make sure that the
+{project_name} container also uses BCFIPS jars (instead of BC jars) and
+proper options when started.
+
+Regarding this, it is best to build your own container image as
+described in the \<@links.server id="containers"/\> and tweak it to use
+BCFIPS etc.
+
+For example in the current directory, you can create sub-directory
+`files` and add:
+
+- BC FIPS jar files as described above
+
+- Custom keystore file - named for example
+  `keycloak-fips.keystore.bcfks`
+
+- Security file `kc.java.security` with added provider for SAML (Not
+  needed with OpenJDK 21 or newer OpenJDK 17)
+
+Then create `Containerfile` in the current directory similar to this:
+
+<div subs="attributes+">
+
+<div class="title">
+
+Containerfile:
+
+</div>
+
+``` dockerfile
+FROM quay.io/keycloak/keycloak:{containerlabel} as builder
+
+ADD files /tmp/files/
+
+WORKDIR /opt/keycloak
+RUN cp /tmp/files/*.jar /opt/keycloak/providers/
+RUN cp /tmp/files/keycloak-fips.keystore.* /opt/keycloak/conf/server.keystore
+RUN cp /tmp/files/kc.java.security /opt/keycloak/conf/
+
+RUN /opt/keycloak/bin/kc.sh build --features=fips --fips-mode=strict
+
+FROM quay.io/keycloak/keycloak:{containerlabel}
+COPY --from=builder /opt/keycloak/ /opt/keycloak/
+
+ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
+```
+
+</div>
+
+Then build FIPS as an optimized Docker image and start it as described
+in the \<@links.server id="containers"/\>. These steps require that you
+use arguments as described above when starting the image.
+
+# Migration from non-fips environment
+
+If you previously used {project_name} in a non-fips environment, it is
+possible to migrate it to a FIPS environment including its data.
+However, restrictions and considerations exist as mentioned in previous
+sections, namely:
+
+- Starting with {project_name} 25, the default algorithm for password
+  hashing is `argon2`. However, this algorithm is not supported for FIPS
+  140-2. This means that if your users hashed their password with
+  `argon2`, they will not be able to login after switch to the FIPS
+  environment. If you plan to migrate to the FIPS environment, consider
+  setting the Password policy for your realm from the beginning (before
+  any users are created) and override the default algorithm for example
+  to `pbkdf2-sha512`, which is FIPS compliant. This strategy helps to
+  make the migration to the FIPS environment to be smooth. Otherwise, if
+  your users are already on `argon2` passwords, simply ask users to
+  reset the password after migrating to the FIPS environment. For
+  instance, ask users to use "Forget password" or send the email for
+  reset-password to all users.
+
+- Make sure all the {project_name} functionality relying on keystores
+  uses only supported keystore types. This differs based on whether
+  strict or non-strict mode is used.
+
+- Kerberos authentication may not work. If your authentication flow uses
+  `Kerberos` authenticator, this authenticator will be automatically
+  switched to `DISABLED` when migrated to FIPS environment. It is
+  recommended to remove any `Kerberos` user storage providers from your
+  realm and disable `Kerberos` related functionality in LDAP providers
+  before switching to FIPS environment.
+
+In addition to the preceding requirements, be sure to doublecheck this
+before switching to FIPS strict mode:
+
+- Make sure that all the {project_name} functionality relying on keys
+  (for example, realm or client keys) use RSA keys of at least 2048 bits
+
+<!-- -->
+
+- Make sure that clients relying on `Signed` `JWT` `with` `Client`
+  `Secret` use at least 14 characters long secrets (ideally generated
+  secrets)
+
+<!-- -->
+
+- Password length restriction as described earlier. In case your users
+  have shorter passwords, be sure to start the server with the max
+  padding length set to 14 of PBKDF2 provider as mentioned earlier. If
+  you prefer to avoid this option, you can for instance ask all your
+  users to reset their password (for example by the `Forgot` `password`
+  link) during the first authentication in the new environment.
+
+# {project_name} FIPS mode on the non-fips system
+
+{project_name} is supported and tested on a FIPS enabled RHEL 8 system
+and `ubi8` image. It is supported with RHEL 9 (and `ubi9` image) as
+well. Running on the non-RHEL compatible platform or on the non-FIPS
+enabled platform, the FIPS compliance cannot be strictly guaranteed and
+cannot be officially supported.
+
+If you are still restricted to running {project_name} on such a system,
+you can at least update your security providers configured in
+`java.security` file. This update does not amount to FIPS compliance,
+but at least the setup is closer to it. It can be done by providing a
+custom security file with only an overridden list of security providers
+as described earlier. For a list of recommended providers, see the
+[OpenJDK 21
+documentation](https://access.redhat.com/documentation/en-us/red_hat_build_of_openjdk/21/html/configuring_red_hat_build_of_openjdk_21_on_rhel_with_fips).
+
+You can check the {project_name} server log at startup to see if the
+correct security providers are used. TRACE logging should be enabled for
+crypto-related {project_name} packages as described in the Keycloak
+startup command earlier.
+
+\</@tmpl.guide\>
+===== End of the file server-fips.md =====
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. Start the reason with the claim that decides the label. End it with the word doubt or unchecked when the rules ask for it.
+
+The form of a line is:
+
+R00,LABEL,reason in a few words

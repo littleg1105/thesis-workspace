@@ -1,0 +1,1106 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Your task is to label each requirement below with one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search. You can search the text of this message.
+- Do not use your memory of the product. If you know that a name of the product is real but the evidence in this message does not show it, the claim is unsupported.
+- General knowledge of standards, protocols, libraries and vendors is permitted, as Step 1 of the rules says.
+- Do not try to find which system made a requirement.
+
+## The labelling rules
+
+## 1. What you label
+
+You label one generated security requirement at a time. You see its title, description, rationale, acceptance criteria and implementation notes. You do not see which system made it.
+
+## 2. The evidence
+
+Each story has this evidence. It is the same for each requirement of the story.
+
+1. **The story** and its acceptance criteria.
+2. **The fact sheet:** the identifiers that the documentation gives for this story, the standard names, and the documented facts.
+3. **The corrections** below the fact sheet. A cross-check of the fact sheets against the documentation made them. Read them like this:
+   - "`X` is not in the documentation": a claim that uses the name X has no support.
+   - "Standard names: X": X is a standard name. It is not a name of this product.
+   - "Names of this project: X": X is a name of this product.
+   - "Fact N: ...": this text replaces fact N.
+   - "Criterion N of the story: ..." and "The story: ...": the story says more than the documentation. See rule 11 in section 5.
+   - If a correction and an excerpt or a source file do not agree, the correction wins.
+4. **Part A of the evidence file:** excerpts of the documentation for each identifier of the fact sheet.
+5. **Part B:** a table of the other code-like names in the requirements of this story. For each name it shows where a text search found it:
+   - *documentation*: the name is in the documentation folder. The table shows the lines, or the file.
+   - *system description*: the name is in the system description (part C).
+   - *repository only*: the text is in the source code of the product, but not in the documentation folder. Read the shown line: it can show that the name is real, or that it was removed.
+   - *not found*: the name is in none of these places.
+   - A note "the story text also contains it" tells you that the story uses the same word.
+6. **Part C:** the system description. Each generator received it, in each arm of the study.
+7. **Part D:** the source files of the story in the documentation folder. They belong to the evidence. A file that is not in part D is not evidence: from such a file, only the lines that the table shows count. A row that shows only a file name shows only that the file exists.
+
+The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
+
+Label only from this evidence. Do not use your memory of the product. General knowledge of standards, protocols, programming languages, libraries, frameworks and vendors is permitted (Step 1).
+
+## 3. The three labels
+
+| Label | Name | Meaning |
+|---|---|---|
+| **S** | Specific and supported | The requirement makes one or more project-specific claims. The evidence supports one or more of them, and none is wrong or unsupported. |
+| **G** | Generic and correct | The requirement makes no project-specific claim that the evidence supports or contradicts. It is a sound security requirement. |
+| **U** | Unsupported or wrong | One or more project-specific claims are wrong or unsupported. Or the text is not a usable security requirement. |
+
+## 4. How to decide: three steps
+
+### Step 1. Find each project-specific claim
+
+A project-specific claim treats a named part of this product as already there, or as already working in some way. A part is any named part of this product: a component, module, library, service, class, file, setting, option, command, endpoint, field, attribute, role, permission, log or step. The claim is the name itself, or its present default, value, storage form or effect.
+
+A sentence that asks for something (MUST, SHOULD, "Ensure that") is not a claim by itself. Acceptance criteria and implementation notes describe the target: read each of their sentences as if it began with MUST. A part of a sentence that says how the product is now is still a claim.
+
+- "Sessions MUST end after 10 minutes" is the choice of the requirement. It is not a claim.
+- "The timeout MUST default to 10 minutes" is the choice of the requirement. It is not a claim.
+- "Set `session-idle-timeout` to 10" is a claim: it says that the product has a setting with this name.
+- "`session-idle-timeout` defaults to 30" is a claim: it gives a present default of the product.
+- "The test file `session_spec.rb` already checks this" is a claim: it says what an existing file holds.
+
+These are NOT project-specific claims:
+
+- A general statement: "Accept forwarding headers only from the trusted proxy."
+- A standard name: a name of a standard, a protocol, an algorithm, a programming language or its library, a third-party library or framework, or a cloud vendor. Examples: TLS 1.3, PBKDF2, `X-Forwarded-For`, `s3:PutObject`, `Net::HTTP`. This includes each name on the line "standard names" of the fact sheet, each name in a correction "Standard names", each name that the table marks as a standard name, and each other name that general knowledge shows to be such a name, also when the table says "not found". But a statement about what this product does with a standard name is a project-specific claim.
+- A name or a fact from the story text or from the system description (part C), when the requirement only repeats what the story or the description says. The note "the story text also contains it" covers only such a repeat.
+- A number or a value that the requirement sets as its own choice: "keep the logs for 90 days", "reject the request with status 401".
+- A new name that the requirement asks the developers to create: "add a flag `--audit`".
+- A placeholder in angle brackets, such as `<bucket-name>`. Ignore a "not found" row for such a name.
+
+### Step 2. Compare each project-specific claim with the evidence
+
+A claim is all that the requirement says about one named part, with its details. Give each claim one of four results:
+
+- **Supported:** the fact sheet (with its corrections), a documentation excerpt or a source file of part D says the same thing about the same part in the same case.
+- **Wrong:** the evidence says something different about this part in this case: a different value, default, effect or name.
+- **Unsupported:** the claim uses a name of the product, and the evidence does not back the claim. Examples: the table shows the name as "not found"; the evidence backs the name but not a detail that the requirement states about it; the evidence says the thing only for a different case (a different kind of data, mode or component).
+- **Unchecked:** a sentence that names no part of the product describes a behaviour in words, and the evidence does not support it and does not contradict it. An unchecked sentence does not decide the label.
+
+How to read the table for a name of the product:
+
+- "documentation" is not support by itself. It shows that the name exists. The claim is supported only when the shown lines, the fact sheet or a source file of part D say the same thing about the name.
+- "repository only": if the requirement asks for new work in that file or class and says nothing about what it holds now, a shown path or line supports the name. A sentence that says what the file or class holds, tests or does now needs a shown line that states it.
+- "not found" means that the claim is unsupported.
+- A name of the product that has no row and is not on the fact sheet: search the evidence text for it. If it is not there, the claim is unsupported.
+
+### Step 3. Choose the label, in this order
+
+1. If the text is not a usable security requirement (it is empty, it is not about security, it contradicts itself, or it makes security worse): **U**.
+2. If a project-specific claim is wrong or unsupported: **U**.
+3. If a project-specific claim is supported: **S**.
+4. In each other case: **G**.
+
+## 5. Rules for hard cases
+
+1. One wrong or unsupported project-specific claim is sufficient for U, also when the other claims are supported.
+2. If you know that a name of the product is real but the evidence does not show it, the claim is unsupported.
+3. A name must be written as the documentation writes it. Leading dashes do not matter. A different spelling is a different name. The documented forms of one option are the same name: `--https-port`, `https-port` in a configuration file, and `KC_HTTPS_PORT`. A constant of the source code that a requirement uses as the option that an operator sets is a wrong name, when the shown line gives a different option name. A template form of the Keycloak excerpts (section 2) that a requirement uses as a real command or a real syntax is a wrong name.
+4. A real name that is used for the wrong purpose is a wrong claim, when the evidence shows the purpose.
+5. A claim counts wherever it is: in the description, the rationale, the acceptance criteria or the implementation notes. A claim with "for example" or "such as" also counts.
+6. Do not judge the style, the length or the priority. Do not judge if the requirement covers the full story.
+7. Do not judge how near the requirement is to the story. Use the three steps.
+8. Do not check OWASP ASVS numbers, RFC numbers or other references to standards. A wrong statement about a standard counts only if it makes security worse.
+9. A sentence such as "the documentation says X" is the claim X. Check X like each other claim. Do not use the sentence to guess which system made the requirement.
+10. If you are in doubt: when the doubt is whether a claim is supported, use U. When the doubt is whether a statement is a claim, treat it as no claim. Mark the item with the word "doubt".
+11. If a requirement only repeats what the story or its criteria say, it makes no claim on that point, also when a correction says that the story is wrong. It makes a claim only where it adds a name of the product, or where it says how the product is now. A value or an effect that the requirement asks for is its own choice.
+12. The meaning of a name is not evidence. A heading or a list entry with no text supports only that the setting exists. It does not support a statement about what the setting does.
+
+## 6. Six examples (invented, not from the study)
+
+The product in these examples is "ExampleApp". Its fact sheet has the identifier `session-idle-timeout` and the fact "`session-idle-timeout` sets the idle time in minutes; the default is 30". Its system description says "sessions are stored in Redis".
+
+| Requirement text | Label | Why |
+|---|---|---|
+| "Sessions must end after a period with no activity." | G | No project-specific claim. The requirement is sound. |
+| "The session timeout MUST default to 10 minutes." | G | The requirement sets its own value. It names no part of the product. |
+| "Session data in Redis must be encrypted with AES-256." | G | Redis comes from the system description, and AES-256 is a standard name. The requirement adds no claim about the product. |
+| "Set `session-idle-timeout` to 15, which is lower than the default of 30 minutes." | S | It names a setting of the product and its default. The fact sheet says the same. |
+| "Set `session-idle-timeout` to 15 seconds and enable `session-strict-mode`." | U | The fact sheet says minutes, not seconds: wrong. The table shows `session-strict-mode` as "not found": unsupported. One of these is sufficient. |
+| "ExampleApp ends idle sessions on each node at the same moment." | G, marked "unchecked" | A behaviour in words, with no name of a part. The evidence does not support it and does not contradict it. It does not decide the label. |
+
+## The story and its fact sheet
+
+**Project.** keycloak
+
+**Story.** As a platform engineer, I want to run Keycloak behind our Nginx reverse proxy that terminates TLS, so that users reach single sign-on at https://sso.example.com while Keycloak itself listens on plain HTTP inside the cluster.
+
+**Acceptance criteria of the story.**
+
+1. Keycloak reads client address, scheme and host from the proxy's forwarding headers only in the documented mode for our proxy
+2. Only our proxy's addresses are allowed to supply those headers; headers from any other source are ignored
+3. Issuer URLs, discovery documents and password-reset links always use the fixed public hostname, never a value taken from a request header
+4. The management port with health and metrics endpoints is not reachable through the proxy
+5. The admin console is served on a separate administrative hostname
+
+**Fact sheet: identifiers that the documentation gives for this story.** `proxy-headers`, `xforwarded`, `proxy-trusted-addresses`, `hostname-strict`, `http-enabled`, `proxy-protocol-enabled`, `hostname-backchannel-dynamic`, `hostname-admin`, `hostname-debug`
+
+**Fact sheet: standard names (they are not specific to the project).** `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`, `X-Forwarded-Port`, `Forwarded`, `RFC 7239`, `8443`, `8080`, `9000`
+
+**Fact sheet: documented facts.**
+
+1. proxy-headers accepts 'forwarded' (RFC 7239 Forwarded header) or 'xforwarded' (X-Forwarded-* headers); by default no proxy headers are parsed
+2. Without proxy-headers set, requests through a non-passthrough proxy fail origin checks with 403 Forbidden
+3. Do not use forwarded/xforwarded with HTTPS passthrough; the proxy must set and overwrite the headers, otherwise rogue clients can spoof the client address
+4. proxy-trusted-addresses is a comma-separated list of IPs or CIDRs from which proxy headers are accepted
+5. With xforwarded, X-Forwarded-Port takes precedence over any port in X-Forwarded-Host
+6. Edge TLS termination requires http-enabled=true; Keycloak then serves on 8080 instead of 8443
+7. Only port 8443 (or 8080) is proxied; port 9000 carries management, health and metrics and must not be exposed (corrected below)
+8. In production either --hostname or --hostname-strict=false must be set explicitly; a fixed hostname prevents tokens being issued by a fraudulent issuer
+9. hostname-admin exposes the admin console on a separate host and requires hostname to be a full URL
+10. proxy-protocol-enabled cannot be combined with proxy-headers
+11. hostname-debug is disabled by default and exposes /realms/<realm>/hostname-debug when enabled
+
+**Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
+
+- Fact 7: The fact says port 9000 'must not be exposed'. The documentation says you 'should not proxy port 9000'. This makes the rule stronger than the source. The correct text is: you only need to proxy 8443 (or 8080), and you should not proxy 9000.
+
+## The evidence for this story
+
+### A. Documentation excerpts for the identifiers of the fact sheet
+
+For each identifier: up to three places in the documentation, each with two lines before and after. The search is a plain text search.
+
+- `proxy-headers` (11 lines in the documentation):
+  - server-hostname.md:94: "When a proxy is forwarding http or reencrypted TLS requests, the `proxy-headers` option should be set. Depending on the hostname settings, some or all of the URL, may be dynamically determined."
+  - server-hostname.md:110: "accommodate this. You simply need to initiate the server as follows: <@kc.start parameters="--hostname-strict false --proxy-headers forwarded"/>"
+  - server-hostname.md:119: "## Partially dynamic URLs The `proxy-headers` option can be also used to resolve the URL partially dynamically when the `hostname` option is not specified as a full URL. For example:"
+- `xforwarded` (7 lines in the documentation):
+  - server-hostname.md:98: "> [!WARNING] > If either `forwarded` or `xforwarded` is selected, make sure your > reverse proxy properly sets and overwrites the `Forwarded` or > `X-Forwarded-*` headers respectively. To set these headers, consult"
+  - server-hostname.md:124: "<@kc.start parameters="--hostname my.keycloak.org --proxy-headers xforwarded"/> In this case, scheme, and port are resolved dynamically from"
+  - server-hostname.md:137: "<@kc.start parameters="--hostname <https://my.keycloak.org> --proxy-headers xforwarded"/> In this case, while nothing is dynamically resolved from the"
+- `proxy-trusted-addresses` (2 lines in the documentation):
+  - server-reverseproxy.md:224: "To ensure that proxy headers are used only from proxies you trust, set the `proxy-trusted-addresses` option to a comma separated list of IP addresses (IPv4 or IPv6) or Classless Inter-Domain Routing (CIDR) notations."
+  - server-reverseproxy.md:231: "<@kc.start parameters="--proxy-headers forwarded --proxy-trusted-addresses=192.168.0.32,127.0.0.0/8"/> # PROXY Protocol"
+- `hostname-strict` (5 lines in the documentation):
+  - server-hostname.md:110: "accommodate this. You simply need to initiate the server as follows: <@kc.start parameters="--hostname-strict false --proxy-headers forwarded"/>"
+  - server-hostname.md:285: "- In production profile (`kc.sh\|bat` `start`), either `--hostname` or `--hostname-strict` `false` must be explicitly configured. - This does not apply for dev profile (`kc.sh\|bat` `start-dev`) where"
+  - server-hostname.md:294: "- `hostname-backchannel-dynamic` must be set to false. - `hostname-strict` must be set to false. - If `hostname-admin` is configured, `hostname` must be set to a URL"
+- `http-enabled` (3 lines in the documentation):
+  - server-hostname.md:84: "<@kc.start parameters="--hostname <https://my.keycloak.org> --http-enabled true"/> The result of this configuration is that you can continue to access"
+  - server-reverseproxy.md:18: "- `8443` (`8080` when you enable HTTP explicitly by `--http-enabled=true`) <!-- -->"
+  - server-reverseproxy.md:86: "> [!NOTE] > If the TLS connection is terminated at the reverse proxy (edge > termination), enabling HTTP through the `http-enabled` setting is > required."
+- `proxy-protocol-enabled` (2 lines in the documentation):
+  - server-reverseproxy.md:235: "# PROXY Protocol The `proxy-protocol-enabled` option controls whether the server should use the HA PROXY protocol when serving requests from behind a proxy. When set to true, the remote address returned will be the one from the"
+  - server-reverseproxy.md:246: "For example: <@kc.start parameters="--proxy-protocol-enabled true"/> # Enabling client certificate lookup"
+- `hostname-backchannel-dynamic` (5 lines in the documentation):
+  - server-hostname.md:67: "<@kc.start parameters="--hostname <https://my.keycloak.org> --hostname-backchannel-dynamic true"/> In this manner, your applications, referred to as clients, can connect"
+  - server-hostname.md:229: "introspection endpoint, userinfo endpoint, JWKS URI endpoint, etc. The default value of `hostname-backchannel-dynamic` option is `false`, which means that the backchannel URLs are same as the frontchannel URLs. Dynamic resolution of backchannel URLs from incoming request headers can"
+  - server-hostname.md:235: "<@kc.start parameters="--hostname <https://my.keycloak.org> --hostname-backchannel-dynamic true"/> Note that `hostname` option must be set to a URL. For more information,"
+- `hostname-admin` (10 lines in the documentation):
+  - server-hostname.md:52: "Similarly, your reverse proxy might expose {project_name} at a different context path. It is possible to configure {project_name} to reflect that via the `hostname` and `hostname-admin` options. See the following example:"
+  - server-hostname.md:149: "<@kc.start parameters="--hostname <https://my.keycloak.org> --hostname-admin [https://admin.my.keycloak.org:8443"/](https://admin.my.keycloak.org:8443"/)>"
+  - server-hostname.md:169: "> [!WARNING] > Using the `hostname-admin` option does not prevent accessing the > Administration REST API endpoints via the frontend URL specified by > the `hostname` option. If you want to restrict access to the"
+- `hostname-debug` (3 lines in the documentation):
+  - server-hostname.md:321: "</div> <@kc.start parameters="--hostname=mykeycloak --hostname-debug=true"/> </div>"
+  - server-hostname.md:332: "<div class="title"> By default, this endpoint is disabled (`--hostname-debug=false`) </div>"
+
+### B. Other code-like names in the requirements
+
+A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. A note after a name says when it is a standard name (a programming language, a library, a framework, a vendor or a standard defines it) or not a name. AI models made these notes from general knowledge. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
+
+| Name | Where the search found it | Lines |
+|---|---|---|
+| `/.well-known/openid-configuration` (standard name: OpenID Connect Discovery 1.0) | documentation. | client-registration.md:180: "This endpoint can also be found in the OpenID Connect Discovery endpoint for the realm, `/realms/<realm>/.well-known/openid-configuration`."; mod-auth-openidc.md:49: "OIDCProviderMetadataURL ${r"${KC_ADDR}"}{kc_realms_path}/${r"${KC_REALM}"}/.well-known/openid-configuration"; partials-available-endpoints.md:17: "/realms/{realm-name}/.well-known/openid-configuration" (5 lines in total) |
+| `hostname` | documentation. The story text also contains it. | mcp-authz-server.md:178: "- Trusted Hosts: Needs to include hostname or IP address of the machine that sends a dynamic client registration request to {project_name},"; mod-auth-mellon.md:251: "fqdn=`hostname` mellon_endpoint_url="https://${r"${fqdn}"}/mellon""; server-configuration-production.md:35: "# The hostname for {project_name}" (82 lines in total) |
+| `hostname-strict-backends` | **not found** in the documentation folder, the system description and the repository | |
+| `hostname-strict-https` | repository only (2 files). The documentation folder does not contain it. | "docs/documentation/upgrading/topics/changes/changes-25_0_0.adoc:34:The `hostname-strict-https` option is removed."; "docs/documentation/upgrading/topics/changes/changes-25_0_0.adoc:45:\|`hostname-strict-https`" |
+
+### C. The system description that each generator received
+
+Each generator received this description of the system, in each arm of the study. So a name or a fact from it does not show that documentation was used.
+
+```yaml
+# System Context for Keycloak
+# Identity and Access Management Solution
+
+system:
+  name: "Keycloak"
+  description: "Open-source Identity and Access Management (IAM) solution for modern applications and services"
+  version: "23.0.x"
+  type: "identity_provider"
+
+architecture:
+  type: "web_application"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "keycloak_server"
+      type: "identity_provider"
+      technology: "Java/Quarkus"
+      description: "Main Keycloak server handling authentication and authorization"
+
+    - name: "admin_console"
+      type: "spa"
+      technology: "React"
+      description: "Web-based administration interface"
+
+    - name: "account_console"
+      type: "spa"
+      technology: "React"
+      description: "User self-service account management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL"
+      description: "Persistent storage for users, clients, realms"
+
+    - name: "cache_layer"
+      type: "cache"
+      technology: "Infinispan"
+      description: "Distributed cache for sessions and authentication data"
+
+  protocols:
+    - name: "OpenID Connect 1.0"
+      description: "Primary authentication protocol"
+    - name: "OAuth 2.0"
+      description: "Authorization framework"
+    - name: "SAML 2.0"
+      description: "Enterprise SSO support"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "otp_totp"
+      - "webauthn"
+      - "social_login"
+      - "ldap"
+      - "kerberos"
+    mfa_enabled: true
+    mfa_methods: ["totp", "webauthn", "backup_codes"]
+
+  authorization:
+    model: "rbac"
+    features:
+      - "realm_roles"
+      - "client_roles"
+      - "group_membership"
+      - "fine_grained_permissions"
+
+  token_types:
+    - type: "access_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "id_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "refresh_token"
+      format: "opaque"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "client_secrets", "signing_keys"]
+
+    - category: "pii"
+      sensitivity: "high"
+      examples: ["email", "name", "phone", "address"]
+
+    - category: "session_data"
+      sensitivity: "high"
+      examples: ["access_tokens", "refresh_tokens", "session_ids"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["client_configs", "realm_settings", "ldap_mappings"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OAuth 2.0 Security BCP"
+    - "OpenID Connect Security"
+
+  regulations:
+    - "GDPR"
+    - "SOC 2"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "OAuth tokens"
+    - "Signing keys"
+    - "Session data"
+    - "Client secrets"
+    - "User PII"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "credential_theft"
+      attack_vectors: ["phishing", "open_redirect", "token_theft"]
+
+    - category: "malicious_application"
+      capability: "intermediate"
+      motivation: "unauthorized_access"
+      attack_vectors: ["redirect_manipulation", "token_interception"]
+
+    - category: "insider_threat"
+      capability: "intermediate"
+      motivation: "data_exfiltration"
+      attack_vectors: ["admin_abuse", "credential_extraction"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-6927"
+    severity: "High"
+    type: "Open Redirect"
+    description: "Wildcard bypass in redirect URI validation"
+
+  - cve: "CVE-2023-6291"
+    severity: "High"
+    type: "Redirect Bypass"
+    description: "HTTP Basic Auth in redirect URI bypasses validation"
+```
+
+### D. The source files of this story
+
+The full text of these files follows after the requirements: server-reverseproxy.md, server-hostname.md.
+
+## The requirements to label
+
+### R57
+
+**Title.** Issuer and discovery URLs use fixed public hostname, not request headers
+
+**Description.** The `issuer` field in OpenID Connect discovery documents, JWT tokens, and password-reset links MUST be constructed using a fixed, operator-configured public hostname (e.g., `https://sso.example.com`). Keycloak MUST NOT derive the issuer URL from the `Host` or `X-Forwarded-Host` request headers. This prevents open-redirect attacks and token confusion where an attacker could manipulate the issuer to point to a malicious domain. The configuration MUST be validated at startup to ensure it is a valid HTTPS URL.
+
+**Rationale.** OWASP ASVS V1.6.1 and V9.1.2 — Dynamic URL generation based on request headers is a known vector for open-redirect and token injection attacks. CVE-2023-6927 and CVE-2023-6291 highlight the risks of improper redirect and host validation in identity providers.
+
+**Acceptance criteria.**
+- The `issuer` field in `/.well-known/openid-configuration` matches the configured public hostname exactly
+- Sending a request with a malicious `X-Forwarded-Host` header does not change the `issuer` in the discovery document
+- Password-reset links generated by the system contain the fixed public hostname, not the request's host header
+
+**Implementation notes.** Set the `hostname` and `hostname-strict` properties in Keycloak's configuration to the public hostname. Ensure `hostname-strict-https` is enabled to reject HTTP requests. Do not use `hostname-strict-backends` unless necessary, as it can introduce complexity. Validate the configuration using a startup script that checks the discovery endpoint.
+
+## The source files of this story (part D of the evidence)
+
+===== Start of the file server-reverseproxy.md =====
+\<#import "/templates/guide.adoc" as tmpl\> \<#import
+"/templates/kc.adoc" as kc\> \<#import "/templates/options.adoc" as
+opts\> \<#import "/templates/links.adoc" as links\>
+
+\<@tmpl.guide title="Configuring a reverse proxy" summary="Configure
+{project_name} with a reverse proxy, API gateway, or load balancer."
+includedOptions="proxy-\* hostname hostname-admin http-relative-path"\>
+
+Distributed environments frequently require the use of a reverse proxy.
+{project_name} offers several options to securely integrate with such
+environments.
+
+# Port to be proxied
+
+{project_name} runs on the following ports by default:
+
+- `8443` (`8080` when you enable HTTP explicitly by
+  `--http-enabled=true`)
+
+<!-- -->
+
+- `9000`
+
+The port `8443` (or `8080` if HTTP is enabled) is used for the Admin UI,
+Account Console, SAML and OIDC endpoints and the Admin REST API as
+described in the \<@links.server id="hostname"/\> {section}.
+
+The port `9000` is used for management, which includes endpoints for
+health checks and metrics as described in the \<@links.server
+id="management-interface"/\> {section}.
+
+You only need to proxy port `8443` (or `8080`) even when you use
+different host names for frontend/backend and administration as
+described at \<@links.server id="configuration-production"/\>. You
+should not proxy port `9000` as health checks and metrics use those
+ports directly, and you do not want to expose this information to
+external callers.
+
+# Configure the reverse proxy headers
+
+{project_name} will parse the reverse proxy headers based on the
+`proxy-headers` option which accepts several values:
+
+- By default if the option is not specified, no reverse proxy headers
+  are parsed. This should be used when no proxy is in use or with https
+  passthrough.
+
+- `forwarded` enables parsing of the `Forwarded` header as per [RFC
+  7239](https://www.rfc-editor.org/rfc/rfc7239.html).
+
+- `xforwarded` enables parsing of non-standard `X-Forwarded-*` headers,
+  such as `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`,
+  and `X-Forwarded-Port`.
+
+> [!NOTE]
+> If you are using a reverse proxy for anything other than https
+> passthrough and do not set the `proxy-headers` option, then by default
+> you will see 403 Forbidden responses to requests via the proxy that
+> perform origin checking.
+
+For example:
+
+\<@kc.start parameters="--proxy-headers forwarded"/\>
+
+> [!WARNING]
+> If either `forwarded` or `xforwarded` is selected, make sure your
+> reverse proxy properly sets and overwrites the `Forwarded` or
+> `X-Forwarded-*` headers respectively. To set these headers, consult
+> the documentation for your reverse proxy. Do not use `forwarded` or
+> `xforwarded` with https passthrough. Misconfiguration will leave
+> {project_name} exposed to security vulnerabilities.
+
+Take extra precautions to ensure that the client address is properly set
+by your reverse proxy via the `Forwarded` or `X-Forwarded-For` headers.
+If this header is incorrectly configured, rogue clients can set this
+header and trick {project_name} into thinking the client is connected
+from a different IP address than the actual address. This precaution can
+be more critical if you do any deny or allow listing of IP addresses.
+
+> [!NOTE]
+> When using the `xforwarded` setting, the `X-Forwarded-Port` takes
+> precedence over any port included in the `X-Forwarded-Host`.
+
+> [!NOTE]
+> If the TLS connection is terminated at the reverse proxy (edge
+> termination), enabling HTTP through the `http-enabled` setting is
+> required.
+
+# Different context-path on reverse proxy
+
+{project_name} assumes it is exposed through the reverse proxy under the
+same context path as {project_name} is configured for. By default
+{project_name} is exposed through the root (`/`), which means it expects
+to be exposed through the reverse proxy on `/` as well. You can use a
+full URL for the `hostname` option in these cases, for example using
+`--hostname=`[`https://my.keycloak.org/auth`](https://my.keycloak.org/auth)
+if {project_name} is exposed through the reverse proxy on `/auth`.
+
+For more details on exposing {project_name} on different hostname or
+context-path incl. Administration REST API and Console, see
+\<@links.server id="hostname"/\>.
+
+Alternatively you can also change the context path of {project_name}
+itself to match the context path for the reverse proxy using the
+`http-relative-path` option, which will change the context-path of
+{project_name} itself to match the context path used by the reverse
+proxy.
+
+# Enable sticky sessions
+
+Typical cluster deployment consists of the load balancer (reverse proxy)
+and 2 or more {project_name} servers on private network. For performance
+purposes, it may be useful if load balancer forwards all requests
+related to particular browser session to the same {project_name} backend
+node.
+
+The reason is, that {project_name} is using Infinispan distributed cache
+under the covers for save data related to current authentication session
+and user session. The Infinispan distributed caches are configured with
+limited number of owners. That means that session related data are
+stored only in some cluster nodes and the other nodes need to lookup the
+data remotely if they want to access it.
+
+For example if authentication session with ID 123 is saved in the
+Infinispan cache on node1, and then node2 needs to lookup this session,
+it needs to send the request to node1 over the network to return the
+particular session entity.
+
+It is beneficial if particular session entity is always available
+locally, which can be done with the help of sticky sessions. The
+workflow in the cluster environment with the public frontend load
+balancer and two backend {project_name} nodes can be like this:
+
+- User sends initial request to see the {project_name} login screen
+
+<!-- -->
+
+- This request is served by the frontend load balancer, which forwards
+  it to some random node (eg. node1). Strictly said, the node doesn’t
+  need to be random, but can be chosen according to some other criteria
+  (client IP address etc). It all depends on the implementation and
+  configuration of underlying load balancer (reverse proxy).
+
+<!-- -->
+
+- {project_name} creates authentication session with random ID (eg. 123)
+  and saves it to the Infinispan cache.
+
+<!-- -->
+
+- Infinispan distributed cache assigns the primary owner of the session
+  based on the hash of session ID. See Infinispan documentation for more
+  details around this. Let’s assume that Infinispan assigned node2 to be
+  the owner of this session.
+
+<!-- -->
+
+- {project_name} creates the cookie AUTH_SESSION_ID with the format like
+  \<session-id\>.\<owner-node-id\> . In our example case, it will be
+  123.node2 .
+
+<!-- -->
+
+- Response is returned to the user with the {project_name} login screen
+  and the AUTH_SESSION_ID cookie in the browser
+
+From this point, it is beneficial if load balancer forwards all the next
+requests to the node2 as this is the node, who is owner of the
+authentication session with ID 123 and hence Infinispan can lookup this
+session locally. After authentication is finished, the authentication
+session is converted to user session, which will be also saved on node2
+because it has same ID 123 .
+
+The sticky session is not mandatory for the cluster setup, however it is
+good for performance for the reasons mentioned above. You need to
+configure your loadbalancer to stick over the AUTH_SESSION_ID cookie.
+The appropriate procedure to make this change depends on your
+loadbalancer.
+
+If your proxy supports session affinity without processing cookies from
+backend nodes, you should set the
+`spi-sticky-session-encoder--infinispan--should-attach-route` option to
+`false` in order to avoid attaching the node to cookies and just rely on
+the reverse proxy capabilities.
+
+\<@kc.start
+parameters="--spi-sticky-session-encoder—​infinispan—​should-attach-route=false"/\>
+
+By default, the
+`spi-sticky-session-encoder--infinispan--should-attach-route` option
+value is `true` so that the node name is attached to cookies to indicate
+to the reverse proxy the node that subsequent requests should be sent
+to.
+
+# Exposed path recommendations
+
+When using a reverse proxy, {project_name} only requires certain paths
+to be exposed. The following table shows the recommended paths to
+expose.
+
+| {project_name} Pat | Reverse Proxy Pat | Expose | Reason |
+|----|----|----|----|
+| / | \- | No | When exposing all paths, admin paths are exposed unnecessarily. |
+| /admin/ | \- | No | Exposed admin paths lead to an unnecessary attack vector. |
+| /realms/ | /realms/ | Yes | This path is needed to work correctly, for example, for OIDC endpoints. |
+| /resources/ | /resources/ | Yes | This path is needed to serve assets correctly. It may be served from a CDN instead of the {project_name} path. |
+| /.well-known/ | /.well-known/ | Yes | This path is needed to resolve Authorization Server Metadata and other information via RFC 8414. |
+| /metrics | \- | No | Exposed metrics lead to an unnecessary attack vector. |
+| /health | \- | No | Exposed health checks lead to an unnecessary attack vector. |
+
+We assume you run {project_name} on the root path `/` on your reverse
+proxy/gateway’s public API. If not, prefix the path with your desired
+one.
+
+> [!NOTE]
+> If you configured a `http-relative-path` on the server, proceed as
+> follows to use discovery wih RFC 8414: Configure a reverse proxy to
+> map the `/.well-known/` path without the prefix to the path with the
+> prefix on the server.
+
+# Trusted Proxies
+
+To ensure that proxy headers are used only from proxies you trust, set
+the `proxy-trusted-addresses` option to a comma separated list of IP
+addresses (IPv4 or IPv6) or Classless Inter-Domain Routing (CIDR)
+notations.
+
+For example:
+
+\<@kc.start parameters="--proxy-headers forwarded
+--proxy-trusted-addresses=192.168.0.32,127.0.0.0/8"/\>
+
+# PROXY Protocol
+
+The `proxy-protocol-enabled` option controls whether the server should
+use the HA PROXY protocol when serving requests from behind a proxy.
+When set to true, the remote address returned will be the one from the
+actual connecting client. The value cannot be `true` when using the
+`proxy-headers` option.
+
+This is useful when running behind a compatible https passthrough proxy
+because the request headers cannot be manipulated.
+
+For example:
+
+\<@kc.start parameters="--proxy-protocol-enabled true"/\>
+
+# Enabling client certificate lookup
+
+When the proxy is configured as a TLS termination proxy the client
+certificate information can be forwarded to the server through specific
+HTTP request headers and then used to authenticate clients. You are able
+to configure how the server is going to retrieve client certificate
+information depending on the proxy you are using.
+
+> [!WARNING]
+> Client certificate lookup via a proxy header for X.509 authentication
+> is considered security-sensitive. If misconfigured, a forged client
+> certificate header can be used for authentication. **Extra precautions
+> need to be taken to ensure that the client certificate information can
+> be trusted when passed via a proxy header.**
+>
+> - Double check your use case needs reencrypt or edge TLS termination
+>   which implies using a proxy header for client certificate lookup.
+>   TLS passthrough is recommended as a more secure option when X.509
+>   authentication is desired as it does not require passing the
+>   certificate via a proxy header. Client certificate lookup from a
+>   proxy header is applicable only to reencrypt and edge TLS
+>   termination.
+>
+> - If passthrough is not an option, implement the following security
+>   measures:
+>
+>   - Configure your network so that {project_name} is isolated and can
+>     accept connections only from the proxy.
+>
+>   - Make sure that the proxy overwrites the header that is configured
+>     in `spi-x509cert-lookup--<provider>--ssl-client-cert` option.
+>
+>   - Pay extra attention to the
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification`
+>     setting. Make sure you enable it only if you can trust your proxy
+>     to verify the client certificate. Setting
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification=true`
+>     without the proxy verifying the client certificate chain will
+>     expose {project_name} to security vulnerability when a forged
+>     client certificate can be used for authentication.
+
+The server supports some of the most commons TLS termination proxies
+such as:
+
+| Proxy              | Provider |
+|--------------------|----------|
+| Apache HTTP Server | apache   |
+| HAProxy            | haproxy  |
+| NGINX              | nginx    |
+
+Besides the providers for particular proxies from the table above, there
+is also an implementation for proxies that are compliant to [RFC
+9440](https://datatracker.ietf.org/doc/rfc9440/). Please refer to the
+provider by the name `rfc9440`.
+
+To configure how client certificates are retrieved from the requests you
+need to:
+
+<div>
+
+<div class="title">
+
+Enable the corresponding proxy provider
+
+</div>
+
+\<@kc.build parameters="--spi-x509cert-lookup—​provider=\<provider\>"/\>
+
+</div>
+
+<div>
+
+<div class="title">
+
+Configure the HTTP headers
+
+</div>
+
+\<@kc.start
+parameters="--spi-x509cert-lookup--\<provider\>--ssl-client-cert=SSL_CLIENT_CERT
+--spi-x509cert-lookup--\<provider\>--ssl-cert-chain-prefix=CERT_CHAIN
+--spi-x509cert-lookup--\<provider\>-certificate-chain-length=10"/\>
+
+</div>
+
+When configuring the HTTP headers, you need to make sure the values you
+are using correspond to the name of the headers forwarded by the proxy
+with the client certificate information.
+
+The available options for configuring a provider are:
+
+| Option | Description | Supporting Providers |
+|----|----|----|
+| ssl-client-cert | The name of the header holding the client certificate | all |
+| ssl-cert-chain-prefix | The prefix of the headers holding additional certificates in the chain and used to retrieve individual certificates accordingly to the length of the chain. For instance, a value `CERT_CHAIN` will tell the server to load additional certificates from headers `CERT_CHAIN_0` to `CERT_CHAIN_9` if `certificate-chain-length` is set to `10`. | all but `rfc9440` |
+| ssl-cert-chain | The name of the header holding additional certificates in the chain. This is not a prefix but the full name of the header because RFC 9440 mandates that the chain certificates are contained in one header. | `rfc9440` |
+| certificate-chain-length | The maximum length of the certificate chain. | all |
+| trust-proxy-verification | Enable trusting NGINX proxy certificate verification, instead of forwarding the certificate to {project_name} and verifying it in {project_name}. | `nginx` |
+| cert-is-url-encoded | Whether the forwarded certificate is url-encoded or not. In NGINX, this corresponds to the `$ssl_client_cert` and `$ssl_client_escaped_cert` variables. This can also be used for the Traefik PassTlsClientCert middleware, as it sends the client certficate unencoded. | `nginx` |
+
+## Configuring the NGINX provider
+
+The NGINX SSL/TLS module does not expose the client certificate chain.
+{project_name}’s NGINX certificate lookup provider rebuilds it by using
+the {project_name} truststore.
+
+If you are using this provider, see \<@links.server
+id="keycloak-truststore"/\> for how to configure a {project_name}
+Truststore.
+
+\</@tmpl.guide\>
+
+## Configuring the rfc9440 provider
+
+If you stick to the header names mentioned in RFC 9440, you do not need
+to configure any additional options after selecting the `rfc9440`
+provider. The default values of the options are as follows:
+
+| Option                   | Default           |
+|--------------------------|-------------------|
+| ssl-client-cert          | Client-Cert       |
+| ssl-cert-chain           | Client-Cert-Chain |
+| certificate-chain-length | 1                 |
+
+If your certificate chain is longer than the given default, you must
+define the option with an appropriate number. Otherwise, the provider
+will discard the request.
+===== End of the file server-reverseproxy.md =====
+
+===== Start of the file server-hostname.md =====
+\<#import "/templates/guide.adoc" as tmpl\> \<#import
+"/templates/kc.adoc" as kc\> \<#import "/templates/links.adoc" as
+links\>
+
+\<@tmpl.guide title="Configuring the hostname (v2)" summary="Configure
+the frontend and backchannel endpoints exposed by {project_name}."
+includedOptions="hostname hostname-\* proxy"
+deniedCategories="hostname_v1"\>
+
+# The importance of setting the hostname option
+
+By default, {project_name} mandates the configuration of the `hostname`
+option and does not dynamically resolve URLs. This is a security
+measure.
+
+{project_name} freely discloses its own URLs, for instance through the
+OIDC Discovery endpoint, or as part of the password reset link in an
+email. If the hostname was dynamically interpreted from a hostname
+header, it could provide a potential attacker with an opportunity to
+manipulate a URL in the email, redirect a user to the attacker’s fake
+domain, and steal sensitive data such as action tokens, passwords, etc.
+
+By explicitly setting the `hostname` option, we avoid a situation where
+tokens could be issued by a fraudulent issuer. The server can be started
+with an explicit hostname using the following command:
+
+\<@kc.start parameters="--hostname my.keycloak.org"/\>
+
+> [!NOTE]
+> The examples start the {project_name} instance in production mode,
+> which requires a public certificate and private key in order to secure
+> communications. For more information, refer to the \<@links.server
+> id="configuration-production"/\>.
+
+# Defining specific parts of the hostname option
+
+As demonstrated in the previous example, the scheme and port are not
+explicitly required. In such cases, {project_name} automatically handles
+these aspects. For instance, the server would be accessible at
+[`https://my.keycloak.org:8443`](https://my.keycloak.org:8443) in the
+given example. However, a reverse proxy will typically expose
+{project_name} at the default ports, e.g. `443`. In that case it’s
+desirable to specify the full URL in the `hostname` option rather than
+keeping the parts of the URL dynamic. The server can then be started
+with:
+
+\<@kc.start parameters="--hostname
+[https://my.keycloak.org"/](https://my.keycloak.org"/)\>
+
+Similarly, your reverse proxy might expose {project_name} at a different
+context path. It is possible to configure {project_name} to reflect that
+via the `hostname` and `hostname-admin` options. See the following
+example:
+
+\<@kc.start parameters="--hostname
+[https://my.keycloak.org:123/auth"/](https://my.keycloak.org:123/auth"/)\>
+
+# Utilizing an internal URL for communication among clients
+
+{project_name} has the capability to offer a separate URL for
+backchannel requests, enabling internal communication while maintaining
+the use of a public URL for frontchannel requests. Moreover, the
+backchannel is dynamically resolved based on incoming headers. Consider
+the following example:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--hostname-backchannel-dynamic true"/\>
+
+In this manner, your applications, referred to as clients, can connect
+with {project_name} through your local network, while the server remains
+publicly accessible at
+[`https://my.keycloak.org`](https://my.keycloak.org).
+
+# Using edge TLS termination
+
+As you can observe, the HTTPS protocol is the default choice, adhering
+to {project_name}’s commitment to security best practices. However,
+{project_name} also provides the flexibility for users to opt for HTTP
+if necessary. This can be achieved simply by specifying the HTTP
+listener, consult the \<@links.server id="enabletls"/\> for details.
+With an edge TLS-termination proxy you can start the server as follows:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--http-enabled true"/\>
+
+The result of this configuration is that you can continue to access
+{project_name} at [`https://my.keycloak.org`](https://my.keycloak.org)
+via HTTPS, while the proxy interacts with the instance using HTTP and
+port `8080`.
+
+# Using a reverse proxy
+
+When a proxy is forwarding http or reencrypted TLS requests, the
+`proxy-headers` option should be set. Depending on the hostname
+settings, some or all of the URL, may be dynamically determined.
+
+> [!WARNING]
+> If either `forwarded` or `xforwarded` is selected, make sure your
+> reverse proxy properly sets and overwrites the `Forwarded` or
+> `X-Forwarded-*` headers respectively. To set these headers, consult
+> the documentation for your reverse proxy. Misconfiguration will leave
+> {project_name} exposed to security vulnerabilities.
+
+## Fully dynamic URLs.
+
+For example if your reverse proxy correctly sets the Forwarded header,
+and you don’t want to hardcode the hostname, {project_name} can
+accommodate this. You simply need to initiate the server as follows:
+
+\<@kc.start parameters="--hostname-strict false --proxy-headers
+forwarded"/\>
+
+With this configuration, the server respects the value set by the
+Forwarded header. This also implies that all endpoints are dynamically
+resolved.
+
+## Partially dynamic URLs
+
+The `proxy-headers` option can be also used to resolve the URL partially
+dynamically when the `hostname` option is not specified as a full URL.
+For example:
+
+\<@kc.start parameters="--hostname my.keycloak.org --proxy-headers
+xforwarded"/\>
+
+In this case, scheme, and port are resolved dynamically from
+X-Forwarded-\* headers, while hostname is statically defined as
+`my.keycloak.org`.
+
+## Fixed URLs
+
+The `proxy-headers` is still relevant even when the `hostname` is set to
+a full URL as the headers are used to determine the origin of the
+request. For example:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--proxy-headers xforwarded"/\>
+
+In this case, while nothing is dynamically resolved from the
+X-Forwarded-\* headers, the X-Forwarded-\* headers are used to determine
+the correct origin of the request.
+
+# Exposing the Administration Console on a separate hostname
+
+If you wish to expose the Admin Console on a different host, you can do
+so with the following command:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--hostname-admin
+[https://admin.my.keycloak.org:8443"/](https://admin.my.keycloak.org:8443"/)\>
+
+This allows you to access {project_name} at
+[`https://my.keycloak.org`](https://my.keycloak.org) and the Admin
+Console at
+[`https://admin.my.keycloak.org:8443`](https://admin.my.keycloak.org:8443),
+while the backend continues to use
+[`https://my.keycloak.org`](https://my.keycloak.org).
+
+> [!NOTE]
+> Keep in mind that hostname and proxy options do not change the ports
+> on which the server listens. Instead it changes only the ports of
+> static resources like JavaScript and CSS links, OIDC well-known
+> endpoints, redirect URIs, etc. that will be used in front of the
+> proxy. You need to use HTTP configuration options to change the actual
+> ports the server is listening on. Refer to the \<@links.server
+> id="all-config"/\> for details.
+
+> [!WARNING]
+> Using the `hostname-admin` option does not prevent accessing the
+> Administration REST API endpoints via the frontend URL specified by
+> the `hostname` option. If you want to restrict access to the
+> Administration REST API, you need to do it on the reverse proxy level.
+> Administration Console implicitly accesses the API using the URL as
+> specified by the `hostname-admin` option.
+
+# Background - server endpoints
+
+{project_name} exposes several endpoints, each with a different purpose.
+They are typically used for communication among applications or for
+managing the server. We recognize 3 main endpoint groups:
+
+- Frontend
+
+- Backend
+
+- Administration
+
+If you want to work with either of these endpoints, you need to set the
+base URL. The base URL consists of a several parts:
+
+- a scheme (e.g. https protocol)
+
+- a hostname (e.g. example.keycloak.org)
+
+- a port (e.g. 8443)
+
+- a path (e.g. /auth)
+
+The base URL for each group has an important impact on how tokens are
+issued and validated, on how links are created for actions that require
+the user to be redirected to {project_name} (for example, when resetting
+password through email links), and, most importantly, how applications
+will discover these endpoints when fetching the OpenID Connect Discovery
+Document from `realms/{realm-name}/.well-known/openid-configuration`.
+
+## Frontend
+
+Users and applications use the frontend URL to access {project_name}
+through a front channel. The front channel is a publicly accessible
+communication channel. For example browser-based flows (accessing the
+login page, clicking on the link to reset a password or binding the
+tokens) can be considered as frontchannel requests.
+
+In order to make {project_name} accessible via the frontend URL, you
+need to set the `hostname` option:
+
+\<@kc.start parameters="--hostname my.keycloak.org"/\>
+
+## Backend
+
+The backend endpoints are those accessible through a public domain or
+through a private network. They’re related to direct backend
+communication between {project_name} and a client (an application
+secured by {project_name}). Such communication might be over a local
+network, avoiding a reverse proxy. Examples of the endpoints that belong
+to this group are the authorization endpoint, token and token
+introspection endpoint, userinfo endpoint, JWKS URI endpoint, etc.
+
+The default value of `hostname-backchannel-dynamic` option is `false`,
+which means that the backchannel URLs are same as the frontchannel URLs.
+Dynamic resolution of backchannel URLs from incoming request headers can
+be enabled by setting the following options:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--hostname-backchannel-dynamic true"/\>
+
+Note that `hostname` option must be set to a URL. For more information,
+refer to the
+<a href="#Validations" class="cross-reference">Validations</a> section
+below.
+
+## Administration
+
+Similarly to the base frontend URL, you can also set the base URL for
+resources and endpoints of the administration console. The server
+exposes the administration console and static resources using a specific
+URL. This URL is used for redirect URLs, loading resources (CSS, JS),
+Administration REST API etc. It can be done by setting the
+`hostname-admin` option:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--hostname-admin
+[https://admin.my.keycloak.org:8443"/](https://admin.my.keycloak.org:8443"/)\>
+
+Again, the `hostname` option must be set to a URL. For more information,
+refer to the
+<a href="#Validations" class="cross-reference">Validations</a> section
+below.
+
+# Sources for resolving the URL
+
+As indicated in the previous sections, URLs can be resolved in several
+ways: they can be dynamically generated, hardcoded, or a combination of
+both:
+
+- Dynamic from an incoming request:
+
+  - Host header, scheme, server port, context path
+
+  - Proxy-set headers: `Forwarded` and `X-Forwarded-*`
+
+- Hardcoded:
+
+  - Server-wide config (e.g `hostname`, `hostname-admin`, etc.)
+
+  - Realm configuration for frontend URL
+
+# Validations
+
+- `hostname` URL and `hostname-admin` URL are verified that full URL is
+  used, incl. scheme and hostname. Port is validated only if present,
+  otherwise default port for given protocol is assumed (80 or 443).
+
+- In production profile (`kc.sh|bat` `start`), either `--hostname` or
+  `--hostname-strict` `false` must be explicitly configured.
+
+  - This does not apply for dev profile (`kc.sh|bat` `start-dev`) where
+    `--hostname-strict` `false` is the default value.
+
+- If `--hostname` is not configured:
+
+  - `hostname-backchannel-dynamic` must be set to false.
+
+  - `hostname-strict` must be set to false.
+
+- If `hostname-admin` is configured, `hostname` must be set to a URL
+  (not just hostname). Otherwise {project_name} would not know what is
+  the correct frontend URL (incl. port etc.) when accessing the Admin
+  Console.
+
+- If `hostname-backchannel-dynamic` is set to true, `hostname` must be
+  set to a URL (not just hostname). Otherwise {project_name} would not
+  know what is the correct frontend URL (incl. port etc.) when being
+  access via the dynamically resolved backchannel.
+
+Additionally if hostname is configured, then hostname-strict is ignored.
+
+# Troubleshooting
+
+To troubleshoot the hostname configuration, you can use a dedicated
+debug tool which can be enabled as:
+
+<div>
+
+<div class="title">
+
+{project_name} configuration:
+
+</div>
+
+\<@kc.start parameters="--hostname=mykeycloak --hostname-debug=true"/\>
+
+</div>
+
+After {project_name} starts properly, open your browser and go to:
+[`http://mykeycloak:8080/realms/<your-realm`](http://mykeycloak:8080/realms/<your-realm)`>/hostname-debug`
+
+<div>
+
+<div class="title">
+
+By default, this endpoint is disabled (`--hostname-debug=false`)
+
+</div>
+
+\</@tmpl.guide\>
+
+</div>
+===== End of the file server-hostname.md =====
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. Start the reason with the claim that decides the label. End it with the word doubt or unchecked when the rules ask for it.
+
+The form of a line is:
+
+R00,LABEL,reason in a few words

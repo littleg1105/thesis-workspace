@@ -1,0 +1,61 @@
+item,label,note
+R01,S,MasterKey decrypts userKey locally and MasterPasswordUnlockData encapsulates vault unlock as supported by the evidence.
+R02,U,EncString patterns are described as deprecated for new key wrapping but the documentation deprecates field encryption and still supports key wrapping.
+R03,G,The minimum iteration count and synchronization safeguards are prescribed security targets without additional project-specific claims.
+R04,S,PasswordProtectedKeyEnvelope supports low-entropy passwords and handles brute-force protection as documented.
+R05,U,RegisterFinishRequestModel is claimed to contain Kdf and KdfIterations but the evidence only establishes that the class exists.
+R06,U,IApplicationCacheService is documented for caching some organization properties but not user permissions.
+R07,S,AuthorizeOrThrowAsync throws NotFoundException on failed authorization and the documentation requires returning 404.
+R08,U,OwnerID and OwnerId are unsupported resource field names.
+R09,G,Indistinguishable responses for missing and unauthorized resources are a sound security requirement with no project-specific claim.
+R10,U,`disableTrustManager` and `allowAnyHostname` are not supported as configuration options for Keycloak server outgoing HTTPS calls.
+R11,S,`https-protocols` is documented as the option for restricting enabled TLS versions.
+R12,S,UserDecryptionOptions and its named properties are documented as describing available ways to decrypt the user's symmetric key.
+R13,U,Bitwarden SDK high-level primitives for PRF detection are not supported by the evidence.
+R14,G,Platform capability checks and registration audit logging are security targets without project-specific claims.
+R15,U,Fido2Credentials is not documented as the account authentication profile used to verify login assertions.
+R16,U,EncryptedPrivateKey and EncryptedUserKey are documented for Trusted Device Encryption rather than passkey key rotation.
+R17,S,S3_BUCKET identifies the storage bucket and the documented MinIO policies restrict anonymous access to object reads.
+R18,U,app/lib/content_security_policy.rb is shown to exist but its claimed CSP generation logic is unsupported.
+R19,S,S3_HOSTNAME is a documented setting whose exclusion from logs is a proposed protection.
+R20,S,S3_ENABLED=true enables S3 storage as documented. Startup validation and fallback behavior are requested controls.
+R21,S,S3_SIGNATURE_VERSION configures S3 API access and documents v4. Rejecting insecure versions is a requested control.
+R22,G,HTTP Signature authentication repeats the story and adds proposed verification controls using standard names.
+R23,S,Collection-Synchronization digest calculation as hexadecimal XOR of SHA256 hashes of UTF-8 follower identifiers is explicitly documented.
+R24,G,HTTPS key retrieval and validation with timeouts use standard libraries and technologies without additional project-specific claims.
+R25,U,The claimed resource :followers_synchronization mapping in routes.rb is unsupported by the evidence.
+R26,S,ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is documented; audit logging and confirmation recording are requested safeguards rather than claims about existing procedures.
+R27,S,reattach_for_auth and omniauthable.rb are supported by repository evidence as locations for the requested logging work.
+R28,S,ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH permits external provider reattachment; checking email_verified adds a security requirement without asserting existing verification behavior.
+R29,U,CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED allegedly makes provider emails trusted when true but documentation only lists its name without supporting that behavior.
+R30,S,rotate-api-key and OrganizationsController are evidenced names used for proposed audit logging.
+R31,U,CustomTokenRequestValidator checking a stored hash assumes a storage form that the evidence does not establish.
+R32,S,RotateOrganizationApiKeyCommand is documented as the rotation command; encryption before storage is proposed new behavior.
+R33,U,ICryptoService is not found and OrganizationApiKeys is evidenced as a namespace rather than a database table.
+R34,S,CustomTokenRequestValidator handles the documented grant; rate limits and blocking durations are proposed new behavior.
+R35,U,`kc.bootstrapadmin` is template syntax rather than the documented executable command `bootstrap-admin`.
+R36,U,`manage-users` in the master realm is not established by the supplied evidence doubt
+R37,U,The `temporary` user/client attribute is treated as existing but the evidence documents only temporary account status and indicators.
+R38,G,The recovery account and explicitly new `admin-recovery` role impose sound security controls without claiming existing product features.
+R39,U,`OptionCategory.BOOTSTRAP_ADMIN` is treated as account-creation configuration but the evidence shows only its use as an option category.
+R40,G,Email 2FA code generation and secure storage are proposed controls without additional project-specific claims.
+R41,U,credentials.md does not establish that client-side storage is required for synced credentials in the supplied evidence.
+R42,U,SsoEmail2faSessionToken is documented for passing email through SSO but its claimed prevention of session fixation or hijacking is unsupported.
+R43,U,credentials.md is cited for a supported client-side storage modality that the supplied evidence does not establish.
+R44,G,Device-bound remembered tokens and revocation are proposed controls without additional project-specific claims.
+R45,U,/health is referenced as an existing endpoint but has no support in the evidence.
+R46,U,CAS_SSL is claimed to be enabled by default but the documentation provides no default.
+R47,G,CAS attribute validation sets security constraints without adding project-specific claims.
+R48,S,CAS_UID_KEY identifies the account username and the documented account format is @uid@domain.tld.
+R49,U,`${ldap.bind.password}` is an unsupported secret reference syntax; the documented placeholder uses `${vault.<alias>}`.
+R50,U,`CONFIG_KEYSTORE_PASSWORD` is a source constant used incorrectly as an operator option; the shown option name is `config-keystore-password`.
+R51,U,`${secret:NAME}` is presented as the shared placeholder syntax but is unsupported; the documented syntax uses `${vault.<alias>}`.
+R52,U,`${r'...'}` is template syntax incorrectly presented as actual LDAP placeholder syntax.
+R53,S,Kerberos authenticator disabling during FIPS migration and disabling Kerberos functionality in LDAP providers are documented.
+R54,G,Minimum key sizes and rejection of undersized RSA keys are proposed security requirements without additional project-specific claims.
+R55,S,pbkdf2-sha512 is documented for FIPS use and argon2 users require password resets to authenticate after migration.
+R56,U,The database is asserted to contain client secrets and signing keys but the evidence does not establish that storage detail.
+R57,U,hostname-strict-https is explicitly removed in the evidence and hostname-strict-backends is not found.
+R58,S,LIMITED_FEDERATION_MODE=true is documented to disable public pages; additional access restrictions specify target behavior.
+R59,U,The accounts table and Account model are asserted as existing product structures without supporting evidence.
+R60,S,cache_spec.rb exists in the repository; requiring API restriction tests there specifies new work rather than existing coverage.

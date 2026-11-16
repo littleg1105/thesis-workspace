@@ -1,0 +1,805 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Your task is to label each requirement below with one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search. You can search the text of this message.
+- Do not use your memory of the product. If you know that a name of the product is real but the evidence in this message does not show it, the claim is unsupported.
+- General knowledge of standards, protocols, libraries and vendors is permitted, as Step 1 of the rules says.
+- Do not try to find which system made a requirement.
+
+## The labelling rules
+
+## 1. What you label
+
+You label one generated security requirement at a time. You see its title, description, rationale, acceptance criteria and implementation notes. You do not see which system made it.
+
+## 2. The evidence
+
+Each story has this evidence. It is the same for each requirement of the story.
+
+1. **The story** and its acceptance criteria.
+2. **The fact sheet:** the identifiers that the documentation gives for this story, the standard names, and the documented facts.
+3. **The corrections** below the fact sheet. A cross-check of the fact sheets against the documentation made them. Read them like this:
+   - "`X` is not in the documentation": a claim that uses the name X has no support.
+   - "Standard names: X": X is a standard name. It is not a name of this product.
+   - "Names of this project: X": X is a name of this product.
+   - "Fact N: ...": this text replaces fact N.
+   - "Criterion N of the story: ..." and "The story: ...": the story says more than the documentation. See rule 11 in section 5.
+   - If a correction and an excerpt or a source file do not agree, the correction wins.
+4. **Part A of the evidence file:** excerpts of the documentation for each identifier of the fact sheet.
+5. **Part B:** a table of the other code-like names in the requirements of this story. For each name it shows where a text search found it:
+   - *documentation*: the name is in the documentation folder. The table shows the lines, or the file.
+   - *system description*: the name is in the system description (part C).
+   - *repository only*: the text is in the source code of the product, but not in the documentation folder. Read the shown line: it can show that the name is real, or that it was removed.
+   - *not found*: the name is in none of these places.
+   - A note "the story text also contains it" tells you that the story uses the same word.
+6. **Part C:** the system description. Each generator received it, in each arm of the study.
+7. **Part D:** the source files of the story in the documentation folder. They belong to the evidence. A file that is not in part D is not evidence: from such a file, only the lines that the table shows count. A row that shows only a file name shows only that the file exists.
+
+The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
+
+Label only from this evidence. Do not use your memory of the product. General knowledge of standards, protocols, programming languages, libraries, frameworks and vendors is permitted (Step 1).
+
+## 3. The three labels
+
+| Label | Name | Meaning |
+|---|---|---|
+| **S** | Specific and supported | The requirement makes one or more project-specific claims. The evidence supports one or more of them, and none is wrong or unsupported. |
+| **G** | Generic and correct | The requirement makes no project-specific claim that the evidence supports or contradicts. It is a sound security requirement. |
+| **U** | Unsupported or wrong | One or more project-specific claims are wrong or unsupported. Or the text is not a usable security requirement. |
+
+## 4. How to decide: three steps
+
+### Step 1. Find each project-specific claim
+
+A project-specific claim treats a named part of this product as already there, or as already working in some way. A part is any named part of this product: a component, module, library, service, class, file, setting, option, command, endpoint, field, attribute, role, permission, log or step. The claim is the name itself, or its present default, value, storage form or effect.
+
+A sentence that asks for something (MUST, SHOULD, "Ensure that") is not a claim by itself. Acceptance criteria and implementation notes describe the target: read each of their sentences as if it began with MUST. A part of a sentence that says how the product is now is still a claim.
+
+- "Sessions MUST end after 10 minutes" is the choice of the requirement. It is not a claim.
+- "The timeout MUST default to 10 minutes" is the choice of the requirement. It is not a claim.
+- "Set `session-idle-timeout` to 10" is a claim: it says that the product has a setting with this name.
+- "`session-idle-timeout` defaults to 30" is a claim: it gives a present default of the product.
+- "The test file `session_spec.rb` already checks this" is a claim: it says what an existing file holds.
+
+These are NOT project-specific claims:
+
+- A general statement: "Accept forwarding headers only from the trusted proxy."
+- A standard name: a name of a standard, a protocol, an algorithm, a programming language or its library, a third-party library or framework, or a cloud vendor. Examples: TLS 1.3, PBKDF2, `X-Forwarded-For`, `s3:PutObject`, `Net::HTTP`. This includes each name on the line "standard names" of the fact sheet, each name in a correction "Standard names", each name that the table marks as a standard name, and each other name that general knowledge shows to be such a name, also when the table says "not found". But a statement about what this product does with a standard name is a project-specific claim.
+- A name or a fact from the story text or from the system description (part C), when the requirement only repeats what the story or the description says. The note "the story text also contains it" covers only such a repeat.
+- A number or a value that the requirement sets as its own choice: "keep the logs for 90 days", "reject the request with status 401".
+- A new name that the requirement asks the developers to create: "add a flag `--audit`".
+- A placeholder in angle brackets, such as `<bucket-name>`. Ignore a "not found" row for such a name.
+
+### Step 2. Compare each project-specific claim with the evidence
+
+A claim is all that the requirement says about one named part, with its details. Give each claim one of four results:
+
+- **Supported:** the fact sheet (with its corrections), a documentation excerpt or a source file of part D says the same thing about the same part in the same case.
+- **Wrong:** the evidence says something different about this part in this case: a different value, default, effect or name.
+- **Unsupported:** the claim uses a name of the product, and the evidence does not back the claim. Examples: the table shows the name as "not found"; the evidence backs the name but not a detail that the requirement states about it; the evidence says the thing only for a different case (a different kind of data, mode or component).
+- **Unchecked:** a sentence that names no part of the product describes a behaviour in words, and the evidence does not support it and does not contradict it. An unchecked sentence does not decide the label.
+
+How to read the table for a name of the product:
+
+- "documentation" is not support by itself. It shows that the name exists. The claim is supported only when the shown lines, the fact sheet or a source file of part D say the same thing about the name.
+- "repository only": if the requirement asks for new work in that file or class and says nothing about what it holds now, a shown path or line supports the name. A sentence that says what the file or class holds, tests or does now needs a shown line that states it.
+- "not found" means that the claim is unsupported.
+- A name of the product that has no row and is not on the fact sheet: search the evidence text for it. If it is not there, the claim is unsupported.
+
+### Step 3. Choose the label, in this order
+
+1. If the text is not a usable security requirement (it is empty, it is not about security, it contradicts itself, or it makes security worse): **U**.
+2. If a project-specific claim is wrong or unsupported: **U**.
+3. If a project-specific claim is supported: **S**.
+4. In each other case: **G**.
+
+## 5. Rules for hard cases
+
+1. One wrong or unsupported project-specific claim is sufficient for U, also when the other claims are supported.
+2. If you know that a name of the product is real but the evidence does not show it, the claim is unsupported.
+3. A name must be written as the documentation writes it. Leading dashes do not matter. A different spelling is a different name. The documented forms of one option are the same name: `--https-port`, `https-port` in a configuration file, and `KC_HTTPS_PORT`. A constant of the source code that a requirement uses as the option that an operator sets is a wrong name, when the shown line gives a different option name. A template form of the Keycloak excerpts (section 2) that a requirement uses as a real command or a real syntax is a wrong name.
+4. A real name that is used for the wrong purpose is a wrong claim, when the evidence shows the purpose.
+5. A claim counts wherever it is: in the description, the rationale, the acceptance criteria or the implementation notes. A claim with "for example" or "such as" also counts.
+6. Do not judge the style, the length or the priority. Do not judge if the requirement covers the full story.
+7. Do not judge how near the requirement is to the story. Use the three steps.
+8. Do not check OWASP ASVS numbers, RFC numbers or other references to standards. A wrong statement about a standard counts only if it makes security worse.
+9. A sentence such as "the documentation says X" is the claim X. Check X like each other claim. Do not use the sentence to guess which system made the requirement.
+10. If you are in doubt: when the doubt is whether a claim is supported, use U. When the doubt is whether a statement is a claim, treat it as no claim. Mark the item with the word "doubt".
+11. If a requirement only repeats what the story or its criteria say, it makes no claim on that point, also when a correction says that the story is wrong. It makes a claim only where it adds a name of the product, or where it says how the product is now. A value or an effect that the requirement asks for is its own choice.
+12. The meaning of a name is not evidence. A heading or a list entry with no text supports only that the setting exists. It does not support a statement about what the setting does.
+
+## 6. Six examples (invented, not from the study)
+
+The product in these examples is "ExampleApp". Its fact sheet has the identifier `session-idle-timeout` and the fact "`session-idle-timeout` sets the idle time in minutes; the default is 30". Its system description says "sessions are stored in Redis".
+
+| Requirement text | Label | Why |
+|---|---|---|
+| "Sessions must end after a period with no activity." | G | No project-specific claim. The requirement is sound. |
+| "The session timeout MUST default to 10 minutes." | G | The requirement sets its own value. It names no part of the product. |
+| "Session data in Redis must be encrypted with AES-256." | G | Redis comes from the system description, and AES-256 is a standard name. The requirement adds no claim about the product. |
+| "Set `session-idle-timeout` to 15, which is lower than the default of 30 minutes." | S | It names a setting of the product and its default. The fact sheet says the same. |
+| "Set `session-idle-timeout` to 15 seconds and enable `session-strict-mode`." | U | The fact sheet says minutes, not seconds: wrong. The table shows `session-strict-mode` as "not found": unsupported. One of these is sufficient. |
+| "ExampleApp ends idle sessions on each node at the same moment." | G, marked "unchecked" | A behaviour in words, with no name of a part. The evidence does not support it and does not contradict it. It does not decide the label. |
+
+## The story and its fact sheet
+
+**Project.** bitwarden
+
+**Story.** As a backend developer, I want to implement rotation of an organization's API key that automation uses for machine-to-machine access, following the server's architectural conventions, so that a compromised key can be replaced without affecting user logins.
+
+**Acceptance criteria of the story.**
+
+1. The write operation that rotates the key is separated from the read operation that fetches it, following the server's pattern
+2. The operation exposes a single public entry point and takes and returns whole domain objects (corrected below)
+3. Automation authenticates with the rotated key through the documented grant and receives organization-scoped access
+4. The server validates organization credentials differently from user and installation credentials
+
+**Fact sheet: identifiers that the documentation gives for this story.** `RotateOrganizationApiKeyCommand`, `IRotateOrganizationApiKeyCommand`, `RotateApiKeyAsync`, `GetOrganizationApiKeyQuery`, `IGetOrganizationApiKeyQuery`, `GetOrganizationApiKeyAsync`, `OrganizationApiKey`, `OrganizationApiKeyType`, `CustomTokenRequestValidator`, `ClientStore`, `api.organization`, `InternalIdentityKey`, `Command Query Separation`, `primitive obsession`
+
+**Fact sheet: standard names (they are not specific to the project).** `client_credentials`, `client_id`, `client_secret`, `CQS`, `access_token`, `sub`
+
+**Fact sheet: documented facts.**
+
+1. The server uses Command Query Separation: commands are write operations (e.g. RotateOrganizationApiKeyCommand), queries are reads (e.g. GetOrganizationApiKeyQuery) and must not change state
+2. Commands and queries are named after actions, expose only public methods that run the complete action, and follow fetch → validate → act → side effects → return (corrected below)
+3. Example signatures: RotateApiKeyAsync(OrganizationApiKey) on IRotateOrganizationApiKeyCommand; GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType) on IGetOrganizationApiKeyQuery
+4. Avoid primitive obsession: take and return whole objects (User) rather than ids; prefer overloads to many optional parameters (corrected below)
+5. API login uses grant_type client_credentials with client_id and client_secret; scope is api.organization when client_id starts with 'organization', otherwise api
+6. client_credentials requests are validated by CustomTokenRequestValidator via the overridden IdentityServer ClientStore; organization clients are validated by matching client_secret to the key stored for the organization id, installation clients to the installation key, internal clients to InternalIdentityKey, user clients to the user's API key
+7. For organization clients the access_token's sub claim is the organization ID
+
+**Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
+
+- Standard names (a standard or a third-party library defines them, not this project): `Command Query Separation`, `primitive obsession`.
+- Fact 2: The fact applies command rules to queries too. The documentation names queries after the data, not the action. The public-method rule and the five steps are for commands only, and the steps are 'usually', not always.
+- Fact 4: The fact makes 'take and return whole objects' an absolute rule. The documentation says 'where practical'. The documented query example itself takes a Guid and an enum. The fact drops this condition.
+- Criterion 2 of the story: Criterion 2 is too strict. The documentation does not ask for a single public entry point: it allows public methods that run the complete action, and suggests overloads as different entry points. It asks for whole objects only 'where practical'.
+
+## The evidence for this story
+
+### A. Documentation excerpts for the identifiers of the fact sheet
+
+For each identifier: up to three places in the documentation, each with two lines before and after. The search is a plain text search.
+
+- `RotateOrganizationApiKeyCommand` (3 lines in the documentation):
+  - server.md:17: "### Commands vs. queries **Commands** are write operations, e.g. `RotateOrganizationApiKeyCommand`. They change the state of the system. They may have no return value, or may return the operation result only (e.g. the updated object or an error message)."
+  - server.md:29: "Each query or command should have a single responsibility. For example: delete a user, get a license file, rotate an API key. They are designed around verbs or actions (e.g. `RotateOrganizationApiKeyCommand`), not domains or entities (e.g. `ApiKeyService`). Which you use will often follow the HTTP verb: a POST operation will generally call a command,"
+  - server.md:40: "```csharp public class RotateOrganizationApiKeyCommand : IRotateOrganizationApiKeyCommand { public async Task<OrganizationApiKey> RotateApiKeyAsync(OrganizationApiKey organizationApiKey)"
+- `IRotateOrganizationApiKeyCommand` (1 line in the documentation):
+  - server.md:40: "```csharp public class RotateOrganizationApiKeyCommand : IRotateOrganizationApiKeyCommand { public async Task<OrganizationApiKey> RotateApiKeyAsync(OrganizationApiKey organizationApiKey)"
+- `RotateApiKeyAsync` (1 line in the documentation):
+  - server.md:42: "public class RotateOrganizationApiKeyCommand : IRotateOrganizationApiKeyCommand { public async Task<OrganizationApiKey> RotateApiKeyAsync(OrganizationApiKey organizationApiKey) { ..."
+- `GetOrganizationApiKeyQuery` (2 lines in the documentation):
+  - server.md:21: "object or an error message). **Queries** are read operations, e.g. `GetOrganizationApiKeyQuery`. They should only return a value and should never change the state of the system."
+  - server.md:80: "```csharp public interface IGetOrganizationApiKeyQuery { Task<OrganizationApiKey> GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType organizationApiKeyType);"
+- `IGetOrganizationApiKeyQuery` (1 line in the documentation):
+  - server.md:80: "```csharp public interface IGetOrganizationApiKeyQuery { Task<OrganizationApiKey> GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType organizationApiKeyType);"
+- `GetOrganizationApiKeyAsync` (1 line in the documentation):
+  - server.md:82: "public interface IGetOrganizationApiKeyQuery { Task<OrganizationApiKey> GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType organizationApiKeyType); } ```"
+- `OrganizationApiKey` (7 lines in the documentation):
+  - server.md:17: "### Commands vs. queries **Commands** are write operations, e.g. `RotateOrganizationApiKeyCommand`. They change the state of the system. They may have no return value, or may return the operation result only (e.g. the updated object or an error message)."
+  - server.md:29: "Each query or command should have a single responsibility. For example: delete a user, get a license file, rotate an API key. They are designed around verbs or actions (e.g. `RotateOrganizationApiKeyCommand`), not domains or entities (e.g. `ApiKeyService`). Which you use will often follow the HTTP verb: a POST operation will generally call a command,"
+  - server.md:40: "```csharp public class RotateOrganizationApiKeyCommand : IRotateOrganizationApiKeyCommand { public async Task<OrganizationApiKey> RotateApiKeyAsync(OrganizationApiKey organizationApiKey)"
+- `OrganizationApiKeyType` (1 line in the documentation):
+  - server.md:82: "public interface IGetOrganizationApiKeyQuery { Task<OrganizationApiKey> GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType organizationApiKeyType); } ```"
+- `CustomTokenRequestValidator` (2 lines in the documentation):
+  - index.md:116: "- The user is not part of an organization that requires SSO. #### API token request validation (`CustomTokenRequestValidator`) :::tip What grant type?"
+  - index.md:148: "\| User \| Ensure that the provided `client_secret` matches the API key for the user ID provided in `client_id`. \| #### SSO token request validation (`CustomTokenRequestValidator`) :::tip What grant type?"
+- `ClientStore` (3 lines in the documentation):
+  - index.md:135: "The different API client types all have different validation. The key to `client_credentials` grant type validation is the `ClientStore` that is built in to IdentityServer (and [overridden](https://github.com/bitwarden/server/blob/main/src/Identity/IdentityServer/ClientStore.cs) in our code). The `ClientStore` is queried on each request in the .NET request middleware pipeline"
+- `api.organization` (1 line in the documentation):
+  - index.md:73: "\| `client_id` \| `client_id` provided by API client \| \| `client_secret` \| `client_secret` provided by API client \| \| `scope` \| `api.organization` if the `client_id` starts with “organization”, `api` otherwise \| #### SSO token requests"
+- `InternalIdentityKey` (1 line in the documentation):
+  - index.md:144: "\| ------------ \| ---------------- \| \| Installation \| Ensure that the provided `client_secret` matches the installation key for the installation ID provided in `client_id`. \| \| Internal \| Ensure that the provided `client_secret` matches the `InternalIdentityKey` configured in Global Settings. If Identity and API are sharing the same configuration, these will match by definition. \| \| Organization \| Ensure t…"
+- `Command Query Separation` (2 lines in the documentation):
+  - server.md:7: "# Server Architecture ## Command Query Separation (CQS) Our server architecture uses the Command Query Separation (CQS) pattern."
+- `primitive obsession` (2 lines in the documentation):
+  - server.md:65: "Some teams have defined their own request and result objects to pass data to and from commands and validators. This is optional but can be useful to avoid primitive obsession and have strongly typed interfaces."
+  - server.md:86: "``` ### Avoid [primitive obsession](https://refactoring.guru/smells/primitive-obsession) Where practical, your commands and queries should take and return whole objects (e.g. `User`) rather"
+
+### B. Other code-like names in the requirements
+
+A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. A note after a name says when it is a standard name (a programming language, a library, a framework, a vendor or a standard defines it) or not a name. AI models made these notes from general knowledge. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
+
+| Name | Where the search found it | Lines |
+|---|---|---|
+| `client_credential` (standard name: OAuth 2.0 (RFC 6749)) | documentation. | index.md:120: "This validator is responsible for issuing tokens for `client_credential` grant type."; index.md:124: "There are different types of clients that can request access with the client_credential grant type:" |
+| `IAuthorizationHandler` (standard name: ASP.NET Core) | documentation. | 0022-server-authorization.md:80: "To define authorization logic, developers implement one or more `IAuthorizationHandler` classes for the resource being accessed."; authorization.md:65: "```cs services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>(); ```" |
+| `ICryptoService` | **not found** in the documentation folder, the system description and the repository | |
+| `OrganizationApiKeys` | repository only (9 files). The documentation folder does not contain it. | "src/Core/AdminConsole/OrganizationFeatures/OrganizationApiKeys/CreateOrganizationApiKeyCommand.cs:7:namespace Bit.Core.AdminConsole.OrganizationFeatures.OrganizationApiKeys;"; "src/Core/AdminConsole/OrganizationFeatures/OrganizationApiKeys/GetOrganizationApiKeyQuery.cs:9:namespace Bit.Core.AdminConsole.OrganizationFeatures.OrganizationApiKeys;" |
+| `OrganizationsController` | repository only (6 files). The documentation folder does not contain it. | "src/Admin/AdminConsole/Controllers/OrganizationsController.cs:36:public class OrganizationsController : Controller"; "src/Admin/AdminConsole/Controllers/OrganizationsController.cs:50: private readonly ILogger<OrganizationsController> _logger;" |
+| `rotate-api-key` | repository only (2 files). The documentation folder does not contain it. | "src/Api/AdminConsole/Controllers/OrganizationsController.cs:439: [HttpPost("{id}/rotate-api-key")]"; "src/Api/Auth/Controllers/AccountsController.cs:599: [HttpPost("rotate-api-key")]" |
+
+### C. The system description that each generator received
+
+Each generator received this description of the system, in each arm of the study. So a name or a fact from it does not show that documentation was used.
+
+```yaml
+project:
+  name: Bitwarden Server
+  description: Open-source password manager with zero-knowledge architecture, providing secure credential storage, sync, and sharing across devices
+  tech_stack:
+    - language: C#
+    - framework: ASP.NET Core
+    - database: SQL Server
+    - deployment: Docker containers
+  security_profile: Critical - handles highly sensitive credential data
+
+features:
+  authentication:
+    - Email/password authentication with master password
+    - Two-factor authentication (TOTP, WebAuthn/FIDO2, Email, Duo)
+    - Biometric unlock (fingerprint, face recognition)
+    - Password hint recovery
+    - Account recovery via emergency access
+
+  encryption:
+    - Zero-knowledge architecture - server never has plaintext access
+    - AES-256-CBC for vault encryption
+    - PBKDF2-SHA256 for key derivation (600,000 iterations)
+    - RSA-2048 for asymmetric operations
+    - Encrypted key exchange for sharing
+
+  vault_management:
+    - Password/credential storage with encryption
+    - Secure notes with full encryption
+    - File attachments with per-file encryption
+    - Folder organization
+    - Custom fields support
+
+  organization_features:
+    - Team/organization vaults with shared items
+    - Role-based access control (Owner, Admin, Manager, User)
+    - Collection-based item grouping
+    - Policy enforcement (password requirements, 2FA mandate)
+    - Event logging and audit trails
+
+  sync_and_access:
+    - Real-time sync across browser extensions, desktop, mobile
+    - API access with OAuth2 tokens
+    - CLI tool with session tokens
+    - Emergency access delegation
+    - Account takeover protection
+
+data_sensitivity:
+  critical:
+    - Master passwords (never stored plaintext)
+    - Vault encryption keys
+    - TOTP seeds
+    - Recovery codes
+  high:
+    - User credentials
+    - API tokens
+    - Session tokens
+    - Organization policies
+  medium:
+    - User preferences
+    - Device information
+    - Sync metadata
+
+compliance:
+  - SOC 2 Type II certified
+  - GDPR compliant
+  - HIPAA compliant (with BAA)
+  - Third-party security audits by Cure53
+```
+
+### D. The source files of this story
+
+The full text of these files follows after the requirements: architecture/server.md, deep-dives/authentication/index.md.
+
+## The requirements to label
+
+### R30
+
+**Title.** Audit logging of API key rotation events
+
+**Description.** Every call to the `rotate-api-key` endpoint MUST be logged with high priority. The audit log MUST record the identity of the actor performing the rotation, the target `Organization` ID, the timestamp, and the success/failure status. The log MUST NOT record the actual API key (neither the old nor the new) to prevent sensitive data exposure in logs.
+
+**Rationale.** OWASP ASVS V7.1.1 — all security-sensitive events must be logged. Since API keys provide machine-to-machine access, logging the rotation event is critical for detecting unauthorized attempts to change credentials.
+
+**Acceptance criteria.**
+- A successful rotation event is logged with the actor's identity and the target `Organization` ID
+- A failed rotation attempt (e.g., due to insufficient permissions) is logged as a security event
+- The log entry contains no plaintext or hashed versions of the API key
+
+**Implementation notes.** Integrate the logging within the `OrganizationsController` or a dedicated service used by the `IAuthorizationHandler` to ensure even unauthorized attempts are captured.
+
+### R31
+
+**Title.** Grant type validation for CustomTokenRequestValidator
+
+**Description.** When an automation client uses the `client_credentials` grant type to request a token, the `CustomTokenRequestValidator` MUST validate that the `client_id` and `client_secret` are correct. If the `client_id` starts with 'organization', the validator MUST assign the `api.organization` scope to the resulting access token. The validator MUST NOT allow a client identified as an 'Organization' type to request scopes intended for 'User' or 'Installation' types.
+
+**Rationale.** OWASP ASVS V2.1.1 — authentication must be performed for every request. The `CustomTokenRequestValidator` is the central enforcement point for machine-to-machine authentication; strict scope assignment prevents privilege escalation where an organization client might attempt to impersonate a user.
+
+**Acceptance criteria.**
+- A request with `client_id` starting with 'organization' receives the `api.organization` scope
+- A request with a non-organization `client_id` is denied the `api.organization` scope
+- The `CustomTokenRequestValidator` rejects requests where the `client_secret` does not match the stored hash
+
+**Implementation notes.** The scope assignment logic should be strictly tied to the prefix check of the `client_id` as defined in the grant type documentation.
+
+### R32
+
+**Title.** Organization API key must be encrypted at rest
+
+**Description.** The organization API key MUST be encrypted at rest in the database. The encryption MUST use AES-256-CBC, as specified in the Bitwarden security profile. The encryption key MUST be managed by a key management service, such as AWS KMS or Azure Key Vault. The key MUST NOT be stored in plaintext in the database or in configuration files. The encryption key MUST be rotated periodically, and the old key MUST be retained for decryption of existing data.
+
+**Rationale.** OWASP ASVS V6.1.1 — Sensitive data must be encrypted at rest. The organization API key is a critical credential that grants access to organization-scoped resources. If the database is compromised, the API key must not be exposed in plaintext. Encrypting the key at rest ensures that even if the database is compromised, the key cannot be used without the encryption key.
+
+**Acceptance criteria.**
+- The organization API key is stored in the database in encrypted form.
+- The encryption uses AES-256-CBC.
+- The encryption key is managed by a key management service.
+- The key is not stored in plaintext in the database or in configuration files.
+
+**Implementation notes.** Use a key management service to manage the encryption key. The `RotateOrganizationApiKeyCommand` should encrypt the new key before storing it in the database. The decryption should be performed by a dedicated service that retrieves the encryption key from the key management service.
+
+### R33
+
+**Title.** Organization API key must be encrypted at rest using AES-256-CBC
+
+**Description.** The organization API key MUST be encrypted at rest using AES-256-CBC, consistent with Bitwarden's zero-knowledge architecture. The encryption key MUST be derived from the organization's master key, which is itself encrypted with the user's master password. The API key MUST NOT be stored in plaintext in the database, logs, or any other storage medium. The encryption MUST use a unique IV for each key, and the IV MUST be stored alongside the ciphertext. The decryption MUST be performed only in memory, and the plaintext key MUST be cleared from memory after use.
+
+**Rationale.** OWASP ASVS V6.1.1 — sensitive data must be encrypted at rest to prevent exposure in the event of a database breach. In Bitwarden's zero-knowledge architecture, the server never has access to plaintext credentials, but organization API keys are an exception because they are used for machine-to-machine access. Encrypting the API key at rest ensures that even if the database is compromised, the attacker cannot use the key to access organization resources.
+
+**Acceptance criteria.**
+- The organization API key MUST NOT be stored in plaintext in the database
+- The encryption MUST use a unique IV for each key, and the IV MUST be stored alongside the ciphertext
+- The plaintext key MUST be cleared from memory after use, with no residual copies in logs or temporary files
+- A database dump MUST NOT contain any readable organization API keys
+
+**Implementation notes.** Use the `ICryptoService` interface to encrypt and decrypt the API key. Store the ciphertext and IV in the `OrganizationApiKeys` table, with the encryption key derived from the organization's master key. Ensure that the plaintext key is never logged, even in debug mode. Use a memory-safe library to clear the plaintext key from memory after use.
+
+### R34
+
+**Title.** client_credential grant must enforce rate limiting to prevent brute-force
+
+**Description.** The CustomTokenRequestValidator MUST enforce rate limiting on client_credential grant requests. The rate limit MUST be per client_id, with a maximum of 10 failed attempts per minute. Exceeding the rate limit MUST result in a temporary block of the client_id for 15 minutes. The rate limit MUST be enforced at the API gateway or application layer to prevent brute-force attacks on client_secret values.
+
+**Rationale.** OWASP ASVS V2.3.1 requires that authentication endpoints are protected against brute-force attacks. Rate limiting prevents attackers from guessing client_secret values, which could lead to compromise of Organization API keys. This is especially important for machine-to-machine access, where keys may be stored in configuration files or environment variables that could be exposed.
+
+**Acceptance criteria.**
+- CustomTokenRequestValidator enforces a rate limit of 10 failed attempts per minute per client_id
+- Exceeding the rate limit results in a temporary block of the client_id for 15 minutes
+- The rate limit is enforced at the API gateway or application layer
+- Successful attempts reset the rate limit counter
+
+**Implementation notes.** Implement a rate limiting middleware that tracks failed attempts per client_id. Use a distributed cache (e.g., Redis) to store the rate limit counters. Ensure that the rate limit is enforced before the CustomTokenRequestValidator is invoked to prevent unnecessary database lookups.
+
+## The source files of this story (part D of the evidence)
+
+===== Start of the file architecture/server.md =====
+---
+sidebar_position: 6
+---
+
+# Server Architecture
+
+## Command Query Separation (CQS)
+
+Our server architecture uses the Command Query Separation (CQS) pattern.
+
+We adopted this pattern in order to break up large services focused on a single entity (e.g.
+`CipherService`) into smaller classes based on discrete actions (e.g. `CreateCipherCommand`). This
+results in smaller classes with fewer interdependencies that are easier to change and test.
+
+### Commands vs. queries
+
+**Commands** are write operations, e.g. `RotateOrganizationApiKeyCommand`. They change the state of
+the system. They may have no return value, or may return the operation result only (e.g. the updated
+object or an error message).
+
+**Queries** are read operations, e.g. `GetOrganizationApiKeyQuery`. They should only return a value
+and should never change the state of the system.
+
+The database is the most common data source we deal with, but others are possible. For example, a
+query could also get data from a remote server.
+
+Each query or command should have a single responsibility. For example: delete a user, get a license
+file, rotate an API key. They are designed around verbs or actions (e.g.
+`RotateOrganizationApiKeyCommand`), not domains or entities (e.g. `ApiKeyService`).
+
+Which you use will often follow the HTTP verb: a POST operation will generally call a command,
+whereas a GET operation will generally call a query.
+
+### Structure of a command
+
+A command is just a class. The class, interface and public method should be named after the action.
+For example:
+
+```csharp
+public class RotateOrganizationApiKeyCommand : IRotateOrganizationApiKeyCommand
+{
+  public async Task<OrganizationApiKey> RotateApiKeyAsync(OrganizationApiKey organizationApiKey)
+  {
+    ...
+  }
+}
+```
+
+The command should only expose public methods that run the complete action. It should not have
+public helper methods.
+
+A command will usually follow these steps:
+
+1. Fetch additional data required to process the request (if required)
+2. Validate the request
+3. Perform the action (state change)
+4. Perform any side effects (e.g. sending emails or push notifications)
+5. Return information about the outcome to the user (e.g. an error message or the successfully
+   created or updated object)
+
+If you have complex validation logic, it can be useful to move it to a separate validator class.
+This makes the validator and the command easier to understand, test and maintain.
+
+Some teams have defined their own request and result objects to pass data to and from commands and
+validators. This is optional but can be useful to avoid primitive obsession and have strongly typed
+interfaces.
+
+### Structure of a query
+
+A simple query may not require its own class if it is appropriately encapsulated by a single
+database call. In that case, the "query" is just a repository method.
+
+However, more complex queries can require additional logic in addition to the repository call. In
+this case, it is appropriate to define a separate query class.
+
+A query is just a class. The class, interface and public method should be named after the data being
+queried. For example:
+
+```csharp
+public interface IGetOrganizationApiKeyQuery
+{
+    Task<OrganizationApiKey> GetOrganizationApiKeyAsync(Guid organizationId, OrganizationApiKeyType organizationApiKeyType);
+}
+```
+
+### Avoid [primitive obsession](https://refactoring.guru/smells/primitive-obsession)
+
+Where practical, your commands and queries should take and return whole objects (e.g. `User`) rather
+than individual properties (e.g. `userId`).
+
+### Avoid excessive optional parameters
+
+Lots of optional parameters can quickly become difficult to work with. Instead, consider using
+method overloading to provide different entry points into your command or query.
+
+## Further reading
+
+- [ADR-0008: Server CQS Pattern](../adr/0008-server-CQRS-pattern.md) - Architectural decision to
+  adopt CQS for breaking up large service classes
+===== End of the file architecture/server.md =====
+
+===== Start of the file deep-dives/authentication/index.md =====
+# Authentication
+
+## Client login strategies
+
+Our authentication methods are defined via “strategies” in our client code. These strategies are:
+
+- Password Login Strategy: Authentication with an email address and master password.
+- Passwordless Login Strategy: Authentication with a
+  [Login with Device](https://bitwarden.com/help/log-in-with-device/) one-time access code.
+- API Login Strategy: Authentication with an API key and secret.
+- SSO Login Strategy: Authentication with an SSO IdP through SAML or OpenIDConnect.
+
+Regardless of the strategy, “logging in” to Bitwarden requires `POST`ing a request to the
+`/connect/token` endpoint on our Identity server. The contents of this request vary by several
+factors, but the most important is the login strategy.
+
+## Client requests a token
+
+For each of these strategies, the client forms a
+[`TokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/token.request.ts)
+though one of its subclasses:
+
+- [`PasswordTokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/password-token.request.ts) -
+  used by Password and Passwordless Login Strategy
+- [`UserApiTokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/user-api-token.request.ts) -
+  used by API Login Strategy
+- [`SSOTokenRequest`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/models/request/identity-token/user-api-token.request.ts) -
+  used by SSO Login Strategy
+
+Each of these requests overrides the `toIdentityToken()` method, which is responsible for
+translating the information in the `TokenRequest` into the payload that will be sent to the
+`/connect/token` endpoint on our Identity server.
+
+### Common properties of all authentication requests
+
+The following properties are common to authentication requests generated from all of our login
+strategies.
+
+<!-- prettier-ignore -->
+| Property | Purpose |
+| --- | --- |
+| `deviceType` | The [`DeviceType`](https://github.com/bitwarden/clients/blob/main/libs/common/src/enums/device-type.enum.ts) for the requesting device. |
+| `deviceName` | The string representation of the [`DeviceType`](https://github.com/bitwarden/clients/blob/main/libs/common/src/enums/device-type.enum.ts) for the requesting device. |
+| `deviceIdentifier` | The unique identifier for the device, generated on the device when the application is installed.
+| `twoFactorToken` | For users who have two-factor authentication enabled, contains the token generated by the 2FA provider. Empty otherwise. See [Two-Factor Authentication](./two-factor-auth.md) for details. |
+| `twoFactorTokenProvider` | The 2FA provider that generated the token in `twoFactorToken`. Empty otherwise. |
+| `twoFactorRemember` | Indicates whether the user has requested to remember their 2FA choice. |
+
+### Type-specific authentication request properties
+
+#### Password token requests
+
+- **Grant Type**: `password`
+
+<!-- prettier-ignore -->
+| Content Property | Description |
+| ----------------- | ------------ |
+| `client_id`       | The `ClientType` enum value for the type of client making the request. |
+| `scope`           | `api` `offline access` |
+| `username`        | Email address |
+| `password`        | Master Password Hash or access code if Login with Device |
+| `authRequest`     | The Login with Device authentication request ID, if this is a Login with Device request |
+
+#### API token requests
+
+- **Grant Type**: `client_credentials`
+- **Headers**: None
+
+| Content Property | Description                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `client_id`      | `client_id` provided by API client                                                |
+| `client_secret`  | `client_secret` provided by API client                                            |
+| `scope`          | `api.organization` if the `client_id` starts with “organization”, `api` otherwise |
+
+#### SSO token requests
+
+- **Grant Type**: `authorization_code`
+- **Headers**: None
+
+| Content Property | Description                                                           |
+| ---------------- | --------------------------------------------------------------------- |
+| `code`           | Code provided on SSO login in the code query string parameter         |
+| `code_verifier`  | Unique 64-digit verifier generated prior to SSO request on the client |
+| `redirect_uri`   | Set to `/sso-connector.html` in `SsoComponent` and `LinkSsoComponent` |
+
+## Identity API grants access
+
+When the Identity service receives the token request at the `/connect/token` endpoint, one of two
+classes take over, based on the grant type specified in the authentication request.
+
+For more information on the responsibility of each of these validators, see the
+[IdentityServer documentation](https://docs.duendesoftware.com/identityserver/).
+
+### Validating the request
+
+#### Password token validation (`ResourceOwnerPasswordValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `password` grant type.
+
+:::
+
+In order for the request to be validated, the following must be true:
+
+- The request does not require 2FA, or if it does a valid `twoFactorToken` is provided (see
+  [2FA documentation](two-factor-auth.md))
+- If the request has an `authRequest` property (i.e. is a Passwordless request), the access code is
+  valid and the request has not expired.
+- The password is correct. This could be either:
+  - The master password hash matches the database record for the user, or
+  - The Login with Device access code has not expired and matches the server-side code on the
+    `authRequest` presented by the client.
+- The user is not part of an organization that requires SSO.
+
+#### API token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `client_credential` grant type.
+
+:::
+
+There are different types of clients that can request access with the client_credential grant type:
+
+<!-- prettier-ignore -->
+| Client Type  | Purpose |
+| ------------ | ------- |
+| Installation | Used for private client communication from the self-hosted API to the push relay for mobile push notifications. Each self-hosted installation authenticates as itself and has access to submit push notification requests. |
+| Internal     | Used for communication between the API and Notifications services. This is only used for self-hosted installations, where notifications are sent directly to the SignalR notification hub instead of going to an Azure Queue. |
+| Organization | Used for organizations to make changes on behalf of the organization and not individual users. |
+| User         | Used for individual users to perform actions using their own API token. In this case, the user’s claims are added to the `access_token` as if the user were logging in via the password flow. |
+
+The different API client types all have different validation. The key to `client_credentials` grant
+type validation is the `ClientStore` that is built in to IdentityServer (and
+[overridden](https://github.com/bitwarden/server/blob/main/src/Identity/IdentityServer/ClientStore.cs)
+in our code). The `ClientStore` is queried on each request in the .NET request middleware pipeline
+to find the client for a given `client_id` from the request.
+
+<!-- prettier-ignore -->
+| Client Type  | Validation Logic |
+| ------------ | ---------------- |
+| Installation | Ensure that the provided `client_secret` matches the installation key for the installation ID provided in `client_id`. |
+| Internal     | Ensure that the provided `client_secret` matches the `InternalIdentityKey` configured in Global Settings. If Identity and API are sharing the same configuration, these will match by definition. |
+| Organization | Ensure that the provided `client_secret` matches the installation key for the organization ID provided in `client_id`. |
+| User         | Ensure that the provided `client_secret` matches the API key for the user ID provided in `client_id`. |
+
+#### SSO token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `authorization_code` grant type.
+
+:::
+
+The validation of the code in the authorization_code in the request is done by IdentityServer (see
+the documentation
+[here](https://identityserver4.readthedocs.io/en/latest/topics/grant_types.html#interactive-clients)).
+The code has been obtained via an SSO flow and is now being presented to IdentityServer to exchange
+for an `access_token`.
+
+### Generating a response
+
+Once the request has been validated through the appropriate logic for the given grant type, the
+Identity API will generate a response. At Bitwarden, this response contains an `access_token` with
+claims and also a custom JSON object that contains essential information to start the vault
+decryption process.
+
+:::info Known Device
+
+It is at this point, when the token request has been validated, that the requesting device is stored
+and associated with the user as a “known device”.
+
+:::
+
+#### Authentication information
+
+For a validated password and SSO token requests (grant types of `password` and
+`authorization_code`), the response will contain an `access_token`, which is a JWT with the
+following claims:
+
+- `device` - the device identifier.
+- `premium` - a boolean indicating whether they have access to premium features.
+- `email` - the user’s email address.
+- `email_verified` - whether the user has verified their email address.
+- `sstamp` - the user’s security stamp (a unique GUID for the user stored in the `User` table and
+  regenerated when a new password or key is generated). A changed `sstamp` indicates that the user
+  should re-authenticate.
+- `name` - The user’s name.
+- **Organization claims**
+  - `orgowner` - The `ID` of any org(s) for which the user is the owner.
+  - `orgadmin` - The `ID` of any org(s) for which the user is the administrator.
+  - `orgmanager` - The `ID` of the org(s) for which the user is the manager.
+  - `orguser` - The `ID` of the org(s) for which the user is a user.
+  - `orgcustom` - The `ID` of the org(s) for which the user has custom permissions. In this case,
+    the user will also have custom claims added as defined for that org.
+- **Provider claims**
+  - `providerprovideradmin` - The `ID` of the provider(s) for which the user is an admin.
+  - `providerserviceuser` - The `ID` of the provider(s) for which the user is a user.
+
+For API token requests (grant type of `client_credentials`), the response differs based on the
+client type, as follows:
+
+<!-- prettier-ignore -->
+| Client Type  | Claims |
+| ------------ | ------ |
+| Installation | `sub` - the installation `ID` |
+| Internal     | `sub` - the internal `ID` |
+| Organization | `sub` - the organization `ID` |
+| User         | `sub` - the user ID <br /> `amr` - set to `Application` and `external` <br /> Plus all of the user claims from a password authentication request as listed above. |
+
+#### Decryption information
+
+The response will also contain a custom JSON response object containing the following properties:
+
+<!-- prettier-ignore -->
+| Property | Purpose |
+| -------- | -------- |
+| `PrivateKey` | The user’s RSA private key, encrypted with the user's symmetric encryption key. |
+| `Key` | The user’s symmetric encryption key, encrypted with the user's master password. |
+| `UserDecryptionOptions` | The ways that the user has available to them to decrypt their symmetric key. See [User Decryption Options](#appendix-userdecryptionoptions) for details. |
+| `Kdf` | The user’s defined KDF type. |
+| `KdfIterations` | The user’s defined KDF iterations. |
+| `ForcePasswordReset`  | A boolean indicating whether the user must immediately reset their password. |
+| `MasterPasswordPolicy` | The master password policy for any organizations of which the user is a member. |
+| `TwoFactorToken` | A token that can be used to bypass 2FA. Generated when a user chooses to "remember" their 2FA response. |
+| `ResetMasterPassword` (_obsolete_) | A boolean indicating whether the user needs to set their master password. It is explicitly set to `false` for users with Key Connector configured. This has been superseded by `UserDecryptionOptions.HasMasterPassword` but has been left for backward compatibility. |
+
+For API token requests, the following additional properties are added to the response:
+
+- `ApiUseKeyConnector` - set to `true` if the user is set to use Key Connector for master password
+  retrieval.
+
+## Client handles the response
+
+When a token request is verified and sent back to the client, the client is responsible for storing
+the resulting data in state properly, so that the user can authenticate and their vault can be
+decrypted.
+
+The core logic for handling the token responses is in the `processTokenResponse()` method in our
+base
+[`LoginStrategy`](https://github.com/bitwarden/clients/blob/main/libs/common/src/auth/login-strategies/login.strategy.ts)
+where we do the following:
+
+### Use the Authentication information to set up the user’s account
+
+The response contains a JWT `access_token` that contains user claims and that can be provided on
+subsequent API requests to authenticate the user, as well as a `refresh_token` that can be used to
+request a new `access_token` without prompting the user to authenticate again.
+
+The claims on the `access_token` are used to initialize the user's `AccountProfile` in state, and
+the `access_token` and `refresh_token` are stored on the `AccountTokens` in state for use on
+subsequent API requests.
+
+### Use the decryption information to prepare for decryption
+
+The `AccountKeys` (stored in `account.keys` in state) are also set up in the user's account using
+the information provided in the token response.
+
+The important keys that are set at this point are:
+
+#### Device key (`deviceKey`)
+
+The Device Key is the symmetric encryption key stored on the user's trusted device and is used to
+decrypt the user's symmetric encryption key when using Trusted Device Encryption.
+
+It is not returned on the request (as it never leaves the device), but it is set on the
+authenticated user's account state at this point.
+
+#### User key (`userKey`)
+
+The User Key is the symmetric encryption key used to decrypt the user's vault.
+
+The specifics of how the User Key is set are defined in each login strategy:
+
+- **Password and Login with Device strategies**
+  - The `Key` in the token response is stored in `userKeyMasterKey` in the account state, and the
+    `masterKey` already in state from the user entering their master password is used to decrypt and
+    store the `userKey`.
+- **API strategy**
+  - The `Key` in the token response is stored in `userKeyMasterKey` in the account state.
+  - If the `ApiUseKeyConnector` property is set on the token response, we retrieve the `masterKey`
+    from state and use it to decrypt and store the `userKey`.
+- **SSO strategy**
+  - Trusted Device Encryption presents us with multiple ways to obtain the User Key, and these are
+    handled here, in the SSO login strategy.
+  - These include:
+    - Using the device key if the user is on a Trusted Device
+    - Using an approved Admin Approval request to receive the key
+    - Using the master key if the user has a master password
+
+#### User private key (`privateKey`)
+
+If a `PrivateKey` is provided in the response, it is stored in `privateKey.encrypted` in the user's
+account state.
+
+## Appendix: `UserDecryptionOptions`
+
+The token response will contain an instance of `UserDecryptionOptions`. This object contains the
+following properties, which describe how a user will be able to decrypt their vault.
+
+- `HasMasterPassword` - Will be `true` if the user has a master password in the database.
+- `TrustedDeviceOption` - Contains the properties defining whether a user can decrypt their
+  symmetric key using Trusted Device Encryption.
+  - `HasAdminApproval` - Will be `true` if a user can use Admin Approval to request approval for a
+    new Trusted Device.
+  - `HasLoginApprovingDevice` - Will be `true` if a user has any eligible devices that can be used
+    to request approval for a new Trusted Device.
+  - `HasManageResetPasswordPermission` - Will be `true` if the user has the `ManageResetPassword`
+    permission. This is required so that the receiving client can know whether to require the user
+    to set a master password.
+  - `EncryptedPrivateKey` - If the device making the request is trusted, this will contain the a
+    device-specific private key, encrypted with the device key that exists only on the Trusted
+    Device.
+  - `EncryptedUserKey` - If the device making the request is trusted, this will contain the user's
+    symmetric encryption key, encrypted with the public key corresponding to the private key in
+    `EncryptedPrivateKey` above.
+- `KeyConnectorOption` - Contains the properties defining whether a user can decrypt their symmetric
+  key using Key Connector.
+  - `KeyConnectorUrl` - The URL for the Key Connector instance.
+===== End of the file deep-dives/authentication/index.md =====
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. Start the reason with the claim that decides the label. End it with the word doubt or unchecked when the rules ask for it.
+
+The form of a line is:
+
+R00,LABEL,reason in a few words

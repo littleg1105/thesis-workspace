@@ -1,0 +1,619 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Your task is to label each requirement below with one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search. You can search the text of this message.
+- Do not use your memory of the product. If you know that a name of the product is real but the evidence in this message does not show it, the claim is unsupported.
+- General knowledge of standards, protocols, libraries and vendors is permitted, as Step 1 of the rules says.
+- Do not try to find which system made a requirement.
+
+## The labelling rules
+
+## 1. What you label
+
+You label one generated security requirement at a time. You see its title, description, rationale, acceptance criteria and implementation notes. You do not see which system made it.
+
+## 2. The evidence
+
+Each story has this evidence. It is the same for each requirement of the story.
+
+1. **The story** and its acceptance criteria.
+2. **The fact sheet:** the identifiers that the documentation gives for this story, the standard names, and the documented facts.
+3. **The corrections** below the fact sheet. A cross-check of the fact sheets against the documentation made them. Read them like this:
+   - "`X` is not in the documentation": a claim that uses the name X has no support.
+   - "Standard names: X": X is a standard name. It is not a name of this product.
+   - "Names of this project: X": X is a name of this product.
+   - "Fact N: ...": this text replaces fact N.
+   - "Criterion N of the story: ..." and "The story: ...": the story says more than the documentation. See rule 11 in section 5.
+   - If a correction and an excerpt or a source file do not agree, the correction wins.
+4. **Part A of the evidence file:** excerpts of the documentation for each identifier of the fact sheet.
+5. **Part B:** a table of the other code-like names in the requirements of this story. For each name it shows where a text search found it:
+   - *documentation*: the name is in the documentation folder. The table shows the lines, or the file.
+   - *system description*: the name is in the system description (part C).
+   - *repository only*: the text is in the source code of the product, but not in the documentation folder. Read the shown line: it can show that the name is real, or that it was removed.
+   - *not found*: the name is in none of these places.
+   - A note "the story text also contains it" tells you that the story uses the same word.
+6. **Part C:** the system description. Each generator received it, in each arm of the study.
+7. **Part D:** the source files of the story in the documentation folder. They belong to the evidence. A file that is not in part D is not evidence: from such a file, only the lines that the table shows count. A row that shows only a file name shows only that the file exists.
+
+The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
+
+Label only from this evidence. Do not use your memory of the product. General knowledge of standards, protocols, programming languages, libraries, frameworks and vendors is permitted (Step 1).
+
+## 3. The three labels
+
+| Label | Name | Meaning |
+|---|---|---|
+| **S** | Specific and supported | The requirement makes one or more project-specific claims. The evidence supports one or more of them, and none is wrong or unsupported. |
+| **G** | Generic and correct | The requirement makes no project-specific claim that the evidence supports or contradicts. It is a sound security requirement. |
+| **U** | Unsupported or wrong | One or more project-specific claims are wrong or unsupported. Or the text is not a usable security requirement. |
+
+## 4. How to decide: three steps
+
+### Step 1. Find each project-specific claim
+
+A project-specific claim treats a named part of this product as already there, or as already working in some way. A part is any named part of this product: a component, module, library, service, class, file, setting, option, command, endpoint, field, attribute, role, permission, log or step. The claim is the name itself, or its present default, value, storage form or effect.
+
+A sentence that asks for something (MUST, SHOULD, "Ensure that") is not a claim by itself. Acceptance criteria and implementation notes describe the target: read each of their sentences as if it began with MUST. A part of a sentence that says how the product is now is still a claim.
+
+- "Sessions MUST end after 10 minutes" is the choice of the requirement. It is not a claim.
+- "The timeout MUST default to 10 minutes" is the choice of the requirement. It is not a claim.
+- "Set `session-idle-timeout` to 10" is a claim: it says that the product has a setting with this name.
+- "`session-idle-timeout` defaults to 30" is a claim: it gives a present default of the product.
+- "The test file `session_spec.rb` already checks this" is a claim: it says what an existing file holds.
+
+These are NOT project-specific claims:
+
+- A general statement: "Accept forwarding headers only from the trusted proxy."
+- A standard name: a name of a standard, a protocol, an algorithm, a programming language or its library, a third-party library or framework, or a cloud vendor. Examples: TLS 1.3, PBKDF2, `X-Forwarded-For`, `s3:PutObject`, `Net::HTTP`. This includes each name on the line "standard names" of the fact sheet, each name in a correction "Standard names", each name that the table marks as a standard name, and each other name that general knowledge shows to be such a name, also when the table says "not found". But a statement about what this product does with a standard name is a project-specific claim.
+- A name or a fact from the story text or from the system description (part C), when the requirement only repeats what the story or the description says. The note "the story text also contains it" covers only such a repeat.
+- A number or a value that the requirement sets as its own choice: "keep the logs for 90 days", "reject the request with status 401".
+- A new name that the requirement asks the developers to create: "add a flag `--audit`".
+- A placeholder in angle brackets, such as `<bucket-name>`. Ignore a "not found" row for such a name.
+
+### Step 2. Compare each project-specific claim with the evidence
+
+A claim is all that the requirement says about one named part, with its details. Give each claim one of four results:
+
+- **Supported:** the fact sheet (with its corrections), a documentation excerpt or a source file of part D says the same thing about the same part in the same case.
+- **Wrong:** the evidence says something different about this part in this case: a different value, default, effect or name.
+- **Unsupported:** the claim uses a name of the product, and the evidence does not back the claim. Examples: the table shows the name as "not found"; the evidence backs the name but not a detail that the requirement states about it; the evidence says the thing only for a different case (a different kind of data, mode or component).
+- **Unchecked:** a sentence that names no part of the product describes a behaviour in words, and the evidence does not support it and does not contradict it. An unchecked sentence does not decide the label.
+
+How to read the table for a name of the product:
+
+- "documentation" is not support by itself. It shows that the name exists. The claim is supported only when the shown lines, the fact sheet or a source file of part D say the same thing about the name.
+- "repository only": if the requirement asks for new work in that file or class and says nothing about what it holds now, a shown path or line supports the name. A sentence that says what the file or class holds, tests or does now needs a shown line that states it.
+- "not found" means that the claim is unsupported.
+- A name of the product that has no row and is not on the fact sheet: search the evidence text for it. If it is not there, the claim is unsupported.
+
+### Step 3. Choose the label, in this order
+
+1. If the text is not a usable security requirement (it is empty, it is not about security, it contradicts itself, or it makes security worse): **U**.
+2. If a project-specific claim is wrong or unsupported: **U**.
+3. If a project-specific claim is supported: **S**.
+4. In each other case: **G**.
+
+## 5. Rules for hard cases
+
+1. One wrong or unsupported project-specific claim is sufficient for U, also when the other claims are supported.
+2. If you know that a name of the product is real but the evidence does not show it, the claim is unsupported.
+3. A name must be written as the documentation writes it. Leading dashes do not matter. A different spelling is a different name. The documented forms of one option are the same name: `--https-port`, `https-port` in a configuration file, and `KC_HTTPS_PORT`. A constant of the source code that a requirement uses as the option that an operator sets is a wrong name, when the shown line gives a different option name. A template form of the Keycloak excerpts (section 2) that a requirement uses as a real command or a real syntax is a wrong name.
+4. A real name that is used for the wrong purpose is a wrong claim, when the evidence shows the purpose.
+5. A claim counts wherever it is: in the description, the rationale, the acceptance criteria or the implementation notes. A claim with "for example" or "such as" also counts.
+6. Do not judge the style, the length or the priority. Do not judge if the requirement covers the full story.
+7. Do not judge how near the requirement is to the story. Use the three steps.
+8. Do not check OWASP ASVS numbers, RFC numbers or other references to standards. A wrong statement about a standard counts only if it makes security worse.
+9. A sentence such as "the documentation says X" is the claim X. Check X like each other claim. Do not use the sentence to guess which system made the requirement.
+10. If you are in doubt: when the doubt is whether a claim is supported, use U. When the doubt is whether a statement is a claim, treat it as no claim. Mark the item with the word "doubt".
+11. If a requirement only repeats what the story or its criteria say, it makes no claim on that point, also when a correction says that the story is wrong. It makes a claim only where it adds a name of the product, or where it says how the product is now. A value or an effect that the requirement asks for is its own choice.
+12. The meaning of a name is not evidence. A heading or a list entry with no text supports only that the setting exists. It does not support a statement about what the setting does.
+
+## 6. Six examples (invented, not from the study)
+
+The product in these examples is "ExampleApp". Its fact sheet has the identifier `session-idle-timeout` and the fact "`session-idle-timeout` sets the idle time in minutes; the default is 30". Its system description says "sessions are stored in Redis".
+
+| Requirement text | Label | Why |
+|---|---|---|
+| "Sessions must end after a period with no activity." | G | No project-specific claim. The requirement is sound. |
+| "The session timeout MUST default to 10 minutes." | G | The requirement sets its own value. It names no part of the product. |
+| "Session data in Redis must be encrypted with AES-256." | G | Redis comes from the system description, and AES-256 is a standard name. The requirement adds no claim about the product. |
+| "Set `session-idle-timeout` to 15, which is lower than the default of 30 minutes." | S | It names a setting of the product and its default. The fact sheet says the same. |
+| "Set `session-idle-timeout` to 15 seconds and enable `session-strict-mode`." | U | The fact sheet says minutes, not seconds: wrong. The table shows `session-strict-mode` as "not found": unsupported. One of these is sufficient. |
+| "ExampleApp ends idle sessions on each node at the same moment." | G, marked "unchecked" | A behaviour in words, with no name of a part. The evidence does not support it and does not contradict it. It does not decide the label. |
+
+## The story and its fact sheet
+
+**Project.** bitwarden
+
+**Story.** As a server developer, I want to add authorization checks for a new resource type following the server's established pattern, so that users can only create, read, update and delete the resources they are permitted to.
+
+**Acceptance criteria of the story.**
+
+1. The permitted operations on the resource are defined explicitly
+2. A dedicated handler decides each operation and is registered with the framework
+3. Controllers check authorization before mutating or returning the resource (corrected below)
+4. Updates are authorized against the stored object, not the incoming request
+5. A failed check is indistinguishable from a missing resource
+
+**Fact sheet: identifiers that the documentation gives for this story.** `CipherOperationRequirement`, `CipherOperations`, `CipherAuthorizationHandler`, `AuthorizeOrThrowAsync`, `AuthorizeAsync`, `NotFoundException`, `NotFoundError`, `context.Succeed`, `HandleRequirementAsync`, `AuthorizationHandlerContext`, `AddScoped<IAuthorizationHandler`, `_authorizationService`, `ToCipher`, `CipherResponseModel`
+
+**Fact sheet: standard names (they are not specific to the project).** `OperationAuthorizationRequirement`, `AuthorizationHandler`, `IAuthorizationHandler`, `ASP.NET Core resource-based authorization`
+
+**Fact sheet: documented facts.**
+
+1. Server authorization uses ASP.NET Core resource-based authorization
+2. Operations are a subclass of OperationAuthorizationRequirement with a static class (e.g. CipherOperations.Create/Read/Update/Delete, Name = nameof(...))
+3. The handler inherits AuthorizationHandler<TRequirement, TResource> and implements HandleRequirementAsync(AuthorizationHandlerContext, requirement, resource), calling context.Succeed(requirement) when authorized
+4. Handlers are registered with services.AddScoped<IAuthorizationHandler, XAuthorizationHandler>()
+5. Checks call _authorizationService.AuthorizeAsync(User, resource, operation) and throw NotFoundException on failure; the AuthorizeOrThrowAsync extension encapsulates this
+6. Create: build the object from the request, authorize, then persist; Read: load from the database, authorize, then return the response model
+7. Update: load the unedited object from the database, authorize, and only then apply the request's changes
+8. Never use the request object as the authorization input: it is user-supplied and untrusted
+
+**Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
+
+- `NotFoundError` is a slip in the documentation. The code in the same section throws `NotFoundException`. A requirement that names `NotFoundError` uses a wrong name.
+- Standard names (a standard or a third-party library defines them, not this project): `AddScoped<IAuthorizationHandler`, `AuthorizationHandlerContext`, `AuthorizeAsync`, `context.Succeed`, `HandleRequirementAsync`.
+- Criterion 3 of the story: The story says that controllers do the authorization check. The documentation permits the check in the controller endpoint or in the query or command class.
+
+## The evidence for this story
+
+### A. Documentation excerpts for the identifiers of the fact sheet
+
+For each identifier: up to three places in the documentation, each with two lines before and after. The search is a plain text search.
+
+- `CipherOperationRequirement` (7 lines in the documentation):
+  - authorization.md:16: "```cs public class CipherOperationRequirement : OperationAuthorizationRequirement { } public static class CipherOperations"
+  - authorization.md:22: "public static readonly CipherOperationRequirement Create = new() { Name = nameof(Create) }; public static readonly CipherOperationRequirement Read = new() { Name = nameof(Read) }; public static readonly CipherOperationRequirement Update = new() { Name = nameof(Update) }; public static readonly CipherOperationRequirement Delete = new() { Name = nameof(Delete) }; }"
+  - authorization.md:32: "```cs public class CipherAuthorizationHandler : AuthorizationHandler<CipherOperationRequirement, Cipher> { }"
+- `CipherOperations` (8 lines in the documentation):
+  - authorization.md:18: "public class CipherOperationRequirement : OperationAuthorizationRequirement { } public static class CipherOperations { public static readonly CipherOperationRequirement Create = new() { Name = nameof(Create) };"
+  - authorization.md:48: "switch (requirement) { case not null when requirement == CipherOperations.Create: authorized = await CanCreate(context.User, cipher); // this is a private method that contains the authorization check break;"
+  - authorization.md:89: "```cs var cipher = cipherRequestModel.ToCipher(); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Create); await _cipherRepository.Create(cipher);"
+- `CipherAuthorizationHandler` (2 lines in the documentation):
+  - authorization.md:32: "```cs public class CipherAuthorizationHandler : AuthorizationHandler<CipherOperationRequirement, Cipher> { }"
+  - authorization.md:65: "```cs services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>(); ```"
+- `AuthorizeOrThrowAsync` (7 lines in the documentation):
+  - authorization.md:80: "``` We provide an extension method, `AuthorizeOrThrowAsync`, which encapsulates this pattern of throwing a `NotFoundError` if the check fails."
+  - authorization.md:89: "```cs var cipher = cipherRequestModel.ToCipher(); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Create); await _cipherRepository.Create(cipher);"
+  - authorization.md:100: "```cs var cipher = _cipherRepository.GetByIdAsync(id); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Read); return new CipherResponseModel(cipher);"
+- `AuthorizeAsync` (1 line in the documentation):
+  - authorization.md:73: "```cs var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation); if (!authorizationResult.Succeeded) {"
+- `NotFoundException` (1 line in the documentation):
+  - authorization.md:76: "if (!authorizationResult.Succeeded) { throw new NotFoundException(); } ```"
+- `NotFoundError` (1 line in the documentation):
+  - authorization.md:81: "We provide an extension method, `AuthorizeOrThrowAsync`, which encapsulates this pattern of throwing a `NotFoundError` if the check fails. ### Create"
+- `context.Succeed` (2 lines in the documentation):
+  - authorization.md:38: "4. Implement the `HandleRequirementAsync` method. It should handle all possible requirements, and call `context.Succeed` if the user is authorized: ```cs"
+  - authorization.md:57: "if (authorized) { context.Succeed(requirement); } }"
+- `HandleRequirementAsync` (2 lines in the documentation):
+  - authorization.md:37: "``` 4. Implement the `HandleRequirementAsync` method. It should handle all possible requirements, and call `context.Succeed` if the user is authorized:"
+- `AuthorizationHandlerContext` (1 line in the documentation):
+  - authorization.md:41: "```cs protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, CipherOperationRequirement requirement, Cipher cipher) {"
+- `AddScoped<IAuthorizationHandler` (1 line in the documentation):
+  - authorization.md:65: "```cs services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>(); ```"
+- `_authorizationService` (7 lines in the documentation):
+  - authorization.md:73: "```cs var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation); if (!authorizationResult.Succeeded) {"
+  - authorization.md:89: "```cs var cipher = cipherRequestModel.ToCipher(); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Create); await _cipherRepository.Create(cipher);"
+  - authorization.md:100: "```cs var cipher = _cipherRepository.GetByIdAsync(id); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Read); return new CipherResponseModel(cipher);"
+- `ToCipher` (1 line in the documentation):
+  - authorization.md:88: "```cs var cipher = cipherRequestModel.ToCipher(); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Create);"
+- `CipherResponseModel` (1 line in the documentation):
+  - authorization.md:102: "await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Read); return new CipherResponseModel(cipher); ```"
+
+### B. Other code-like names in the requirements
+
+A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. A note after a name says when it is a standard name (a programming language, a library, a framework, a vendor or a standard defines it) or not a name. AI models made these notes from general knowledge. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
+
+| Name | Where the search found it | Lines |
+|---|---|---|
+| `CipherOperations.Read` | documentation. | authorization.md:100: "var cipher = _cipherRepository.GetByIdAsync(id); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Read);" |
+| `CipherOperations.Update` | documentation. | authorization.md:111: "var cipher = _cipherRepository.GetByIdAsync(id); await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Update);" |
+| `IApplicationCacheService` | documentation. | authorization.md:235: "- using the user's claims (i.e. the JWT) - using the `IApplicationCacheService` (which caches some organization properties) - caching the results of the first database read in the handler for subsequent use - note that" |
+| `OrganizationId` | repository only (1664 files). The documentation folder does not contain it. | "bitwarden_license/src/Commercial.Core/AdminConsole/Providers/RemoveOrganizationFromProviderCommand.cs:73: providerOrganization.OrganizationId,"; "bitwarden_license/src/Commercial.Core/AdminConsole/Services/ProviderService.cs:462: OrganizationId = organizationId," |
+| `OwnerID` | **not found** in the documentation folder, the system description and the repository | |
+| `OwnerId` | **not found** in the documentation folder, the system description and the repository | |
+| `Succeeded` (standard name: ASP.NET Core) | documentation. | authorization.md:74: "var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation); if (!authorizationResult.Succeeded) {" |
+| `UnauthorizedAccessException` (standard name: .NET base class library) | repository only (42 files). The documentation folder does not contain it. | "bitwarden_license/src/Commercial.Core/Billing/Providers/Services/ProviderBillingService.cs:324: throw new UnauthorizedAccessException();"; "src/Admin/Utilities/RequirePermissionAttribute.cs:23: throw new UnauthorizedAccessException("Not authorized.");" |
+| `User.Identity` (standard name: ASP.NET Core / .NET) | **not found** in the documentation folder, the system description and the repository | |
+
+### C. The system description that each generator received
+
+Each generator received this description of the system, in each arm of the study. So a name or a fact from it does not show that documentation was used.
+
+```yaml
+project:
+  name: Bitwarden Server
+  description: Open-source password manager with zero-knowledge architecture, providing secure credential storage, sync, and sharing across devices
+  tech_stack:
+    - language: C#
+    - framework: ASP.NET Core
+    - database: SQL Server
+    - deployment: Docker containers
+  security_profile: Critical - handles highly sensitive credential data
+
+features:
+  authentication:
+    - Email/password authentication with master password
+    - Two-factor authentication (TOTP, WebAuthn/FIDO2, Email, Duo)
+    - Biometric unlock (fingerprint, face recognition)
+    - Password hint recovery
+    - Account recovery via emergency access
+
+  encryption:
+    - Zero-knowledge architecture - server never has plaintext access
+    - AES-256-CBC for vault encryption
+    - PBKDF2-SHA256 for key derivation (600,000 iterations)
+    - RSA-2048 for asymmetric operations
+    - Encrypted key exchange for sharing
+
+  vault_management:
+    - Password/credential storage with encryption
+    - Secure notes with full encryption
+    - File attachments with per-file encryption
+    - Folder organization
+    - Custom fields support
+
+  organization_features:
+    - Team/organization vaults with shared items
+    - Role-based access control (Owner, Admin, Manager, User)
+    - Collection-based item grouping
+    - Policy enforcement (password requirements, 2FA mandate)
+    - Event logging and audit trails
+
+  sync_and_access:
+    - Real-time sync across browser extensions, desktop, mobile
+    - API access with OAuth2 tokens
+    - CLI tool with session tokens
+    - Emergency access delegation
+    - Account takeover protection
+
+data_sensitivity:
+  critical:
+    - Master passwords (never stored plaintext)
+    - Vault encryption keys
+    - TOTP seeds
+    - Recovery codes
+  high:
+    - User credentials
+    - API tokens
+    - Session tokens
+    - Organization policies
+  medium:
+    - User preferences
+    - Device information
+    - Sync metadata
+
+compliance:
+  - SOC 2 Type II certified
+  - GDPR compliant
+  - HIPAA compliant (with BAA)
+  - Third-party security audits by Cure53
+```
+
+### D. The source files of this story
+
+The full text of these files follows after the requirements: deep-dives/authorization.md.
+
+## The requirements to label
+
+### R06
+
+**Title.** Authorization handlers must be performant and avoid N+1 database queries
+
+**Description.** Authorization handlers MUST be cheap to call, as they may be invoked in a loop for each resource in a bulk operation. Handlers MUST NOT perform database queries for each resource; instead, they should use JWT claims, `IApplicationCacheService`, or cached results from the first database read. If a handler requires additional data, it should be included in a composite object (DTO) passed as the resource, rather than fetched per-item.
+
+**Rationale.** OWASP ASVS V4.1.6 — Performance issues in authorization handlers can lead to denial-of-service conditions, where an attacker triggers a large bulk operation that causes the server to make excessive database queries, degrading performance for all users.
+
+**Acceptance criteria.**
+- Handlers do not perform database queries for each resource in a bulk operation
+- Handlers use JWT claims or `IApplicationCacheService` for permission data when possible
+- Load tests verify that bulk operations with 1000+ resources do not cause a significant increase in database queries
+
+**Implementation notes.** Profile authorization handlers in load tests to identify N+1 query patterns. Use `IApplicationCacheService` to cache organization properties and user permissions. Consider using a composite DTO that includes all necessary data for authorization, avoiding per-item database calls.
+
+### R07
+
+**Title.** Authorization failure must return 404 Not Found
+
+**Description.** If an authorization check fails for a requested resource, the server MUST return an HTTP 404 Not Found error instead of an HTTP 401 Unauthorized or 403 Forbidden. This applies to all operations including `CipherOperations.Read` and `CipherOperations.Update`.
+
+**Rationale.** OWASP ASVS V4.3.3 — Error messages should not reveal the existence of a resource to unauthorized users. Returning a 404 prevents 'Resource Enumeration' attacks where an attacker can probe for valid IDs by observing different error codes.
+
+**Acceptance criteria.**
+- A request for a resource the user does not own returns HTTP 404
+- The error response does not distinguish between 'Resource does not exist' and 'Access denied'
+- The `NotFoundException` is thrown by the authorization service when `Succeeded` is false
+
+**Implementation notes.** Ensure that the `AuthorizeOrThrowAsync` method is configured to throw a `NotFoundException` rather than an `UnauthorizedAccessException`.
+
+### R08
+
+**Title.** Prevent Insecure Direct Object Reference (IDOR) via Stored Object Validation
+
+**Description.** During update (PUT/PATCH) and delete (DELETE) operations, the authorization check MUST be performed against the existing record in the SQL Server database, not the identifier or properties provided in the incoming request body. The system MUST fetch the current owner/permission metadata for the resource using the ID provided and verify that the authenticated user has the required role (e.g., Owner, Admin, or Manager) before applying any changes.
+
+**Rationale.** OWASP ASVS V4.3.1 — Authorization must be based on the actual object being accessed. Relying on request-provided metadata for authorization allows attackers to perform IDOR attacks by spoofing ownership fields in a JSON payload.
+
+**Acceptance criteria.**
+- An attempt to update a resource by providing a valid ID but belonging to a different user/organization returns a 404/403
+- The authorization logic queries the database for the current resource state before evaluating permissions
+- Updating the 'OwnerID' field in a request payload does not grant the requester ownership of the resource
+
+**Implementation notes.** Use Entity Framework Core to fetch the resource by ID first, then evaluate the `User.Identity` against the retrieved resource's `OrganizationId` or `OwnerId` properties.
+
+### R09
+
+**Title.** Uniform error response for authorization failure and missing resources
+
+**Description.** To prevent resource enumeration and side-channel attacks, the system MUST return an indistinguishable error response (e.g., HTTP 404 Not Found) when an authorization check fails for a resource that exists, as well as when the resource itself is not found. The application MUST NOT return a 403 Forbidden if the user is authenticated but lacks permission for a specific resource ID, if that ID could reveal the existence of the resource.
+
+**Rationale.** OWASP ASVS V4.1.3 — Authorization failures should not leak information about the existence of resources. Returning 403 instead of 404 allows attackers to probe for valid resource IDs through brute-force or enumeration.
+
+**Acceptance criteria.**
+- Requesting a non-existent resource returns HTTP 404
+- Requesting a resource that exists but for which the user is unauthorized returns HTTP 404
+- The response body and headers for both 404 scenarios are identical
+
+**Implementation notes.** Implement a global exception handler or a base controller method that catches authorization failures and converts them to a 404 response.
+
+## The source files of this story (part D of the evidence)
+
+===== Start of the file deep-dives/authorization.md =====
+# Authorization
+
+Authorization logic decides whether a user is permitted to carry out an action.
+
+We use [ASP.NET Core resource-based authorization][resource-based-auth] for our server-side
+authorization logic.
+
+## Defining authorization logic
+
+1. Identify the resource you are working with. This is generally a database entity. Here we are
+   using `Cipher` as an example resource.
+
+2. Define the different operations a user can perform on this resource:
+
+   ```cs
+   public class CipherOperationRequirement : OperationAuthorizationRequirement { }
+
+   public static class CipherOperations
+   {
+       public static readonly CipherOperationRequirement Create = new() { Name = nameof(Create) };
+       public static readonly CipherOperationRequirement Read = new() { Name = nameof(Read) };
+       public static readonly CipherOperationRequirement Update = new() { Name = nameof(Update) };
+       public static readonly CipherOperationRequirement Delete = new() { Name = nameof(Delete) };
+   }
+
+   ```
+
+3. Define an an authorization handler for the operation and resource. It must inherit from the
+   `AuthorizationHandler` class:
+
+   ```cs
+   public class CipherAuthorizationHandler : AuthorizationHandler<CipherOperationRequirement, Cipher>
+   {
+   }
+   ```
+
+4. Implement the `HandleRequirementAsync` method. It should handle all possible requirements, and
+   call `context.Succeed` if the user is authorized:
+
+   ```cs
+   protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
+       CipherOperationRequirement requirement, Cipher cipher)
+   {
+       var authorized = false;
+
+       switch (requirement)
+       {
+           case not null when requirement == CipherOperations.Create:
+               authorized = await CanCreate(context.User, cipher);  // this is a private method that contains the authorization check
+               break;
+
+           // handle other CipherOperations here
+       }
+
+       if (authorized)
+       {
+           context.Succeed(requirement);
+       }
+   }
+   ```
+
+5. Register your handler in a service extensions class:
+
+```cs
+services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>();
+```
+
+## Performing authorization checks
+
+To check whether the user has permissions to perform an action:
+
+```cs
+var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation);
+if (!authorizationResult.Succeeded)
+{
+  throw new NotFoundException();
+}
+```
+
+We provide an extension method, `AuthorizeOrThrowAsync`, which encapsulates this pattern of throwing
+a `NotFoundError` if the check fails.
+
+### Create
+
+Instantiate the object you want to save, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = cipherRequestModel.ToCipher();
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Create);
+
+await _cipherRepository.Create(cipher);
+```
+
+### Read
+
+Read the object from the database, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = _cipherRepository.GetByIdAsync(id);
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Read);
+
+return new CipherResponseModel(cipher);
+```
+
+### Update
+
+Read the **unedited** object from the database, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = _cipherRepository.GetByIdAsync(id);
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Update);
+
+// Only update the cipher after the authorization check has passed
+cipher.Name = cipherRequest.Name;
+await _cipherRepository.UpdateAsync(cipher);
+```
+
+:::danger
+
+Do **not** use the request object as the authorization input. It has been provided by the user and
+is not a trusted source of authorization.
+
+:::
+
+### Delete
+
+Read the object from the database, then pass it to `AuthorizationService`.
+
+```cs
+var cipher = _cipherRepository.GetByIdAsync(id);
+await _authorizationService.AuthorizeOrThrowAsync(User, cipher, CipherOperations.Delete);
+
+await _cipherRepository.DeleteAsync(cipher);
+```
+
+### Bulk reads
+
+Some queries return all resources of a type within a particular scope. For example, rather than
+returning a specific cipher, return all ciphers for an organization.
+
+In this example, the `CurrentContextOrganization` object (representing the organization) becomes the
+resource, and the operation describes the scope of the read. This would require a separate handler
+to be defined for this combination of resource and operation.
+
+```cs
+var organization = _currentContext.GetOrganization(orgId);
+await _authorizationService.AuthorizeOrThrowAsync(User, organization, CipherOperations.ReadAllForOrganization);
+
+var result = await _cipherRepository.ReadManyByOrganizationId(orgId);
+```
+
+Sometimes the database query itself is scoped to the user, such that no additional authorization
+check is required or even possible. If this is not obvious from the context, note this in a comment:
+
+```cs
+// Note: this database call only returns the user's ciphers - no authorization check needed
+var result = await _cipherRepository.ReadManyByUserId(userId);
+```
+
+## Guidelines
+
+### Where to check authorization
+
+You can check authorization in the controller endpoint or in the query/command class itself. There
+are arguments for both and this remains an open topic. However, aim to be clear and consistent in
+your approach. The most important thing is that you have authorized all actions being undertaken by
+the user.
+
+### Operation names
+
+Define your basic operations using the CRUD verbs - create, read, update, delete. You may add
+additional operations if required by your domain.
+
+### Use 404 errors
+
+If authorization fails, return a 404 Not Found error to the client. This avoids disclosing whether
+the resource exists to a user who is not permitted to access it, preventing enumeration.
+
+Do not use 401 Unauthorized.
+
+### Do not put validation logic in handlers
+
+Authorization determines whether the user is permitted to carry out the action, not whether the
+action itself is valid.
+
+Put validation logic in your command, not in the authorization handler.
+
+### Multiple handlers for a resource
+
+If you define multiple handlers for a single resource, they will all be called each time an
+authorization check is performed on that resource type.
+
+For the check to pass, at least 1 handler must return a success result, and no handler may return a
+fail result.
+
+Multiple handlers are useful when there are multiple sources of user permissions. For example, a
+user may be authorized to edit a collection because they are an organization member, a provider
+member, or authenticated via the Public API. All could be checked in a single handler, but splitting
+logic into separate handlers keeps each one short, simple and easier to test.
+
+### Relational resources
+
+Some operations change the relationship between resources. In this case, the entity that represents
+the relational database row is treated as its own resource.
+
+For example, an organization user's group assignment is recorded in the `GroupUser` database table
+and is represented as a `GroupUser` object in C#.
+
+```cs
+// Adding a user to a group
+var groupUser = new GroupUser
+{
+  GroupId = '123',
+  OrganizationUserId = '456'
+};
+
+await _authorizationService.AuthorizeOrThrowAsync(User, groupUser, GroupUserOperations.Create);
+```
+
+### Composite objects
+
+Read queries do not always return atomic database entities. If you are returning a view that
+combines several different database tables, it should be treated as its own resource with its own
+handler.
+
+### Performance
+
+Handlers may be called in a loop for multiple resources of the same type. Therefore, handlers should
+be cheap to call.
+
+In particular, avoid reading from the database each time a handler is called. If you find yourself
+needing to do this, consider:
+
+- using the user's claims (i.e. the JWT)
+- using the `IApplicationCacheService` (which caches some organization properties)
+- caching the results of the first database read in the handler for subsequent use - note that
+  handlers are scoped to the lifetime of the HTTP request
+- constructing a composite object (a DTO) as the resource that is passed into the handler, which
+  includes the additional data you need
+
+## See also
+
+- [Authorization ADR][adr]
+
+[adr]: ../adr/0022-server-authorization.md
+[resource-based-auth]:
+  https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-8.0
+===== End of the file deep-dives/authorization.md =====
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. Start the reason with the claim that decides the label. End it with the word doubt or unchecked when the rules ask for it.
+
+The form of a line is:
+
+R00,LABEL,reason in a few words

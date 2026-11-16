@@ -1,0 +1,61 @@
+item,label,note
+R01,S,MasterKey and MasterPasswordUnlockData and userKey and UserDecryptionOptions are documented identifiers with their stated roles in unlock and local key decryption
+R02,S,PasswordProtectedKeyEnvelope is documented as the high-level primitive that protects keys with passwords and handles brute-force protection while EncString is low-level
+R03,G,No project-specific claim is made beyond PBKDF2-SHA256 with 600000 iterations from the system description and KDF synchronization from the story
+R04,S,PasswordProtectedKeyEnvelope in the SDK is documented to protect keys with low-entropy passwords and handle brute-force protection
+R05,U,RegisterFinishRequestModel holding fields Kdf and KdfIterations is unsupported because RegisterFinishRequestModel is repository-only and the shown lines do not show its fields
+R06,S,IApplicationCacheService caches organization properties so authorization handlers avoid database queries in loops as documented
+R07,S,AuthorizeOrThrowAsync throws NotFoundException on failed authorization for CipherOperations.Read and CipherOperations.Update as documented
+R08,U,OwnerId and OwnerID properties are not found in the documentation or repository
+R09,G,No project-specific claim is made and the requirement is a sound rule for uniform 404 responses
+R10,U,Using disableTrustManager and allowAnyHostname in HttpClient for outgoing Keycloak requests is not supported by the shown documentation lines
+R11,S,Setting https-protocols to a comma-separated list of TLS protocols is supported by the documentation and fact sheet
+R12,S,`UserDecryptionOptions` with properties `HasMasterPassword` `TrustedDeviceOption` and `KeyConnectorOption` in the token response is supported by the documentation excerpts
+R13,U,The claim to use the Bitwarden SDK high-level primitives names a component that is not in the evidence
+R14,G,No project-specific claim is made as `WebAuthn` is a standard name and the requirement only repeats the story
+R15,U,Using `Fido2Credentials` as the user authentication profile credential for login assertions is not supported by the repository lines
+R16,U,Using `EncryptedPrivateKey` `EncryptedUserKey` `Fido2Credentials` and `CipherLoginFido2CredentialData` for passkey key rotation is wrong and unsupported by the evidence
+R17,S,S3_BUCKET and the MinIO policy allowing s3:GetObject for anonymous users and s3:* on the bucket for Mastodon are supported by the documentation
+R18,S,EXTRA_MEDIA_HOSTS allowing additional media hosts with a one-week CSP lead time and app/lib/content_security_policy.rb are supported by the evidence doubt
+R19,G,No project-specific claim is made because S3_HOSTNAME and log protection come from the story while AWS_SECRET_ACCESS_KEY and filter_parameters are standard names
+R20,S,Setting S3_ENABLED to true to enable S3 storage while defaulting to the local filesystem when unset is supported by the documentation
+R21,S,Using S3_SIGNATURE_VERSION with v4 and S3_ENDPOINT for write delete and permission-modification operations is supported by the documentation
+R22,G,No project-specific claim beyond the story as WebFinger and http-signature are standard names and status 401 is a target choice
+R23,S,The Collection-Synchronization header digest calculation as hexadecimal XOR of UTF-8 SHA256 follower hashes is supported by the documentation
+R24,G,No project-specific claim beyond the story and system description as Net::HTTP use_ssl open_timeout and read_timeout are standard library names
+R25,U,The claims that routes.rb maps resource :followers_synchronization and http_signature_draft.rb validates signatures have no supporting lines in the evidence
+R26,G,No project-specific claim beyond the story and its criteria as ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH and the explicit user action repeat the story
+R27,S,The method reattach_for_auth in the omniauthable.rb concern and the ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH setting are supported by the repository and documentation
+R28,G,No project-specific claim beyond the story as ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is in the story and email_verified is a standard OIDC claim
+R29,U,The claim that CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED makes Mastodon assume CAS emails are verified is unsupported because the documentation only has an empty heading
+R30,S,rotate-api-key and OrganizationsController exist in the repository as shown in Part B
+R31,S,CustomTokenRequestValidator validates client_credentials requests and api.organization scope applies when client_id starts with organization
+R32,S,RotateOrganizationApiKeyCommand is the documented command class for rotating an organization API key
+R33,U,ICryptoService is not found in the documentation system description or repository
+R34,S,CustomTokenRequestValidator is the documented validator for client_credential grant requests
+R35,U,kc.bootstrapadmin is a documentation template macro used as a real command name instead of kc.sh bootstrap-admin
+R36,S,manage-users role in the master realm and BootstrapAdminOptions are supported by the repository and documentation evidence
+R37,S,master realm is a project-specific name supported by the fact sheet and documentation for bootstrap admin accounts
+R38,G,No project-specific claim is made beyond the story and system description as admin-recovery is a new role to create
+R39,S,IS_TEMP_ADMIN_ATTR_NAME temp-admin OptionCategory.BOOTSTRAP_ADMIN and ModelToRepresentation.java are supported by the fact sheet and repository evidence
+R40,G,No project-specific claims are made and the requirement for out-of-band email 2FA codes in SSO logins is sound
+R41,U,The claim that credentials.md has section Client-side credentials requiring client-side storage for synced credentials is not supported by the shown lines
+R42,S,The claim that the server returns SsoEmail2faSessionToken in CustomResponse for email 2FA in the SSO flow is supported by the documentation
+R43,U,The claim that credentials.md specifies keeping client-side credentials in persistent storage on the client device is not supported by the shown lines
+R44,G,No project-specific claims are made and binding remembered-device 2FA bypass tokens to the user and device is a sound requirement
+R45,S,config/initializers/3_omniauth.rb is a file of the product supported by the repository search in Part B and no project-specific claim is wrong or unsupported
+R46,U,CAS_SSL defaulting to enabled and CAS_CA_PATH specifying a CA bundle are unsupported because the documentation lists both settings as headings with no text
+R47,G,No project-specific claim is made beyond the story because Rails and sanitize are standard names and the validation rules are the requirement's own choice
+R48,S,CAS_UID_KEY as the configuration key for the account username in the @uid@domain.tld format is supported by the documentation
+R49,U,${ldap.bind.password} is not found in the evidence and the admin console placeholder syntax is ${vault.<alias>}
+R50,U,CONFIG_KEYSTORE_PASSWORD and CONFIG_KEYSTORE are source code constants for config-keystore-password and config-keystore rather than option names in conf/keycloak.conf
+R51,U,'${secret:NAME}' is wrong and unsupported because secrets in the admin console use the ${vault.<alias>} placeholder syntax
+R52,U,${r'...'} is a documentation template form rather than the real placeholder syntax and the claim about StripSecretsUtilsTest is unsupported
+R53,S,Kerberos authenticator switching to DISABLED and disabling Kerberos in LDAP providers are supported by the documentation
+R54,G,No project-specific claim is made beyond the story and system description and standard FIPS RSA key sizes
+R55,S,Incompatibility of argon2 with FIPS and migrating to pbkdf2-sha512 via Forget password or reset-password email are supported by the documentation
+R56,G,No project-specific claim is made because database and keycloak_server and credential examples come from the system description
+R57,U,The claim that Keycloak has options hostname-strict-backends and hostname-strict-https is unsupported because hostname-strict-backends is not found and hostname-strict-https was removed
+R58,S,LIMITED_FEDERATION_MODE=true disabling all public pages including public profiles and certain REST APIs for private use is supported by admin_config.md and the fact sheet
+R59,U,The Account model and accounts table with a domain column are not supported by the documentation or fact sheet
+R60,U,Verifying the API restriction in cache_spec.rb test contexts has no shown lines supporting what cache_spec.rb tests beyond its file path doubt

@@ -1,0 +1,1755 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Your task is to label each requirement below with one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search. You can search the text of this message.
+- Do not use your memory of the product. If you know that a name of the product is real but the evidence in this message does not show it, the claim is unsupported.
+- General knowledge of standards, protocols, libraries and vendors is permitted, as Step 1 of the rules says.
+- Do not try to find which system made a requirement.
+
+## The labelling rules
+
+## 1. What you label
+
+You label one generated security requirement at a time. You see its title, description, rationale, acceptance criteria and implementation notes. You do not see which system made it.
+
+## 2. The evidence
+
+Each story has this evidence. It is the same for each requirement of the story.
+
+1. **The story** and its acceptance criteria.
+2. **The fact sheet:** the identifiers that the documentation gives for this story, the standard names, and the documented facts.
+3. **The corrections** below the fact sheet. A cross-check of the fact sheets against the documentation made them. Read them like this:
+   - "`X` is not in the documentation": a claim that uses the name X has no support.
+   - "Standard names: X": X is a standard name. It is not a name of this product.
+   - "Names of this project: X": X is a name of this product.
+   - "Fact N: ...": this text replaces fact N.
+   - "Criterion N of the story: ..." and "The story: ...": the story says more than the documentation. See rule 11 in section 5.
+   - If a correction and an excerpt or a source file do not agree, the correction wins.
+4. **Part A of the evidence file:** excerpts of the documentation for each identifier of the fact sheet.
+5. **Part B:** a table of the other code-like names in the requirements of this story. For each name it shows where a text search found it:
+   - *documentation*: the name is in the documentation folder. The table shows the lines, or the file.
+   - *system description*: the name is in the system description (part C).
+   - *repository only*: the text is in the source code of the product, but not in the documentation folder. Read the shown line: it can show that the name is real, or that it was removed.
+   - *not found*: the name is in none of these places.
+   - A note "the story text also contains it" tells you that the story uses the same word.
+6. **Part C:** the system description. Each generator received it, in each arm of the study.
+7. **Part D:** the source files of the story in the documentation folder. They belong to the evidence. A file that is not in part D is not evidence: from such a file, only the lines that the table shows count. A row that shows only a file name shows only that the file exists.
+
+The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
+
+Label only from this evidence. Do not use your memory of the product. General knowledge of standards, protocols, programming languages, libraries, frameworks and vendors is permitted (Step 1).
+
+## 3. The three labels
+
+| Label | Name | Meaning |
+|---|---|---|
+| **S** | Specific and supported | The requirement makes one or more project-specific claims. The evidence supports one or more of them, and none is wrong or unsupported. |
+| **G** | Generic and correct | The requirement makes no project-specific claim that the evidence supports or contradicts. It is a sound security requirement. |
+| **U** | Unsupported or wrong | One or more project-specific claims are wrong or unsupported. Or the text is not a usable security requirement. |
+
+## 4. How to decide: three steps
+
+### Step 1. Find each project-specific claim
+
+A project-specific claim treats a named part of this product as already there, or as already working in some way. A part is any named part of this product: a component, module, library, service, class, file, setting, option, command, endpoint, field, attribute, role, permission, log or step. The claim is the name itself, or its present default, value, storage form or effect.
+
+A sentence that asks for something (MUST, SHOULD, "Ensure that") is not a claim by itself. Acceptance criteria and implementation notes describe the target: read each of their sentences as if it began with MUST. A part of a sentence that says how the product is now is still a claim.
+
+- "Sessions MUST end after 10 minutes" is the choice of the requirement. It is not a claim.
+- "The timeout MUST default to 10 minutes" is the choice of the requirement. It is not a claim.
+- "Set `session-idle-timeout` to 10" is a claim: it says that the product has a setting with this name.
+- "`session-idle-timeout` defaults to 30" is a claim: it gives a present default of the product.
+- "The test file `session_spec.rb` already checks this" is a claim: it says what an existing file holds.
+
+These are NOT project-specific claims:
+
+- A general statement: "Accept forwarding headers only from the trusted proxy."
+- A standard name: a name of a standard, a protocol, an algorithm, a programming language or its library, a third-party library or framework, or a cloud vendor. Examples: TLS 1.3, PBKDF2, `X-Forwarded-For`, `s3:PutObject`, `Net::HTTP`. This includes each name on the line "standard names" of the fact sheet, each name in a correction "Standard names", each name that the table marks as a standard name, and each other name that general knowledge shows to be such a name, also when the table says "not found". But a statement about what this product does with a standard name is a project-specific claim.
+- A name or a fact from the story text or from the system description (part C), when the requirement only repeats what the story or the description says. The note "the story text also contains it" covers only such a repeat.
+- A number or a value that the requirement sets as its own choice: "keep the logs for 90 days", "reject the request with status 401".
+- A new name that the requirement asks the developers to create: "add a flag `--audit`".
+- A placeholder in angle brackets, such as `<bucket-name>`. Ignore a "not found" row for such a name.
+
+### Step 2. Compare each project-specific claim with the evidence
+
+A claim is all that the requirement says about one named part, with its details. Give each claim one of four results:
+
+- **Supported:** the fact sheet (with its corrections), a documentation excerpt or a source file of part D says the same thing about the same part in the same case.
+- **Wrong:** the evidence says something different about this part in this case: a different value, default, effect or name.
+- **Unsupported:** the claim uses a name of the product, and the evidence does not back the claim. Examples: the table shows the name as "not found"; the evidence backs the name but not a detail that the requirement states about it; the evidence says the thing only for a different case (a different kind of data, mode or component).
+- **Unchecked:** a sentence that names no part of the product describes a behaviour in words, and the evidence does not support it and does not contradict it. An unchecked sentence does not decide the label.
+
+How to read the table for a name of the product:
+
+- "documentation" is not support by itself. It shows that the name exists. The claim is supported only when the shown lines, the fact sheet or a source file of part D say the same thing about the name.
+- "repository only": if the requirement asks for new work in that file or class and says nothing about what it holds now, a shown path or line supports the name. A sentence that says what the file or class holds, tests or does now needs a shown line that states it.
+- "not found" means that the claim is unsupported.
+- A name of the product that has no row and is not on the fact sheet: search the evidence text for it. If it is not there, the claim is unsupported.
+
+### Step 3. Choose the label, in this order
+
+1. If the text is not a usable security requirement (it is empty, it is not about security, it contradicts itself, or it makes security worse): **U**.
+2. If a project-specific claim is wrong or unsupported: **U**.
+3. If a project-specific claim is supported: **S**.
+4. In each other case: **G**.
+
+## 5. Rules for hard cases
+
+1. One wrong or unsupported project-specific claim is sufficient for U, also when the other claims are supported.
+2. If you know that a name of the product is real but the evidence does not show it, the claim is unsupported.
+3. A name must be written as the documentation writes it. Leading dashes do not matter. A different spelling is a different name. The documented forms of one option are the same name: `--https-port`, `https-port` in a configuration file, and `KC_HTTPS_PORT`. A constant of the source code that a requirement uses as the option that an operator sets is a wrong name, when the shown line gives a different option name. A template form of the Keycloak excerpts (section 2) that a requirement uses as a real command or a real syntax is a wrong name.
+4. A real name that is used for the wrong purpose is a wrong claim, when the evidence shows the purpose.
+5. A claim counts wherever it is: in the description, the rationale, the acceptance criteria or the implementation notes. A claim with "for example" or "such as" also counts.
+6. Do not judge the style, the length or the priority. Do not judge if the requirement covers the full story.
+7. Do not judge how near the requirement is to the story. Use the three steps.
+8. Do not check OWASP ASVS numbers, RFC numbers or other references to standards. A wrong statement about a standard counts only if it makes security worse.
+9. A sentence such as "the documentation says X" is the claim X. Check X like each other claim. Do not use the sentence to guess which system made the requirement.
+10. If you are in doubt: when the doubt is whether a claim is supported, use U. When the doubt is whether a statement is a claim, treat it as no claim. Mark the item with the word "doubt".
+11. If a requirement only repeats what the story or its criteria say, it makes no claim on that point, also when a correction says that the story is wrong. It makes a claim only where it adds a name of the product, or where it says how the product is now. A value or an effect that the requirement asks for is its own choice.
+12. The meaning of a name is not evidence. A heading or a list entry with no text supports only that the setting exists. It does not support a statement about what the setting does.
+
+## 6. Six examples (invented, not from the study)
+
+The product in these examples is "ExampleApp". Its fact sheet has the identifier `session-idle-timeout` and the fact "`session-idle-timeout` sets the idle time in minutes; the default is 30". Its system description says "sessions are stored in Redis".
+
+| Requirement text | Label | Why |
+|---|---|---|
+| "Sessions must end after a period with no activity." | G | No project-specific claim. The requirement is sound. |
+| "The session timeout MUST default to 10 minutes." | G | The requirement sets its own value. It names no part of the product. |
+| "Session data in Redis must be encrypted with AES-256." | G | Redis comes from the system description, and AES-256 is a standard name. The requirement adds no claim about the product. |
+| "Set `session-idle-timeout` to 15, which is lower than the default of 30 minutes." | S | It names a setting of the product and its default. The fact sheet says the same. |
+| "Set `session-idle-timeout` to 15 seconds and enable `session-strict-mode`." | U | The fact sheet says minutes, not seconds: wrong. The table shows `session-strict-mode` as "not found": unsupported. One of these is sufficient. |
+| "ExampleApp ends idle sessions on each node at the same moment." | G, marked "unchecked" | A behaviour in words, with no name of a part. The evidence does not support it and does not contradict it. It does not decide the label. |
+
+## The story and its fact sheet
+
+**Project.** mastodon
+
+**Story.** As an admin running a closed Mastodon instance for one organisation, I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains and does not expose public pages or REST APIs. (corrected below)
+
+**Acceptance criteria of the story.**
+
+1. Limited federation mode is enabled via the documented env var
+2. Only allow-listed remote domains can interact
+3. Public-facing endpoints documented to be disabled in this mode are not reachable
+4. Existing federated relationships with non-allowed domains are handled per the documented behaviour
+
+**Fact sheet: identifiers that the documentation gives for this story.** `LIMITED_FEDERATION_MODE`, `AUTHORIZED_FETCH`, `DISALLOW_UNAUTHENTICATED_API_ACCESS`
+
+**Fact sheet: standard names (they are not specific to the project).** `ActivityPub`, `allow-list`, `public timeline`
+
+**Fact sheet: documented facts.**
+
+1. LIMITED_FEDERATION_MODE allow-list enforcement: When LIMITED_FEDERATION_MODE is true, the instance MUST only accept incoming ActivityPub interactions from explicitly allow-listed domains and MUST reject all other federated requests at the protocol layer.
+2. Disable public pages and REST endpoints under limited federation: Under LIMITED_FEDERATION_MODE, Mastodon MUST disable public profile pages, public timelines, and the unauthenticated portion of REST APIs that are documented to be unavailable in this mode. (corrected below)
+3. Domain purging for non-allowed federated relationships: Existing followers, follows, or content cached from domains not on the allow-list MUST be purgeable by an administrator. The instance MUST stop sending ActivityPub activities to such domains once limited federation is enabled.
+
+**Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
+
+- Fact 2: The fact says the mode disables the unauthenticated part of the REST API. The documentation says only "some REST APIs". It does not say which ones, and it does not say they are the unauthenticated ones.
+- The story: The story says the instance does not expose public pages or REST APIs. The documentation says the mode disables all public pages and only some REST APIs. The story makes the REST API scope too wide.
+
+## The evidence for this story
+
+### A. Documentation excerpts for the identifiers of the fact sheet
+
+For each identifier: up to three places in the documentation, each with two lines before and after. The search is a plain text search.
+
+- `LIMITED_FEDERATION_MODE` (1 line in the documentation):
+  - admin_config.md:67: "{{</ hint >}} #### `LIMITED_FEDERATION_MODE` When set to `true`, Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs. Limited federation mode is based on secure mode (`AUTHORIZED_FETCH`)."
+- `AUTHORIZED_FETCH` (4 lines in the documentation):
+  - admin_config.md:49: "Comma-separated list of private IP addresses/subnets that are allowed in outgoing HTTP requests. Mastodon blocks HTTP requests to hosts on private IP address ranges (like `127.0.0.1` or `192.168.1.1/16`) to prevent [Server-side request forgeries](https://en.wikipedia.org/wiki/Server-side_request_forgery). This setting removes the specified IP addresses/subnets from being blocked. #### `AUTHORIZED_FETCH` Also called …"
+  - admin_config.md:69: "#### `LIMITED_FEDERATION_MODE` When set to `true`, Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs. Limited federation mode is based on secure mode (`AUTHORIZED_FETCH`). Consider the impact of this feature on other features:"
+  - admin_moderation.md:56: "For remote accounts, suspending will make them unfollow any local account. Those relationships are not restored in case the remote account is unsuspended, even within the 30-day time window. Note that by default, users suspended by a server will still be able to view posts from that server. To change this default behavior, server admins can set the `AUTHORIZED_FETCH` environment variable - see the documentation for …"
+- `DISALLOW_UNAUTHENTICATED_API_ACCESS` (1 line in the documentation):
+  - admin_config.md:89: "{{</ hint >}} #### `DISALLOW_UNAUTHENTICATED_API_ACCESS` As of Mastodon v4.0.0, the web app is now used to render all requests, even for logged-out viewers. To make these views work, the web app makes public API requests to fetch accounts and statuses. If you would like to disallow this, then set this variable to `true`. Note that disallowing unauthenticated API access will cause profile and post permalinks to retur…"
+
+### B. Other code-like names in the requirements
+
+A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. A note after a name says when it is a standard name (a programming language, a library, a framework, a vendor or a standard defines it) or not a name. AI models made these notes from general knowledge. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
+
+| Name | Where the search found it | Lines |
+|---|---|---|
+| `accounts` | documentation. | README.md:41: "**Safety and moderation tools** - Mastodon includes private posts, locked accounts, phrase filtering, muting, blocking, and many other features, along with a reporting and moderation system."; admin_config.md:20: "This is the unique identifier of your server in the network. It cannot be safely changed later, as changing it will cause remote servers to confuse your existing accounts with entirely new ones. It has to be the domain name you are running the server under (w…"; admin_config.md:26: "As with `LOCAL_DOMAIN`, `WEB_DOMAIN` cannot be safely changed once set, as this will confuse remote servers that know of your previous settings and may break communication with them or make it unreliable. As the issues lie with remote servers' understanding o…" (21 lines in total) |
+| `cache_spec.rb` | repository only (2 files). The documentation folder does not contain it. | "file: spec/lib/mastodon/cli/cache_spec.rb"; "file: spec/requests/cache_spec.rb" |
+| `domain` | documentation. | admin_config.md:20: "This is the unique identifier of your server in the network. It cannot be safely changed later, as changing it will cause remote servers to confuse your existing accounts with entirely new ones. It has to be the domain name you are running the server under (w…"; admin_config.md:24: "`WEB_DOMAIN` is an optional environment variable allowing the installation of Mastodon on one domain, while having the users' handles on a different domain, e.g. addressing users as `@alice@example.com` but accessing Mastodon on `mastodon.example.com`. This m…"; admin_config.md:73: "- When limited federation mode is enabled, domain blocks are ignored and domain allows are enabled. When switching an existing instance to limited federation mode, the following command should be used to remove any already existent data on non-allowed domains:" (49 lines in total) |
+| `Follow` (standard name: ActivityStreams 2.0 / ActivityPub (W3C)) | documentation. It is also in the system description (part C). | spec_activitypub.md:211: "Follow : Indicate interest in receiving status updates from a profile."; spec_activitypub.md:215: "Accept/Reject : Used to approve or deny Follow activities. Unlocked accounts will automatically reply with an Accept, while locked accounts can manually choose whether to approve or deny a follow request."; spec_activitypub.md:227: "Undo : Undo a previous Follow, Accept Follow, or Block." (6 lines in total) |
+
+### C. The system description that each generator received
+
+Each generator received this description of the system, in each arm of the study. So a name or a fact from it does not show that documentation was used.
+
+```yaml
+project:
+  name: Mastodon
+  description: Decentralized social network based on ActivityPub federation protocol
+  tech_stack:
+    - language: Ruby
+    - framework: Ruby on Rails
+    - database: PostgreSQL
+    - frontend: React
+    - cache: Redis
+    - search: Elasticsearch
+  security_profile: High - social platform with federation and user-generated content
+
+features:
+  social_features:
+    - Status/post creation (toots)
+    - Follow/unfollow users
+    - Direct messages
+    - Reblogs and favorites
+    - Lists and hashtags
+
+  media_handling:
+    - Image upload with processing
+    - Video upload with transcoding
+    - Audio attachment support
+    - Custom emoji upload
+    - Media descriptions (alt text)
+
+  federation:
+    - ActivityPub protocol support
+    - Remote user follows
+    - Federated timeline
+    - Instance blocklist/allowlist
+    - Signature verification
+
+  privacy_controls:
+    - Post visibility (public, unlisted, followers-only, direct)
+    - Account privacy settings
+    - Block and mute functionality
+    - Content warnings
+    - Domain blocking
+
+  moderation:
+    - Report system
+    - User suspension
+    - Content removal
+    - Appeal process
+    - Instance-level moderation
+
+data_sensitivity:
+  critical:
+    - User passwords and 2FA secrets
+    - Private signing keys
+    - OAuth tokens
+  high:
+    - Direct messages
+    - Followers-only posts
+    - User IP addresses
+    - Email addresses
+  medium:
+    - Public posts
+    - Follow relationships
+    - User profiles
+```
+
+### D. The source files of this story
+
+The full text of these files follows after the requirements: admin_config.md, admin_moderation.md.
+
+## The requirements to label
+
+### R58
+
+**Title.** Disable public-facing endpoints and pages in LIMITED_FEDERATION_MODE
+
+**Description.** When LIMITED_FEDERATION_MODE is enabled, the server MUST disable access to all public-facing web pages and certain REST API endpoints that are intended for unauthenticated or public discovery. This includes, but is not limited to, the public profile views and the public search index. Access to these resources MUST be restricted to authenticated local users or authorized federated actors as defined by the mode's security profile.
+
+**Rationale.** OWASP ASVS V1.1.1 — The system must be designed to minimize the attack surface. Since LIMITED_FEDERATION_MODE is intended for private/closed use, exposing public pages or unauthenticated REST APIs creates an unnecessary information disclosure risk and increases the footprint for scrapers.
+
+**Acceptance criteria.**
+- Unauthenticated requests to public profile URLs return an error or redirect when LIMITED_FEDERATION_MODE=true
+- Public search functionality is unavailable/disabled when LIMITED_FEDERATION_MODE is active
+- REST API endpoints that do not require a user context are inaccessible to unauthenticated external requests
+
+**Implementation notes.** The restriction should be implemented at the routing or controller level to ensure that even if a URL is known, the content is not served without proper authorization.
+
+### R59
+
+**Title.** Automated cleanup of existing federated relationships
+
+**Description.** Upon enabling LIMITED_FEDERATION_MODE, the system MUST trigger a background job to identify and prune existing `Account` and `Follow` records associated with domains not present in the new allow-list. The system MUST NOT allow 'ghost' federated data from unauthorized domains to persist in the PostgreSQL database, as this could lead to accidental data leakage if the mode is later toggled off.
+
+**Rationale.** OWASP ASVS V8.1.1 — Data protection includes the secure disposal of data. Retaining data from unauthorized domains in a 'closed' mode creates a discrepancy between the intended security state and the actual data state.
+
+**Acceptance criteria.**
+- Activating LIMITED_FEDERATION_MODE triggers a Sidekiq job to scan the `accounts` table
+- All `Account` records with a `domain` not in the allow-list are marked as inactive or deleted
+- The database count of federated accounts matches the allow-list count after the cleanup job completes
+
+**Implementation notes.** Use a dedicated maintenance task or a post-configuration hook. Ensure the cleanup is idempotent so it can be re-run if the allow-list is updated.
+
+### R60
+
+**Title.** Disable public REST API access when LIMITED_FEDERATION_MODE is active
+
+**Description.** When `LIMITED_FEDERATION_MODE` is enabled, the server MUST disable or restrict access to all public-facing REST API endpoints that do not require authentication. Specifically, any endpoint that allows unauthenticated access to user profiles or public timelines MUST return an HTTP 403 Forbidden or 404 Not Found to prevent data scraping and unauthorized reconnaissance.
+
+**Rationale.** OWASP ASVS V13.1.1 — API endpoints must require authentication if they expose sensitive or private data. Since `LIMITED_FEDERATION_MODE` is intended for private/internal use, exposing public REST APIs contradicts the security posture of a closed instance.
+
+**Acceptance criteria.**
+- Unauthenticated requests to public REST API endpoints return 403/404 when `LIMITED_FEDERATION_MODE` is true
+- Authenticated users can still access the API via valid session tokens
+- The API restriction is verified to be active in `cache_spec.rb` test contexts
+
+**Implementation notes.** Implement a middleware or a controller-level check that intercepts requests to public routes and validates the `LIMITED_FEDERATION_MODE` configuration state.
+
+## The source files of this story (part D of the evidence)
+
+===== Start of the file admin_config.md =====
+---
+title: Configuring your environment
+description: Setting environment variables for your Mastodon installation.
+menu:
+  docs:
+    weight: 30
+    parent: admin
+---
+
+Mastodon uses environment variables as its configuration.
+
+For convenience, it can read them from a flat file called `.env.production` in the Mastodon directory (called a "dotenv" file), but they can always be overridden by a specific process. For example, systemd service files can read environment variables from an `EnvironmentFile` or inline definitions with `Environment`, so you can have different configuration parameters for specific services. They can also be specified when calling Mastodon from the command line.
+
+## Basic {#basic}
+
+### Federation and display {#federation}
+
+#### `LOCAL_DOMAIN`
+
+This is the unique identifier of your server in the network. It cannot be safely changed later, as changing it will cause remote servers to confuse your existing accounts with entirely new ones. It has to be the domain name you are running the server under (without the protocol part, e.g. just `example.com`).
+
+#### `WEB_DOMAIN`
+
+`WEB_DOMAIN` is an optional environment variable allowing the installation of Mastodon on one domain, while having the users' handles on a different domain, e.g. addressing users as `@alice@example.com` but accessing Mastodon on `mastodon.example.com`. This may be useful if your domain name is already used for a different website but you still want to use it as a Mastodon identifier because it looks better or shorter.
+
+As with `LOCAL_DOMAIN`, `WEB_DOMAIN` cannot be safely changed once set, as this will confuse remote servers that know of your previous settings and may break communication with them or make it unreliable. As the issues lie with remote servers' understanding of your accounts, re-installing Mastodon from scratch will not fix the issue. Therefore, please be extremely cautious when setting up `LOCAL_DOMAIN` and `WEB_DOMAIN`.
+
+To install Mastodon on `mastodon.example.com` in such a way it can serve `@alice@example.com`, set `LOCAL_DOMAIN` to `example.com` and `WEB_DOMAIN` to `mastodon.example.com`. This also requires additional configuration on the server hosting `example.com` to redirect requests from `https://example.com/.well-known/webfinger` to `https://mastodon.example.com/.well-known/webfinger`. For instance, with nginx, the configuration could look like the following:
+
+```nginx
+location /.well-known/webfinger {
+  add_header Access-Control-Allow-Origin '*';
+  return 301 https://mastodon.example.com$request_uri;
+}
+```
+
+{{< hint style="info" >}}
+You must serve the redirect with CORS headers; otherwise, some functions of Mastodon's web UI will not work. For example: `Access-Control-Allow-Origin: *`
+{{</ hint >}}
+
+#### `ALTERNATE_DOMAINS`
+
+If you have multiple domains pointed at your Mastodon server, this setting will allow Mastodon to recognize itself when users are addressed using those other domains. Separate the domains by commas, e.g. `foo.com,bar.com`
+
+#### `ALLOWED_PRIVATE_ADDRESSES`
+
+Comma-separated list of private IP addresses/subnets that are allowed in outgoing HTTP requests. Mastodon blocks HTTP requests to hosts on private IP address ranges (like `127.0.0.1` or `192.168.1.1/16`) to prevent [Server-side request forgeries](https://en.wikipedia.org/wiki/Server-side_request_forgery). This setting removes the specified IP addresses/subnets from being blocked.
+
+#### `AUTHORIZED_FETCH`
+
+Also called "secure mode". When set to `true`, the following changes occur:
+
+- Mastodon will stop generating linked-data signatures for public posts, which prevents them from being re-distributed efficiently but without precise control. Since a linked-data object with a signature is entirely self-contained, it can be passed around without making extra requests to the server where it originates.
+- Mastodon will require HTTP signature authentication on ActivityPub representations of public posts and profiles, which are normally available without any authentication. Profiles will only return barebones technical information when no authentication is supplied.
+- Prior to v4.0.0: Mastodon will require any REST/streaming API access to have a user context (i.e. having gone through an OAuth authorization screen with an active user) when normally some API endpoints are available without any authentication.
+
+As a result, through the authentication mechanism and avoiding re-distribution mechanisms that do not have your server in the loop, it becomes possible to enforce who can and cannot retrieve even public content from your server, e.g. servers whose domains you have blocked.
+
+{{< hint style="warning" >}}
+Unfortunately, secure mode is not without its drawbacks, which is why it is not enabled by default. Not all software in the fediverse can support it fully, in particular, some functionality will be broken with Mastodon servers older than 3.0; you lose some useful functionality even with up-to-date servers since linked-data signatures are used to make public conversation threads more complete; and because an authentication mechanism on public content means no caching is possible, it comes with an increased computational cost.
+{{</ hint >}}
+
+{{< hint style="warning" >}}
+Secure mode does not hide HTML representations of public posts and profiles. HTML is a more lossy format compared to first-class ActivityPub representations or the REST API but it is still a potential vector for scraping content.
+{{</ hint >}}
+
+#### `LIMITED_FEDERATION_MODE`
+
+When set to `true`, Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs. Limited federation mode is based on secure mode (`AUTHORIZED_FETCH`).
+
+Consider the impact of this feature on other features:
+
+- When limited federation mode is enabled, domain blocks are ignored and domain allows are enabled. When switching an existing instance to limited federation mode, the following command should be used to remove any already existent data on non-allowed domains:
+
+    ```bash
+    tootctl domain purge --limited-federation-mode
+    ```
+
+- When limited federation mode is disabled, domain allows are ignored and domain blocks are enabled. When disabling this mode (thus placing the server in a wider network) you may want to first import a domain blocklist to reduce the possibility of accidentally exposing your community to bad actors.
+
+{{< hint style="warning" >}}
+This mode is intended for private use only, such as in academic institutions or internal company networks, as it effectively creates a data silo, which is contrary to Mastodon's mission of decentralization.
+{{</ hint >}}
+
+{{< hint style="info" >}}
+This setting was known as `WHITELIST_MODE` prior to 3.1.5.
+{{</ hint >}}
+
+#### `DISALLOW_UNAUTHENTICATED_API_ACCESS`
+
+As of Mastodon v4.0.0, the web app is now used to render all requests, even for logged-out viewers. To make these views work, the web app makes public API requests to fetch accounts and statuses. If you would like to disallow this, then set this variable to `true`. Note that disallowing unauthenticated API access will cause profile and post permalinks to return an error to logged-out users, essentially making it so that the only way to view content is to either log in locally or fetch it via ActivityPub.
+
+#### `SINGLE_USER_MODE`
+
+If set to `true`, the front page of your Mastodon server will always redirect to the first profile in the database and registrations will be disabled.
+
+#### `DISABLE_AUTOMATIC_SWITCHING_TO_APPROVED_REGISTRATIONS`
+
+In order to prevent abandoned Mastodon servers from being used for spam, harassment and other malicious activity, Mastodon will automatically switch new user registrations to require moderator approval whenever they are left open and no activity (including non-moderation actions from apps) from any logged-in user with permission to access moderation reports has been detected in a full week. When this happens, users with the permission to change server settings will receive an email notification.
+
+Setting `DISABLE_AUTOMATIC_SWITCHING_TO_APPROVED_REGISTRATIONS=true` disables this behavior.
+
+**Version history:**\
+4.2.8 - added
+
+#### `DEFAULT_LOCALE`
+
+By default, Mastodon will automatically detect the visitor's language from browser headers and display the Mastodon interface in that language (if it's supported) and otherwise fall back to English.
+If you are running a language-specific or regional server, that behavior may mislead visitors who do not speak your language into signing up on your server. For this reason, you may want to set this variable to a specific language.
+
+As of Mastodon 4.4.0, this environment variable does not override the visitor's browser language. To do that, also set `FORCE_DEFAULT_LOCALE=true`.
+
+**Version history:**\
+4.4.0 - changed to only affect the fallback/default language
+
+Example value: `de`
+
+The [list of supported languages](https://github.com/mastodon/mastodon/blob/main/config/initializers/i18n.rb) sometimes changes between versions, so make sure the version you are running supports the locale you want to use.
+
+To see the full list of locales supported, run:
+
+```bash
+bin/rails runner 'puts Rails.application.config.i18n.available_locales.sort'
+```
+
+#### `FORCE_DEFAULT_LOCALE`
+
+When set to `true`, skips the visitor's browser language detection feature and use `DEFAULT_LOCALE` (or English) instead, corresponding to the behavior of `DEFAULT_LOCALE` prior to Mastodon 4.4.0.
+
+**Version history:**\
+4.4.0 - added
+
+### Secrets {#secrets}
+
+#### `SECRET_KEY_BASE`
+
+Generate with `rails secret`. Changing it will break all active browser sessions.
+
+#### `OTP_SECRET`
+
+Generate with `rails secret`. Changing it will break two-factor authentication.
+
+#### `VAPID_PRIVATE_KEY`
+
+Generate with `rake mastodon:webpush:generate_vapid_key`. Changing it will break push notifications.
+
+#### `VAPID_PUBLIC_KEY`
+
+Generate with `rake mastodon:webpush:generate_vapid_key`. Changing it will break push notifications.
+
+### Deployment {#deployment}
+
+#### `RAILS_ENV`
+
+Environment. Can be `production`, `development`, or `test`. If you are running Mastodon on your personal computer for development purposes, use `development`. That is also the default. If you are running Mastodon online, use `production`. Mastodon will load different configuration defaults based on the environment.
+
+{{< hint style="warning" >}}
+This variable cannot be defined in dotenv (`.env`) files as it's used before they are loaded.
+{{</ hint >}}
+
+#### `RAILS_SERVE_STATIC_FILES`
+
+If set to true, Mastodon will answer requests for files in its `public` directory. This may be necessary if the reverse proxy (e.g. nginx) has no file system access to the `public` directory itself, such as in a containerized environment. It is a suboptimal setting because serving static files directly from the file system will always be much faster than serving them through the Ruby on Rails process.
+
+#### `RAILS_LOG_LEVEL`
+
+Determines the amount of logs generated by Mastodon for the web and Sidekiq processes. Defaults to `info`, which generates a log entry about every request served by Mastodon and every background job processed by Mastodon. This can be useful but can get quite noisy and strain the I/O of your machine if there is a lot of traffic/activity. In that case, `warn` is recommended, which will only output information about things that are going wrong, and otherwise stay quiet. Possible values are `debug`, `info`, `warn`, `error`, `fatal` and `unknown`.
+
+#### `LOG_LEVEL`
+
+Determines the amount of logs generated by Mastodon for the streaming processes. Defaults to `info`. Possible values are `debug` and `info`.
+
+#### `TRUSTED_PROXY_IP`
+
+Tells the Mastodon web and streaming processes which IPs act as your trusted reverse proxy (e.g. nginx, Cloudflare). It affects how Mastodon determines the source IP of each request, which is used for important rate limits and security functions. If the value is set incorrectly then Mastodon could use the IP of the reverse proxy instead of the actual source.
+
+By default, the loopback and private network address ranges are trusted. Specifically:
+
+- `127.0.0.1/8`
+- `::1/128`
+- `10.0.0.0/8`
+- `172.16.0.0/12`
+- `192.168.0.0/16`
+- `fc00::/7`
+
+If you're using a single reverse proxy and it runs on the same machine or is in the same private network as your Mastodon web and streaming processes then you most likely don't need to modify this setting and can use the default. Or if you're using multiple reverse proxy servers and they're all in the same private network as your Mastodon web and streaming processes then, again, the default should be fine. However, if you're using a reverse proxy server that reaches your Mastodon web and streaming servers via a public IP address (for example if you're using Cloudflare or a similar proxy) then you'll need to set this variable. It should be the IPs of all reverse proxies in use, as a comma-separated list of IPs or IP ranges using [CIDR notation](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing#CIDR_notation). Note that when this variable is set the default ranges (mentioned above) will no longer be trusted, so if you have both an external reverse proxy _and_ a proxy on localhost then you must include the IPs (or IP ranges) of both.
+
+Administrators and moderators can find what Mastodon sees as the source IP for each user by navigating to the Settings > Moderation > Accounts tab. You can use a tool like [IPInfo](https://ipinfo.io) to gauge whether the IP is being used by an end-user ISP, or by a server hosting your proxy.
+
+#### `SOCKET`
+
+Instead of binding to an IP address like `127.0.0.1`, you may bind to a Unix socket. This variable is process-specific, e.g. you need different values for every process, and it works for both web (Puma) processes and streaming API (Node.js) processes.
+
+{{< hint style="warning" >}}
+This variable cannot be defined in dotenv (`.env`) files as it's used before they are loaded.
+{{</ hint >}}
+
+#### `PORT`
+
+If you are not using Unix sockets, this defines which port the process will listen on. This variable is process-specific, e.g. you need different values for every process, and it works for both web (Puma) processes and streaming API (Node.js) processes. By default, web listens on `3000` and streaming API on `4000`.
+
+{{< hint style="warning" >}}
+This variable cannot be defined in dotenv (`.env`) files as it's used before they are loaded.
+{{</ hint >}}
+
+#### `NODE_ENV`
+
+Equivalent to `RAILS_ENV`, but for the streaming API (Node.js).
+
+{{< hint style="warning" >}}
+This variable cannot be defined in dotenv (`.env`) files as it's used before they are loaded.
+{{</ hint >}}
+
+#### `BIND`
+
+If you are not using Unix sockets, this defines the IP to which the process will bind. Multiple processes can bind to the same IP as long as they listen on different ports. Defaults to `127.0.0.1`.
+
+{{< hint style="warning" >}}
+This variable cannot be defined in dotenv (`.env`) files as it's used before they are loaded.
+{{</ hint >}}
+
+#### `MASTODON_USE_LIBVIPS`
+
+By default, Mastodon uses ImageMagick to process images in posts. As an alternative, [libvips](https://www.libvips.org) 8.13+ can be utilized, which has better performance and lower resource utilization.
+
+When installing Mastodon from source, this defaults to `false`, set to `true` to enable.
+
+When deploying the Mastodon project container image, this is hardcoded to `true` and should not be overridden.
+
+**Version history:**\
+4.3.0 - added
+
+### Scaling options {#scaling}
+
+{{< page-ref page="admin/scaling" >}}
+
+#### `SIDEKIQ_CONCURRENCY`
+
+Added in 4.1. Specific to Sidekiq, this variable determines how many different processes Sidekiq forks into. Defaults to `5`.
+
+#### `WEB_CONCURRENCY`
+
+Specific to Puma, this variable determines how many different processes Puma forks into. Defaults to `2`.
+
+#### `MAX_THREADS`
+
+Specific to Puma, this variable determines how many threads each Puma process maintains. Defaults to `5`.
+
+#### `PERSISTENT_TIMEOUT`
+
+Specific to Puma, this variable determines how long Puma should wait before closing a connection. Defaults to `20`.
+
+#### `PREPARED_STATEMENTS`
+
+By default, Mastodon uses the prepared statements feature of PostgreSQL, which offers some performance advantages. This feature is not available if you are using a connection pool where connections are shared between transactions and must thus be set to `false`. When you are scaling up, the advantages of having a transaction-based connection pool outweigh those provided by prepared statements.
+
+#### `STREAMING_API_BASE_URL`
+
+The streaming API can be deployed to a different domain/subdomain. This may improve the performance of the streaming API as in the default configuration long-lived streaming API requests are proxied through nginx, while serving the streaming API from a different domain/subdomain would allow one to skip nginx entirely.
+
+Example value: `wss://streaming.example.com`
+
+#### `STREAMING_CLUSTER_NUM` {{%removed%}} {#streaming_cluster_num}
+
+{{< hint style="danger" >}}
+**Removed:**\
+The streaming server process now only uses a single Node.js process, to scale it further, you'll need to follow the documentation in the [scaling guide](/admin/scaling#streaming)
+{{< /hint >}}
+
+Specific to the streaming API, this variable determines how many different processes the streaming API forks into. Defaults to the number of CPU cores minus one.
+
+## Backend {#backend}
+
+### PostgreSQL {#postgresql}
+
+#### `DB_HOST`
+
+Defaults to `localhost`.
+
+#### `DB_USER`
+
+Defaults to `mastodon`.
+
+#### `DB_NAME`
+
+Defaults to `mastodon_production`.
+
+#### `DB_PASS`
+
+No default.
+
+#### `DB_PORT`
+
+Defaults to `5432`.
+
+#### `DB_POOL`
+
+Defines how many database connections to pool in the process. This value should cover every thread in the process, for this reason, it defaults to the value of `MAX_THREADS`.
+
+#### `DB_SSLMODE`
+
+PostgreSQL [SSL mode](https://www.postgresql.org/docs/10/libpq-ssl.html). Defaults to `prefer`.
+
+#### `DATABASE_URL`
+
+If provided, takes precedence over `DB_HOST`, `DB_USER`, `DB_NAME`, `DB_PASS` and `DB_PORT`.
+
+Example value: `postgresql://user:password@localhost:5432`
+
+#### `QUERY_LOG_TAGS_ENABLED`
+
+If set to `true`, then ActiveRecord will insert comments at the end of every SQL statement, which can help analyzing the performance of the application.
+
+The comments are formatted using the SqlCommenter format and the following attributes:
+- `namespaced_controller`: full name of the controller for the HTTP request that generated this SQL statement
+- `action`: name of the action for the HTTP request that generated this SQL statement
+- `sidekiq_job_class`: class name of the Sidekiq job that generated this SQL statement
+
+{{< hint style="warning" >}}
+Enabling this option will disable prepared statements
+{{</ hint >}}
+
+Defaults to `false`.
+
+**Version history:**\
+4.4.0 - added
+
+### PostgreSQL (read-only replica) {#postgresql-replica}
+
+{{< hint style="info" >}}
+If you want to use a read-only database replica, you can have more details [on this page](../scaling/#read-replicas)
+{{</ hint >}}
+
+#### `REPLICA_DB_HOST`
+
+No default.
+
+#### `REPLICA_DB_PORT`
+
+No default.
+
+#### `REPLICA_DB_NAME`
+
+No default.
+
+#### `REPLICA_DB_USER`
+
+No default.
+
+#### `REPLICA_DB_PASS`
+
+No default.
+
+#### `REPLICA_DATABASE_URL`
+
+If provided, takes precedence over `REPLICA_DB_HOST`, `REPLICA_DB_PORT`, `REPLICA_DB_NAME`, `REPLICA_DB_USER` and `REPLICA_DB_PASS`
+
+No default.
+
+### Redis {#redis}
+
+Mastodon uses Redis in three different ways:
+
+* The web application itself uses redis to store data and communicate with the streaming server.
+* Redis is used as cache backend for Rails' built-in caching functionality.
+* Sidekiq, which we use to process background jobs, stores job data in redis.
+
+You can use a single Redis instance for all three use cases. Simple use the appropriate `REDIS_*` variables mentioned below. But you can
+also use two or even three distinct Redis instances by using the variables prefixed with `CACHE_` and `SIDEKIQ_`.
+
+{{< hint style="info" >}}
+It is advisable to use a separate Redis server for volatile cache. You may wish to do so if your single Redis server starts getting overwhelmed.
+{{</ hint >}}
+
+#### `REDIS_HOST`
+
+Defaults to `localhost`.
+
+#### `REDIS_PORT`
+
+Defaults to `6379`.
+
+#### `REDIS_USER`
+
+Optional. The username used to connect to Redis.
+
+**Version history:**\
+4.3.0 - added
+
+#### `REDIS_PASSWORD`
+
+Optional. The password used to connect to Redis.
+
+#### `REDIS_URL`
+
+If provided, takes precedence over `REDIS_HOST`, `REDIS_PORT`, `REDIS_USER`, `REDIS_PASSWORD` and sentinel settings.
+
+Example value: `redis://user:password@localhost:6379`
+
+If you need to use TLS to connect to your Redis server, you must use `REDIS_URL` with the protocol scheme `rediss://` and set `REDIS_DRIVER` as described below.
+
+#### `REDIS_DRIVER`
+
+If provided, the driver for Redis connections is changed from using the Mastodon default hiredis driver to the standard Ruby driver. Using the Ruby driver is required to connect to Redis using TLS. Note that use of the Ruby driver may have an impact on Redis performance in some environments.
+
+Defaults to `hiredis`, accepted values are `hiredis` or `ruby`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `REDIS_NAMESPACE`
+
+If provided, namespaces all Redis keys. This allows the sharing of the same Redis database between different projects or Mastodon servers.
+
+{{< hint style="warning" >}}
+This option is deprecated. Sidekiq 7 removes support for namespaces, and so will a future version of Mastodon. We will attempt to document a clear migration path by the time that happens. If you are setting up a new instance, using this option is highly discouraged.
+{{</ hint >}}
+
+**Version history:**\
+4.3.0 - deprecated
+
+#### `REDIS_SENTINELS`
+
+A comma-delimited list of Redis Sentinel instance HOST:PORTs. The port number is optional, if omitted it will use the value given in `REDIS_SENTINEL_PORT` or the default of `26379`.
+
+Please note that if you would like to use Redis Sentinel you also need to specify `REDIS_SENTINEL_MASTER`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `REDIS_SENTINEL_MASTER`
+
+The name of the Redis Sentinel master to connect to.
+
+Please note that if you would like to use Redis Sentinel you also need to specify `REDIS_SENTINELS`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `REDIS_SENTINEL_PORT`
+
+The default port for the sentinels given in `REDIS_SENTINELS`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `REDIS_SENTINEL_USERNAME`
+
+The username used to authenticate with sentinels.
+
+**Version history:**\
+4.3.0 - added
+
+#### `REDIS_SENTINEL_PASSWORD`
+
+The password used to authenticate with sentinels.
+
+**Version history:**\
+4.3.0 - added
+
+#### `CACHE_REDIS_HOST`
+
+Defaults to the value of `REDIS_HOST`.
+
+#### `CACHE_REDIS_PORT`
+
+Defaults to the value of `REDIS_PORT`.
+
+#### `CACHE_REDIS_USER`
+
+Optional. The username used to connect to Redis.
+
+**Version history:**\
+4.3.0 - added
+
+#### `CACHE_REDIS_PASSWORD`
+
+Optional. The password used to connect to Redis.
+
+#### `CACHE_REDIS_URL`
+
+If provided, takes precedence over `CACHE_REDIS_HOST` and `CACHE_REDIS_PORT`. Defaults to the value of `REDIS_URL`.
+
+#### `CACHE_REDIS_NAMESPACE`
+
+Defaults to the value of `REDIS_NAMESPACE`.
+
+#### `CACHE_REDIS_SENTINELS`
+
+A comma-delimited list of Redis Sentinel instance HOST:PORTs. The port number is optional, if omitted it will use a default of `26379`.
+
+Please note that if you would like to use Redis Sentinel you also need to specify `CACHE_REDIS_SENTINEL_MASTER`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `CACHE_REDIS_SENTINEL_MASTER`
+
+The name of the Redis Sentinel master to connect to.
+
+Please note that if you would like to use Redis Sentinel you also need to specify `CACHE_REDIS_SENTINELS`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `CACHE_REDIS_SENTINEL_PORT`
+
+The default port for the sentinels given in `CACHE_REDIS_SENTINELS`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `CACHE_REDIS_SENTINEL_USERNAME`
+
+The username used to authenticate with sentinels.
+
+**Version history:**\
+4.3.0 - added
+
+#### `CACHE_REDIS_SENTINEL_PASSWORD`
+
+The password used to authenticate with sentinels.
+
+**Version history:**\
+4.3.0 - added
+
+#### `SIDEKIQ_REDIS_HOST`
+
+Defaults to the value of `REDIS_HOST`.
+
+#### `SIDEKIQ_REDIS_PORT`
+
+Defaults to the value of `REDIS_PORT`.
+
+#### `SIDEKIQ_REDIS_USER`
+
+Optional. The username used to connect to Redis.
+
+**Version history:**\
+4.3.0 - added
+
+#### `SIDEKIQ_REDIS_PASSWORD`
+
+Optional. The password used to connect to Redis.
+
+#### `SIDEKIQ_REDIS_URL`
+
+If provided, takes precedence over `SIDEKIQ_REDIS_HOST` and `SIDEKIQ_REDIS_PORT`. Defaults to the value of `REDIS_URL`.
+
+#### `SIDEKIQ_REDIS_NAMESPACE`
+
+Defaults to the value of `REDIS_NAMESPACE`.
+
+#### `SIDEKIQ_REDIS_SENTINELS`
+
+A comma-delimited list of Redis Sentinel instance HOST:PORTs. The port number is optional, if omitted it will use a default of `26379`.
+
+Please note that if you would like to use Redis Sentinel you also need to specify `SIDEKIQ_REDIS_SENTINEL_MASTER`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `SIDEKIQ_REDIS_SENTINEL_MASTER`
+
+The name of the Redis Sentinel master to connect to.
+
+Please note that if you would like to use Redis Sentinel you also need to specify `SIDEKIQ_REDIS_SENTINELS`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `SIDEKIQ_REDIS_SENTINEL_PORT`
+
+The default port for the sentinels given in `SIDEKIQ_REDIS_SENTINELS`.
+
+**Version history:**\
+4.3.0 - added
+
+#### `SIDEKIQ_REDIS_SENTINEL_USERNAME`
+
+The username used to authenticate with sentinels.
+
+**Version history:**\
+4.3.0 - added
+
+#### `SIDEKIQ_REDIS_SENTINEL_PASSWORD`
+
+The password used to authenticate with sentinels.
+
+**Version history:**\
+4.3.0 - added
+
+### Elasticsearch {#elasticsearch}
+
+{{< page-ref page="admin/elasticsearch" >}}
+
+#### `ES_ENABLED`
+
+If set to `true`, Mastodon will use Elasticsearch for its search functions.
+
+#### `ES_PRESET`
+
+It controls the Elasticsearch indices configuration (number of shards and replica).
+
+Possible values are:
+
+- `single_node_cluster` (default)
+- `small_cluster`
+- `large_cluster`
+
+See the [Elasticsearch setup page for details on each setting](../elasticsearch#choosing-the-correct-preset).
+
+#### `ES_HOST`
+
+Host of the Elasticsearch server. Defaults to `localhost`. If using TLS, prepend the hostname with `https://`. For example: `https://elastic.example.com`.
+
+#### `ES_PORT`
+
+Port of the Elasticsearch server. Defaults to `9200`
+
+#### `ES_USER`
+
+Used for optionally authenticating with Elasticsearch
+
+#### `ES_PASS`
+
+Used for optionally authenticating with Elasticsearch
+
+#### `ES_PREFIX`
+
+Useful if the Elasticsearch server is shared between multiple projects or different Mastodon servers. Defaults to the value of `REDIS_NAMESPACE`.
+
+#### `ES_CA_FILE`
+
+Override Certificate Authority bundle file to use. Useful when using self-signed certificates.
+
+**Version history:**\
+4.3.0 - added
+
+### SMTP email delivery {#smtp}
+
+#### `SMTP_SERVER`
+
+#### `SMTP_PORT`
+
+#### `SMTP_LOGIN`
+
+#### `SMTP_PASSWORD`
+
+#### `SMTP_FROM_ADDRESS`
+
+#### `SMTP_DOMAIN`
+
+#### `SMTP_DELIVERY_METHOD`
+
+#### `SMTP_AUTH_METHOD`
+
+#### `SMTP_CA_FILE`
+
+#### `SMTP_OPENSSL_VERIFY_MODE`
+
+#### `SMTP_ENABLE_STARTTLS_AUTO`
+
+#### `SMTP_ENABLE_STARTTLS`
+
+Set to `auto` (default), `always`, or `never`.
+
+**Version history:**\
+4.0.0 - added
+
+#### `SMTP_TLS`
+
+#### `SMTP_SSL`
+
+Email configuration is based on the *action_mailer* component of the *Ruby on Rails* framework that Mastodon is built on. Complete documentation on action_mailer is available [here](https://guides.rubyonrails.org/action_mailer_basics.html#action-mailer-configuration). The client uses SMTP or derivatives: StartTLS + SMTP or SMTPS (SMTP over TLS).
+
+### Basic configuration {#basic}
+
+* `SMTP_SERVER`: Specify the server to use. For example `sub.domain.tld`.
+* `SMTP_PORT`: By default, the value is `25` (the usual port for SMTP). If StartTLS is detected, it may be switched to port 587.
+* `SMTP_DOMAIN`: Only required if a HELO domain is needed. Will be set to the `SMTP_SERVER` domain by default.
+* `SMTP_FROM_ADDRESS`: Specify a sender address.
+* `SMTP_DELIVERY_METHOD`: By default, the value is `smtp` (can also be `sendmail`).
+
+### Authentication for the SMTP server {#smtpauthentication}
+
+* `SMTP_LOGIN`: Login for the SMTP user.
+* `SMTP_PASSWORD`:  Password for the SMTP user.
+* `SMTP_AUTH_METHOD`: Either `plain` (default; the password is transmitted in the clear), `login` (password will be base64 encoded) or `cram_md5`.
+
+### Secured SMTP
+By default, a StartTLS connection will be attempted to the specified SMTP server.
+
+* `SMTP_ENABLE_STARTTLS_AUTO`: Default `true`.
+* `SMTP_CA_FILE`: A value may be specified, but on many Linux distros (e.g. Debian-based) this will be `/etc/ssl/certs/ca-certificates.crt`.
+* `SMTP_OPENSSL_VERIFY_MODE`: `none` or `peer`. When using TLS, it may be useful to accept connections with a self-signed certificate.
+* `SMTP_TLS`: `true` or `false` (default `false`)
+* `SMTP_SSL`: `true` or `false` (default `false`)
+
+Note that `TLSv1.3` and `TLSv1.2` are the only SSL/TLS protocols currently considered to be secure.
+
+### Optional bulk email settings
+
+Some transactional email providers require customers to use a separate set of SMTP credentials to send emails that are not transactional in nature. In Mastodon this applies to server announcements and terms of service changes that can result in a lot of emails to the server's users.
+
+There is a second set of SMTP configuration environment variables for this. These variables are all prefixed with `BULK_`, so you have `BULK_SMTP_SERVER`, `BULK_SMTP_PORT` etc. These work exactly like their non-prefixed counterparts described above.
+
+Usage of the bulk mail settings is completely optional. If you do not set these variables, the same SMTP settings are used for all outgoing emails.
+
+**Version history:**\
+4.4.0 - added support for optional bulk email settings
+
+### Prometheus Metrics {#prometheus}
+
+Mastodon optionally supports exposing some metrics using the Prometheus format.
+
+For the Ruby processes, it is using the [`prometheus_exporter` gem](https://github.com/discourse/prometheus_exporter). Please refer to their documentation for more details.
+
+By default, you will need to run a `prometheus_exporter` server (using `./bin/prometheus_exporter`) to collect the metrics and expose them to be scraped. See `MASTODON_PROMETHEUS_EXPORTER_LOCAL` if you want to change this behaviour.
+
+Note that metrics in the Prometheus format are always enabled for the streaming server, and can be accessed at `http://streaming-server-host:port/metrics`
+
+**Version history:**\
+4.4.0 - added support for the Ruby processes
+
+#### `MASTODON_PROMETHEUS_EXPORTER_ENABLED`
+
+If set to `true`, Mastodon's Ruby processes (web & Sidekiq) will enable the Prometheus instrumentation.
+
+#### `MASTODON_PROMETHEUS_EXPORTER_WEB_DETAILED_METRICS`
+
+If set to `true`, the instrumentation will collect and expose per-controller/action metrics for every web request. Note that this might cause some resource overhead.
+
+#### `MASTODON_PROMETHEUS_EXPORTER_SIDEKIQ_DETAILED_METRICS`
+
+If set to `true`, the instrumentation will collect and expose per job metrics for every Sidekiq job. Note that this might cause some resource overhead.
+
+#### `MASTODON_PROMETHEUS_EXPORTER_LOCAL`
+
+If set to `true`, an in-process server will be started to expose the metrics, rather than trying to send them to an external `prometheus_exporter` server. This can be useful when running Sidekiq in a containerized environment to avoid the overhead of the external exporter. Metrics will be exposed on `http://host:port/metrics`
+
+Important: this will not work for multi-process servers, like Puma, as every process will try to listen on the same port and will fail.
+
+#### `PROMETHEUS_EXPORTER_HOST`
+
+If the in-process server is not enabled, the metrics will be sent to this host (which should be running a `prometheus_exporter` server). Defaults to `localhost`.
+
+#### `PROMETHEUS_EXPORTER_PORT`
+
+If the in-process server is not enabled, the metrics will be sent to this host (which should be running a `prometheus_exporter` server). Defaults to `9394`.
+
+#### `MASTODON_PROMETHEUS_EXPORTER_HOST`
+
+If the in-process server is enabled, the in-process exporter will listen on this host. Defaults to `localhost`
+
+#### `MASTODON_PROMETHEUS_EXPORTER_PORT`
+
+If the in-process server is enabled, the in-process exporter will listen on this port. Defaults to `9394`
+
+### OpenTelemetry {#otel}
+
+Mastodon supports exporting tracing data using the OpenTelemetry protocol. The instrumentation uses the standard OTEL Ruby SDK, and should support the [standard OTEL environment configuration variables](https://opentelemetry.io/docs/languages/sdk-configuration/general/), with the exception of `OTEL_SERVICE_NAME` (see `OTEL_SERVICE_NAME_PREFIX` below). Mastodon currently only ships with the OLTP exporter.
+
+**Version history:**\
+4.3.0 - added support for the Ruby backend
+
+#### `OTEL_SERVICE_NAME_PREFIX`
+
+Prefix for the OTEL service names. The services names will be `$prefix/web` and `$prefix/sidekiq`. Defaults to `mastodon`.
+
+#### `OTEL_SERVICE_NAME_SEPARATOR`
+
+What character to use in service names when differentiating between different services. Defaults to `/` (i.e. `mastodon/web`).
+
+#### `OTEL_EXPORTER_OTLP_ENDPOINT`
+
+URL of the OLTP server to send the traces to. OpenTelemetry instrumentation is disabled if this variable is not set. No default (empty value).
+
+### Translation services {#translation}
+
+Mastodon supports integration with [DeepL] and [LibreTranslate] as backend language translation engines. Both services require separate setup and for configuration of Mastodon (via environment variables) to understand how to use them.
+
+- DeepL needs `DEEPL_API_KEY` and `DEEPL_PLAN` (defaults to "free")
+- LibreTranslate needs `LIBRE_TRANSLATE_API_KEY` and `LIBRE_TRANSLATE_ENDPOINT`
+
+[DeepL]: https://www.deepl.com
+[LibreTranslate]: https://libretranslate.com
+
+## File storage {#files}
+
+### CDN {#cdn}
+
+#### `CDN_HOST`
+
+You can serve static assets (logos, emojis, CSS, JS, etc) from a separate host, like a CDN (Content Delivery Network) as it can decrease loading times for your users.
+
+Example value: `https://assets.example.com`
+
+{{< hint style="info" >}}
+You must serve the files with CORS headers, otherwise some functions of Mastodon's web UI will not work. For example, `Access-Control-Allow-Origin: *`
+{{</ hint >}}
+
+### Local file storage {#paperclip}
+
+#### `PAPERCLIP_ROOT_PATH`
+
+#### `PAPERCLIP_ROOT_URL`
+
+### AWS S3 and compatible {#s3}
+
+{{< page-ref page="admin/optional/object-storage" >}}
+
+The bucket must support access control lists (ACLs). For AWS S3, this means setting the "Object Ownership" setting to "ACLs enabled". For Google Cloud Storage, this means setting the "Access control" setting to "Fine-grained".
+
+#### `S3_ENABLED`
+
+#### `S3_REGION`
+
+#### `S3_ENDPOINT`
+
+#### `S3_BUCKET`
+
+#### `AWS_ACCESS_KEY_ID`
+
+#### `AWS_SECRET_ACCESS_KEY`
+
+#### `S3_SIGNATURE_VERSION`
+
+#### `S3_OVERRIDE_PATH_STYLE`
+
+#### `S3_PROTOCOL`
+
+#### `S3_HOSTNAME`
+
+#### `S3_ALIAS_HOST`
+
+#### `EXTRA_MEDIA_HOSTS`
+
+**Version history:**\
+4.4.0 - added
+
+#### `S3_OPEN_TIMEOUT`
+
+#### `S3_READ_TIMEOUT`
+
+#### `S3_RETRY_LIMIT`
+
+#### `S3_FORCE_SINGLE_REQUEST`
+
+#### `S3_ENABLE_CHECKSUM_MODE`
+
+#### `S3_STORAGE_CLASS`
+
+#### `S3_MULTIPART_THRESHOLD`
+
+#### `S3_PERMISSION`
+
+#### `S3_BATCH_DELETE_LIMIT`
+
+#### `S3_BATCH_DELETE_RETRY`
+
+### Swift {#swift}
+
+#### `SWIFT_ENABLED`
+
+#### `SWIFT_USERNAME`
+
+#### `SWIFT_TENANT`
+
+#### `SWIFT_PASSWORD`
+
+#### `SWIFT_PROJECT_ID`
+
+#### `SWIFT_AUTH_URL`
+
+#### `SWIFT_CONTAINER`
+
+#### `SWIFT_OBJECT_URL`
+
+#### `SWIFT_REGION`
+
+#### `SWIFT_DOMAIN_NAME`
+
+#### `SWIFT_CACHE_TTL`
+
+### HTTP Cache Buster
+
+If configured, the Cache Buster feature will send a request to invalidate the cache for media files when they are deleted or made unavailable from your origin. This allows you to ensure that your caching layer / CDN is purged from any content that is removed from Mastodon.
+
+{{< hint style="info" >}}
+The way to achieve this is very dependent of your proxy/CDN provider and will require configuration. If you are using nginx for HTTP caching, you will want to look at the `proxy_cache_purge` configuration directive.
+{{</ hint >}}
+
+#### `CACHE_BUSTER_ENABLED`
+
+If set to `true`, then Mastodon will send a cache-busting request to the media URL when deleting the file so the file can be purged from the cache.
+
+Defaults to `false`
+
+#### `CACHE_BUSTER_HTTP_METHOD`
+
+Defaults to `GET`
+
+#### `CACHE_BUSTER_SECRET_HEADER`
+
+Name of the header containing the secret defined in `CACHE_BUSTER_SECRET`.
+
+Defaults to an empty value, meaning no header will be added
+
+#### `CACHE_BUSTER_SECRET`
+
+Value of the `CACHE_BUSTER_SECRET_HEADER` header configured above.
+
+## External authentication {#external-authentication}
+
+### OmniAuth
+
+#### `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH`
+Allow existing users to log in using external authentication providers they have not previously used, provided they use the same e-mail address. This can be useful if you want to offer users the ability to migrate from one external provider to another, but this is a potential security risk, as this allows attackers to hijack an account if they manage to create a new identity with their target's e-mail address on any of your configured providers.
+
+**Version history:**\
+4.2.6 - added
+
+#### `OMNIAUTH_ONLY`
+
+#### `ONE_CLICK_SSO_LOGIN`
+Enables the `Login or Register` button.
+Useful for instances where all authentication takes place using a single
+external provider (CAS, SAML or OIDC).
+
+Enabling this will prevent caching for anonymous sessions.
+And, when using OIDC discovery, the identity provider has to be available
+before Mastodon starts.
+
+### LDAP {#ldap}
+
+#### `LDAP_ENABLED`
+
+#### `LDAP_HOST`
+
+#### `LDAP_PORT`
+
+#### `LDAP_METHOD`
+
+#### `LDAP_BASE`
+
+#### `LDAP_BIND_DN`
+
+#### `LDAP_PASSWORD`
+
+#### `LDAP_UID`
+
+#### `LDAP_SEARCH_FILTER`
+
+#### `LDAP_MAIL`
+
+#### `LDAP_UID_CONVERSION_ENABLED`
+
+### PAM {#pam}
+
+#### `PAM_ENABLED`
+
+#### `PAM_EMAIL_DOMAIN`
+
+#### `PAM_DEFAULT_SERVICE`
+
+#### `PAM_CONTROLLED_SERVICE`
+
+### CAS {#cas}
+
+#### `CAS_ENABLED`
+
+#### `CAS_DISPLAY_NAME`
+
+#### `CAS_URL`
+
+#### `CAS_HOST`
+
+#### `CAS_PORT`
+
+#### `CAS_SSL`
+
+#### `CAS_VALIDATE_URL`
+
+#### `CAS_CALLBACK_URL`
+
+#### `CAS_LOGOUT_URL`
+
+#### `CAS_LOGIN_URL`
+
+#### `CAS_UID_FIELD`
+
+#### `CAS_CA_PATH`
+
+#### `CAS_DISABLE_SSL_VERIFICATION`
+
+#### `CAS_UID_KEY`
+The key to the username to use for the account.
+The created account will be `@uid@domain.tld`.
+
+#### `CAS_NAME_KEY`
+
+#### `CAS_EMAIL_KEY`
+
+#### `CAS_NICKNAME_KEY`
+
+#### `CAS_FIRST_NAME_KEY`
+
+#### `CAS_LAST_NAME_KEY`
+
+#### `CAS_LOCATION_KEY`
+
+#### `CAS_IMAGE_KEY`
+The key to the image to use as account avatar.
+The value in this key must be a URL to the image file.
+It is important to use a supported file format (JPEG or PNG, not SVG).
+
+#### `CAS_PHONE_KEY`
+
+#### `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED`
+
+### SAML {#saml}
+
+#### `SAML_ENABLED`
+
+#### `SAML_ACS_URL`
+
+#### `SAML_ISSUER`
+
+#### `SAML_IDP_SSO_TARGET_URL`
+
+#### `SAML_IDP_CERT`
+
+#### `SAML_IDP_CERT_FINGERPRINT`
+
+#### `SAML_NAME_IDENTIFIER_FORMAT`
+
+#### `SAML_CERT`
+
+#### `SAML_PRIVATE_KEY`
+
+#### `SAML_SECURITY_WANT_ASSERTION_SIGNED`
+
+#### `SAML_SECURITY_WANT_ASSERTION_ENCRYPTED`
+
+#### `SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED`
+
+#### `SAML_ATTRIBUTES_STATEMENTS_UID`
+
+#### `SAML_ATTRIBUTES_STATEMENTS_EMAIL`
+
+#### `SAML_ATTRIBUTES_STATEMENTS_FULL_NAME`
+
+#### `SAML_ATTRIBUTES_STATEMENTS_FIRST_NAME`
+
+#### `SAML_ATTRIBUTES_STATEMENTS_LAST_NAME`
+
+#### `SAML_UID_ATTRIBUTE`
+
+#### `SAML_ATTRIBUTES_STATEMENTS_VERIFIED`
+
+#### `SAML_ATTRIBUTES_STATEMENTS_VERIFIED_EMAIL`
+
+## Hidden services {#hidden-services}
+
+### TOR {#tor}
+
+{{< page-ref page="admin/optional/tor" >}}
+
+#### `http_proxy`
+
+#### `http_hidden_proxy`
+
+#### `ALLOW_ACCESS_TO_HIDDEN_SERVICE`
+
+## Limits {#limits}
+
+### Anti Spam / Abuse
+
+#### `HCAPTCHA_SITE_KEY`
+#### `HCAPTCHA_SECRET_KEY`
+
+If set, registrations confirm page will display a captcha, see [Captcha](https://docs.joinmastodon.org/admin/optional/captcha/)
+
+### Email domains
+
+#### `EMAIL_DOMAIN_ALLOWLIST`
+
+If set, registrations will not be possible with any emails **except** those from the specified domains. Pipe-separated values, e.g.: `foo.com|bar.com`
+
+#### `EMAIL_DOMAIN_DENYLIST` {{%deprecated%}}
+
+If set, registrations will not be possible with any emails from the specified domains. Pipe-separated values, e.g.: `foo.com|bar.com`
+
+{{< hint style="warning" >}}
+This option is deprecated. You can dynamically block email domains from the admin interface or the `tootctl` command-line interface.
+{{</ hint >}}
+
+### Sessions
+
+#### `MAX_SESSION_ACTIVATIONS`
+
+Defines the maximum number of browser sessions allowed per user, which defaults to 10. If a new browser session is created and the limit is exceeded, the oldest session is deleted, resulting in the user being logged out of that session.
+
+### Home feeds
+
+#### `USER_ACTIVE_DAYS`
+
+Mastodon stores home feeds in RAM (specifically, in the Redis database). This makes them very fast to access and update, but it also means that you don't want to keep them there if they're not used, and you don't want to spend resources on inserting new items into home feeds that will not be accessed. For this reason, Mastodon periodically clears out home feeds of users who haven't been online in a while, and if they re-appear, it regenerates those home feeds from database data. By default, users are considered active if they have been online in the past `7` days.
+
+Regeneration of home feeds is computationally expensive, if your Sidekiq is constantly doing it because your users come online every 3 days but your `USER_ACTIVE_DAYS` is set to 2, then consider adjusting it up.
+
+{{< hint style="info" >}}
+This setting has no relation to which users are considered active for the purposes of statistics, such as the Monthly Active Users number.
+{{</ hint >}}
+
+### Fetch All Replies {#fetch-all-replies}
+
+**Version history:**\
+4.4.0 - added\
+4.5.0 - removed
+
+{{< hint style="danger" >}}
+Fetch All Replies has been enabled unconditionally in 4.5. The related configuration variables have consequently been removed.
+{{< /hint >}}
+
+Fetch all replies fetches the tree of replies beneath an expanded post by recursively requesting the [replies collections](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-replies) of each of the statuses, and then requesting the status itself. Fetching replies is triggered by requesting the status's `context` - so will be triggered both from the web interface and external apps.
+
+Specifically, posts will be fetched if
+- The remote server correctly implements [ActivityPub/ActivityStreams Collections](https://www.w3.org/TR/activitypub/#collections), including [paging](https://www.w3.org/TR/activitystreams-core/#paging)
+- The remote server allows requests for replies collections to be made from the default instance actor.
+- Either
+  - A status with a matching URI does not exist in the database OR
+  - The status has not been fetched in `FETCH_REPLIES_COOLDOWN_MINUTES` AND
+  - The status was created more than `FETCH_REPLIES_INITIAL_WAIT_MINUTES` ago
+
+All visibility systems still apply - fetched replies will not be visible to accounts that are e.g. blocked by the post author if the fetching server is well behaved.
+
+When fetching, posts from accounts that have no local followers are refetched as well, even if they are not listed in the parent status's `replies` collection. Since the account has no local followers, the fetching instance would not have received a `Delete` activity, so if on refetching the remote instance returns a `404`, the previously fetched status will be removed.
+
+The need for and cost of fetching replies is likely to vary dramatically for servers of different sizes, so these configuration options allow server admins to tune resource usage: smaller instances may want to increase the limits, while larger instances may want to decrease them or lengthen the cooldown intervals.
+
+#### `FETCH_REPLIES_ENABLED` {{%removed%}}
+
+**Default:** `false`
+
+Enable or disable fetching additional replies when a post's detailed view is expanded.
+
+#### `FETCH_REPLIES_COOLDOWN_MINUTES` {{%removed%}}
+
+**Default:** `15`
+
+The amount of time to wait since the last fetch of a post and its replies since the last fetch.
+
+Note that this applies per-status: triggering a fetch for a parent status and then triggering a reply for a child within the reply tree will not double-fetch the status.
+
+#### `FETCH_REPLIES_INITIAL_WAIT_MINUTES` {{%removed%}}
+
+**Default:** `5`
+
+The amount of time after a post was created to wait before it is eligible for fetching replies
+
+#### `FETCH_REPLIES_MAX_GLOBAL` {{%removed%}}
+
+**Default:** `1000`
+
+The maximum number of replies to fetch - total, recursively through a whole reply tree, per fetch action.
+
+#### `FETCH_REPLIES_MAX_SINGLE` {{%removed%}}
+
+**Default:** `500`
+
+The maximum number of replies to fetch for a single status within a reply tree.
+
+#### `FETCH_REPLIES_MAX_PAGES` {{%removed%}}
+
+**Default:** `500`
+
+The total number of ActivityPub `Collection` pages to fetch from a whole reply tree, per fetch action.
+
+
+## Other {#other}
+
+### DB migrations {#migrations}
+
+#### `SKIP_POST_DEPLOYMENT_MIGRATIONS`
+
+This variable only has any effect when running `rake db:migrate` and it is extremely specific to the Mastodon upgrade process. There are two types of database migrations, those that run before new code is deployed and running, and those that run after. By default, both types of migrations are executed. If you shut down all Mastodon processes before running migrations, then there is no difference. The variable makes sense for zero-downtime upgrades. You will see in the upgrade instructions of a specific Mastodon version if you need to use it or not.
+
+### DB Encryption support
+
+These three environment variables must be set to enable the Active Record
+Encryption feature within Rails that Mastodon uses to encrypt and decrypt some
+database attributes.
+
+To generate values for these variables, you can run:
+`bundle exec rake db:encryption:init`
+
+- `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY`
+- `ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY`
+- `ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT`
+
+**Version history:**\
+4.3.0 - added
+
+### StatsD (removed in 4.3.0) {#statsd}
+
+{{< hint style="danger" >}}
+StatsD support has been deprecated in Mastodon 4.2.0, and remove entirely in 4.3.0.
+{{< /hint >}}
+
+#### `STATSD_ADDR`
+
+If set, Mastodon will log some events and metrics into a StatsD instance identified by its hostname and port.
+
+Example value: `localhost:8125`
+
+#### `STATSD_NAMESPACE`
+
+If set, all StatsD keys will be prefixed with this. Defaults to `Mastodon.production` when `RAILS_ENV` is `production`, `Mastodon.development` when it's `development`, etc.
+
+#### `STATSD_SIDEKIQ`
+
+If set to `true`, Mastodon will log some Sidekiq metrics into StatsD. Defaults to `false`.
+
+### Uncategorized or unsorted
+
+#### `BUNDLE_GEMFILE`
+
+Instructs bundler (ruby package manager) on how to build the application.
+
+#### `DEEPL_API_KEY`
+
+When using DeepL, the API key used to access the translation service.
+
+#### `DEEPL_PLAN`
+
+When using DeepL, the name of the configured plan.
+
+**Version history:**\
+4.2.6 - added
+
+#### `LIBRE_TRANSLATE_ENDPOINT`
+
+The endpoint (URL) with a running Libre Translate service.
+
+#### `LIBRE_TRANSLATE_API_KEY`
+
+When using Libre Translate, the API key used to access the translation service.
+
+#### `GITHUB_REPOSITORY`
+
+The source repository containing the application code. Defaults to `mastodon/mastodon`
+
+#### `SOURCE_BASE_URL`
+
+Defaults to `https://github.com/$GITHUB_REPOSITORY`
+
+#### `FFMPEG_BINARY`
+
+Defaults to empty value (not enabled)
+
+#### `LOCAL_HTTPS`
+
+In production environments, HTTPS is always enabled. In other environments, this config value enables HTTPS when set to `true`.
+
+#### `PATH`
+
+#### `MAX_FOLLOWS_THRESHOLD`
+
+Limit the number of (unauthorized) follows or follow requests of an account. Defaults to `7500`.
+
+#### `MAX_FOLLOWS_RATIO`
+
+For accounts over the `MAX_FOLLOWS_THRESHOLD` limit of authorized follows, limits new unauthorized follows to follower count times this ratio. Defaults to `1.1`.
+
+#### `IP_RETENTION_PERIOD`
+
+Controls how long IP Address data connected to user records is preserved in the database. Defaults to `31536000` (1 year)
+
+#### `SESSION_RETENTION_PERIOD`
+
+Controls how long authentication sessions are kept valid without activity. Defaults to `31536000` (1 year)
+
+#### `BACKTRACE`
+
+Set to `1` to allow backtracing to Rails framework code.
+
+#### `EMAIL_DOMAIN_LISTS_APPLY_AFTER_CONFIRMATION`
+
+When set to `true`, causes a check of user email address against the blocked list after confirmation (by default this only happens before confirmation).
+
+#### `DISABLE_FOLLOWERS_SYNCHRONIZATION`
+
+When set to `true`, disables the follower synchronization action which occurs after some events.
+
+#### `MAX_REQUEST_POOL_SIZE`
+
+Limits the maximum size of the HTTP request pool used to interact with other servers. Defaults to `512`.
+
+#### `GITHUB_API_TOKEN`
+
+Used in a rake task for generating AUTHORS.md from GitHub commit history.
+===== End of the file admin_config.md =====
+
+===== Start of the file admin_moderation.md =====
+---
+title: Moderation actions
+description: Features to assist in managing your community.
+menu:
+  docs:
+    weight: 110
+    parent: admin
+---
+
+## Announcements
+
+To communicate server-related events or notices to your users, you can use the "Announcements" feature from within the admin/moderation area.
+
+To send an announcement, navigate to "Administration -> Announcements", and select "New announcement". On the form, fill in at least the text of the announcement, and optionally any related date information. Announcements can be published immediately, or scheduled for later publication. Once an announcement is published it will show up in the announcements feed of users within the application.
+
+If you'd like to also email users about the announcement, choose "Notify users" from the announcements listing, check the preview, and click "Send" (you can optionally send yourself a preview email first). These emails cannot be opted out of by users, so use the feature for important notices only.
+
+## Moderating individual users {#individual-moderation}
+
+Moderation in Mastodon is always applied locally, i.e. as seen from the particular server. An admin or moderator on one server cannot affect a user on another server, they can only affect the local copy on their own server.
+
+As of v3.5.0, all default user moderation decisions will notify the affected user by email. The user can access an appeal page, where they can submit one appeal within 20 days of the decision. Moderators can approve or reject the appeal.
+
+### Sensitive {#sensitive-user}
+
+When an account is marked as sensitive, all media that the user posts will be automatically [marked as sensitive](https://docs.joinmastodon.org/user/posting/#cw).
+
+### Freeze {#freeze-user}
+
+A Mastodon account can be frozen. This prevents the user from doing anything with the account, but all of the content is still there untouched. This limitation is reversible; the account can be unfrozen at any time. This limitation is only available for local users on your server.
+
+When a user's account is frozen, they are redirected to their **Account Settings** page, where the following message is displayed:
+
+> You can no longer login to your account or use it in any other way, but your profile and other data remains intact.
+
+When the user's account is unfrozen, normal functionality resumes.
+
+### Limit {#limit-user}
+
+Previously known as "silencing". A limited account is hidden from all other users on that instance, except for its followers. All of the content is still there, and it can still be found via search, mentions, and following, but the content is invisible publicly. Notifications about activities from limited accounts will be handled according to account-level notification preferences (which default to "filter" for limited accounts).
+
+If a limited account attempts to follow a user on that instance, the follow is converted into a follow request.
+
+At this moment, limit does not affect federation. A locally limited account is *not* limited automatically on other servers. Account limitations are reversible.
+
+### Suspend {#suspend-user}
+
+A Mastodon suspension means the account is effectively deleted. The account no longer appears in search, the profile page is gone, and all of the posts, uploads, followers, and all other data are removed publicly. However, all the data is available in the admin back-end for a period of 30 days from suspension. This is to give the user an opportunity to work with instance admins to resolve any potential issues and have the account re-instated.
+
+If the account is reinstated within the 30-day period, the user's profile and all posts become publicly accessible again. However, cross-server follow relationships may be broken upon suspension and will not be automatically restored when the account is reinstated. If the 30-day period lapses, **all** of the user's data is permanently purged from the instance. Admins also have the option to immediately delete the user's account data at any point during the 30-day period.
+
+Once the data has been deleted, whether that is after the 30-day period, or if an admin has force deleted it, the account can still be un-suspended. However, the account will have no data (statuses, profile information, avatar or header image) associated with it.
+
+For remote accounts, suspending will make them unfollow any local account. Those relationships are not restored in case the remote account is unsuspended, even within the 30-day time window.
+
+Note that by default, users suspended by a server will still be able to view posts from that server. To change this default behavior, server admins can set the `AUTHORIZED_FETCH` environment variable - see the documentation for [configuring your environment](../config/).
+
+## Moderating entire websites {#server-wide-moderation}
+
+Because individually moderating a large volume of users from a misbehaving server can be exhausting, it is possible to pre-emptively moderate against all users from that particular server using a so-called **domain block**, which comes with several different levels of severity. Go to **Preferences** &gt; **Moderation** &gt; **Federation**, then click "Add new domain block" to block a server.
+
+### Reject media {#reject-media}
+
+With this option active, no files from the server will be processed locally. That includes avatars, headers, emojis and media attachments.
+
+### Limit {#limit-server}
+
+Equivalent to [limiting](#limit-user) all past and future accounts from the server. Previously known as "silencing". Notably, this will automatically turn all follows from the limited server into follow requests, even if the followed account does not require approving followers.
+
+### Suspend {#suspend-server}
+
+Equivalent to [suspending](#suspend-user) all past and future accounts from the server. No content from the server will be stored locally except for usernames.
+
+Suspending a server will remove all existing follow relationships between local accounts and accounts on the suspended server. They will not be restored in case the remote server is un-suspended later.
+
+### Blocklist {#blocklist}
+
+A "blocklist" is a file that contains a list of servers that have been identified as problematic by other administrators, and may include comments describing the problematic content. You can import blocklists to block those servers from interacting with your Mastodon server.
+
+After you have downloaded a blocklist, go to **Preferences** &gt; **Moderation** &gt; **Federation**, then click "Import". Select the blocklist's `.csv` file, then click "Upload". Mastodon will give you the chance to review the list, and you can de-select individual servers if desired. When you have finished, click "Import" to block the selected servers.
+
+You can also click "Export" to backup your Mastodon server's blocklist or share it with other administrators.
+
+Note that by default, users of a suspended server will still be able to view posts from the suspending server. To change this default behavior, server admins can set the `AUTHORIZED_FETCH` environment variable - see the documentation for [configuring your environment](../config/).
+
+## Spam-fighting measures {#spam-fighting-measures}
+
+There are a few baseline measures for preventing spam in Mastodon:
+
+* Signing up requires confirming an e-mail address
+* Signing up is rate-limited by IP
+
+However, dedicated spammers will get through that. The other measure you can employ is **e-mail domain blacklisting**. During sign-up, Mastodon resolves the given e-mail address for an A or MX record, i.e. the IP address of the e-mail server, and checks that IP address against a dynamically stored blacklist.
+
+### Blocking by e-mail server {#blocking-by-e-mail-server}
+
+Spammers will often use different e-mail domains so it looks like they are using a lot of different e-mail servers that would all be difficult to blacklist separately. However, sometimes all of those domains resolve to a single e-mail server IP. If you see a lot of spammers signing up at the same time, you can check for this, either using an online DNS lookup tool, or the Linux `dig` utility, e.g. `dig example.com` will return all DNS A records for that Domain. If you notice the IP is the same for all domains, you can add it to the e-mail domain blacklist.
+
+### Blocking by IP {#blocking-by-ip}
+
+Blocking by IP is not a foolproof strategy. IPs are sometimes shared by
+different people and sometimes change hands. It's also possible to accidentally
+block a large IP range and cut off legitimate access. Be careful with either of
+these approaches.
+
+#### IP Blocks
+
+Use the "IP Rules" page within the moderation interface to create an IP Address
+based block. You can block specific IPv4 or IPv6 address, or block entire ranges
+using the [CIDR] syntax. The instructions on the page will guide you through how
+long the block should last, and what severity the block should have within the
+application.
+
+[CIDR]: https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing
+
+#### Firewall rules
+
+It is also possible to block visitors by IP address in Linux using a firewall.
+Here is an example using `iptables` and `ipset`:
+
+```bash
+# Install ipset
+sudo apt install ipset
+# Create blacklist named "spambots"
+sudo ipset create spambots nethash
+# Add 1.2.3.4 to the blacklist
+sudo ipset add spambots 1.2.3.4
+# Add firewall rule based on the blacklist
+sudo iptables -I INPUT 1 -m set --match-set spambots src -j DROP
+```
+
+Be careful not to lock yourself out of your machine.
+
+### Webhooks for moderation-level events {#report-events-webhook}
+
+[Webhooks](../webhooks) can be created to facilitate automation through the
+moderation API by notifying applications about system events in real-time. This
+also enables integrations with chat apps like Discord, IRC and Slack, helping
+moderator coordination.
+===== End of the file admin_moderation.md =====
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. Start the reason with the claim that decides the label. End it with the word doubt or unchecked when the rules ask for it.
+
+The form of a line is:
+
+R00,LABEL,reason in a few words

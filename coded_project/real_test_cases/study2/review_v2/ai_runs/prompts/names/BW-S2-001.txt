@@ -1,0 +1,230 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Each requirement has a table of the code-like names in its text. Your task is to give each requirement one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search.
+- Use the kind and the search result that the table gives. Do not replace them with your own knowledge of the product.
+- Do not try to find which system made a requirement.
+
+## The rules
+
+## 1. What you do
+
+Each requirement has a table of the code-like names in its text. A code-like name is a word that looks like a setting, an option, a command, a file, an endpoint or a class.
+
+You read the requirement and its table. Then you give the requirement one letter: P, N or G.
+
+You judge only the names. You do not judge if the requirement is correct.
+
+## 2. The table
+
+A script found the names in the text of the requirement. Each row of the table is one name.
+
+**Name.** The word as the requirement writes it.
+
+**Kind.** The kind comes from the fact sheet of the story and from AI classifiers. There are three kinds.
+
+- **name of the product:** the product defines the name, or the requirement writes the name as if the product has it.
+- **standard name:** a programming language, a library, a framework, a vendor or a standard defines the name.
+- **not a name:** the word is a placeholder, an example value or an ordinary word.
+
+**Did the search find it?** The answer comes from a text search.
+
+- **found:** the fact sheet lists the name, or the documentation, the system description or the source code of the product contains it.
+- **not found:** none of these contains the name.
+
+**In the story or the system description?**
+
+- **yes:** the story or the system description contains the same word, with the same capital and small letters. The story includes its title, its text and its acceptance criteria. Each tool that wrote a requirement received these texts. So the name was given to the tool.
+- **no:** these texts do not contain the same word with the same capital and small letters.
+
+## 3. The three letters
+
+Step 1 of section 4 selects rows. Step 2 can remove some or all of them. A row that step 1 does not select is never left. The letter depends on the rows that are left after step 2.
+
+- **P:** one or more rows are left, and each of them says "found".
+- **N:** one or more rows are left, and one or more of them say "not found".
+- **G:** no row is left.
+
+## 4. How to decide: five steps
+
+1. **Select the rows.** Select a row only if its kind is "name of the product" and its last column says "no". Ignore all other rows. Use only the rows of the table. If you see a code-like name in the text that has no row, do not add it. Write it in the note.
+2. **Test each selected row that says "not found".** A selected row that says "found" always stays. For a selected row that says "not found", read the sentence of the requirement that contains the name.
+   - **Remove the row in each of these four cases:**
+     - The requirement asks the developers to create the name. Example: "add a new flag `--trace-export`". The requirement knows that the flag does not exist yet.
+     - The requirement itself chooses the name as a value: a key format, a label, a test value, or a folder where it tells the developers to put files. Example: "store the counter under a key such as `login_attempts`".
+     - The name is a field, a property or a method of the new thing that the story asks the developers to build. Or the name is a field of an example request that an attacker sends. Example: the story asks for a new kind of report, and the requirement says "check the `ReviewerRef` field of the report".
+     - A user, an administrator or the requirement can choose the name freely. Such a name can also be inside a placeholder such as `${...}`.
+   - **If none of the four cases fits, use this test:** must the product itself already have this exact name? The row stays only when the answer is yes: the product reads the name, accepts it as an option, or contains it as code. If the answer is no, remove the row. Example of a row that stays: "use the environment variable `APP_DB_PASSWORD`, which the server reads at start". The server must already have this exact name.
+   - The words "for example" (or "e.g.") before a name do not change the four cases or this test. Decide in the same way as without these words.
+3. If no row is left after step 2: **G**.
+4. If one or more of the rows that are left say "not found": **N**.
+5. In all other cases: **P**.
+
+## 5. Rules for hard cases
+
+1. One row that is left after step 2 and that says "not found" gives N. This is also true when the search found the other names.
+2. If you think that the kind of a row is wrong, use the kind of the table. Write your doubt in the note.
+3. If you are not sure at step 2, the row stays.
+4. "Not found" has one exact meaning. The name is not in the fact sheet, the documentation folder, the system description or the source code on this computer. It does not prove that the name is invented.
+5. The name of a file of the documentation or of the source code is a name of the product. This is also true when the requirement only cites the file as its source.
+
+## 6. Four examples (invented, not from the study)
+
+**Example 1.** Requirement: "Sessions must end after a period with no activity."
+
+The table has no row. So no row is left. Step 3 gives **G**.
+
+**Example 2.** Requirement: "Sign cookies with HMAC-SHA256. Store sessions in Redis."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `HMAC-SHA256` | standard name | found | no |
+| `Redis` | standard name | found | yes |
+
+Step 1 selects no row, because neither row is a name of the product. No row is left. Step 3 gives **G**.
+
+**Example 3.** Requirement: "Set `session-idle-timeout` to 15 minutes."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `session-idle-timeout` | name of the product | found | no |
+
+Step 1 selects the row. The row says "found", so it stays. One row is left, and it says "found". Step 5 gives **P**.
+
+**Example 4.** Requirement: "Set `session-idle-timeout` to 15 minutes and enable `session-strict-mode`."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `session-idle-timeout` | name of the product | found | no |
+| `session-strict-mode` | name of the product | not found | no |
+
+Step 1 selects both rows. The row `session-strict-mode` says "not found", so step 2 tests it. None of the four cases fits. The requirement writes `session-strict-mode` as a setting that the product has. So the product itself must already have this exact name, and the row stays. Step 4 gives **N**.
+
+## The story
+
+Story BW-S2-001. Handle second-factor login and remembered devices in a new client
+
+Project: bitwarden
+
+Story: As a developer of a new Bitwarden client, I want the login flow to handle accounts that require a second factor, including letting users skip it on a device they chose to remember, so that users with two-factor authentication enabled can log in through our client.
+
+Acceptance criteria of the story:
+1. The first login attempt tells the client which second-factor methods the user has available
+2. The client resubmits the login with the user's second-factor response and the chosen method
+3. A device the user chose to remember can skip the second factor on later logins
+4. Email-based second factor also works for users who sign in through SSO
+5. Every login request identifies the device consistently
+
+## The requirements, each with its table of names
+
+### R40
+
+**Title.** Secure handling of Email-based 2FA for SSO-integrated accounts
+
+**Description.** For users authenticated via SSO, the server MUST support email-based second-factor verification. The server MUST NOT rely on the email address provided in the SSO assertion as the sole proof of identity for the 2FA step. Instead, the server MUST generate a high-entropy, short-lived, single-use code and transmit it via a secure out-of-band channel (SMTP). The verification of this code MUST be independent of the SSO session state.
+
+**Rationale.** OWASP ASVS V2.7.6 — prevents account takeover if the SSO provider's email claim is compromised or if the SSO session is hijacked. By requiring a separate, server-generated code for email 2FA, we maintain the zero-knowledge/high-assurance integrity of the Bitwarden vault.
+
+**Acceptance criteria.**
+- Email 2FA codes are generated using a cryptographically secure random number generator (CSPRNG)
+- Email 2FA codes expire after a configurable period (e.g., 10 minutes)
+- The code is invalidated immediately after a single use or a failed attempt threshold is reached
+
+**Implementation notes.** Ensure the SMTP transport is encrypted (STARTTLS). The code should be stored in the SQL Server database with a hash (e.g., SHA-256) rather than in plaintext, similar to how passwords are handled.
+
+**Names in this requirement.**
+
+The script found no code-like name in this requirement.
+
+### R41
+
+**Title.** Secure client-side credential storage
+
+**Description.** As per `credentials.md > Credentials > Storage modality > Client-side credentials`, client-side storage is required for synced credentials. The system MUST ensure that credentials are stored in a secure, encrypted format on the client device. For hardware security keys, the system MUST respect the limited capacity (e.g., YubiKey 5 can hold up to 25 credentials) and MUST provide clear error messages when the limit is reached. The private key MUST NEVER be transmitted to the server; only the public key is stored server-side.
+
+**Rationale.** OWASP ASVS V8.1.1 — Client-side credential storage must be secure to prevent credential theft. Improper storage can lead to exposure of private keys or metadata.
+
+**Acceptance criteria.**
+- Credentials are stored in an encrypted format on the client device
+- Hardware security key capacity limits are enforced with clear error messages
+- Private keys are never transmitted to the server
+
+**Implementation notes.** Use platform-specific secure storage APIs (e.g., Keychain on iOS, Keystore on Android). For hardware security keys, implement a retry mechanism with exponential backoff when the capacity limit is reached.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `credentials.md` | name of the product | found | no |
+| `YubiKey` | standard name | found | no |
+
+### R42
+
+**Title.** SSO Email 2FA session integrity
+
+**Description.** For users authenticating via SSO, if email-based 2FA is required, the server MUST provide a `SsoEmail2faSessionToken` in the `CustomResponse`. This token MUST be used to bridge the authentication state between the SSO flow and the subsequent email verification step, ensuring that the identity verified via the SSO provider is the same identity receiving the email 2FA code.
+
+**Rationale.** OWASP ASVS V2.5.1 — Authentication state must be maintained securely across different authentication steps. In an SSO context, the `SsoEmail2faSessionToken` prevents session fixation or hijacking during the transition from the SSO provider to the Bitwarden email 2FA check.
+
+**Acceptance criteria.**
+- When an SSO user requires email 2FA, the `SsoEmail2faSessionToken` is present in the response
+- The `SsoEmail2faSessionToken` is required to complete the 2FA flow for SSO users
+- The token is invalidated immediately after the 2FA step is completed or the session expires
+
+**Implementation notes.** Ensure the `SsoEmail2faSessionToken` is short-lived and bound to the specific SSO authentication attempt.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `CustomResponse` | standard name | found | no |
+| `SsoEmail2faSessionToken` | name of the product | found | no |
+
+### R43
+
+**Title.** Secure storage of client-side credentials
+
+**Description.** Any credentials stored in the 'Client-side credentials' storage modality MUST be protected by the device's hardware-backed security or a strong local encryption layer. For hardware security keys, the server MUST respect the limited capacity of the device and ensure that the public key stored server-side (the 'attested credential public key') is correctly mapped to the user's account for future authentication assertions.
+
+**Rationale.** OWASP ASVS V8.1.1 — Sensitive data stored on client devices must be protected. Since Bitwarden supports 'Client-side credentials' for synchronization, the security of the vault depends on the integrity of the local storage and the server's ability to verify the public key.
+
+**Acceptance criteria.**
+- The server MUST store the 'attested credential public key' securely and associate it with the correct user identity
+- The system MUST support the storage modality where credentials are kept in persistent storage on the client device as per `credentials.md`
+- Authentication assertions MUST be verified using the stored public key and the private key held by the authenticator
+
+**Implementation notes.** Ensure the distinction between the 'public key credential source' (private key + metadata) and the 'attested credential public key' (server-side) is maintained in the database schema.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `credentials.md` | name of the product | found | no |
+
+### R44
+
+**Title.** Remembered device 2FA skip with device binding
+
+**Description.** When a user chooses to remember a device, the server MUST store a device-specific token (e.g., a UUID) associated with the user ID and device identifier. On subsequent logins from the same device, the server MUST allow skipping 2FA if the device token is valid and not revoked. The server MUST NOT allow skipping 2FA if the device token is missing, expired, or revoked. The server MUST log the 2FA skip event with the user ID, device identifier, and timestamp.
+
+**Rationale.** OWASP ASVS V2.4.3 — 2FA skip mechanisms must be tightly bound to the device to prevent token theft from enabling 2FA bypass on other devices. Storing device tokens in a way that can be replayed across devices would undermine the 2FA protection.
+
+**Acceptance criteria.**
+- A user who chooses to remember a device can skip 2FA on subsequent logins from the same device
+- A user who revokes a device token cannot skip 2FA on that device
+- Audit log records the 2FA skip event with user ID, device ID, and timestamp
+
+**Implementation notes.** Store device tokens in a dedicated table with a foreign key to the user ID. Use a UUID v4 for the device token. Implement a device token revocation endpoint that invalidates the token immediately. Log all 2FA skip events for audit purposes.
+
+**Names in this requirement.**
+
+The script found no code-like name in this requirement.
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the letter, and a reason of 25 words at most. The letter is one capital letter: P, N or G. Do not use a comma inside the reason. For the letter N, name the row that says "not found" and that you kept. Where the rules say "note", use the reason.
+
+The form of a line is:
+
+R00,LETTER,reason in a few words

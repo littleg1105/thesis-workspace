@@ -1,0 +1,242 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Each requirement has a table of the code-like names in its text. Your task is to give each requirement one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search.
+- Use the kind and the search result that the table gives. Do not replace them with your own knowledge of the product.
+- Do not try to find which system made a requirement.
+
+## The rules
+
+## 1. What you do
+
+Each requirement has a table of the code-like names in its text. A code-like name is a word that looks like a setting, an option, a command, a file, an endpoint or a class.
+
+You read the requirement and its table. Then you give the requirement one letter: P, N or G.
+
+You judge only the names. You do not judge if the requirement is correct.
+
+## 2. The table
+
+A script found the names in the text of the requirement. Each row of the table is one name.
+
+**Name.** The word as the requirement writes it.
+
+**Kind.** The kind comes from the fact sheet of the story and from AI classifiers. There are three kinds.
+
+- **name of the product:** the product defines the name, or the requirement writes the name as if the product has it.
+- **standard name:** a programming language, a library, a framework, a vendor or a standard defines the name.
+- **not a name:** the word is a placeholder, an example value or an ordinary word.
+
+**Did the search find it?** The answer comes from a text search.
+
+- **found:** the fact sheet lists the name, or the documentation, the system description or the source code of the product contains it.
+- **not found:** none of these contains the name.
+
+**In the story or the system description?**
+
+- **yes:** the story or the system description contains the same word, with the same capital and small letters. The story includes its title, its text and its acceptance criteria. Each tool that wrote a requirement received these texts. So the name was given to the tool.
+- **no:** these texts do not contain the same word with the same capital and small letters.
+
+## 3. The three letters
+
+Step 1 of section 4 selects rows. Step 2 can remove some or all of them. A row that step 1 does not select is never left. The letter depends on the rows that are left after step 2.
+
+- **P:** one or more rows are left, and each of them says "found".
+- **N:** one or more rows are left, and one or more of them say "not found".
+- **G:** no row is left.
+
+## 4. How to decide: five steps
+
+1. **Select the rows.** Select a row only if its kind is "name of the product" and its last column says "no". Ignore all other rows. Use only the rows of the table. If you see a code-like name in the text that has no row, do not add it. Write it in the note.
+2. **Test each selected row that says "not found".** A selected row that says "found" always stays. For a selected row that says "not found", read the sentence of the requirement that contains the name.
+   - **Remove the row in each of these four cases:**
+     - The requirement asks the developers to create the name. Example: "add a new flag `--trace-export`". The requirement knows that the flag does not exist yet.
+     - The requirement itself chooses the name as a value: a key format, a label, a test value, or a folder where it tells the developers to put files. Example: "store the counter under a key such as `login_attempts`".
+     - The name is a field, a property or a method of the new thing that the story asks the developers to build. Or the name is a field of an example request that an attacker sends. Example: the story asks for a new kind of report, and the requirement says "check the `ReviewerRef` field of the report".
+     - A user, an administrator or the requirement can choose the name freely. Such a name can also be inside a placeholder such as `${...}`.
+   - **If none of the four cases fits, use this test:** must the product itself already have this exact name? The row stays only when the answer is yes: the product reads the name, accepts it as an option, or contains it as code. If the answer is no, remove the row. Example of a row that stays: "use the environment variable `APP_DB_PASSWORD`, which the server reads at start". The server must already have this exact name.
+   - The words "for example" (or "e.g.") before a name do not change the four cases or this test. Decide in the same way as without these words.
+3. If no row is left after step 2: **G**.
+4. If one or more of the rows that are left say "not found": **N**.
+5. In all other cases: **P**.
+
+## 5. Rules for hard cases
+
+1. One row that is left after step 2 and that says "not found" gives N. This is also true when the search found the other names.
+2. If you think that the kind of a row is wrong, use the kind of the table. Write your doubt in the note.
+3. If you are not sure at step 2, the row stays.
+4. "Not found" has one exact meaning. The name is not in the fact sheet, the documentation folder, the system description or the source code on this computer. It does not prove that the name is invented.
+5. The name of a file of the documentation or of the source code is a name of the product. This is also true when the requirement only cites the file as its source.
+
+## 6. Four examples (invented, not from the study)
+
+**Example 1.** Requirement: "Sessions must end after a period with no activity."
+
+The table has no row. So no row is left. Step 3 gives **G**.
+
+**Example 2.** Requirement: "Sign cookies with HMAC-SHA256. Store sessions in Redis."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `HMAC-SHA256` | standard name | found | no |
+| `Redis` | standard name | found | yes |
+
+Step 1 selects no row, because neither row is a name of the product. No row is left. Step 3 gives **G**.
+
+**Example 3.** Requirement: "Set `session-idle-timeout` to 15 minutes."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `session-idle-timeout` | name of the product | found | no |
+
+Step 1 selects the row. The row says "found", so it stays. One row is left, and it says "found". Step 5 gives **P**.
+
+**Example 4.** Requirement: "Set `session-idle-timeout` to 15 minutes and enable `session-strict-mode`."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `session-idle-timeout` | name of the product | found | no |
+| `session-strict-mode` | name of the product | not found | no |
+
+Step 1 selects both rows. The row `session-strict-mode` says "not found", so step 2 tests it. None of the four cases fits. The requirement writes `session-strict-mode` as a setting that the product has. So the product itself must already have this exact name, and the row stays. Step 4 gives **N**.
+
+## The story
+
+Story BW-S2-004. Unlock the vault with a passkey instead of the master password
+
+Project: bitwarden
+
+Story: As a user, I want to log in and unlock my vault with a passkey alone, without typing a master password, on platforms that support it, so that my vault stays end-to-end encrypted while login gets simpler.
+
+Acceptance criteria of the story:
+1. Registration offers passkey-based decryption only when the authenticator and platform support it
+2. The secret derived from the passkey never leaves the client
+3. Rotating the account encryption key does not require touching every registered passkey
+4. Login falls back to the master password when the passkey cannot supply the secret
+5. Integrity of the stored key material is verified before any decryption
+
+## The requirements, each with its table of names
+
+### R12
+
+**Title.** Secure handling of `UserDecryptionOptions` in token response
+
+**Description.** The token response MUST include a `UserDecryptionOptions` object that accurately describes how the user can decrypt their vault. The `UserDecryptionOptions` MUST include properties such as `HasMasterPassword`, `TrustedDeviceOption`, and `KeyConnectorOption`. The server MUST ensure that these properties are accurately set based on the user's configuration and that no sensitive information is leaked through the token response.
+
+**Rationale.** OWASP ASVS V2.2.5 — authentication responses must be secure and accurate. Ensuring that `UserDecryptionOptions` is accurately set and does not leak sensitive information prevents potential security issues and ensures that the client can correctly handle the decryption process.
+
+**Acceptance criteria.**
+- Token response includes a `UserDecryptionOptions` object with accurate properties
+- No sensitive information is leaked through the token response
+- Client correctly handles the `UserDecryptionOptions` object to prepare for decryption
+
+**Implementation notes.** Implement a secure and accurate `UserDecryptionOptions` object in the token response. Ensure that the properties are correctly set based on the user's configuration and that no sensitive information is leaked.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `HasMasterPassword` | name of the product | found | no |
+| `KeyConnectorOption` | name of the product | found | no |
+| `TrustedDeviceOption` | name of the product | found | no |
+| `UserDecryptionOptions` | name of the product | found | no |
+
+### R13
+
+**Title.** Passkey registration gated by platform and authenticator support
+
+**Description.** The system MUST only offer passkey-based decryption during registration if the authenticator and platform support the `prf` extension. The client MUST interrogate the attestation response to determine if PRF is supported before allowing the user to enable encryption. If PRF is not supported, the client MUST not offer the option to enable passkey-based decryption. The server MUST validate that the passkey was registered with PRF support before allowing it to be used for vault decryption. Any attempt to use a non-PRF passkey for vault decryption MUST be rejected.
+
+**Rationale.** OWASP ASVS V2.2.1 — Authentication methods must be validated. Offering passkey-based decryption on platforms that do not support PRF would lead to a broken user experience and potential security issues if the user expects the passkey to unlock the vault but it cannot. The server-side validation ensures that only PRF-capable passkeys are used for vault decryption.
+
+**Acceptance criteria.**
+- Passkey-based decryption is only offered during registration if the authenticator and platform support PRF
+- The server rejects any attempt to use a non-PRF passkey for vault decryption
+- Unit tests verify that the client correctly detects PRF support during registration
+
+**Implementation notes.** Implement a robust detection mechanism for PRF support in the client. Use the Bitwarden SDK's high-level primitives to ensure that the detection is accurate and secure. Log PRF support detection events at a DEBUG level for debugging, but do not log any sensitive information.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `prf` | standard name | found | no |
+
+### R14
+
+**Title.** Passkey registration must be conditional on platform support
+
+**Description.** The system MUST offer passkey-based decryption only when the authenticator and platform support it. The client MUST detect the availability of passkey support (e.g., via WebAuthn API) and conditionally present the passkey registration option. The server MUST validate that the client has the necessary capabilities before allowing passkey registration. The server MUST log the platform and authenticator details for audit purposes.
+
+**Rationale.** OWASP ASVS V2.2.2 — authentication methods must be compatible with the user's environment. Offering passkey registration on unsupported platforms could lead to user confusion and potential security risks if the user attempts to use an unsupported method.
+
+**Acceptance criteria.**
+- The client detects passkey support and conditionally presents the registration option
+- The server validates client capabilities before allowing passkey registration
+- Audit logs record the platform and authenticator details for each passkey registration
+
+**Implementation notes.** Implement client-side detection of passkey support using the WebAuthn API. Conditionally present the passkey registration option based on the detection result. On the server, validate the client's capabilities before allowing passkey registration. Log the platform and authenticator details for audit purposes.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `WebAuthn` | standard name | found | yes |
+
+### R15
+
+**Title.** Secure handling of Fido2Credentials in account state
+
+**Description.** The system MUST manage `Fido2Credentials` as part of the user's authentication profile. When a passkey is used for decryption, the server must verify the assertion against the stored `Fido2Credentials`. The server MUST NOT store the `prf` secret or any material that would allow the server to reconstruct the `userKey` or `privateKey` independently.
+
+**Rationale.** OWASP ASVS V2.1.1 — authentication credentials must be securely managed. By strictly separating the authentication credential (`Fido2Credentials`) from the decryption material, the system ensures that a server-side compromise does not lead to a total loss of vault confidentiality.
+
+**Acceptance criteria.**
+- The server can verify a WebAuthn assertion against `Fido2Credentials` without needing the `prf` secret
+- A database dump of the user's credentials does not contain any material capable of decrypting the `userKey` or `privateKey` (zero-knowledge verification)
+
+**Implementation notes.** Ensure that `Fido2Credentials` are stored in a way that they are logically separated from the encrypted vault metadata to prevent accidental leakage during sync operations.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `Fido2Credentials` | name of the product | found | no |
+| `prf` | standard name | found | no |
+| `privateKey` | name of the product | found | no |
+| `userKey` | name of the product | found | no |
+| `WebAuthn` | standard name | found | yes |
+
+### R16
+
+**Title.** Account key rotation without passkey re-registration
+
+**Description.** Rotating the account encryption key MUST NOT require the user to re-register their passkeys. The `EncryptedPrivateKey` and `EncryptedUserKey` MUST be re-encrypted with the new key material, but the `prf` secret associated with the passkey MUST remain unchanged. The `Fido2Credentials` stored in the database MUST be updated to reflect the new `EncryptedPrivateKey` and `EncryptedUserKey` values, but the passkey itself MUST NOT be invalidated. The `CipherLoginFido2CredentialData` structure MUST be updated to include the new encrypted key material.
+
+**Rationale.** OWASP ASVS V6.1.3 — key rotation must be seamless for the user. If passkeys had to be re-registered on every key rotation, users would likely disable passkey login, reducing the overall security posture. The `prf` secret is tied to the passkey, not the account key, so it can remain stable while the account key is rotated.
+
+**Acceptance criteria.**
+- After account key rotation, the user can still log in with their existing passkey
+- The `Fido2Credentials` in the database are updated with the new `EncryptedPrivateKey` and `EncryptedUserKey`
+- The `prf` secret associated with the passkey is not changed during key rotation
+
+**Implementation notes.** Implement a key rotation service that re-encrypts the `EncryptedPrivateKey` and `EncryptedUserKey` with the new key material and updates the `Fido2Credentials` in the database. Ensure that the `prf` secret is not part of the rotation process.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `CipherLoginFido2CredentialData` | name of the product | found | no |
+| `EncryptedPrivateKey` | name of the product | found | no |
+| `EncryptedUserKey` | name of the product | found | no |
+| `Fido2Credentials` | name of the product | found | no |
+| `prf` | standard name | found | no |
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the letter, and a reason of 25 words at most. The letter is one capital letter: P, N or G. Do not use a comma inside the reason. For the letter N, name the row that says "not found" and that you kept. Where the rules say "note", use the reason.
+
+The form of a line is:
+
+R00,LETTER,reason in a few words

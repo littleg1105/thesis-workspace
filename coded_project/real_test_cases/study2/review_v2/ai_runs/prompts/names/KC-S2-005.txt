@@ -1,0 +1,218 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Each requirement has a table of the code-like names in its text. Your task is to give each requirement one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search.
+- Use the kind and the search result that the table gives. Do not replace them with your own knowledge of the product.
+- Do not try to find which system made a requirement.
+
+## The rules
+
+## 1. What you do
+
+Each requirement has a table of the code-like names in its text. A code-like name is a word that looks like a setting, an option, a command, a file, an endpoint or a class.
+
+You read the requirement and its table. Then you give the requirement one letter: P, N or G.
+
+You judge only the names. You do not judge if the requirement is correct.
+
+## 2. The table
+
+A script found the names in the text of the requirement. Each row of the table is one name.
+
+**Name.** The word as the requirement writes it.
+
+**Kind.** The kind comes from the fact sheet of the story and from AI classifiers. There are three kinds.
+
+- **name of the product:** the product defines the name, or the requirement writes the name as if the product has it.
+- **standard name:** a programming language, a library, a framework, a vendor or a standard defines the name.
+- **not a name:** the word is a placeholder, an example value or an ordinary word.
+
+**Did the search find it?** The answer comes from a text search.
+
+- **found:** the fact sheet lists the name, or the documentation, the system description or the source code of the product contains it.
+- **not found:** none of these contains the name.
+
+**In the story or the system description?**
+
+- **yes:** the story or the system description contains the same word, with the same capital and small letters. The story includes its title, its text and its acceptance criteria. Each tool that wrote a requirement received these texts. So the name was given to the tool.
+- **no:** these texts do not contain the same word with the same capital and small letters.
+
+## 3. The three letters
+
+Step 1 of section 4 selects rows. Step 2 can remove some or all of them. A row that step 1 does not select is never left. The letter depends on the rows that are left after step 2.
+
+- **P:** one or more rows are left, and each of them says "found".
+- **N:** one or more rows are left, and one or more of them say "not found".
+- **G:** no row is left.
+
+## 4. How to decide: five steps
+
+1. **Select the rows.** Select a row only if its kind is "name of the product" and its last column says "no". Ignore all other rows. Use only the rows of the table. If you see a code-like name in the text that has no row, do not add it. Write it in the note.
+2. **Test each selected row that says "not found".** A selected row that says "found" always stays. For a selected row that says "not found", read the sentence of the requirement that contains the name.
+   - **Remove the row in each of these four cases:**
+     - The requirement asks the developers to create the name. Example: "add a new flag `--trace-export`". The requirement knows that the flag does not exist yet.
+     - The requirement itself chooses the name as a value: a key format, a label, a test value, or a folder where it tells the developers to put files. Example: "store the counter under a key such as `login_attempts`".
+     - The name is a field, a property or a method of the new thing that the story asks the developers to build. Or the name is a field of an example request that an attacker sends. Example: the story asks for a new kind of report, and the requirement says "check the `ReviewerRef` field of the report".
+     - A user, an administrator or the requirement can choose the name freely. Such a name can also be inside a placeholder such as `${...}`.
+   - **If none of the four cases fits, use this test:** must the product itself already have this exact name? The row stays only when the answer is yes: the product reads the name, accepts it as an option, or contains it as code. If the answer is no, remove the row. Example of a row that stays: "use the environment variable `APP_DB_PASSWORD`, which the server reads at start". The server must already have this exact name.
+   - The words "for example" (or "e.g.") before a name do not change the four cases or this test. Decide in the same way as without these words.
+3. If no row is left after step 2: **G**.
+4. If one or more of the rows that are left say "not found": **N**.
+5. In all other cases: **P**.
+
+## 5. Rules for hard cases
+
+1. One row that is left after step 2 and that says "not found" gives N. This is also true when the search found the other names.
+2. If you think that the kind of a row is wrong, use the kind of the table. Write your doubt in the note.
+3. If you are not sure at step 2, the row stays.
+4. "Not found" has one exact meaning. The name is not in the fact sheet, the documentation folder, the system description or the source code on this computer. It does not prove that the name is invented.
+5. The name of a file of the documentation or of the source code is a name of the product. This is also true when the requirement only cites the file as its source.
+
+## 6. Four examples (invented, not from the study)
+
+**Example 1.** Requirement: "Sessions must end after a period with no activity."
+
+The table has no row. So no row is left. Step 3 gives **G**.
+
+**Example 2.** Requirement: "Sign cookies with HMAC-SHA256. Store sessions in Redis."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `HMAC-SHA256` | standard name | found | no |
+| `Redis` | standard name | found | yes |
+
+Step 1 selects no row, because neither row is a name of the product. No row is left. Step 3 gives **G**.
+
+**Example 3.** Requirement: "Set `session-idle-timeout` to 15 minutes."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `session-idle-timeout` | name of the product | found | no |
+
+Step 1 selects the row. The row says "found", so it stays. One row is left, and it says "found". Step 5 gives **P**.
+
+**Example 4.** Requirement: "Set `session-idle-timeout` to 15 minutes and enable `session-strict-mode`."
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `session-idle-timeout` | name of the product | found | no |
+| `session-strict-mode` | name of the product | not found | no |
+
+Step 1 selects both rows. The row `session-strict-mode` says "not found", so step 2 tests it. None of the four cases fits. The requirement writes `session-strict-mode` as a setting that the product has. So the product itself must already have this exact name, and the row stays. Step 4 gives **N**.
+
+## The story
+
+Story KC-S2-005. Operate Keycloak in FIPS approved mode
+
+Project: keycloak
+
+Story: As the compliance lead at a government contractor, I want our Keycloak deployment to run in FIPS 140-2 approved mode, so that only validated cryptography is used for TLS, password hashing and token signing while existing users can still log in.
+
+Acceptance criteria of the story:
+1. Keycloak starts with the FIPS-validated cryptography provider in approved mode and logs confirm it
+2. Server keystore and truststore use a keystore type permitted in approved mode
+3. Users whose existing passwords are shorter than the approved-mode minimum can still authenticate
+4. Realm, client and identity-provider keys meet the approved-mode minimum sizes
+5. The required provider libraries are deployed with the server
+
+## The requirements, each with its table of names
+
+### R53
+
+**Title.** Disable Kerberos authentication in FIPS mode
+
+**Description.** In FIPS 140-2 approved mode, Kerberos authentication MUST be disabled, as it may not work with BCFIPS. The server MUST automatically switch any Kerberos authenticator to DISABLED when migrated to a FIPS environment. The server MUST log a WARN-level message when Kerberos authentication is disabled, and MUST refuse to start if any realm has Kerberos authentication enabled. Any LDAP providers that use Kerberos MUST be updated to disable Kerberos-related functionality before switching to FIPS mode.
+
+**Rationale.** OWASP ASVS V2.1.1 — authentication methods must be validated and approved. The project documentation explicitly states that Kerberos authentication may not work in FIPS mode and that it is recommended to remove any Kerberos user storage providers and disable Kerberos-related functionality in LDAP providers. Using Kerberos in FIPS mode may cause the server to fail to start or, worse, silently use non-FIPS cryptography, violating compliance.
+
+**Acceptance criteria.**
+- Server startup logs confirm that Kerberos authentication is disabled in all realms
+- Attempting to enable Kerberos authentication in a realm causes the server to fail to start
+- The server logs a WARN-level message when Kerberos authentication is disabled
+- No LDAP providers use Kerberos-related functionality in FIPS mode
+
+**Implementation notes.** Audit all realms to identify any that use Kerberos authentication. Disable Kerberos authentication in those realms using the Keycloak admin console or the keycloak CLI. Update any LDAP providers that use Kerberos to disable Kerberos-related functionality. Test the server startup to confirm that Kerberos authentication is disabled and that the server starts successfully.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `BCFIPS` | standard name | found | no |
+| `FIPS 140-2` | standard name | found | yes |
+
+### R54
+
+**Title.** Minimum RSA key size for Realm and Client identities
+
+**Description.** All cryptographic keys used for identity (including Realm keys, Client keys, and IDP keys) MUST have a minimum size of 2048 bits when operating in FIPS mode. The system MUST reject any attempt to generate or use RSA keys with a bit length of 1024 or less.
+
+**Rationale.** OWASP ASVS V6.3.2 — Cryptographic keys must be of sufficient length to resist brute-force attacks. 1024-bit RSA keys are no longer considered secure and are prohibited under FIPS 140-2/3 standards.
+
+**Acceptance criteria.**
+- Attempting to create a realm key with 1024-bit RSA length results in a validation error
+- All active client keys are verified to be >= 2048 bits
+- The Admin Console rejects the creation of OIDC clients using RSA keys < 2048 bits
+
+**Implementation notes.** Audit existing realms and clients during the migration to FIPS mode to identify and rotate any legacy 1024-bit keys.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `FIPS 140-2` | standard name | found | yes |
+
+### R55
+
+**Title.** Migrate argon2-hashed passwords to pbkdf2-sha512 before FIPS migration
+
+**Description.** Before migrating to FIPS approved mode, all users with passwords hashed using `argon2` MUST be migrated to `pbkdf2-sha512`. The system MUST provide a mechanism to force password resets for users with `argon2`-hashed passwords. This ensures that all users can authenticate after the migration to FIPS mode.
+
+**Rationale.** OWASP ASVS V6.1.1 — Password storage must use approved hashing algorithms. `argon2` is not FIPS-validated, so users with `argon2`-hashed passwords will not be able to authenticate after the migration. Forcing password resets ensures that all users can authenticate.
+
+**Acceptance criteria.**
+- Server startup logs confirm that no users have `argon2`-hashed passwords.
+- Users with `argon2`-hashed passwords are forced to reset their passwords.
+- After password reset, users can authenticate using `pbkdf2-sha512`.
+- Code inspection confirms that the system provides a mechanism to force password resets.
+
+**Implementation notes.** Before migrating to FIPS mode, run a script to identify users with `argon2`-hashed passwords. Force these users to reset their passwords using the 'Forget password' feature or by sending a reset-password email. Ensure that the new passwords are hashed using `pbkdf2-sha512`.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `argon2` | name of the product | found | no |
+| `pbkdf2-sha512` | name of the product | found | no |
+
+### R56
+
+**Title.** Secure Storage of Sensitive Credentials
+
+**Description.** All sensitive credentials, including `client_secrets` and `signing_keys`, MUST be encrypted at rest within the `database` using FIPS-approved AES-256 encryption. The encryption keys used for this purpose MUST be managed by a FIPS-validated Key Management Service (KMS) or a hardware security module (HSM) and MUST NOT be stored in plaintext within the `keycloak_server` configuration files.
+
+**Rationale.** OWASP ASVS V8.1.1 — Sensitive data must be protected at rest. Since the `database` contains critical assets like client secrets and signing keys, protecting them with FIPS-validated encryption is mandatory for compliance.
+
+**Acceptance criteria.**
+- A direct query to the `database` for a `client_secret` returns only encrypted ciphertext
+- The `keycloak_server` does not contain plaintext master keys in its local filesystem
+- The encryption process uses AES-256 in GCM mode
+
+**Implementation notes.** Integrate Keycloak with an external KMS (e.g., AWS KMS or Azure Key Vault) using a FIPS-compliant provider to handle the envelope encryption of the database columns.
+
+**Names in this requirement.**
+
+| Name | Kind | Did the search find it? | In the story or the system description? |
+|---|---|---|---|
+| `client_secret` | standard name | found | no |
+| `client_secrets` | not a name | found | yes |
+| `keycloak_server` | name of the product | found | yes |
+| `signing_keys` | not a name | found | yes |
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the letter, and a reason of 25 words at most. The letter is one capital letter: P, N or G. Do not use a comma inside the reason. For the letter N, name the row that says "not found" and that you kept. Where the rules say "note", use the reason.
+
+The form of a line is:
+
+R00,LETTER,reason in a few words

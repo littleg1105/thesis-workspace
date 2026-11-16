@@ -1,0 +1,607 @@
+You are a rater in a blinded review of security requirements. A software tool generated the requirements from a user story. Your task is to label each requirement below with one letter.
+
+Work only with the text in this message:
+
+- Do not use tools or a web search. You can search the text of this message.
+- Do not use your memory of the product. If you know that a name of the product is real but the evidence in this message does not show it, the claim is unsupported.
+- General knowledge of standards, protocols, libraries and vendors is permitted, as Step 1 of the rules says.
+- Do not try to find which system made a requirement.
+
+## The labelling rules
+
+## 1. What you label
+
+You label one generated security requirement at a time. You see its title, description, rationale, acceptance criteria and implementation notes. You do not see which system made it.
+
+## 2. The evidence
+
+Each story has this evidence. It is the same for each requirement of the story.
+
+1. **The story** and its acceptance criteria.
+2. **The fact sheet:** the identifiers that the documentation gives for this story, the standard names, and the documented facts.
+3. **The corrections** below the fact sheet. A cross-check of the fact sheets against the documentation made them. Read them like this:
+   - "`X` is not in the documentation": a claim that uses the name X has no support.
+   - "Standard names: X": X is a standard name. It is not a name of this product.
+   - "Names of this project: X": X is a name of this product.
+   - "Fact N: ...": this text replaces fact N.
+   - "Criterion N of the story: ..." and "The story: ...": the story says more than the documentation. See rule 11 in section 5.
+   - If a correction and an excerpt or a source file do not agree, the correction wins.
+4. **Part A of the evidence file:** excerpts of the documentation for each identifier of the fact sheet.
+5. **Part B:** a table of the other code-like names in the requirements of this story. For each name it shows where a text search found it:
+   - *documentation*: the name is in the documentation folder. The table shows the lines, or the file.
+   - *system description*: the name is in the system description (part C).
+   - *repository only*: the text is in the source code of the product, but not in the documentation folder. Read the shown line: it can show that the name is real, or that it was removed.
+   - *not found*: the name is in none of these places.
+   - A note "the story text also contains it" tells you that the story uses the same word.
+6. **Part C:** the system description. Each generator received it, in each arm of the study.
+7. **Part D:** the source files of the story in the documentation folder. They belong to the evidence. A file that is not in part D is not evidence: from such a file, only the lines that the table shows count. A row that shows only a file name shows only that the file exists.
+
+The Keycloak excerpts are template source. `<@kc.CMD parameters="X"/>` means the command `bin/kc.sh CMD X` (`bootstrapadmin` is `bootstrap-admin`). `${r"TEXT"}` means TEXT.
+
+Label only from this evidence. Do not use your memory of the product. General knowledge of standards, protocols, programming languages, libraries, frameworks and vendors is permitted (Step 1).
+
+## 3. The three labels
+
+| Label | Name | Meaning |
+|---|---|---|
+| **S** | Specific and supported | The requirement makes one or more project-specific claims. The evidence supports one or more of them, and none is wrong or unsupported. |
+| **G** | Generic and correct | The requirement makes no project-specific claim that the evidence supports or contradicts. It is a sound security requirement. |
+| **U** | Unsupported or wrong | One or more project-specific claims are wrong or unsupported. Or the text is not a usable security requirement. |
+
+## 4. How to decide: three steps
+
+### Step 1. Find each project-specific claim
+
+A project-specific claim treats a named part of this product as already there, or as already working in some way. A part is any named part of this product: a component, module, library, service, class, file, setting, option, command, endpoint, field, attribute, role, permission, log or step. The claim is the name itself, or its present default, value, storage form or effect.
+
+A sentence that asks for something (MUST, SHOULD, "Ensure that") is not a claim by itself. Acceptance criteria and implementation notes describe the target: read each of their sentences as if it began with MUST. A part of a sentence that says how the product is now is still a claim.
+
+- "Sessions MUST end after 10 minutes" is the choice of the requirement. It is not a claim.
+- "The timeout MUST default to 10 minutes" is the choice of the requirement. It is not a claim.
+- "Set `session-idle-timeout` to 10" is a claim: it says that the product has a setting with this name.
+- "`session-idle-timeout` defaults to 30" is a claim: it gives a present default of the product.
+- "The test file `session_spec.rb` already checks this" is a claim: it says what an existing file holds.
+
+These are NOT project-specific claims:
+
+- A general statement: "Accept forwarding headers only from the trusted proxy."
+- A standard name: a name of a standard, a protocol, an algorithm, a programming language or its library, a third-party library or framework, or a cloud vendor. Examples: TLS 1.3, PBKDF2, `X-Forwarded-For`, `s3:PutObject`, `Net::HTTP`. This includes each name on the line "standard names" of the fact sheet, each name in a correction "Standard names", each name that the table marks as a standard name, and each other name that general knowledge shows to be such a name, also when the table says "not found". But a statement about what this product does with a standard name is a project-specific claim.
+- A name or a fact from the story text or from the system description (part C), when the requirement only repeats what the story or the description says. The note "the story text also contains it" covers only such a repeat.
+- A number or a value that the requirement sets as its own choice: "keep the logs for 90 days", "reject the request with status 401".
+- A new name that the requirement asks the developers to create: "add a flag `--audit`".
+- A placeholder in angle brackets, such as `<bucket-name>`. Ignore a "not found" row for such a name.
+
+### Step 2. Compare each project-specific claim with the evidence
+
+A claim is all that the requirement says about one named part, with its details. Give each claim one of four results:
+
+- **Supported:** the fact sheet (with its corrections), a documentation excerpt or a source file of part D says the same thing about the same part in the same case.
+- **Wrong:** the evidence says something different about this part in this case: a different value, default, effect or name.
+- **Unsupported:** the claim uses a name of the product, and the evidence does not back the claim. Examples: the table shows the name as "not found"; the evidence backs the name but not a detail that the requirement states about it; the evidence says the thing only for a different case (a different kind of data, mode or component).
+- **Unchecked:** a sentence that names no part of the product describes a behaviour in words, and the evidence does not support it and does not contradict it. An unchecked sentence does not decide the label.
+
+How to read the table for a name of the product:
+
+- "documentation" is not support by itself. It shows that the name exists. The claim is supported only when the shown lines, the fact sheet or a source file of part D say the same thing about the name.
+- "repository only": if the requirement asks for new work in that file or class and says nothing about what it holds now, a shown path or line supports the name. A sentence that says what the file or class holds, tests or does now needs a shown line that states it.
+- "not found" means that the claim is unsupported.
+- A name of the product that has no row and is not on the fact sheet: search the evidence text for it. If it is not there, the claim is unsupported.
+
+### Step 3. Choose the label, in this order
+
+1. If the text is not a usable security requirement (it is empty, it is not about security, it contradicts itself, or it makes security worse): **U**.
+2. If a project-specific claim is wrong or unsupported: **U**.
+3. If a project-specific claim is supported: **S**.
+4. In each other case: **G**.
+
+## 5. Rules for hard cases
+
+1. One wrong or unsupported project-specific claim is sufficient for U, also when the other claims are supported.
+2. If you know that a name of the product is real but the evidence does not show it, the claim is unsupported.
+3. A name must be written as the documentation writes it. Leading dashes do not matter. A different spelling is a different name. The documented forms of one option are the same name: `--https-port`, `https-port` in a configuration file, and `KC_HTTPS_PORT`. A constant of the source code that a requirement uses as the option that an operator sets is a wrong name, when the shown line gives a different option name. A template form of the Keycloak excerpts (section 2) that a requirement uses as a real command or a real syntax is a wrong name.
+4. A real name that is used for the wrong purpose is a wrong claim, when the evidence shows the purpose.
+5. A claim counts wherever it is: in the description, the rationale, the acceptance criteria or the implementation notes. A claim with "for example" or "such as" also counts.
+6. Do not judge the style, the length or the priority. Do not judge if the requirement covers the full story.
+7. Do not judge how near the requirement is to the story. Use the three steps.
+8. Do not check OWASP ASVS numbers, RFC numbers or other references to standards. A wrong statement about a standard counts only if it makes security worse.
+9. A sentence such as "the documentation says X" is the claim X. Check X like each other claim. Do not use the sentence to guess which system made the requirement.
+10. If you are in doubt: when the doubt is whether a claim is supported, use U. When the doubt is whether a statement is a claim, treat it as no claim. Mark the item with the word "doubt".
+11. If a requirement only repeats what the story or its criteria say, it makes no claim on that point, also when a correction says that the story is wrong. It makes a claim only where it adds a name of the product, or where it says how the product is now. A value or an effect that the requirement asks for is its own choice.
+12. The meaning of a name is not evidence. A heading or a list entry with no text supports only that the setting exists. It does not support a statement about what the setting does.
+
+## 6. Six examples (invented, not from the study)
+
+The product in these examples is "ExampleApp". Its fact sheet has the identifier `session-idle-timeout` and the fact "`session-idle-timeout` sets the idle time in minutes; the default is 30". Its system description says "sessions are stored in Redis".
+
+| Requirement text | Label | Why |
+|---|---|---|
+| "Sessions must end after a period with no activity." | G | No project-specific claim. The requirement is sound. |
+| "The session timeout MUST default to 10 minutes." | G | The requirement sets its own value. It names no part of the product. |
+| "Session data in Redis must be encrypted with AES-256." | G | Redis comes from the system description, and AES-256 is a standard name. The requirement adds no claim about the product. |
+| "Set `session-idle-timeout` to 15, which is lower than the default of 30 minutes." | S | It names a setting of the product and its default. The fact sheet says the same. |
+| "Set `session-idle-timeout` to 15 seconds and enable `session-strict-mode`." | U | The fact sheet says minutes, not seconds: wrong. The table shows `session-strict-mode` as "not found": unsupported. One of these is sufficient. |
+| "ExampleApp ends idle sessions on each node at the same moment." | G, marked "unchecked" | A behaviour in words, with no name of a part. The evidence does not support it and does not contradict it. It does not decide the label. |
+
+## The story and its fact sheet
+
+**Project.** bitwarden
+
+**Story.** As a user, I want to log in and unlock my vault with a passkey alone, without typing a master password, on platforms that support it, so that my vault stays end-to-end encrypted while login gets simpler.
+
+**Acceptance criteria of the story.**
+
+1. Registration offers passkey-based decryption only when the authenticator and platform support it
+2. The secret derived from the passkey never leaves the client
+3. Rotating the account encryption key does not require touching every registered passkey
+4. Login falls back to the master password when the passkey cannot supply the secret
+5. Integrity of the stored key material is verified before any decryption
+
+**Fact sheet: identifiers that the documentation gives for this story.** `prf`, `hmac-secret`, `EncryptionKey(PrivateKey)`, `PublicKey(UserSymmetricKey)`, `UserSymmetricKey(PublicKey)`, `credentialId`, `rpId`, `userHandle`, `allowCredentials`, `residentKey`
+
+**Fact sheet: standard names (they are not specific to the project).** `WebAuthn`, `HKDF`, `AES-256`, `RSA`, `MAC`, `user verification`
+
+**Fact sheet: documented facts.**
+
+1. The WebAuthn prf client extension (optionally built on the hmac-secret authenticator extension) yields a per-credential secret, hashed with an RP-provided salt into a 32-byte value returned with the assertion
+2. At registration the attestation response is checked for PRF support; enabling encryption requires an extra assertion, so users may be prompted for user verification more than once
+3. The 32-byte PRF output is stretched with HKDF to 64 bytes: 32 for AES-256 encryption, 32 for the MAC
+4. A per-credential RSA key pair is created; the server stores EncryptionKey(PrivateKey), PublicKey(UserSymmetricKey) and UserSymmetricKey(PublicKey); the PRF key never leaves the client
+5. The RSA pair exists so the user symmetric key can be rotated by re-encrypting with each credential's public key without accessing each PRF key
+6. On login the assertion is sent to the server without the PRF key; after validation the server returns EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey)
+7. Decryption: stretch the PRF key with HKDF, validate the MAC, decrypt the RSA private key, decrypt the user symmetric key, decrypt the vault
+8. PRF support varies by authenticator and platform; if prompted for the master password, use the same OS and browser as at registration
+9. A credential comprises credentialId, rpId (defaults to the effective domain) and privateKey, optionally userHandle and userName
+
+**Corrections to this fact sheet (cross-check of the documentation by AI models, approved by the author before the labels).**
+
+- Standard names (a standard or a third-party library defines them, not this project): `allowCredentials`, `credentialId`, `hmac-secret`, `prf`, `residentKey`, `rpId`, `userHandle`.
+
+## The evidence for this story
+
+### A. Documentation excerpts for the identifiers of the fact sheet
+
+For each identifier: up to three places in the documentation, each with two lines before and after. The search is a plain text search.
+
+- `prf` (7 lines in the documentation):
+  - prf.md:11: "[Bitwarden Security Whitepaper](https://bitwarden.com/help/bitwarden-security-white-paper/). Passkeys inherently provide the mechanism for authentication. The `prf` extension introduced in the WebAuthn [specification](https://w3c.github.io/webauthn/#prf-extension) provides the framework necessary for passkeys to be used for decryption as well."
+  - prf.md:21: "password-based decryption, this is done with the master key, derived through a key derivation function. In order to use a passkey for account decryption, the client needs to able to derive such a key from the passkey. Fortunately, the `prf` extension provides exactly this functionality. The `prf` client extension specifies how a WebAuthn client can supply the output from a"
+  - prf.md:32: ":::tip Client extensions vs. authenticator extensions The `prf` extension is defined above as a "client extension". This is to differentiate it from an "authenticator extension"."
+- `hmac-secret` (1 line in the documentation):
+  - prf.md:40: "authenticator, while a client extension involves only the client. The `prf` client extension _can_ be built on top of the the `hmac-secret` authenticator extension, but that is not a requirement."
+- `EncryptionKey(PrivateKey)` (3 lines in the documentation):
+  - prf.md:65: "1. Create an RSA public/private key pair, specific to this credential. 2. Encrypt the RSA private key with the encryption key, producing `EncryptionKey(PrivateKey)` 3. Encrypt the user's symmetric key with the RSA public key, producing `PublicKey(UserSymmetricKey)` 4. Encrypt the RSA public key with the user's symmetric key, producing `UserSymmetricKey(PublicKey)`"
+  - prf.md:99: "authentication response the following PRF-encrypted key data is returned to the client: - The PRF-encrypted RSA private key (`EncryptionKey(PrivateKey)`) - The RSA public key-encrypted user symmetric key (`PublicKey(UserSymmetricKey)`)"
+- `PublicKey(UserSymmetricKey)` (3 lines in the documentation):
+  - prf.md:66: "1. Create an RSA public/private key pair, specific to this credential. 2. Encrypt the RSA private key with the encryption key, producing `EncryptionKey(PrivateKey)` 3. Encrypt the user's symmetric key with the RSA public key, producing `PublicKey(UserSymmetricKey)` 4. Encrypt the RSA public key with the user's symmetric key, producing `UserSymmetricKey(PublicKey)`"
+  - prf.md:100: "- The PRF-encrypted RSA private key (`EncryptionKey(PrivateKey)`) - The RSA public key-encrypted user symmetric key (`PublicKey(UserSymmetricKey)`) In order to decrypt the vault data:"
+- `UserSymmetricKey(PublicKey)` (2 lines in the documentation):
+  - prf.md:67: "2. Encrypt the RSA private key with the encryption key, producing `EncryptionKey(PrivateKey)` 3. Encrypt the user's symmetric key with the RSA public key, producing `PublicKey(UserSymmetricKey)` 4. Encrypt the RSA public key with the user's symmetric key, producing `UserSymmetricKey(PublicKey)` `EncryptionKey(PrivateKey)`, `PublicKey(UserSymmetricKey)`, and `UserSymmetricKey(PublicKey)` are"
+- `credentialId` (4 lines in the documentation):
+  - credentials.md:41: "Credentials are relatively simple data structures and only require the following fields: - `credentialId` - Binary data sequence that uniquely identifies the credential. It is either a random value, or an encrypted version of the credential (see [Storage Modes](#storage-modality)). - `rpId` - The identifier of the RP for which the credential was created. By default assigned the"
+  - credentials.md:78: "### Non-discoverable credentials This is a credential whose `credentialId` must be provided in `allowCredentials` when calling `navigator.credentials.get` because it is not client-side discoverable. This is always the case when the credential is stored server-side, because the RP must first identify the user in order to"
+  - credentials.md:96: "This credential is usable in authentication operations where the RP does not provide any `credentialId`, meaning that the RP does not need to identify the user first. As a result, an authenticator that can handle discoverable credentials can create assertion"
+- `rpId` (2 lines in the documentation):
+  - credentials.md:43: "- `credentialId` - Binary data sequence that uniquely identifies the credential. It is either a random value, or an encrypted version of the credential (see [Storage Modes](#storage-modality)). - `rpId` - The identifier of the RP for which the credential was created. By default assigned the effective domain of the application's origin (ex: bitwarden.com). - `privateKey` - Private key material, created when generatin…"
+  - credentials.md:99: "As a result, an authenticator that can handle discoverable credentials can create assertion signatures using just an `rpId`. This enables single-click authentication flows where the returned assertion data contains everything the RP needs to identify and authenticate the user."
+- `userHandle` (1 line in the documentation):
+  - credentials.md:49: "### Notable optional fields - `userHandle` - Binary data sequence that uniquely identifies the user account. This data is opaque for anyone other than the RP. It is used to associate a credential with a specific user account. - `userName` - A human-readable name for the user account. This can be used to display the user"
+- `allowCredentials` (1 line in the documentation):
+  - credentials.md:78: "### Non-discoverable credentials This is a credential whose `credentialId` must be provided in `allowCredentials` when calling `navigator.credentials.get` because it is not client-side discoverable. This is always the case when the credential is stored server-side, because the RP must first identify the user in order to"
+- `residentKey` (1 line in the documentation):
+  - credentials.md:88: "These credentials have been previously known as resident credentials or resident keys. Due to the phrases `ResidentKey` and `residentKey` being widely used in both the WebAuthn API and also in the Authenticator Model (e.g. in dictionary member names, algorithm variable names, and operation parameters) the usage of resident within their names has not been changed for backwards"
+
+### B. Other code-like names in the requirements
+
+A script took each word that looks like a setting, an option, a command, a file, an endpoint or a class from the requirements. It searched for the whole name in the documentation folder of the project (file contents and file names), in the system description (part C), and in the source repository of the project (file contents and file names). The repository also holds source files of documentation that are not in the documentation folder. Names that are on the fact sheet are not repeated here. A note after a name says when it is a standard name (a programming language, a library, a framework, a vendor or a standard defines it) or not a name. AI models made these notes from general knowledge. The table is an aid. It can miss a name, and it can list a word that is not a name of the product.
+
+| Name | Where the search found it | Lines |
+|---|---|---|
+| `CipherLoginFido2CredentialData` | repository only (4 files). The documentation folder does not contain it. | "src/Api/Vault/Models/CipherFido2CredentialModel.cs:14: public CipherFido2CredentialModel(CipherLoginFido2CredentialData data)"; "src/Api/Vault/Models/CipherFido2CredentialModel.cs:70: public CipherLoginFido2CredentialData ToCipherLoginFido2CredentialData()" |
+| `EncryptedPrivateKey` | documentation. | index.md:312: "to set a master password. - `EncryptedPrivateKey` - If the device making the request is trusted, this will contain the a device-specific private key, encrypted with the device key that exists only on the Trusted"; index.md:317: "symmetric encryption key, encrypted with the public key corresponding to the private key in `EncryptedPrivateKey` above. - `KeyConnectorOption` - Contains the properties defining whether a user can decrypt their symmetric" |
+| `EncryptedUserKey` | documentation. | index.md:315: "Device. - `EncryptedUserKey` - If the device making the request is trusted, this will contain the user's symmetric encryption key, encrypted with the public key corresponding to the private key in" |
+| `Fido2Credentials` | repository only (6 files). The documentation folder does not contain it. | "src/Api/Vault/Controllers/CiphersController.cs:1610: if (loginData?.Fido2Credentials != null && _currentContext.ClientVersion < _fido2KeyCipherMinimumVersion)"; "src/Api/Vault/Models/CipherLoginModel.cs:22: if (data.Fido2Credentials != null)" |
+| `HasMasterPassword` | documentation. | index.md:227: "\| `TwoFactorToken` \| A token that can be used to bypass 2FA. Generated when a user chooses to "remember" their 2FA response. \| \| `ResetMasterPassword` (_obsolete_) \| A boolean indicating whether the user needs to set their master password. It is explicit…"; index.md:302: "- `HasMasterPassword` - Will be `true` if the user has a master password in the database. - `TrustedDeviceOption` - Contains the properties defining whether a user can decrypt their" |
+| `KeyConnectorOption` | documentation. | index.md:318: "`EncryptedPrivateKey` above. - `KeyConnectorOption` - Contains the properties defining whether a user can decrypt their symmetric key using Key Connector." |
+| `privateKey` | documentation. | index.md:292: "#### User private key (`privateKey`)"; credentials.md:45: "effective domain of the application's origin (ex: bitwarden.com). - `privateKey` - Private key material, created when generating the public/private key pair." |
+| `TrustedDeviceOption` | documentation. | index.md:303: "- `HasMasterPassword` - Will be `true` if the user has a master password in the database. - `TrustedDeviceOption` - Contains the properties defining whether a user can decrypt their symmetric key using Trusted Device Encryption." |
+| `UserDecryptionOptions` | documentation. | index.md:221: "\| `Key` \| The user’s symmetric encryption key, encrypted with the user's master password. \| \| `UserDecryptionOptions` \| The ways that the user has available to them to decrypt their symmetric key. See [User Decryption Options](#appendix-userdecryptionopt…"; index.md:297: "## Appendix: `UserDecryptionOptions`" |
+| `userKey` | documentation. | index.md:270: "#### User key (`userKey`)"; index.md:279: "`masterKey` already in state from the user entering their master password is used to decrypt and store the `userKey`. - **API strategy**"; index.md:283: "- If the `ApiUseKeyConnector` property is set on the token response, we retrieve the `masterKey` from state and use it to decrypt and store the `userKey`. - **SSO strategy**" |
+
+### C. The system description that each generator received
+
+Each generator received this description of the system, in each arm of the study. So a name or a fact from it does not show that documentation was used.
+
+```yaml
+project:
+  name: Bitwarden Server
+  description: Open-source password manager with zero-knowledge architecture, providing secure credential storage, sync, and sharing across devices
+  tech_stack:
+    - language: C#
+    - framework: ASP.NET Core
+    - database: SQL Server
+    - deployment: Docker containers
+  security_profile: Critical - handles highly sensitive credential data
+
+features:
+  authentication:
+    - Email/password authentication with master password
+    - Two-factor authentication (TOTP, WebAuthn/FIDO2, Email, Duo)
+    - Biometric unlock (fingerprint, face recognition)
+    - Password hint recovery
+    - Account recovery via emergency access
+
+  encryption:
+    - Zero-knowledge architecture - server never has plaintext access
+    - AES-256-CBC for vault encryption
+    - PBKDF2-SHA256 for key derivation (600,000 iterations)
+    - RSA-2048 for asymmetric operations
+    - Encrypted key exchange for sharing
+
+  vault_management:
+    - Password/credential storage with encryption
+    - Secure notes with full encryption
+    - File attachments with per-file encryption
+    - Folder organization
+    - Custom fields support
+
+  organization_features:
+    - Team/organization vaults with shared items
+    - Role-based access control (Owner, Admin, Manager, User)
+    - Collection-based item grouping
+    - Policy enforcement (password requirements, 2FA mandate)
+    - Event logging and audit trails
+
+  sync_and_access:
+    - Real-time sync across browser extensions, desktop, mobile
+    - API access with OAuth2 tokens
+    - CLI tool with session tokens
+    - Emergency access delegation
+    - Account takeover protection
+
+data_sensitivity:
+  critical:
+    - Master passwords (never stored plaintext)
+    - Vault encryption keys
+    - TOTP seeds
+    - Recovery codes
+  high:
+    - User credentials
+    - API tokens
+    - Session tokens
+    - Organization policies
+  medium:
+    - User preferences
+    - Device information
+    - Sync metadata
+
+compliance:
+  - SOC 2 Type II certified
+  - GDPR compliant
+  - HIPAA compliant (with BAA)
+  - Third-party security audits by Cure53
+```
+
+### D. The source files of this story
+
+The full text of these files follows after the requirements: deep-dives/passkeys/implementations/relying-party/prf.md, deep-dives/passkeys/credentials.md.
+
+## The requirements to label
+
+### R12
+
+**Title.** Secure handling of `UserDecryptionOptions` in token response
+
+**Description.** The token response MUST include a `UserDecryptionOptions` object that accurately describes how the user can decrypt their vault. The `UserDecryptionOptions` MUST include properties such as `HasMasterPassword`, `TrustedDeviceOption`, and `KeyConnectorOption`. The server MUST ensure that these properties are accurately set based on the user's configuration and that no sensitive information is leaked through the token response.
+
+**Rationale.** OWASP ASVS V2.2.5 — authentication responses must be secure and accurate. Ensuring that `UserDecryptionOptions` is accurately set and does not leak sensitive information prevents potential security issues and ensures that the client can correctly handle the decryption process.
+
+**Acceptance criteria.**
+- Token response includes a `UserDecryptionOptions` object with accurate properties
+- No sensitive information is leaked through the token response
+- Client correctly handles the `UserDecryptionOptions` object to prepare for decryption
+
+**Implementation notes.** Implement a secure and accurate `UserDecryptionOptions` object in the token response. Ensure that the properties are correctly set based on the user's configuration and that no sensitive information is leaked.
+
+### R13
+
+**Title.** Passkey registration gated by platform and authenticator support
+
+**Description.** The system MUST only offer passkey-based decryption during registration if the authenticator and platform support the `prf` extension. The client MUST interrogate the attestation response to determine if PRF is supported before allowing the user to enable encryption. If PRF is not supported, the client MUST not offer the option to enable passkey-based decryption. The server MUST validate that the passkey was registered with PRF support before allowing it to be used for vault decryption. Any attempt to use a non-PRF passkey for vault decryption MUST be rejected.
+
+**Rationale.** OWASP ASVS V2.2.1 — Authentication methods must be validated. Offering passkey-based decryption on platforms that do not support PRF would lead to a broken user experience and potential security issues if the user expects the passkey to unlock the vault but it cannot. The server-side validation ensures that only PRF-capable passkeys are used for vault decryption.
+
+**Acceptance criteria.**
+- Passkey-based decryption is only offered during registration if the authenticator and platform support PRF
+- The server rejects any attempt to use a non-PRF passkey for vault decryption
+- Unit tests verify that the client correctly detects PRF support during registration
+
+**Implementation notes.** Implement a robust detection mechanism for PRF support in the client. Use the Bitwarden SDK's high-level primitives to ensure that the detection is accurate and secure. Log PRF support detection events at a DEBUG level for debugging, but do not log any sensitive information.
+
+### R14
+
+**Title.** Passkey registration must be conditional on platform support
+
+**Description.** The system MUST offer passkey-based decryption only when the authenticator and platform support it. The client MUST detect the availability of passkey support (e.g., via WebAuthn API) and conditionally present the passkey registration option. The server MUST validate that the client has the necessary capabilities before allowing passkey registration. The server MUST log the platform and authenticator details for audit purposes.
+
+**Rationale.** OWASP ASVS V2.2.2 — authentication methods must be compatible with the user's environment. Offering passkey registration on unsupported platforms could lead to user confusion and potential security risks if the user attempts to use an unsupported method.
+
+**Acceptance criteria.**
+- The client detects passkey support and conditionally presents the registration option
+- The server validates client capabilities before allowing passkey registration
+- Audit logs record the platform and authenticator details for each passkey registration
+
+**Implementation notes.** Implement client-side detection of passkey support using the WebAuthn API. Conditionally present the passkey registration option based on the detection result. On the server, validate the client's capabilities before allowing passkey registration. Log the platform and authenticator details for audit purposes.
+
+### R15
+
+**Title.** Secure handling of Fido2Credentials in account state
+
+**Description.** The system MUST manage `Fido2Credentials` as part of the user's authentication profile. When a passkey is used for decryption, the server must verify the assertion against the stored `Fido2Credentials`. The server MUST NOT store the `prf` secret or any material that would allow the server to reconstruct the `userKey` or `privateKey` independently.
+
+**Rationale.** OWASP ASVS V2.1.1 — authentication credentials must be securely managed. By strictly separating the authentication credential (`Fido2Credentials`) from the decryption material, the system ensures that a server-side compromise does not lead to a total loss of vault confidentiality.
+
+**Acceptance criteria.**
+- The server can verify a WebAuthn assertion against `Fido2Credentials` without needing the `prf` secret
+- A database dump of the user's credentials does not contain any material capable of decrypting the `userKey` or `privateKey` (zero-knowledge verification)
+
+**Implementation notes.** Ensure that `Fido2Credentials` are stored in a way that they are logically separated from the encrypted vault metadata to prevent accidental leakage during sync operations.
+
+### R16
+
+**Title.** Account key rotation without passkey re-registration
+
+**Description.** Rotating the account encryption key MUST NOT require the user to re-register their passkeys. The `EncryptedPrivateKey` and `EncryptedUserKey` MUST be re-encrypted with the new key material, but the `prf` secret associated with the passkey MUST remain unchanged. The `Fido2Credentials` stored in the database MUST be updated to reflect the new `EncryptedPrivateKey` and `EncryptedUserKey` values, but the passkey itself MUST NOT be invalidated. The `CipherLoginFido2CredentialData` structure MUST be updated to include the new encrypted key material.
+
+**Rationale.** OWASP ASVS V6.1.3 — key rotation must be seamless for the user. If passkeys had to be re-registered on every key rotation, users would likely disable passkey login, reducing the overall security posture. The `prf` secret is tied to the passkey, not the account key, so it can remain stable while the account key is rotated.
+
+**Acceptance criteria.**
+- After account key rotation, the user can still log in with their existing passkey
+- The `Fido2Credentials` in the database are updated with the new `EncryptedPrivateKey` and `EncryptedUserKey`
+- The `prf` secret associated with the passkey is not changed during key rotation
+
+**Implementation notes.** Implement a key rotation service that re-encrypts the `EncryptedPrivateKey` and `EncryptedUserKey` with the new key material and updates the `Fido2Credentials` in the database. Ensure that the `prf` secret is not part of the rotation process.
+
+## The source files of this story (part D of the evidence)
+
+===== Start of the file deep-dives/passkeys/implementations/relying-party/prf.md =====
+# Passkeys for decryption
+
+When a user logs into their Bitwarden vault, two related but distinct operations take place -
+authentication and decryption.
+
+When using a master password, the password itself serves both of these purposes - authenticating the
+user by verifying the password was entered correctly, and allowing decryption of your data through
+the derivation of an encryption key from the password. For more detail on this, see the
+[Bitwarden Security Whitepaper](https://bitwarden.com/help/bitwarden-security-white-paper/).
+
+Passkeys inherently provide the mechanism for authentication. The `prf` extension introduced in the
+WebAuthn [specification](https://w3c.github.io/webauthn/#prf-extension) provides the framework
+necessary for passkeys to be used for decryption as well.
+
+## What is PRF?
+
+At the most abstract level, account encryption and decryption requires that the user's symmetric key
+be encrypted ("protected") with another key that is only available client-side. For master
+password-based decryption, this is done with the master key, derived through a key derivation
+function. In order to use a passkey for account decryption, the client needs to able to derive such
+a key from the passkey. Fortunately, the `prf` extension provides exactly this functionality.
+
+The `prf` client extension specifies how a WebAuthn client can supply the output from a
+pseudo-random function ("PRF") that is unique to each credential. The secret that this function
+generates is hashed with a salt provided by the relying party to produce a 32-byte value that is
+returned with the WebAuthn assertion. In Bitwarden's case, we can leverage this unique,
+cryptographically-secure key to encrypt and decrypt the user's symmetric key - analogous to the
+derived master key when using a master password to log in.
+
+:::tip Client extensions vs. authenticator extensions
+
+The `prf` extension is defined above as a "client extension". This is to differentiate it from an
+"authenticator extension".
+
+The [distinction](https://www.w3.org/TR/webauthn-3/#sctn-extensions) between client extensions and
+authenticator extensions in WebAuthn lies in where they are processed and what they influence. An
+authenticator extension involves communication with and processing in both the client and
+authenticator, while a client extension involves only the client.
+
+The `prf` client extension _can_ be built on top of the the `hmac-secret` authenticator extension,
+but that is not a requirement.
+
+:::
+
+## How does Bitwarden use the PRF key?
+
+### During passkey registration
+
+When a passkey is registered for use with Bitwarden, we interrogate the attestation response to see
+if PRF is supported. If so, we allow the user to choose to enable encryption.
+
+![Registering a passkey with PRF](image.png)
+
+If the user chooses to enable encryption, we request an assertion from the authenticator, which will
+provide the key. (This is why you may be prompted multiple times to provide user verification when
+registering a PRF-capable passkey.)
+
+The 32-byte key returned from the authenticator is then stretched to a 64-byte two-part key using
+HKDF. The first 32 bytes will serve as the AES-256 encryption key and the second 32 bytes will serve
+as a message authentication code (MAC).
+
+Once we have this encryption key, we can encrypt the user's symmetric key as follows:
+
+    1. Create an RSA public/private key pair, specific to this credential.
+    2. Encrypt the RSA private key with the encryption key, producing `EncryptionKey(PrivateKey)`
+    3. Encrypt the user's symmetric key with the RSA public key, producing `PublicKey(UserSymmetricKey)`
+    4. Encrypt the RSA public key with the user's symmetric key, producing `UserSymmetricKey(PublicKey)`
+
+`EncryptionKey(PrivateKey)`, `PublicKey(UserSymmetricKey)`, and `UserSymmetricKey(PublicKey)` are
+persisted on the server and associated with the registered passkey. Note that the PRF key does
+**not** leave the client at any point, to ensure zero-knowledge encryption.
+
+:::tip Why an RSA key pair?
+
+Put simply: key rotation. In order to support
+[encryption key rotation](https://bitwarden.com/help/account-encryption-key/#rotate-your-encryption-key),
+a user must be able to re-encrypt the symmetric key for all registered passkeys. If the PRF key was
+used to directly encrypt the user's symmetric key then this operation would require gaining access
+to the PRF keys for each registered credential. The use of a public/private key pair allows the user
+to re-encrypt the new symmetric key with the public key, with the assurance that only the holder of
+the private key can decrypt it, and without having to provide access to the PRF key for each
+registered credential.
+
+:::
+
+### During passkey login
+
+When a user chooses to authenticate with a passkey, an assertion is requested from the
+authenticator. If the passkey is registered for encryption, and the
+[platform supports it](#what-if-i-am-prompted-for-my-master-password-when-using-a-prf-enabled-passkey),
+the Bitwarden client will receive the PRF key in the assertion response.
+
+The client will then submit the assertion (without the PRF key) to the server to perform
+authentication.
+
+If the server is able to validate the assertion, the user is authenticated, and as a part of the
+authentication response the following PRF-encrypted key data is returned to the client:
+
+    - The PRF-encrypted RSA private key (`EncryptionKey(PrivateKey)`)
+    - The RSA public key-encrypted user symmetric key (`PublicKey(UserSymmetricKey)`)
+
+In order to decrypt the vault data:
+
+    1. The PRF key from the credential is stretched with HKDF.
+    2. The resultant 32-bit encryption key is used to decrypt the RSA private key, with MAC validation taking place first.
+    3. The RSA private key is used to decrypt the user's symmetric key.
+    4. The symmetric key is used for vault decryption.
+
+## Tips for using your passkey for decryption
+
+### What if I am prompted for my master password when using a PRF-enabled passkey?
+
+Support for PRF varies greatly across authenticators and platforms. Only when all members of the
+WebAuthn assertion ceremony support PRF can Bitwarden obtain the key necessary for decryption. If
+you registered a passkey with PRF support, but you are prompted for your master password on login,
+make sure you are using the same operating system and browser that you used during registration.
+===== End of the file deep-dives/passkeys/implementations/relying-party/prf.md =====
+
+===== Start of the file deep-dives/passkeys/credentials.md =====
+---
+sidebar_position: 2
+---
+
+# Credentials
+
+## What is a credential?
+
+In general, FIDO2 works by using public/private key pairs that are generated by a FIDO2
+authenticator. The private key is protected by the authenticator, and the public key is stored
+server-side by the Relying Party (RP). The authenticator uses the private key to sign challenges
+from a RP, and the RP uses the public key to verify the signature.
+
+According to the [WebAuthn specification](https://www.w3.org/TR/webauthn-3/#public-key-credential),
+a credential is data one entity presents to another in order to authenticate the former to the
+latter. What the term "credential" refers to is generally determined by context, and can be one of
+the following:
+
+<dl>
+  <dt>A public key credential source</dt>
+  <dd>The data structure that is protected by the authenticator,
+   including the private key, and any metadata that is associated with it. For more information see
+   [Public Key Credential Source](https://www.w3.org/TR/webauthn-3/#public-key-credential-source).</dd>
+
+  <dt>The attested credential public key (corresponding to a public key credential source)</dt>
+  <dd>The public key that is stored server-side by the RP.</dd>
+
+   <dt>An authentication assertion</dt>
+  <dd>The data structure that contains a cryptographic signature.</dd>
+</dl>
+
+In this documentation, the term "credential" refers to the **public key credential source** i.e. the
+private key plus metadata.
+
+## Data structure
+
+### Required fields
+
+Credentials are relatively simple data structures and only require the following fields:
+
+- `credentialId` - Binary data sequence that uniquely identifies the credential. It is either a
+  random value, or an encrypted version of the credential (see [Storage Modes](#storage-modality)).
+- `rpId` - The identifier of the RP for which the credential was created. By default assigned the
+  effective domain of the application's origin (ex: bitwarden.com).
+- `privateKey` - Private key material, created when generating the public/private key pair.
+
+### Notable optional fields
+
+- `userHandle` - Binary data sequence that uniquely identifies the user account. This data is opaque
+  for anyone other than the RP. It is used to associate a credential with a specific user account.
+- `userName` - A human-readable name for the user account. This can be used to display the user
+  account in the authenticator's user interface (if supported).
+
+## Storage modality
+
+### Client-side credentials
+
+The credential is stored in persistent storage embedded in the authenticator, client, or client
+device. This is rapidly becoming a common storage mode, as it is the only way to support synced
+credentials across multiple devices. Client-side storage is required.
+
+Hardware security keys also support this storage mode, but they often have a limited capacity (e.g.
+the YubiKey 5 can hold up to 25 client-side credentials).
+
+### Server-side credentials
+
+The credential is encrypted by the authenticator and stored in a database managed by the RP. This is
+the traditional storage mode and is often used in 2FA flows.
+
+This enables the authenticator to have unlimited storage capacity for credentials, since the data is
+stored by the RP instead of by the authenticator. However, this means that a credential stored in
+this way must be retrieved from the RP before the authenticator can use it.
+
+## Discoverability
+
+### Non-discoverable credentials
+
+This is a credential whose `credentialId` must be provided in `allowCredentials` when calling
+`navigator.credentials.get` because it is not client-side discoverable. This is always the case when
+the credential is stored server-side, because the RP must first identify the user in order to
+discover the `credentialId` to supply in the `navigator.credentials.get` call.
+
+### Client-side discoverable credentials
+
+:::info
+
+These credentials have been previously known as resident credentials or resident keys. Due to the
+phrases `ResidentKey` and `residentKey` being widely used in both the WebAuthn API and also in the
+Authenticator Model (e.g. in dictionary member names, algorithm variable names, and operation
+parameters) the usage of resident within their names has not been changed for backwards
+compatibility purposes.
+
+:::
+
+This credential is usable in authentication operations where the RP does not provide any
+`credentialId`, meaning that the RP does not need to identify the user first.
+
+As a result, an authenticator that can handle discoverable credentials can create assertion
+signatures using just an `rpId`. This enables single-click authentication flows where the returned
+assertion data contains everything the RP needs to identify and authenticate the user.
+
+This implies that the source of the credential must be stored either in the authenticator or the
+client platform (see [Client Side Credentials](#client-side-credentials)).
+
+## Storage vs discoverability matrix
+
+As described above, there is a relationship between storage modality and discoverability. This can
+be condensed into the matrix below, which shows the supported combinations of the two.
+
+|                 | Non-Discoverable | Discoverable |
+| --------------- | ---------------- | ------------ |
+| **Client-Side** | Supported        | Supported    |
+| **Server-Side** | Supported        | -            |
+===== End of the file deep-dives/passkeys/credentials.md =====
+
+## Your answer
+
+Answer with one line for each requirement, in the order above, and with no other text. Each line has three parts with commas between them: the item number, the label, and a reason of 25 words at most. The label is one capital letter: S, G or U. Do not use a comma inside the reason. Start the reason with the claim that decides the label. End it with the word doubt or unchecked when the rules ask for it.
+
+The form of a line is:
+
+R00,LABEL,reason in a few words
