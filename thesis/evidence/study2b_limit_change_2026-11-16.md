@@ -96,3 +96,12 @@ The order of the plan is N1, B2, A2, I0, N0.
 The AI session (Claude Fable 5.2) wrote the lock line and this note. Four AI agents checked a first draft against the run script, the output lines of the run, the lock, notebook section 16, the plan, the session record and the language rules of the author. Two more AI agents checked a second draft against the two scripts, the lock, notebook section 16, the plan, the output lines of the run, the session record and the file names of the output folder. Their orders did not permit them to open a record file of Study 2b. The AI session then made the corrections that they asked for. No agent checked the text after these corrections. The author has not read it.
 
 Section 16 of the lab notebook is in a different repository. Decision 10 of the plan permits a commit of that section only after the approval of the author. The AI session commits a matching dated line there when he approves it. If a new start makes a generation, the analysis script runs only after that commit and after his answers.
+
+## 9. What happened after the first commit of this note
+
+Sections 1 to 8 are as they were at the first commit (root commit `cc5d106`, 16 November 2026, 01:14:29, when the run was at generation 277 of 330). This section was added at about 02:00.
+
+- Start 1 completed the plan at 01:40:12 with the reason "the plan is done". It made 330 records, and each of the five arms is complete for both models. The limit did not act. No new start was made. So the change had no effect on a record. The second lock line of 16 November says this (root commit `7be42f1`, 01:42:19, before the analysis).
+- The analysis script ran from 01:42:32 to 01:44:55.
+- At 01:58 the author answered the first question of section 2: "Yes the timer must not end the experiment". So he confirms the reading. The third lock line of 16 November records his answer.
+- Still open: his reason, his answer about the output files of Study 2b, and his approval of the matching line in lab notebook section 16.
