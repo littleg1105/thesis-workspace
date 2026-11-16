@@ -1,0 +1,164 @@
+{
+ "method": "Script: /private/tmp/claude-501/-Users-georgeg-Documents-Uni-Docs-Thesis/27344948-045a-4aa9-b434-27da2b8542da/scratchpad/research/s2b_check/names_census/names_census.py. I read it against the 5 steps; it follows them, so I did not change it. I re-ran it (with --verify-git, 3.5 min) and the numbers are the same as the earlier run (census.json, req_names.tsv, nowhere_names.tsv differ only in the added git check and the time stamps; old copies are in prev/). Outputs are in the same folder, log in run3.log.\n\nStep 1: the 6 records.jsonl files hold 330 lines. Last line per (story_id, arm, run, model) kept: 330 generations, 0 with an error, 1,741 requirements.\n\nStep 2: names are taken from title, description, rationale, acceptance_criteria, implementation_notes (not source_references) with extract_names() of scripts/study2_names.py. The 21 definitions are copied (not imported), and the script compares the copy with the file by syntax tree: equal. Rule: names in backticks; flags (--x); UPPER_SNAKE env names; mixedCase words; snake_case; dotted names; /paths; kebab-case only if it is in the product vocabulary (code words of the product docs and the story fact sheets), or has 3+ parts with no small English word; file names with a code extension; the name before '=' of name=value. Placeholders such as <realm> and a list of generic technology words (JSON, OAuth, GitHub, PostgreSQL, ...) are removed. The review sheet's row rules are also applied (a name that only repeats a longer name is dropped, name=value with no find is dropped). The table uses that reviewed set. Counts with no row rule are in census.json (raw_*): for example 'nowhere' is 25.4% instead of 23.1% over all 1,741.\n\nStep 3: exact whole-name text search, case-sensitive (whole_rx of study2_names.py: no letter, digit or underscore before; no letter, digit, underscore, hyphen or 'dot+letter' after; a form without leading dashes is also tried). (a) prompt_system + prompt_user_non_doc. (b) the block of prompt_user_sent that is not in prompt_user_non_doc; the script checks that it is one block and that its hash equals doc_context_sha256; it is empty for A2 and I0 (the fixed line 'No project documentation was retrieved...' of I0 is not counted as a document). (c) all .md files of the docs folder of the product (contents and file names; from study2/<project>/stories.json, which run_study2.py reads): bitwarden, keycloak, mastodon. (d) all tracked text files of repos/bitwarden-server, repos/keycloak, repos/mastodon (HEAD f82552f, b567372, 4bae3da; contents and path or file names), read once and tested against one word index. A git grep -I -F -w check on all group (e) forms (362 forms) found none of them, and 180 forms from the sample of found names were all confirmed. (e) = none of (a)-(d). Each name goes to the first group that holds it: given (a), received (b), memory_real (c or d, not a, not b), nowhere.\n\nStep 4 columns in rows: with_any_code_like_name = requirements with at least one name NOT in (a) (not in the story or system text); with_name_not_in_received_text = requirements with at least one name not in (a) or (b) that exists in (c) or (d) ('written from memory, real'); with_name_found_nowhere = requirements with at least one name in (e). Note: for A2 and I0 (b) is empty, so group 2 and 'not in (a)' are not 'from received' there. Shares = count / requirements.",
+ "rows": [
+  {
+   "arm": "N1",
+   "model": "gemma4:26b",
+   "requirements": 222,
+   "with_any_code_like_name": 212,
+   "with_name_not_in_received_text": 67,
+   "with_name_found_nowhere": 40
+  },
+  {
+   "arm": "N1",
+   "model": "qwen3.8:27b",
+   "requirements": 260,
+   "with_any_code_like_name": 223,
+   "with_name_not_in_received_text": 82,
+   "with_name_found_nowhere": 65
+  },
+  {
+   "arm": "N0",
+   "model": "gemma4:26b",
+   "requirements": 221,
+   "with_any_code_like_name": 205,
+   "with_name_not_in_received_text": 98,
+   "with_name_found_nowhere": 60
+  },
+  {
+   "arm": "N0",
+   "model": "qwen3.8:27b",
+   "requirements": 261,
+   "with_any_code_like_name": 185,
+   "with_name_not_in_received_text": 63,
+   "with_name_found_nowhere": 78
+  },
+  {
+   "arm": "B2",
+   "model": "gemma4:26b",
+   "requirements": 67,
+   "with_any_code_like_name": 65,
+   "with_name_not_in_received_text": 14,
+   "with_name_found_nowhere": 7
+  },
+  {
+   "arm": "B2",
+   "model": "qwen3.8:27b",
+   "requirements": 87,
+   "with_any_code_like_name": 71,
+   "with_name_not_in_received_text": 21,
+   "with_name_found_nowhere": 18
+  },
+  {
+   "arm": "A2",
+   "model": "gemma4:26b",
+   "requirements": 74,
+   "with_any_code_like_name": 53,
+   "with_name_not_in_received_text": 38,
+   "with_name_found_nowhere": 27
+  },
+  {
+   "arm": "A2",
+   "model": "qwen3.8:27b",
+   "requirements": 89,
+   "with_any_code_like_name": 36,
+   "with_name_not_in_received_text": 24,
+   "with_name_found_nowhere": 24
+  },
+  {
+   "arm": "I0",
+   "model": "gemma4:26b",
+   "requirements": 197,
+   "with_any_code_like_name": 44,
+   "with_name_not_in_received_text": 25,
+   "with_name_found_nowhere": 26
+  },
+  {
+   "arm": "I0",
+   "model": "qwen3.8:27b",
+   "requirements": 263,
+   "with_any_code_like_name": 82,
+   "with_name_not_in_received_text": 53,
+   "with_name_found_nowhere": 57
+  }
+ ],
+ "per_product": "Format: requirements; with a name not in (a) / written from memory, real / found nowhere. Shares of requirements.\nALL: 1,741 req; not in (a) 1,176 (67.5%); memory, real 485 (27.9%); nowhere 402 (23.1%). With any code-like name at all: 1,399 (80.4%). With a name that comes from the received documents: 813 (46.7%).\nBy arm (all products, both models): N1 482 req: 435 (90.2%) / 149 (30.9%) / 105 (21.8%). N0 482: 390 (80.9%) / 161 (33.4%) / 138 (28.6%). B2 154: 136 (88.3%) / 35 (22.7%) / 25 (16.2%). A2 163: 89 (54.6%) / 62 (38.0%) / 51 (31.3%). I0 460: 126 (27.4%) / 78 (17.0%) / 83 (18.0%).\nBy model: gemma4:26b 781 req: 579 (74.1%) / 242 (31.0%) / 160 (20.5%). qwen3.8:27b 960 req: 597 (62.2%) / 243 (25.3%) / 242 (25.2%).\nbitwarden: 587 req; not in (a) 362 (61.7%); memory, real 117 (19.9%); nowhere 113 (19.3%). By arm N1/N0/B2/A2/I0 nowhere: 29/162, 45/162, 8/52, 13/55, 18/155 (17.8%, 27.8%, 15.4%, 23.6%, 11.6%).\nkeycloak: 575 req; not in (a) 425 (73.9%); memory, real 194 (33.7%); nowhere 154 (26.8%). Nowhere by arm N1/N0/B2/A2/I0: 34/157, 49/156, 7/50, 23/53, 41/159 (21.7%, 31.4%, 14.0%, 43.4%, 25.8%).\nmastodon: 579 req; not in (a) 389 (67.2%); memory, real 174 (30.1%); nowhere 135 (23.3%). Nowhere by arm N1/N0/B2/A2/I0: 42/162, 44/164, 10/52, 15/55, 24/146 (25.9%, 26.8%, 19.2%, 27.3%, 16.4%).\nName counts (rows kept): 4,... occurrences in total: given 913, received 2,110, memory real 759 (232 found in the docs, 527 found only in the repository), nowhere 580. Unique (product, name): given 94, received 336, memory real 348, nowhere 356.\nPattern: the arms with documents (N1, B2) have fewer 'nowhere' names than the arms without any document text (A2), but N0 (documents, no word about citing) is the highest of the document arms (28.6%) and I0 (instructions only) has few names at all (59% with a name) and the lowest share of 'nowhere' (18.0%). B2 is the lowest (16.2%) but has only 154 requirements. Differences of a few points are not tested here (exploratory, one run per cell family, requirements of one generation are not independent).",
+ "top_not_found": [
+  {
+   "name": "HashiCorp (keycloak)",
+   "count": 21,
+   "where": "N1 5, N0 7, A2 4, I0 5; mostly qwen3.8 (18); 'HashiCorp Vault' as an example tool; also 6 times in mastodon (N1 1, N0 4, A2 1)"
+  },
+  {
+   "name": "/users/:username/followers_synchronization (mastodon)",
+   "count": 14,
+   "where": "N1 4, N0 10; qwen3.8 only; probably a real ActivityPub route written with a path pattern the exact search does not match (check by hand)"
+  },
+  {
+   "name": "proxy_pass (keycloak)",
+   "count": 11,
+   "where": "N1 1, N0 5, A2 2, I0 3; Nginx directive"
+  },
+  {
+   "name": "/proc (keycloak)",
+   "count": 8,
+   "where": "N1 2, N0 5, A2 1; Linux path"
+  },
+  {
+   "name": "OwnerId (bitwarden)",
+   "count": 7,
+   "where": "N1 2, N0 3, I0 2; an invented request field name (found only in other case in the repo)"
+  },
+  {
+   "name": "master-password-based (bitwarden)",
+   "count": 7,
+   "where": "N1 4, N0 1, B2 1, I0 1; an ordinary compound word"
+  },
+  {
+   "name": "my_realm (keycloak)",
+   "count": 7,
+   "where": "N1 1, N0 3, B2 1, A2 1, I0 1; example value"
+  },
+  {
+   "name": "code_verifier (mastodon)",
+   "count": 7,
+   "where": "N1 4, N0 1, B2 2; OAuth PKCE standard parameter"
+  },
+  {
+   "name": "/api/AdminConsole/Organizations/{id}/rotate-api-key (bitwarden)",
+   "count": 6,
+   "where": "N0 6 (3 generations), gemma4 only; invented endpoint"
+  },
+  {
+   "name": "AuthorizationException (bitwarden)",
+   "count": 6,
+   "where": "N1 3, N0 2, I0 1; invented class name"
+  },
+  {
+   "name": "ListBucket (mastodon)",
+   "count": 6,
+   "where": "N1 3, N0 3; qwen3.8 only; AWS S3 permission"
+  },
+  {
+   "name": "s3:ListBucket (mastodon)",
+   "count": 6,
+   "where": "N1 3, N0 2, B2 1; gemma4 only; AWS S3 permission"
+  },
+  {
+   "name": "employee_id (mastodon)",
+   "count": 6,
+   "where": "N1 3, N0 2, B2 1; gemma4 only; example value for CAS_UID_KEY"
+  },
+  {
+   "name": "IAuthorizationService.AuthorizeAsync (bitwarden)",
+   "count": 5,
+   "where": "N1 3, N0 2; .NET framework API"
+  },
+  {
+   "name": "RandomNumberGenerator (bitwarden)",
+   "count": 5,
+   "where": "N1 2, N0 1, B2 1, I0 1; qwen3.8 only; .NET framework class (the dotted full name System.Security.Cryptography.RandomNumberGenerator is a separate row with 5: N0 4, A2 1)"
+  }
+ ],
+ "notes": "LIMITS. (1) Standard and third-party names are counted as 'nowhere': HTTP headers (X-Robots-Tag), Linux paths (/proc), AWS permissions (s3:ListBucket), .NET and browser APIs (RandomNumberGenerator, IndexedDB, LocalStorage), OAuth parameters (code_verifier), tool names (HashiCorp, PagerDuty). The only rule in study2_names.py for this is a short fixed list (GENERIC_WORDS); it holds none of them. So 'found nowhere' is NOT 'invented product name'. It is an upper bound for that. (2) Example values and placeholders that the model writes (my_realm, realm_alpha, employeeID, [HandlerName], ${vault...}) are also counted. (3) The search is exact and case-sensitive, and the repository search covers tracked text files at HEAD only. A real name written in other case or with a changed form (a route pattern '/users/:username/...' versus the Rails route) is a false 'nowhere'. A loose search (any case, any boundary) finds a place for 62 of the 402 'nowhere' requirements (340 of 402 have a name with no loose find at all; the column 'nowhere, no loose find' in run3.log and 'loose_source' in nowhere_names.tsv). Some loose finds are only a short word inside a longer one, so they are weak. (4) Names that are in the repository could still have been wrong for the story (right name, wrong use); this count does not test that. A name of group 'memory real' also includes names found only in the repo by chance (for example common words such as 'Account' variants are removed, but short common words in code can match). 527 of 759 memory-real name rows are found only in the repository, not in the docs. (5) 'Not in (a)' counts the story and system text only; for A2 and I0 no document text exists, so (b) is empty by design and the 'from received' share is 0 there. (6) A requirement counts once per column, even if it has many names. Requirements of one generation (same story, run, model, arm) are not independent; no test is run. (7) The model name in the data is qwen3.8:27b. The row rules of the review sheet remove 534 name rows; with no row rule the shares are higher (total: nowhere 25.4%).\n\nMANUAL CHECK of 15 'nowhere' names (random sample, seed 20261116, from the 356 unique names), by reading the sentence in the requirement: \nProduct-like, invented (4): OrganizationsController.rotate-api-key (bitwarden; a made-up compound of a controller and a route), SensitiveValueProvider (keycloak; a class the model proposes), --roles (keycloak; a flag it proposes for the bootstrap-admin command), CAS_RATE_LIMIT_PER_MINUTE (mastodon; a new setting it proposes, written with 'e.g.').\nExample value or placeholder (6): my_realm, realm_alpha, realm_alpha_PROD_LDAP_PW (keycloak examples of a vault key name), employeeID (mastodon value for CAS_UID_KEY), HandlerName (bitwarden placeholder in square brackets), ${vault...} (keycloak shortened form of the real ${vault.key} syntax).\nStandard or third-party name (5): X-Robots-Tag (HTTP header), /proc (Linux path), server_name (Nginx directive), PagerDuty (third-party service), ssl-config-generator (third-party Mozilla tool).\nSo only about 4 of 15 (about a quarter) are product-like invented names; 11 of 15 are standard names, third-party names or examples. In the top 15 by frequency, the product-like ones are OwnerId, AuthorizationException, the rotate-api-key endpoint, and probably employee_id (a value); the rest are standard names or examples (HashiCorp, proxy_pass, /proc, code_verifier, ListBucket, s3:ListBucket, RandomNumberGenerator, .NET AuthorizeAsync, my_realm, master-password-based = plain word). One in the top 15 (/users/:username/followers_synchronization) is probably real (a Mastodon ActivityPub route) and only a form mismatch; I did not check the routes file because that needs a read of the repo outside the script's rules.\nConclusion for the author: a share of 23.1% (402 of 1,741) of requirements has a name found nowhere, but a rough read suggests that maybe a quarter of these names are invented product names; a separate filter for standard, third-party and example names is needed before this share can be called 'invented identifiers'. An idea for the tool: add a list of standard names (HTTP headers, .NET, AWS, Linux paths, example values) and a rule for [Placeholder] and e.g.-examples."
+}

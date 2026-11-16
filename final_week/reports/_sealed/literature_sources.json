@@ -1,0 +1,1501 @@
+{
+ "note": "Literature pass of 14 November 2026. Each source was opened by a second model. verdicts: confirmed, corrected or not_found.",
+ "angles": [
+  {
+   "angle": "rag_grounding",
+   "synthesis": "The literature agrees on four points that the thesis can lean on. (1) Models mix retrieved context with parametric memory, and they do not always obey the context (Longpre 2021, Xie 2024). This is why arm A needs the prompt-subtraction outcome: a model can name a plausible identifier from memory. (2) Context use is fragile. Position, count and distractors change results (Liu 2023, Cuconasu 2024). So arm B and arm D differences may come from layout, not from content. (3) Extract-then-cite is an accepted pattern. Slobodkin 2024 and ALCE (Gao 2023) show it, and the vendor guide recommends quote-first for long documents. Arm C follows it. (4) Long context and RAG trade off. Li 2024 finds long context stronger on average and RAG cheaper. That matches the arm B against arm D comparison. Barnett 2024 lists failure points such as missing content and wrong retrieval. The 0.7 threshold failure fits those points. It is a silent failure, and it matters more because the paired statistics stayed significant. What is new: a pre-registered, subtraction-based outcome for software requirements, and a documented silent empty-retrieval failure with a measured effect on stats. Examiners will expect Lewis 2020, Liu 2023, Gao 2023, Barnett 2024, RAGAS and ARES. Not found in this search: a paper on similarity thresholds that give empty retrieval; cite Barnett and describe the episode as your own evidence. The vendor guide is not peer reviewed. Cite it only as practice.",
+   "sources": [
+    {
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "authors": "Lewis et al.",
+     "year": "2020",
+     "venue": "NeurIPS 2020",
+     "url": "https://arxiv.org/abs/2005.11401",
+     "identifier": "arXiv:2005.11401",
+     "key_finding": "Introduces RAG: a seq2seq generator paired with a dense retriever over a document index. It beats parametric-only baselines on knowledge-intensive tasks and gives more factual text.",
+     "use_in_thesis": "Background: define RAG and the parametric against non-parametric split that arm A and arm B test.",
+     "how_found": "Lead from orchestrator; opened arXiv abstract page."
+    },
+    {
+     "title": "Entity-Based Knowledge Conflicts in Question Answering",
+     "authors": "Longpre et al.",
+     "year": "2021",
+     "venue": "EMNLP 2021",
+     "url": "https://arxiv.org/abs/2109.05052",
+     "identifier": "arXiv:2109.05052",
+     "key_finding": "Defines knowledge conflicts, where the context contradicts memorised knowledge. Models often over-rely on memory, which feeds hallucination.",
+     "use_in_thesis": "Related Work and Methodology: why arm A can produce plausible identifiers from memory, and why the outcome subtracts prompt content and checks documented identifiers.",
+     "how_found": "Lead; opened arXiv abstract page."
+    },
+    {
+     "title": "Adaptive Chameleon or Stubborn Sloth: Revealing the Behavior of Large Language Models in Knowledge Conflicts",
+     "authors": "Xie et al.",
+     "year": "2024",
+     "venue": "ICLR 2024 (Spotlight)",
+     "url": "https://arxiv.org/abs/2305.13300",
+     "identifier": "arXiv:2305.13300",
+     "key_finding": "Builds controlled counter-memory evidence to test how LLMs react when retrieved evidence conflicts with what they learned.",
+     "use_in_thesis": "Results discussion: model-family differences in using documents (arm B against arm A). Limitations: effects depend on the model.",
+     "how_found": "Lead; opened arXiv abstract page. Abstract text on the page was brief, so I only use the stated aim."
+    },
+    {
+     "title": "Enabling Large Language Models to Generate Text with Citations",
+     "authors": "Gao et al.",
+     "year": "2023",
+     "venue": "EMNLP 2023",
+     "url": "https://arxiv.org/abs/2305.14627",
+     "identifier": "arXiv:2305.14627",
+     "key_finding": "ALCE is a benchmark that scores whether LLM answers are backed by correct citations. Even strong models often fail to fully support claims with citations.",
+     "use_in_thesis": "Related Work and Methodology: citation-based grounding as a measurable outcome; supports the choice of cited identifiers as the study outcome.",
+     "how_found": "Lead; opened arXiv abstract page."
+    },
+    {
+     "title": "Attribute First, then Generate: Locally-attributable Grounded Text Generation",
+     "authors": "Slobodkin et al.",
+     "year": "2024",
+     "venue": "ACL 2024",
+     "url": "https://arxiv.org/abs/2403.17104",
+     "identifier": "arXiv:2403.17104",
+     "key_finding": "Splits generation into selecting source segments first, then writing from them, so the segments act as precise citations. Keeps text quality and attribution accuracy while speeding up human fact-checking.",
+     "use_in_thesis": "Methodology: academic basis for arm C (extract-then-cite). Results discussion: compare arm C against arm B.",
+     "how_found": "Found through search on quote-first and extract-then-generate; opened arXiv abstract page."
+    },
+    {
+     "title": "Reduce hallucinations (Claude developer documentation)",
+     "authors": "Anthropic",
+     "year": "2026",
+     "venue": "Vendor documentation, not peer reviewed",
+     "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+     "identifier": "none",
+     "key_finding": "For long documents (over 20k tokens) it advises extracting word-for-word quotes first, then answering only from them, and letting the model say it lacks information.",
+     "use_in_thesis": "Methodology: practitioner source for the arm C prompt design and for the 'say none found' option. Label it as practice, not evidence.",
+     "how_found": "Found through search; opened the page (redirected from docs.anthropic.com)."
+    },
+    {
+     "title": "Lost in the Middle: How Language Models Use Long Contexts",
+     "authors": "Liu et al.",
+     "year": "2023",
+     "venue": "TACL (accepted 2023; arXiv preprint)",
+     "url": "https://arxiv.org/abs/2307.03172",
+     "identifier": "arXiv:2307.03172",
+     "key_finding": "Accuracy drops when the relevant information sits in the middle of a long input. It is best at the start or end, even for long-context models.",
+     "use_in_thesis": "Results discussion and Limitations: arm D (whole corpus) may under-use middle content; document order in the prompt is a confound for arms B, C and D.",
+     "how_found": "Lead; opened arXiv abstract page."
+    },
+    {
+     "title": "The Power of Noise: Redefining Retrieval for RAG Systems",
+     "authors": "Cuconasu et al.",
+     "year": "2024",
+     "venue": "arXiv preprint (SIGIR 2024 per related DOI; venue not confirmed on page)",
+     "url": "https://arxiv.org/abs/2401.14887",
+     "identifier": "arXiv:2401.14887",
+     "key_finding": "Studies relevance, position and number of passages in RAG prompts. High-ranked passages without the answer hurt, and random documents can raise accuracy by up to 35%.",
+     "use_in_thesis": "Related Work and Limitations: retrieved text that looks relevant but lacks the fact can mislead; supports reporting retrieval content checks, not only retrieval counts.",
+     "how_found": "Found through search on irrelevant passages in RAG; opened arXiv abstract page. Treat as a preprint."
+    },
+    {
+     "title": "Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
+     "authors": "Li et al.",
+     "year": "2024",
+     "venue": "EMNLP 2024 (industry track)",
+     "url": "https://arxiv.org/abs/2407.16833",
+     "identifier": "arXiv:2407.16833",
+     "key_finding": "Long-context models beat RAG on average when resources allow, but RAG costs far less. Self-Route sends each query to one or the other.",
+     "use_in_thesis": "Related Work and Results discussion: frames arm B against arm D and the cost argument for local models with small context windows.",
+     "how_found": "Found through search on long context against RAG; opened arXiv abstract page."
+    },
+    {
+     "title": "Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+     "authors": "Barnett et al.",
+     "year": "2024",
+     "venue": "arXiv preprint (CAIN 2024 workshop per common citation; not confirmed on page)",
+     "url": "https://arxiv.org/abs/2401.05856",
+     "identifier": "arXiv:2401.05856",
+     "key_finding": "Reports seven failure points from three case studies. Concludes that validation is only practical once the system runs and that robustness grows over time.",
+     "use_in_thesis": "Related Work and Limitations: place the 0.7 threshold silent failure inside a known failure taxonomy; justify the retrieval-content check as validation.",
+     "how_found": "Lead; opened arXiv abstract page."
+    },
+    {
+     "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+     "authors": "Es et al.",
+     "year": "2023",
+     "venue": "arXiv preprint (EACL 2024 demo per common citation; not confirmed on page)",
+     "url": "https://arxiv.org/abs/2309.15217",
+     "identifier": "arXiv:2309.15217",
+     "key_finding": "A reference-free framework with metrics for retrieval quality, faithful use of passages, and generation quality.",
+     "use_in_thesis": "Related Work: standard RAG evaluation; contrast with the thesis outcome, which is rule-based identifier citation with prompt subtraction.",
+     "how_found": "Lead; opened arXiv abstract page."
+    },
+    {
+     "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+     "authors": "Saad-Falcon et al.",
+     "year": "2024",
+     "venue": "NAACL 2024",
+     "url": "https://arxiv.org/abs/2311.09476",
+     "identifier": "arXiv:2311.09476",
+     "key_finding": "Scores context relevance, answer faithfulness and answer relevance with fine-tuned judge models trained on synthetic data and corrected by a small human set.",
+     "use_in_thesis": "Related Work and Limitations: LLM-judge use needs human calibration; links to the unscored judge kappa.",
+     "how_found": "Lead; opened arXiv abstract page."
+    }
+   ],
+   "search_strings": [],
+   "implications": [],
+   "scope_out_paragraph": null,
+   "verification": [
+    {
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "verdict": "confirmed",
+     "note": "arXiv abstract page shows this title, first author Patrick Lewis et al., submitted 2020. The abstract supports the key finding: RAG beats parametric seq2seq baselines on open-domain QA and produces more specific, diverse and factual text. The arXiv page does not show the NeurIPS venue, so that was not checked on this page.",
+     "checked_at": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+     "title": "Entity-Based Knowledge Conflicts in Question Answering",
+     "verdict": "confirmed",
+     "note": "arXiv page shows this title, authors Shayne Longpre et al., submitted 2021. The abstract defines knowledge conflicts as context contradicting learned knowledge, and says models over-rely on memory, which can cause hallucination. The EMNLP 2021 venue was not shown on the fetched page, so it is unverified there.",
+     "checked_at": "https://arxiv.org/abs/2109.05052"
+    },
+    {
+     "title": "Adaptive Chameleon or Stubborn Sloth: Revealing the Behavior of Large Language Models in Knowledge Conflicts",
+     "verdict": "confirmed",
+     "note": "arXiv page shows this title, authors Jian Xie et al., submitted 2023, with an ICLR 2024 (Spotlight) venue note. The abstract describes building counter-memory evidence to test model behaviour under knowledge conflicts, which matches the key finding.",
+     "checked_at": "https://arxiv.org/abs/2305.13300"
+    },
+    {
+     "title": "Enabling Large Language Models to Generate Text with Citations",
+     "verdict": "confirmed",
+     "note": "arXiv page shows this title, authors Tianyu Gao, Howard Yen, Jiatong Yu, Danqi Chen (cited as Gao et al.), accepted at EMNLP 2023. The abstract calls ALCE a benchmark for citation evaluation. It says the best models lack complete citation support about 50% of the time on ELI5. The key finding says strong models often fail, which is a fair paraphrase but not the exact wording.",
+     "checked_at": "https://arxiv.org/abs/2305.14627"
+    },
+    {
+     "title": "Attribute First, then Generate: Locally-attributable Grounded Text Generation",
+     "verdict": "confirmed",
+     "note": "arXiv page shows this title, authors Aviv Slobodkin et al., submitted 2024, with ACL 2024 in the comments field. The abstract supports the key finding: source segments are selected first, they serve as attributions, the method keeps generation quality and attribution accuracy (in some cases improves them), and it cuts human fact-checking time.",
+     "checked_at": "https://arxiv.org/abs/2403.17104"
+    },
+    {
+     "title": "Reduce hallucinations (Claude developer documentation)",
+     "verdict": "confirmed",
+     "note": "The page exists. Its title is 'Reduce hallucinations' and the parenthetical is a descriptor, not part of the page title. The page says that for long documents (>20k tokens), Claude should first extract word-for-word quotes, then complete the task. It also says Claude may admit uncertainty. The page shows no publication date, so the year 2026 is unverified. Vendor documentation, not peer reviewed.",
+     "checked_at": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+    },
+    {
+     "title": "Lost in the Middle: How Language Models Use Long Contexts",
+     "verdict": "corrected",
+     "note": "The work exists and the authors match. The venue and year are wrong. The ACL Anthology page lists it as TACL 2024, volume 12, pages 157-173. The arXiv preprint (2307.03172, submitted July 2023) is the 2023 version. The key finding is supported: accuracy is best when the relevant text is at the start or end, and worse in the middle, even for long-context models.",
+     "corrected_citation": "Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., and Liang, P. (2024). Lost in the Middle: How Language Models Use Long Contexts. Transactions of the Association for Computational Linguistics, 12, 157-173. (Preprint: arXiv:2307.03172, 2023.)",
+     "checked_at": "https://aclanthology.org/2024.tacl-1.9/ ; https://arxiv.org/abs/2307.03172"
+    },
+    {
+     "title": "The Power of Noise: Redefining Retrieval for RAG Systems",
+     "verdict": "confirmed",
+     "note": "The arXiv abstract shows the title, the authors and a 2024 date (submitted 26 Jan 2024). The page names no venue, so the SIGIR 2024 claim rests only on the related DOI (10.1145/3626772.3657834). Treat it as a preprint until the SIGIR page is checked. The key finding is supported: top-ranked passages without the answer hurt accuracy, and random documents can raise it by up to 35%. The abstract names position and number as factors but does not report their effects, so do not cite those effects from this abstract.",
+     "checked_at": "https://arxiv.org/abs/2401.14887"
+    },
+    {
+     "title": "Retrieval Augmented Generation or Long-Context LLMs? A Comprehensive Study and Hybrid Approach",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows the title, the authors (Li, Li, Zhang, Mei, Bendersky) and a 2024 date. It states the EMNLP 2024 industry track acceptance. The key finding is supported: long-context models beat RAG on average when resources allow, RAG costs much less, and Self-Route routes each query to one or the other.",
+     "checked_at": "https://arxiv.org/abs/2407.16833"
+    },
+    {
+     "title": "Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows the title, the authors (Barnett, Kurniawan, Thudumu, Brannelly, Abdelrazek) and a 2024 date (submitted 11 Jan 2024). It is a preprint. The CAIN 2024 venue is not shown on the page, so label the venue as unverified. The key finding is supported: validation is possible only once the system runs, and robustness grows over time.",
+     "checked_at": "https://arxiv.org/abs/2401.05856"
+    },
+    {
+     "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows the title, the authors (Es, James, Espinosa-Anke, Schockaert) and a 2023 date (submitted 26 Sep 2023). It is a preprint. The EACL 2024 demo venue is not shown on the page, so label it as unverified. The key finding is supported: the framework has reference-free metrics for retrieval, faithfulness and generation quality.",
+     "checked_at": "https://arxiv.org/abs/2309.15217"
+    },
+    {
+     "title": "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows the title, the authors (Saad-Falcon, Khattab, Potts, Zaharia), the first submission in Nov 2023 and the NAACL 2024 venue in the comments field. The key finding is supported: fine-tuned LM judges score context relevance, answer faithfulness and answer relevance. A small human set with prediction-powered inference corrects judge errors.",
+     "checked_at": "https://arxiv.org/abs/2311.09476"
+    }
+   ]
+  },
+  {
+   "angle": "llm_security_requirements",
+   "synthesis": "Prior work falls into four groups. (1) Standard-grounded generation: F2SRD (GPT-4 plus a trained ASVS retriever), the Neo4j ASVS chatbot (gpt-4o, no formal evaluation) and the SANER 2026 OWASP RAG paper with a coverage feedback loop (72% coverage, 81% applicability by one developer). (2) Expert-rated generation from system descriptions or business documents: cyber-range requirements from five frontier models, the FSE 2026 industry study (73% semantic precision), and an automotive TARA study. (3) Run-to-run variability: the 2026 ensembling paper on ISO 27002 shows that single runs miss valid safeguards and hallucinate, which supports the thesis's multi-run design. (4) Adjacent work: RESCUE (RAG for secure code, not requirements), privacy-story generation (F1 above 0.8), requirements classification with small local models, and STRIDE studies that find limited LLM reliability. Confirmed by the literature: generic LLMs omit constraints and hallucinate; grounding in a standard helps; human review stays necessary. New here: the retrieval corpus is the project's own documentation and code, not a public standard; local open-weight models; paired multi-run statistics with Wilcoxon and d_z; an audit that found silent empty retrieval; and identifier-level grounding as the outcome. I found no paper that audits retrieval for silent failure in this field, and no paper that measures citation of project identifiers. Most prior studies use one run, one case study, and expert opinion without paired tests. An examiner will expect citations to F2SRD, the SANER 2026 paper, the Neo4j ASVS bot, the ensembling paper and RESCUE, plus a clear statement that threat modelling was not built. I did not open full texts, so numbers come from abstracts or event pages.",
+   "sources": [
+    {
+     "title": "Incorporating Verification Standards for Security Requirements Generation from Functional Specifications (F2SRD)",
+     "authors": "Lian, X. et al.",
+     "year": "2025",
+     "venue": "arXiv preprint (FSE 2025 submission)",
+     "url": "https://arxiv.org/abs/2505.11857",
+     "identifier": "arXiv:2505.11857",
+     "key_finding": "Derives security requirements from functional specifications. A trained retriever picks OWASP ASVS verification requirements, and GPT-4 turns them into requirements. The authors report better inspiration, diversity and specificity than two baselines. The abstract gives no numbers.",
+     "use_in_thesis": "Related Work: closest standard-grounded RAG pipeline for security requirements. Contrast: ASVS is the corpus there, while this thesis retrieves project docs and code and uses local models.",
+     "how_found": "WebSearch on LLM security requirements generation with retrieval; opened the arXiv abstract."
+    },
+    {
+     "title": "Enhancing Security Requirements Coverage via RAG and Automated Feedback Loops",
+     "authors": "Sabetta, G., Cannavale, A., Palomba, F., De Lucia, A.",
+     "year": "2026",
+     "venue": "SANER 2026 Workshops (SQA4AI)",
+     "url": "https://conf.researchr.org/details/saner-2026/saner-2026-workshops-tutorials-track/37/Enhancing-Security-Requirements-Coverage-via-RAG-and-Automated-Feedback-Loops",
+     "identifier": "",
+     "key_finding": "RAG over a curated OWASP knowledge base with a coverage-check feedback loop. On one web application case study, repeated runs gave 72% mean coverage and 81% applicability, judged by one developer. Models are not named on the page.",
+     "use_in_thesis": "Related Work and Results discussion: peer-reviewed RAG for security requirements with repeated runs. Shows the field uses one case study and one rater, which supports the thesis's multi-project, paired design.",
+     "how_found": "WebSearch; opened the conference programme page (abstract only, not the full paper)."
+    },
+    {
+     "title": "Rags to reqs: Making ASVS accessible through the power of graphs and chatbots",
+     "authors": "Michlin, I. and Spiridenkovas, A.",
+     "year": "2024",
+     "venue": "Neo4j developer blog (practitioner, not peer reviewed)",
+     "url": "https://neo4j.com/blog/developer/asvs-security-graph-chatbot/",
+     "identifier": "",
+     "key_finding": "Chatbot that embeds a feature description, retrieves ASVS requirements above a similarity threshold from a Neo4j graph, and asks gpt-4o to summarise them. No formal evaluation; one example plus a sanity check. The authors say a plain LLM hallucinated requirements.",
+     "use_in_thesis": "Related Work: practitioner precedent for ASVS RAG. Also a Limitations hook: it also uses a similarity threshold, which is the parameter that failed silently in this thesis's audit.",
+     "how_found": "WebSearch for ASVS chatbot with Neo4j; opened the blog page. Lead confirmed."
+    },
+    {
+     "title": "RESCUE: Retrieval Augmented Secure Code Generation",
+     "authors": "Shi, J. and Zhang, T.",
+     "year": "2026",
+     "venue": "ICLR 2026 (arXiv v2, March 2026)",
+     "url": "https://arxiv.org/abs/2510.18204",
+     "identifier": "arXiv:2510.18204",
+     "key_finding": "RAG for secure code generation. The knowledge base is built by clustering and summarising CWE-grouped vulnerability fixes plus program slicing. A hierarchical, multi-faceted retrieval raises SecurePass@1 by 4.8 points on average over five baselines across four benchmarks and six LLMs.",
+     "use_in_thesis": "Related Work: RAG for security, but on code generation not requirements. Supports the point that raw security documents are noisy and that retrieval design matters.",
+     "how_found": "Orchestrator lead; WebSearch; opened the arXiv abstract. Lead confirmed."
+    },
+    {
+     "title": "Ensembling LLMs for AI-Augmented Cybersecurity Software Requirements Generation",
+     "authors": "Perez-Acuna, S., Martin, Y.-S., Yelmo, J. C.",
+     "year": "2026",
+     "venue": "arXiv preprint (cs.SE)",
+     "url": "https://arxiv.org/abs/2609.10316",
+     "identifier": "arXiv:2609.10316",
+     "key_finding": "For ten ISO/IEC 27002 controls, 24 runs over 12 model configurations were judged against 72 valid requirements. Single runs recovered under half and hallucinated. Pooling all runs recovered all 72 but added 111 hallucinations. Fusion methods improved ranking.",
+     "use_in_thesis": "Methodology and Results discussion: independent evidence that run-to-run variability is large, so multi-run paired statistics are justified. Preprint.",
+     "how_found": "WebSearch result surfaced by an aggregator; opened the arXiv abstract."
+    },
+    {
+     "title": "Using LLMs to Elicit Security Requirements for Service-Oriented Cyber Ranges",
+     "authors": "Takaronis, M., Kollarou, A., Kavallieratos, G., Gkioulos, V., Katsikas, S.",
+     "year": "2026",
+     "venue": "arXiv preprint",
+     "url": "https://arxiv.org/abs/2609.00886",
+     "identifier": "arXiv:2609.00886",
+     "key_finding": "Five frontier LLMs produced 84 requirements, consolidated to 27. Five experts rated them: necessity 98.5% accepted, testability only 44.4%. Authors conclude that human review is needed.",
+     "use_in_thesis": "Related Work and Limitations: expert-rating evaluation of frontier models without documents-as-corpus. Its low testability score supports using concrete, checkable identifiers as an outcome.",
+     "how_found": "WebSearch on LLM security requirements elicitation; opened the arXiv abstract."
+    },
+    {
+     "title": "An Empirical Evaluation of Generative AI in Security Requirements Engineering and Threat Modeling",
+     "authors": "Martins, F. and Venson, E.",
+     "year": "2026",
+     "venue": "FSE 2026 Industry Papers",
+     "url": "https://conf.researchr.org/details/fse-2026/fse-2026-industry-papers/2/An-Empirical-Evaluation-of-Generative-AI-in-Security-Requirements-Engineering-and-Thr",
+     "identifier": "",
+     "key_finding": "LLM assistant makes candidate security requirements and STRIDE threat models from business documents in 20 real projects. Reports 18.3% less time, 13.6% more STRIDE coverage and 73% semantic precision. Hybrid workflow beat manual. The model is not named and the measurement method is not described on the page.",
+     "use_in_thesis": "Related Work: the nearest industrial study that starts from project documents and includes threat modelling. Use it to explain the threat-modelling gap in the thesis title (Limitations).",
+     "how_found": "WebSearch; opened the conference programme page (abstract only)."
+    },
+    {
+     "title": "Investigating ChatGPT's Potential to Assist in Requirements Elicitation Processes",
+     "authors": "Ronanki, K., Berger, C., Horkoff, J.",
+     "year": "2023",
+     "venue": "SEAA 2023 (arXiv preprint version)",
+     "url": "https://arxiv.org/abs/2307.07381",
+     "identifier": "arXiv:2307.07381",
+     "key_finding": "Six elicitation questions went to ChatGPT and to five experts. Five other experts rated all 36 answers on seven quality attributes. ChatGPT rated high on abstraction, atomicity, consistency, correctness and understandability.",
+     "use_in_thesis": "Background: general evidence that LLM requirements look good to raters. Supports the point that fluent output can hide missing project-specific content, so surface metrics are weak.",
+     "how_found": "Orchestrator lead (ChatGPT elicitation studies); WebSearch; opened the arXiv abstract."
+    },
+    {
+     "title": "Generating Privacy Stories From Software Documentation",
+     "authors": "Baldwin, W. et al.",
+     "year": "2025",
+     "venue": "RENext at IEEE RE 2025 (arXiv preprint)",
+     "url": "https://arxiv.org/abs/2506.23014",
+     "identifier": "arXiv:2506.23014",
+     "key_finding": "Chain-of-thought and in-context learning with LLMs (GPT-4o, Llama 3 named) extract privacy behaviours from software documents and write privacy user stories. F1 above 0.8 is reported. A human check found invented labels, per a search summary I did not confirm in the abstract.",
+     "use_in_thesis": "Related Work: closest work that uses project documents and open-weight models to make requirement-style user stories, but for privacy and with F1 on labels. Contrast with identifier-level grounding.",
+     "how_found": "Surfaced by two searches; opened the arXiv abstract."
+    },
+    {
+     "title": "Cybersecurity requirements identification using LLMs: A design science study",
+     "authors": "Linde, F. and Sanner, O.",
+     "year": "2024",
+     "venue": "Chalmers master's thesis (not peer reviewed)",
+     "url": "https://odr.chalmers.se/items/dae0ade7-85c2-4f86-b243-b9cd235f1918/full",
+     "identifier": "",
+     "key_finding": "LLM artifact grounded in the CVE database and the Automotive Threat Matrix helps with automotive TARA. Practitioners judged the requirements acceptable and correct for the attacks they covered, while attack paths were less consistent.",
+     "use_in_thesis": "Related Work: example of grounding generation in a security knowledge base with expert evaluation. A thesis, so label it as grey literature.",
+     "how_found": "WebSearch result; opened the repository page."
+    },
+    {
+     "title": "Does Model Size Matter? A Comparison of Small and Large Language Models for Requirements Classification",
+     "authors": "Zadenoori, M. A. et al.",
+     "year": "2025",
+     "venue": "arXiv preprint (cs.SE)",
+     "url": "https://arxiv.org/abs/2510.21443",
+     "identifier": "arXiv:2510.21443",
+     "key_finding": "Eight models (three LLMs, five SLMs) were tested on PROMISE, PROMISE Reclass and SecReq. LLMs scored about 2% higher F1, and the gap was not significant. The authors argue small local models are viable for privacy, cost and local use.",
+     "use_in_thesis": "Background and Methodology: justifies local open-weight models for requirements work on privacy and cost grounds. Preprint.",
+     "how_found": "WebSearch on security requirements classification; opened the arXiv abstract."
+    },
+    {
+     "title": "Threat Modelling using Domain-Adapted Language Models: Empirical Evaluation and Insights",
+     "authors": "Pourhanifeh, S., AbdulGhaffar, A., Matrawy, A.",
+     "year": "2026",
+     "venue": "arXiv preprint (cs.CR)",
+     "url": "https://arxiv.org/abs/2605.10808",
+     "identifier": "arXiv:2605.10808",
+     "key_finding": "Eight models were tested in 52 configurations on STRIDE classification for 5G. Domain adaptation did not consistently beat general models, decoding strategy changed output validity, and larger models gave inconsistent gains. The authors call for stronger grounding.",
+     "use_in_thesis": "Limitations and Future Work: evidence that threat modelling with LLMs is a separate, unsolved task, so leaving it out is defensible. Preprint.",
+     "how_found": "WebSearch on LLM threat modelling; opened the arXiv abstract."
+    }
+   ],
+   "search_strings": [],
+   "implications": [],
+   "scope_out_paragraph": null,
+   "verification": [
+    {
+     "title": "Incorporating Verification Standards for Security Requirements Generation from Functional Specifications (F2SRD)",
+     "verdict": "confirmed",
+     "note": "Title, authors (Xiaoli Lian, Shuaisong Wang, Hanyu Zou, Fang Liu, Jiajun Wu, Li Zhang) and submission date (17 May 2025, cs.SE) match. The abstract names OWASP ASVS and a trained retriever with GPT-4. It reports only qualitative results, so the key finding is accurate. FSE 2025 appears only in the arXiv comments field, not in the abstract. Treat the venue as an arXiv preprint.",
+     "checked_at": "https://arxiv.org/abs/2505.11857"
+    },
+    {
+     "title": "Enhancing Security Requirements Coverage via RAG and Automated Feedback Loops",
+     "verdict": "confirmed",
+     "note": "Title, authors (Giuseppe Sabetta, Alfonso Cannavale, Fabio Palomba, Andrea De Lucia) and SANER 2026 Workshops, SQA4AI session match. The abstract reports mean coverage of 72% and applicability of 81%, verified by one project developer. The page names no LLM model. Key finding is supported.",
+     "checked_at": "https://conf.researchr.org/details/saner-2026/saner-2026-workshops-tutorials-track/37/Enhancing-Security-Requirements-Coverage-via-RAG-and-Automated-Feedback-Loops"
+    },
+    {
+     "title": "Rags to reqs: Making ASVS accessible through the power of graphs and chatbots",
+     "verdict": "confirmed",
+     "note": "Title and authors (Irene Michlin, Aleksas Spiridenkovas) match. The byline date is June 14, 2024, which fits the year 2024. The page metadata shows 2026-06-04, so the date field should be checked by hand. The post names gpt-4o, uses a similarity cut-off (default 0.87, suggested 0.85), and says ChatGPT hallucinated requirements. Key finding is supported. It is a practitioner blog, not peer reviewed.",
+     "checked_at": "https://neo4j.com/blog/developer/asvs-security-graph-chatbot/"
+    },
+    {
+     "title": "RESCUE: Retrieval Augmented Secure Code Generation",
+     "verdict": "confirmed",
+     "note": "Title and authors (Jiahao Shi, Tianyi Zhang) match. v1 was submitted 21 Oct 2025 and v2 was revised 16 Mar 2026. The ICLR 2026 acceptance appears only in the comments field. The abstract gives the 4.8-point average gain in SecurePass@1, five baselines, four benchmarks and six LLMs. The CWE clustering and slicing details were not checked.",
+     "checked_at": "https://arxiv.org/abs/2510.18204"
+    },
+    {
+     "title": "Ensembling LLMs for AI-Augmented Cybersecurity Software Requirements Generation",
+     "verdict": "confirmed",
+     "note": "Title and authors (Santiago Perez-Acuna, Yod-Samuel Martín, Juan C. Yelmo) match. Submitted 9 Sep 2026 as arXiv v1. The abstract gives 10 ISO/IEC 27002 controls, 24 runs from 12 configurations, 72 valid requirements, 111 hallucinations and the fusion gains. The abstract excerpt did not show the claim that single runs recovered under half of the requirements. Check that sentence against the full paper.",
+     "checked_at": "https://arxiv.org/abs/2609.10316"
+    },
+    {
+     "title": "Using LLMs to Elicit Security Requirements for Service-Oriented Cyber Ranges",
+     "verdict": "confirmed",
+     "note": "Title and authors (Michail Takaronis, Athanasia Kollarou, Georgios Kavallieratos, Vasileios Gkioulos, Sokratis Katsikas) match. Submitted 1 Sep 2026 as arXiv v1. The abstract gives five LLMs, 84 requirements consolidated to 27, five experts, 98.5% necessity and 44.4% testability. The claim that human review is needed was not in the excerpt read. Check it against the full paper.",
+     "checked_at": "https://arxiv.org/abs/2609.00886"
+    },
+    {
+     "title": "An Empirical Evaluation of Generative AI in Security Requirements Engineering and Threat Modeling",
+     "verdict": "confirmed",
+     "note": "The page shows this title, the authors Francis Martins (UNB) and Elaine Venson (University of Brasilia), and the FSE 2026 Industry Papers track. The 18.3% time figure, 13.6% STRIDE coverage gain and 73% semantic precision all match the abstract. The hybrid workflow beat the manual process. The abstract calls the tool an LLM-based AI assistant and does not name the model, which matches the key_finding. The page does not describe the measurement method, so the key_finding statement is accurate.",
+     "checked_at": "https://conf.researchr.org/details/fse-2026/fse-2026-industry-papers/2/An-Empirical-Evaluation-of-Generative-AI-in-Security-Requirements-Engineering-and-Thr"
+    },
+    {
+     "title": "Investigating ChatGPT's Potential to Assist in Requirements Elicitation Processes",
+     "verdict": "confirmed",
+     "note": "The arXiv abstract shows this title, the authors Krishna Ronanki, Christian Berger and Jennifer Horkoff, and submission in July 2023. It reports six questions and 36 answers rated by five experts. The high ratings on abstraction, atomicity, consistency, correctness and understandability match the key_finding. The SEAA 2023 venue was not shown on the arXiv page, so it was not verified. Cite it as an arXiv preprint unless the SEAA proceedings page is checked.",
+     "checked_at": "https://arxiv.org/abs/2307.07381"
+    },
+    {
+     "title": "Generating Privacy Stories From Software Documentation",
+     "verdict": "confirmed",
+     "note": "The arXiv abstract shows this title, the authors Wilder Baldwin and co-authors, and submission in June 2025. It names GPT-4o and Llama 3 and reports F1 scores above 0.8. The abstract does not mention a human check for invented labels or hallucinations. That part of the key_finding is not supported and should be removed or sourced from the full paper. The RENext at IEEE RE 2025 venue was not shown on the arXiv page.",
+     "checked_at": "https://arxiv.org/abs/2506.23014"
+    },
+    {
+     "title": "Cybersecurity requirements identification using LLMs: A design science study",
+     "verdict": "corrected",
+     "note": "The thesis page shows the same authors (Filip Linde and Oscar Sanner), year 2024, and document type (master's thesis). The title uses a hyphen, not a colon, before the subtitle. The abstract supports the CVE and Automotive Threat Matrix grounding and the weaker attack path results. It says experts judged the artifact able to generate appropriate requirements for an initial TARA. The key_finding wording about requirements being acceptable and correct for covered attacks is a paraphrase that goes slightly beyond that text. Use the corrected title and the Chalmers master's thesis label.",
+     "checked_at": "https://odr.chalmers.se/items/dae0ade7-85c2-4f86-b243-b9cd235f1918/full",
+     "corrected_citation": "Linde, F. and Sanner, O. (2024). Cybersecurity requirements identification using LLMs - A design science study. Master's thesis, Chalmers University of Technology. Available at: https://odr.chalmers.se/items/dae0ade7-85c2-4f86-b243-b9cd235f1918/full"
+    },
+    {
+     "title": "Does Model Size Matter? A Comparison of Small and Large Language Models for Requirements Classification",
+     "verdict": "confirmed",
+     "note": "The arXiv abstract shows this title and first author Mohammad Amin Zadenoori (with co-authors), and submission in October 2025. It tests eight models (three LLMs and five SLMs) on PROMISE, PROMISE Reclass and SecReq. LLMs averaged about 2% higher F1, and the gap was not significant. The authors argue small local models are viable for privacy, cost and local deployment. All of these match the key_finding. The cs.SE category was not checked in the fetched text.",
+     "checked_at": "https://arxiv.org/abs/2510.21443"
+    },
+    {
+     "title": "Threat Modelling using Domain-Adapted Language Models: Empirical Evaluation and Insights",
+     "verdict": "confirmed",
+     "note": "The arXiv abstract shows this title, authors Saba Pourhanifeh, AbdulAziz AbdulGhaffar and Ashraf Matrawy, and submission in May 2026. It reports 52 configurations across 8 models on STRIDE classification for 5G. Domain adaptation did not consistently win, the decoding strategy affected output validity, and larger models gave inconsistent gains. The authors' call for stronger grounding was not seen in the fetched text, so verify it in the full paper before quoting it.",
+     "checked_at": "https://arxiv.org/abs/2605.10808"
+    }
+   ]
+  },
+  {
+   "angle": "llm_requirements_engineering",
+   "synthesis": "The reviews agree on three points. First, LLM work in requirements engineering (RE) grew fast in 2023 and 2024, uses mostly hosted GPT models with zero-shot or few-shot prompts, and is tested mostly in controlled settings, not in industry (Zadenoori et al., preprint). Second, hallucination and the need for human review are open problems in every general survey (Fan et al.; Hou et al.). Third, the cybersecurity survey (Xu et al.) reports small, weak datasets, and names external augmentation such as RAG as an adaptation method. Studies of generated requirements often rate quality with ISO/IEC/IEEE 29148 criteria, using an LLM judge checked against humans (Lubos et al.; He et al. on LLM-as-a-judge). Industrial and case studies say output quality depends on the input information and needs expert review (Mattukat et al.; Korn et al.). What is confirmed: the thesis uses an LLM judge, small ground truths, and human reads, which matches field practice, and its finding that F1 against a small ground truth measures phrasing agrees with the doubts the field has about reference-based scores. What is new: a pre-registered grounding metric (cited documented identifiers after subtracting the prompt), local open-weight models only, RAG over documents plus source code, and the retrieval-silence audit. Closest prior work is F2SRD (ASVS-guided GPT-4 generation), which uses hosted models and judges by inspiration, diversity and specificity. An examiner will expect citations of at least one RE review, Hou, Fan, Xu, ISO 29148, F2SRD, and the LLM-as-a-judge literature. I found no peer-reviewed study comparing local and hosted models on RE. State that gap carefully.",
+   "sources": [
+    {
+     "title": "Large Language Models (LLMs) for Requirements Engineering (RE): A Systematic Literature Review",
+     "authors": "Zadenoori et al.",
+     "year": "2025",
+     "venue": "arXiv preprint (cs.SE)",
+     "url": "https://arxiv.org/abs/2509.11446",
+     "identifier": "arXiv:2509.11446; DOI 10.48550/arXiv.2509.11446",
+     "key_finding": "Reviews 74 primary studies from 2023 and 2024. Work focuses on elicitation and validation, mostly uses GPT models with zero-shot or few-shot prompts, and is evaluated in controlled settings with little industry use.",
+     "use_in_thesis": "Related Work: the main RE-specific review. Supports the claim that most RE-LLM work uses hosted GPT models and weak evaluation settings, so a local-model, pre-registered study is a gap.",
+     "how_found": "WebSearch 'Large Language Models for Requirements Engineering systematic literature review', then opened the arXiv abstract page."
+    },
+    {
+     "title": "Large Language Models for Software Engineering: A Systematic Literature Review",
+     "authors": "Hou et al. (Hou, Zhao, Liu, Yang, Wang, Li, Luo, Lo, Grundy, Wang)",
+     "year": "2024",
+     "venue": "arXiv preprint v6 (April 2024); a secondary listing says published in ACM TOSEM vol. 33 issue 8, verify before citing as a journal paper",
+     "url": "https://arxiv.org/abs/2308.10620",
+     "identifier": "arXiv:2308.10620; DOI 10.48550/arXiv.2308.10620",
+     "key_finding": "Analyzes 395 papers (2017 to January 2024) on which LLMs are used for SE tasks, how data are prepared, how performance is optimized and evaluated, and where LLMs succeed. Names research gaps.",
+     "use_in_thesis": "Background and Related Work: broad SE survey that places requirements generation inside LLM4SE and supports the claim that evaluation practice is still unsettled.",
+     "how_found": "Lead from orchestrator; verified by WebSearch and by opening the arXiv abstract page."
+    },
+    {
+     "title": "Large Language Models for Software Engineering: Survey and Open Problems",
+     "authors": "Fan et al. (Fan, Gokkaya, Harman, Lyubarskiy, Sengupta, Yoo, Zhang)",
+     "year": "2023",
+     "venue": "arXiv preprint (cs.SE)",
+     "url": "https://arxiv.org/abs/2310.03533",
+     "identifier": "arXiv:2310.03533; DOI 10.48550/arXiv.2310.03533",
+     "key_finding": "Surveys LLM use across SE tasks including requirements. Warns that emergent abilities come with hallucinated output, so filters for wrong output are needed, and argues hybrid methods that mix classic SE techniques with LLMs matter for reliability.",
+     "use_in_thesis": "Related Work and Limitations: supports the hallucination problem and the idea that grounding (RAG, citation checks) is a hybrid approach.",
+     "how_found": "Lead from orchestrator; verified by WebSearch and by opening the arXiv abstract page."
+    },
+    {
+     "title": "Advancing Requirements Engineering through Generative AI: Assessing the Role of LLMs",
+     "authors": "Arora, Grundy, Abdelrazek",
+     "year": "2023",
+     "venue": "arXiv preprint; a Monash listing says it is a chapter in the Springer book Generative AI for Effective Software Development (2024), which I did not open",
+     "url": "https://arxiv.org/abs/2310.13976",
+     "identifier": "arXiv:2310.13976; DOI 10.48550/arXiv.2310.13976",
+     "key_finding": "Conceptual chapter. Gives a SWOT analysis of LLMs for elicitation, analysis, specification and validation, proposes research directions, and reports a preliminary evaluation.",
+     "use_in_thesis": "Background: early framing of LLMs across the RE activities. Cite as a framing paper only, not as empirical evidence.",
+     "how_found": "Lead from orchestrator; verified by WebSearch and by opening the arXiv abstract page."
+    },
+    {
+     "title": "Large Language Models for Cyber Security: A Systematic Literature Review",
+     "authors": "Xu et al. (Xu, Wang, Li, Wang, Zhao, Chen, Yu, Liu, Wang)",
+     "year": "2024 (v5 September 2025)",
+     "venue": "arXiv preprint (cs.CR); page says accepted by ACM TOSEM",
+     "url": "https://arxiv.org/abs/2405.04760",
+     "identifier": "arXiv:2405.04760; DOI 10.48550/arXiv.2405.04760",
+     "key_finding": "Analyzes 185 papers from over 40,000 collected. LLMs are used for vulnerability detection, malware analysis and intrusion detection. Adaptation methods include fine-tuning, prompt engineering and external augmentation. Autonomous agents are an emerging trend.",
+     "use_in_thesis": "Background and Related Work: places security requirements generation in the wider LLM4Security map. Note that the review centers on detection tasks, so requirements work is a thin area.",
+     "how_found": "WebSearch 'Large Language Models in Cybersecurity survey systematic literature review 2024'; opened the arXiv abstract page."
+    },
+    {
+     "title": "Leveraging LLMs for the Quality Assurance of Software Requirements",
+     "authors": "Lubos et al.",
+     "year": "2024",
+     "venue": "IEEE RE 2024, RE@Next! track (arXiv v1 August 2024)",
+     "url": "https://arxiv.org/abs/2408.10886",
+     "identifier": "arXiv:2408.10886; DOI 10.1109/RE59067.2024.00046",
+     "key_finding": "Uses an LLM to rate requirements against ISO 29148 quality characteristics, explain its reasoning and propose rewrites. A study with software engineers checked the approach. The abstract reports no numbers.",
+     "use_in_thesis": "Methodology and Results discussion: precedent for an LLM judge plus human validation, and for ISO 29148 as the quality rubric. Use it to defend the judge and to admit that the thesis did not rate against ISO 29148.",
+     "how_found": "WebSearch on LLM-generated requirements quality and ISO 29148; opened the arXiv abstract page."
+    },
+    {
+     "title": "LLM-as-a-Judge for Software Engineering: Literature Review, Vision, and the Road Ahead",
+     "authors": "He et al. (He, Shi, Zhuo, Treude, Sun, Xing, Du, Lo)",
+     "year": "2025",
+     "venue": "arXiv preprint (cs.SE)",
+     "url": "https://arxiv.org/abs/2510.24367",
+     "identifier": "arXiv:2510.24367",
+     "key_finding": "Reviews SE studies that use an LLM as an evaluator. Says human review is slow and metrics like BLEU miss quality nuances. Lists limits of LLM judges and gives a roadmap to make them reliable.",
+     "use_in_thesis": "Methodology and Limitations: supports using an LLM judge, and supports the thesis finding that overlap scores do not measure quality. Also supports the need to report judge agreement with humans.",
+     "how_found": "WebSearch result on LLM-as-judge for requirements; opened the arXiv abstract page."
+    },
+    {
+     "title": "Incorporating Verification Standards for Security Requirements Generation from Functional Specifications (F2SRD)",
+     "authors": "Lian et al. (Lian, Wang, Zou, Liu, Wu, Zhang)",
+     "year": "2025",
+     "venue": "FSE 2025 (per arXiv comments; related DOI link on the arXiv page); arXiv preprint v1 May 2025",
+     "url": "https://arxiv.org/abs/2505.11857",
+     "identifier": "arXiv:2505.11857; DOI 10.1145/3729347 (listed as related DOI on the arXiv page, verify)",
+     "key_finding": "Generates security requirements from functional specifications. A retriever picks relevant OWASP ASVS verification requirements and they go into structured prompts for GPT-4. The authors report better inspiration, diversity and specificity than two baselines.",
+     "use_in_thesis": "Related Work: the closest prior system (ASVS-grounded security requirement generation). Contrast: hosted GPT-4, functional specs not user stories, no subtraction of prompt content, no test for silent retrieval failure.",
+     "how_found": "WebSearch 'LLM security requirements generation from user stories OWASP ASVS retrieval-augmented'; opened the arXiv abstract page."
+    },
+    {
+     "title": "Can ChatGPT Generate Realistic Synthetic System Requirement Specifications? Results of a Case Study",
+     "authors": "Mattukat, Braun, Lichter",
+     "year": "2026",
+     "venue": "ENASE 2026 (accepted version on arXiv, cs.SE)",
+     "url": "https://arxiv.org/abs/2603.09335",
+     "identifier": "arXiv:2603.09335",
+     "key_finding": "Generated 300 specifications in 10 industries. 62% of experts in an 87-response survey judged them realistic, but closer review found contradictions. The authors conclude that LLM-based quality checks cannot replace expert evaluation.",
+     "use_in_thesis": "Results discussion and Limitations: supports the claim that an LLM judge cannot stand alone and that manual reads are needed.",
+     "how_found": "WebSearch on hallucination in LLM-generated requirements; opened the arXiv abstract page."
+    },
+    {
+     "title": "On the Viability of Requirements Generation From Code: An Experience Report",
+     "authors": "Korn et al. (Korn, Bartel, Unterbusch, Vogelsang)",
+     "year": "2026",
+     "venue": "AIRE 2026 workshop (13th International Workshop on AI and Requirements Engineering); arXiv preprint",
+     "url": "https://arxiv.org/abs/2606.25550",
+     "identifier": "arXiv:2606.25550",
+     "key_finding": "Tests an agentic RAG approach that writes requirements from source code with a human in the loop. LLMs did not reliably produce high-quality requirements, and neither an LLM nor one human reliably found requirements smells. The authors say the approach is not yet viable without human supervision.",
+     "use_in_thesis": "Related Work and Limitations: closest RE study that combines RAG, code and requirements. Supports the thesis choice to use a code search agent and to keep human reads, and warns that single-reviewer judgments are weak.",
+     "how_found": "WebSearch on hallucination in LLM-generated requirements; opened the arXiv abstract page."
+    },
+    {
+     "title": "ISO/IEC/IEEE 29148:2018 Systems and software engineering: Life cycle processes: Requirements engineering",
+     "authors": "ISO/IEC/IEEE (JTC 1/SC 7)",
+     "year": "2018",
+     "venue": "International Standard, edition 2.0, published 2018-11-28 (IEC webstore record)",
+     "url": "https://webstore.iec.ch/en/publication/64315",
+     "identifier": "ISO/IEC/IEEE 29148:2018",
+     "key_finding": "The standard that defines requirements processes and what a good requirement looks like. Many LLM-RE studies use its quality characteristics as the rating rubric. The IEC page confirms the 2018 edition and its date. I could not open the full text.",
+     "use_in_thesis": "Background and Methodology: name it as the reference for requirement quality. State that the thesis measures grounding, not 29148 quality, and list this as a limit.",
+     "how_found": "WebSearch for the standard; opened the IEC webstore page with curl (the iso.org page returned no usable text)."
+    },
+    {
+     "title": "Exploring the Potential of Llama Models in Automated Code Refinement: A Replication Study",
+     "authors": "Caumartin et al.",
+     "year": "2024",
+     "venue": "arXiv preprint (cs.SE)",
+     "url": "https://arxiv.org/abs/2412.02789",
+     "identifier": "arXiv:2412.02789",
+     "key_finding": "Replicates a ChatGPT-3.5 study with small open models (CodeLlama, Llama 2 7B). With tuning, the open models reach reasonable performance, often close to ChatGPT. Privacy and cost are the stated reasons for open models.",
+     "use_in_thesis": "Related Work and Limitations: indirect support for local open-weight models in an engineering task. It is code refinement, not RE, so do not claim it covers requirements.",
+     "how_found": "WebSearch for local versus hosted LLM comparisons; opened the arXiv abstract page. No peer-reviewed local-versus-hosted study on RE was found."
+    }
+   ],
+   "search_strings": [
+    "TITLE-ABS-KEY(\"large language model*\" OR LLM* OR \"generative AI\") AND TITLE-ABS-KEY(\"requirements engineering\" OR \"requirements elicitation\" OR \"requirements specification\") AND TITLE-ABS-KEY(\"systematic literature review\" OR \"mapping study\" OR survey)",
+    "(\"large language model*\" OR LLM*) AND (\"security requirement*\" OR \"cybersecurity requirement*\") AND (generat* OR elicit* OR derive*)",
+    "(\"user stor*\") AND (\"security requirement*\" OR \"threat model*\") AND (\"large language model*\" OR LLM* OR \"generative AI\")",
+    "(\"retrieval-augmented generation\" OR RAG) AND (\"requirements engineering\" OR \"requirements generation\") AND (hallucinat* OR grounding OR faithfulness)",
+    "(\"LLM-as-a-judge\" OR \"LLM judge\" OR \"LLM-based evaluation\") AND (requirement* OR \"software artifact*\") AND (\"ISO 29148\" OR \"requirements quality\" OR \"human agreement\")",
+    "(\"open-source\" OR \"open-weight\" OR \"local\" OR Llama OR Mistral OR Qwen) AND (GPT-4 OR ChatGPT) AND (\"requirements engineering\" OR \"software engineering\") AND (privacy OR comparison)",
+    "(\"ASVS\" OR \"Application Security Verification Standard\") AND (\"large language model*\" OR LLM*) AND (requirement* OR generation)",
+    "(\"requirements quality\" OR \"requirements smell*\") AND (\"large language model*\" OR LLM*) AND (\"ISO/IEC/IEEE 29148\" OR INCOSE) AND (evaluat* OR assess*)"
+   ],
+   "implications": [
+    "Add one Related Work paragraph that cites Zadenoori et al. (RE review), Hou et al. and Fan et al. (SE surveys), and Xu et al. (security survey). Say that hosted GPT models dominate and that no peer-reviewed local-versus-hosted RE study was found. Do not claim local models are better. Present the local setup as a privacy and reproducibility choice, with Caumartin et al. only as indirect support.",
+    "Position the study against F2SRD (Lian et al., FSE 2025) as the closest prior system. List three differences: local models, user stories as input, and a grounding metric that subtracts prompt content. This is the single most likely examiner comparison, so read the full paper this week.",
+    "Add a Limitations paragraph: the thesis does not rate requirements against ISO/IEC/IEEE 29148 or INCOSE characteristics (unambiguous, verifiable, singular, and so on). Say that the grounding rate is a narrow metric. If time allows, hand-rate a small sample of 20 requirements on three 29148 attributes to answer the likely question.",
+    "Defend the LLM judge with He et al., Lubos et al. and Mattukat et al. Report that the judge was never calibrated against humans (the kappa was not scored) and cite the field's standard of human validation. Rename or describe the F1 metric as phrase overlap, and cite He et al. for why overlap scores miss quality.",
+    "Read Korn et al. (AIRE 2026) and Lubos et al. (RE 2024) before the defence. Korn et al. matches the thesis RAG-plus-code design and shows that single-reviewer judgments are weak. Lubos et al. is the template for judge plus human study.",
+    "Do not cite INCOSE rule counts or the Springer RE journal paper (s00766-026-00462-z): I could not open the INCOSE summary sheet or the Springer page. Cite INCOSE only after the author opens the official guide. Cite ISO 29148 from the IEC record and the author's own copy."
+   ],
+   "scope_out_paragraph": null,
+   "verification": [
+    {
+     "title": "LLM-as-a-Judge for Software Engineering: Literature Review, Vision, and the Road Ahead",
+     "verdict": "confirmed",
+     "note": "Title, authors (He, Shi, Zhuo, Treude, Sun, Xing, Du, Lo) and 2025 (submitted 28 Oct 2025) match. Abstract supports human review cost, BLEU limits and a roadmap. It does not list specific limits of LLM judges, which the key_finding implies. Soften that part.",
+     "checked_at": "https://arxiv.org/abs/2510.24367"
+    },
+    {
+     "title": "Incorporating Verification Standards for Security Requirements Generation from Functional Specifications (F2SRD)",
+     "verdict": "confirmed",
+     "note": "Authors (Lian, Wang, Zou, Liu, Wu, Zhang), 2025 (arXiv 17 May 2025) and the OWASP ASVS retriever plus GPT-4 prompts match. The arXiv title does not include the acronym (F2SRD), which the abstract uses. The page lists FSE 2025 in comments and DOI 10.1145/3729347 as related. The abstract reports outperforming two baselines on inspiration, diversity and specificity. The page shows no experimental detail.",
+     "checked_at": "https://arxiv.org/abs/2505.11857"
+    },
+    {
+     "title": "Can ChatGPT Generate Realistic Synthetic System Requirement Specifications? Results of a Case Study",
+     "verdict": "confirmed",
+     "note": "Title, authors (Mattukat, Braun, Lichter), 2026 and ENASE 2026 venue match. 300 specifications, 10 industries, 87 survey responses and 62% realistic match. The abstract says contradictions were found but gives no count. The conclusion is weaker than the key_finding: the abstract says LLM quality assessments cannot fully replace expert evaluation. Drop the word 'fully' from the claim wording, or keep the qualifier.",
+     "checked_at": "https://arxiv.org/abs/2603.09335"
+    },
+    {
+     "title": "On the Viability of Requirements Generation From Code: An Experience Report",
+     "verdict": "confirmed",
+     "note": "Title, authors (Korn, Bartel, Unterbusch, Vogelsang) and 2026 match. Accepted at AIRE'26. The abstract supports the key_finding: LLMs did not reliably give high quality requirements or find smells, and the approach is not yet viable without human supervision.",
+     "checked_at": "https://arxiv.org/abs/2606.25550"
+    },
+    {
+     "title": "ISO/IEC/IEEE 29148:2018 Systems and software engineering: Life cycle processes: Requirements engineering",
+     "verdict": "confirmed",
+     "note": "IEC webstore page shows ISO/IEC/IEEE 29148:2018, edition 2.0, published 2018-11-28, committee ISO/IEC JTC 1/SC 7, and the title matches. The page does not name a publisher separately. The claim that many LLM-RE studies use its quality characteristics was not checked here. The full text was not opened.",
+     "checked_at": "https://webstore.iec.ch/en/publication/64315"
+    },
+    {
+     "title": "Exploring the Potential of Llama Models in Automated Code Refinement: A Replication Study",
+     "verdict": "confirmed",
+     "note": "Title and 2024 (submitted 3 Dec 2024) match. First author Caumartin matches; the full author list is Caumartin, Qin, Chatragadda, Panjrolia, Li, Costa. The abstract supports the key_finding: tuned CodeLlama and Llama 2 7B reach performance often comparable to ChatGPT, and cite privacy and cost for open models.",
+     "checked_at": "https://arxiv.org/abs/2412.02789"
+    },
+    {
+     "title": "Large Language Models (LLMs) for Requirements Engineering (RE): A Systematic Literature Review",
+     "verdict": "confirmed",
+     "note": "Title, year (submitted 14 Sep 2025) and authors match: Zadenoori, Dabrowski, Alhoshan, Zhao, Ferrari. The abstract supports the key finding: 74 primary studies from 2023 and 2024, focus on elicitation and validation, mostly GPT with zero-shot or few-shot prompts, and limited use in industry settings. Preprint (arXiv, cs.SE).",
+     "checked_at": "https://arxiv.org/abs/2509.11446"
+    },
+    {
+     "title": "Large Language Models for Software Engineering: A Systematic Literature Review",
+     "verdict": "confirmed",
+     "note": "Title, authors (10, in the listed order; 'Yang' is Zhou Yang) and arXiv ID match. Version v6 dated 10 Apr 2024 is confirmed. The abstract supports the key finding: 395 papers, Jan 2017 to Jan 2024. The arXiv page shows no journal. The ACM TOSEM vol. 33 issue 8 listing was not verified, so cite this as an arXiv preprint unless the journal version is checked.",
+     "checked_at": "https://arxiv.org/abs/2308.10620"
+    },
+    {
+     "title": "Large Language Models for Software Engineering: Survey and Open Problems",
+     "verdict": "confirmed",
+     "note": "Title, authors (Fan, Gokkaya, Harman, Lyubarskiy, Sengupta, Yoo, Zhang) and 2023 date match. The abstract says techniques are needed to 'weed out' incorrect solutions such as hallucinations, and that hybrid techniques (traditional SE plus LLMs) matter. The word 'filters' is a fair paraphrase. The requirements mention was not checked in this pass. Preprint (arXiv, cs.SE).",
+     "checked_at": "https://arxiv.org/abs/2310.03533"
+    },
+    {
+     "title": "Advancing Requirements Engineering through Generative AI: Assessing the Role of LLMs",
+     "verdict": "confirmed",
+     "note": "Title, authors (Arora, Grundy, Abdelrazek) and 2023 date match. The abstract supports the key finding: SWOT analysis, research directions for elicitation, analysis, specification and validation, and a preliminary evaluation. The abstract says 'This chapter explores', which supports the chapter label. The book and publisher were not confirmed on the arXiv page, so the Springer 2024 book detail remains unverified.",
+     "checked_at": "https://arxiv.org/abs/2310.13976"
+    },
+    {
+     "title": "Large Language Models for Cyber Security: A Systematic Literature Review",
+     "verdict": "confirmed",
+     "note": "Title, authors (9, in the listed order) and version history match: v1 May 2024, v5 Sep 2025. The page says it was accepted by ACM TOSEM. The abstract supports 185 papers analyzed from over 40,000 collected, and the use cases of vulnerability detection, malware analysis and intrusion detection. The adaptation methods and autonomous agents claims were not checked in this pass.",
+     "checked_at": "https://arxiv.org/abs/2405.04760"
+    },
+    {
+     "title": "Leveraging LLMs for the Quality Assurance of Software Requirements",
+     "verdict": "confirmed",
+     "note": "Title, authors (Lubos et al.), 2024 date and RE 2024 RE@Next! track match. The DOI 10.1109/RE59067.2024.00046 appears on the arXiv page as the related DOI. The abstract supports the key finding: LLM rates requirements against ISO 29148, explains reasoning and proposes rewrites, with a study with software engineers. The abstract reports no numbers, as stated.",
+     "checked_at": "https://arxiv.org/abs/2408.10886"
+    }
+   ]
+  },
+  {
+   "angle": "evaluation_methodology",
+   "synthesis": "This literature backs the main lesson of the thesis in three layers. First, terminology. Goodman et al. separate methods, results and inferential reproducibility, and warn that people use \"reproducible\" as a stand-in for \"true\". Bean et al. (NeurIPS 2025) review 445 benchmarks and show that weak construct validity is common, and that few use statistical tests. Reiter shows the same for BLEU: a metric that agrees with itself may not track utility. The thesis fits here directly. Its paired tests were stable and significant, yet retrieval was empty. That is repeatability without validity. Second, practice. Miller gives formulas for error bars and paired comparison. Ouyang et al. show that temperature zero does not remove non-determinism. Sallou et al. and Baltes et al. (22 authors, EMSE) give the SE-specific threats and a checklist. An examiner will expect the thesis to map itself onto Baltes et al. and the Empirical Standards. Third, judges. Zheng et al. report over 80 percent agreement for strong judges but also position, verbosity and self-preference bias. Ahmed et al. show LLM labels can match human agreement on some SE tasks only. Both support the thesis choice to keep judge and generator in separate families and to report that the kappa check is incomplete. New in the thesis: a documented silent-failure audit, a pre-registered four-arm study with a subtraction-based outcome, and the finding that similarity F1 measures phrasing. I found no paper that names this exact failure. Claim it as an applied case study, not a new theory. Ernst and Baldassarre support the pre-registration step.",
+   "sources": [
+    {
+     "title": "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+     "authors": "Miller, E.",
+     "year": "2024",
+     "venue": "arXiv preprint",
+     "url": "https://arxiv.org/abs/2411.00640",
+     "identifier": "arXiv:2411.00640",
+     "key_finding": "Treats evals as experiments. Gives formulas for standard errors, paired comparison of two models, and planning the number of questions, and advises on reporting to cut noise.",
+     "use_in_thesis": "Methodology and Results discussion: justify per-story paired tests, confidence intervals on the primary outcome, and the choice of N. Label as preprint.",
+     "how_found": "Lead from orchestrator; opened the arXiv abstract page."
+    },
+    {
+     "title": "Breaking the Silence: the Threats of Using LLMs in Software Engineering",
+     "authors": "Sallou, J.; Durieux, T.; Panichella, A.",
+     "year": "2024",
+     "venue": "ICSE 2024, New Ideas and Emerging Results track (arXiv 2312.08055)",
+     "url": "https://arxiv.org/abs/2312.08055",
+     "identifier": "arXiv:2312.08055",
+     "key_finding": "Names validity threats of LLM-based SE research: closed models, change of model behaviour over time, and overlap between training data and evaluation data. Offers guidelines for researchers and providers.",
+     "use_in_thesis": "Limitations and Related Work: motivate local open-weight models, pinned versions, and the contamination caveat for public repositories such as Mastodon and Keycloak.",
+     "how_found": "Lead; confirmed by web search and opened the arXiv abstract page."
+    },
+    {
+     "title": "Guidelines for Empirical Studies in Software Engineering involving Large Language Models",
+     "authors": "Baltes, S. et al. (22 authors)",
+     "year": "2025",
+     "venue": "Accepted in Empirical Software Engineering (arXiv preprint 2508.15503); living guide at llm-guidelines.org",
+     "url": "https://arxiv.org/abs/2508.15503",
+     "identifier": "arXiv:2508.15503",
+     "key_finding": "Taxonomy of seven study types and eight guidelines, each split into must and should items. Covers declaring LLM role, model versions and configuration, prompt and system design, session traces, baselines and metrics, an open-LLM baseline, validation against human judgment, and stated limitations.",
+     "use_in_thesis": "Methodology and Limitations: include a reporting checklist mapped to the eight guidelines. The thesis already meets several (open models, versions, prompts, traces). Gaps: human validation of the judge.",
+     "how_found": "Lead; opened the arXiv abstract page (v8)."
+    },
+    {
+     "title": "What does research reproducibility mean?",
+     "authors": "Goodman, S. N.; Fanelli, D.; Ioannidis, J. P. A.",
+     "year": "2016",
+     "venue": "Science Translational Medicine 8(341):341ps12",
+     "url": "https://researchportal.hw.ac.uk/en/publications/what-does-research-reproducibility-mean/",
+     "identifier": "DOI 10.1126/scitranslmed.aaf5027",
+     "key_finding": "Reproducibility terms are used loosely. The paper proposes methods, results and inferential reproducibility and warns against treating reproducibility as a synonym for truth. (The split into three types is from the commentary I read; the Heriot-Watt page shows the abstract only.)",
+     "use_in_thesis": "Background and Discussion: frame 'repeatable is not the same as valid' with a cited source. The publisher page returned 403, so cite the DOI and check the full text before quoting.",
+     "how_found": "Lead; web search, then opened the Heriot-Watt repository record."
+    },
+    {
+     "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+     "authors": "Zheng, L. et al.",
+     "year": "2023",
+     "venue": "NeurIPS 2023 Datasets and Benchmarks Track (arXiv preprint 2306.05685)",
+     "url": "https://arxiv.org/abs/2306.05685",
+     "identifier": "arXiv:2306.05685",
+     "key_finding": "Strong LLM judges match human preferences at over 80 percent agreement, about the level of agreement between humans. The authors also document position, verbosity and self-enhancement bias and weak reasoning on some tasks.",
+     "use_in_thesis": "Methodology and Limitations: justify the judge design (different family from the generator) and state that a llama3:8b judge is weaker than the GPT-4-class judges in this paper, so the 80 percent figure does not transfer.",
+     "how_found": "Lead; opened the arXiv abstract page."
+    },
+    {
+     "title": "Can LLMs Replace Manual Annotation of Software Engineering Artifacts?",
+     "authors": "Ahmed, T.; Devanbu, P.; Treude, C.; Pradel, M.",
+     "year": "2024",
+     "venue": "arXiv preprint (v2, February 2025)",
+     "url": "https://arxiv.org/abs/2408.05534",
+     "identifier": "arXiv:2408.05534",
+     "key_finding": "Six LLMs on ten SE annotation tasks. On some tasks, LLM-human agreement is close to human-human agreement. Model-model agreement and model confidence help decide when LLM labels are safe.",
+     "use_in_thesis": "Related Work and Methodology: the SE-specific support for an LLM judge, with the condition that suitability is task-dependent and must be checked. Supports a small human-labelled calibration set.",
+     "how_found": "Found by web search for LLM judges in SE; opened the arXiv abstract page."
+    },
+    {
+     "title": "An Empirical Study of the Non-determinism of ChatGPT in Code Generation (first title: LLM is Like a Box of Chocolates)",
+     "authors": "Ouyang, S.; Zhang, J. M.; Harman, M.; Wang, M.",
+     "year": "2023 (v2 2024)",
+     "venue": "arXiv preprint 2308.02828; an ACM DOI 10.1145/3697010 appears on the page but I could not confirm the journal",
+     "url": "https://arxiv.org/abs/2308.02828",
+     "identifier": "arXiv:2308.02828",
+     "key_finding": "Across 829 code tasks, outputs vary strongly between identical requests. Temperature zero lowers but does not remove the variation, so conclusions need repeated runs.",
+     "use_in_thesis": "Methodology and Limitations: justify N repeated runs per condition even at low temperature, and note that the code task differs from requirements generation. Caution: this is about ChatGPT, not local Ollama models.",
+     "how_found": "Web search for non-determinism at temperature zero; opened the arXiv abstract page."
+    },
+    {
+     "title": "Registered Reports in Software Engineering",
+     "authors": "Ernst, N. A.; Baldassarre, M. T.",
+     "year": "2023",
+     "venue": "Editorial, Empirical Software Engineering 28(2):55 (arXiv preprint 2302.03649)",
+     "url": "https://arxiv.org/abs/2302.03649",
+     "identifier": "DOI 10.1007/s10664-022-10277-5; arXiv:2302.03649",
+     "key_finding": "Registered reports put the protocol under review before results exist, which curbs questionable research practices. The format entered SE at MSR 2020 and is used by several venues, including EMSE.",
+     "use_in_thesis": "Methodology: justify the pre-registered four-arm study and state what was frozen and when. Be honest that the registration was not peer-reviewed.",
+     "how_found": "Web search for pre-registration in SE; opened the arXiv abstract page. DOI is from the search result, not from the page."
+    },
+    {
+     "title": "Empirical Standards for Software Engineering Research",
+     "authors": "Ralph, P. et al. (42 authors)",
+     "year": "2020 (v2 2021)",
+     "venue": "ACM SIGSOFT initiative; arXiv preprint 2010.03525; living site www2.sigsoft.org/EmpiricalStandards",
+     "url": "https://arxiv.org/abs/2010.03525",
+     "identifier": "arXiv:2010.03525",
+     "key_finding": "Defines community expectations per study type as short living checklists, to make peer review more consistent and transparent.",
+     "use_in_thesis": "Methodology: name the nearest standard (the experiment standard, or the LLM supplement if you find one on the site), and use its essential-attribute list as a self-audit in the appendix.",
+     "how_found": "Lead; opened the arXiv abstract page."
+    },
+    {
+     "title": "A Structured Review of the Validity of BLEU",
+     "authors": "Reiter, E.",
+     "year": "2018",
+     "venue": "Computational Linguistics 44(3):393-401",
+     "url": "https://aclanthology.org/J18-3002/",
+     "identifier": "DOI 10.1162/coli_a_00322",
+     "key_finding": "From 284 correlations in 34 papers, BLEU is supported for diagnosing machine translation systems. It is not supported for other NLP tasks, for judging single texts, or for testing scientific hypotheses.",
+     "use_in_thesis": "Results discussion and Limitations: the model argument for 'semantic-similarity F1 measures phrasing, not quality'. The thesis uses embedding similarity, not BLEU, so say that the argument is by analogy and test it with your own data.",
+     "how_found": "Web search for limits of text-similarity metrics; opened the ACL Anthology page."
+    },
+    {
+     "title": "Measuring what Matters: Construct Validity in Large Language Model Benchmarks",
+     "authors": "Bean, A. M. et al. (42 authors)",
+     "year": "2025",
+     "venue": "NeurIPS 2025, Datasets and Benchmarks Track",
+     "url": "https://papers.neurips.cc/paper_files/paper/2025/hash/1967e0fc3aa6cbbace562f5cb8e3954e-Abstract-Datasets_and_Benchmarks_Track.html",
+     "identifier": "arXiv:2511.04703 (from search result; not opened)",
+     "key_finding": "29 reviewers examined 445 LLM benchmarks and found recurring problems in how the measured phenomenon, tasks and scoring are defined. The paper offers eight recommendations and a checklist. (Figures such as 16 percent using statistical tests came from a secondary summary, so do not quote them without checking the paper.)",
+     "use_in_thesis": "Background and Discussion: the main citation for 'a score can be stable and still not measure the construct'. Use it to justify the subtraction-based outcome as a construct-validity fix.",
+     "how_found": "Web search for construct validity in LLM benchmarks; opened the NeurIPS proceedings page."
+    },
+    {
+     "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
+     "authors": "Biderman, S. et al.",
+     "year": "2024",
+     "venue": "arXiv preprint 2405.14782",
+     "url": "https://arxiv.org/abs/2405.14782",
+     "identifier": "arXiv:2405.14782",
+     "key_finding": "Drawing on three years of lm-eval-harness work, the authors show that model results are sensitive to evaluation setup, that fair comparison is hard, and that tacit knowledge is scattered. They give practical recommendations.",
+     "use_in_thesis": "Methodology and Limitations: support for publishing prompts, configs, thresholds and seeds, and for the claim that a silent config fault (similarity threshold) is the kind of setup error they describe. Label as preprint.",
+     "how_found": "Lead; opened the arXiv abstract page."
+    }
+   ],
+   "search_strings": [
+    "(\"large language model*\" OR LLM*) AND (\"threats to validity\" OR \"construct validity\") AND (\"software engineering\") AND (evaluation OR benchmark*)",
+    "(\"LLM-as-a-judge\" OR \"LLM as a judge\" OR \"LLM judge*\") AND (\"human agreement\" OR \"inter-rater\" OR kappa) AND (\"software engineering\" OR \"requirements\")",
+    "(\"non-determinism\" OR nondeterminism OR \"repeated runs\") AND (\"large language model*\") AND (\"temperature\") AND (reproducibility OR \"statistical significance\")",
+    "(\"registered report*\" OR pre-registration OR preregistration) AND (\"empirical software engineering\") AND (\"large language model*\" OR LLM*)",
+    "(\"data contamination\" OR \"benchmark leakage\" OR memorization) AND (\"large language model*\") AND (\"code\" OR \"software\") AND (evaluation)",
+    "(\"embedding similarity\" OR BERTScore OR \"semantic similarity\") AND (\"text generation\") AND (\"human judgment\" OR validity OR \"limitations\") AND (metric*)",
+    "(\"statistical significance\" OR \"paired test\" OR Wilcoxon OR \"effect size\") AND (\"language model evaluation\" OR \"LLM evaluation\") AND (\"error bars\" OR \"confidence interval*\")",
+    "(\"security requirements\" OR \"requirements elicitation\") AND (\"large language model*\" OR LLM*) AND (\"retrieval-augmented\" OR RAG) AND (evaluation OR validity)"
+   ],
+   "implications": [
+    "Add a Limitations paragraph that uses Goodman et al. and Bean et al. to state the core lesson in one sentence: stable, significant paired statistics showed repeatability, not validity, because retrieval returned the fallback string. Add a short silent-failure check (retrieval length not equal to 41) as a stated methods control.",
+    "Build one appendix table that maps the thesis to the eight Baltes et al. guidelines (declare role, versions and configs, prompts, traces, baselines, open-model baseline, human validation, limitations) and mark each as met, partly met or not met. The honest gap is human validation of the judge: say so and call the kappa check incomplete.",
+    "Rename or reframe the F1 results as a phrasing-similarity measure, cite Reiter (and BERTScore, arXiv 1904.09675, ICLR 2020, which I opened) for the limits of overlap and embedding metrics, and say the link is by analogy. Report the F1 only as a diagnostic.",
+    "Report effect sizes with confidence intervals in the Miller style for the primary outcome, per story, and say that temperature zero is not deterministic (Ouyang et al.). State that Ouyang et al. studied ChatGPT, not Ollama models, so you ran repeated runs rather than assume it.",
+    "Describe the pre-registration honestly with Ernst and Baldassarre: it fixed the outcome and arms before the run, but it was self-registered and not peer-reviewed. Add contamination as a stated threat for public repositories (Sallou et al.; the survey by Cheng et al., arXiv 2502.14425, which I opened). The subtraction of prompt content does not remove memorised project facts.",
+    "Must-read before the defence, in order: Bean et al. 2025 (construct validity, closest to the thesis lesson), Baltes et al. 2025 (the checklist an examiner may use), Goodman et al. 2016 (get the full text, since the publisher page returned 403). Optional verified extras for the judge section: Bavaresco et al., ACL 2025 (JUDGE-BENCH, arXiv 2406.18403): LLM judges vary by task and need validation. For the significance-test choice: Dror et al., ACL 2018 (DOI 10.18653/v1/P18-1128)."
+   ],
+   "scope_out_paragraph": null,
+   "verification": [
+    {
+     "title": "An Empirical Study of the Non-determinism of ChatGPT in Code Generation (first title: LLM is Like a Box of Chocolates)",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows this title, the four authors (Ouyang, Zhang, Harman, Wang) and v1 dated 2023. It reports 829 code generation problems. It says temperature 0 reduces non-determinism but does not guarantee determinism, which supports the key finding. The page lists DOI 10.1145/3697010 but names no journal, so the journal is still unconfirmed.",
+     "checked_at": "https://arxiv.org/abs/2308.02828"
+    },
+    {
+     "title": "Registered Reports in Software Engineering",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows this title, the authors Ernst and Baldassarre, and year 2023. It lists DOI 10.1007/s10664-022-10277-5 as related. The abstract says registered reports were introduced at MSR 2020 and are used at several venues including EMSE, which supports the key finding. The page says the paper is in press at EMSE but gives no volume or issue, so the 28(2):55 detail is unverified.",
+     "checked_at": "https://arxiv.org/abs/2302.03649"
+    },
+    {
+     "title": "Empirical Standards for Software Engineering Research",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows this title, first author Paul Ralph, and 42 authors. v1 was submitted in October 2020 and v2 in March 2021. The abstract describes the standards as natural-language models of community expectations for each study type, made by the ACM SIGSOFT initiative and meant as living documents. This supports the key finding.",
+     "checked_at": "https://arxiv.org/abs/2010.03525"
+    },
+    {
+     "title": "A Structured Review of the Validity of BLEU",
+     "verdict": "confirmed",
+     "note": "The ACL Anthology page shows author Ehud Reiter, Computational Linguistics 44(3), pages 393-401, year 2018, and DOI 10.1162/coli_a_00322. The abstract reports 284 correlations from 34 papers. It supports BLEU for diagnostic evaluation of MT and does not support other NLP tasks, single-text judgment, or hypothesis testing. This matches the key finding.",
+     "checked_at": "https://aclanthology.org/J18-3002/"
+    },
+    {
+     "title": "Measuring what Matters: Construct Validity in Large Language Model Benchmarks",
+     "verdict": "corrected",
+     "note": "The NeurIPS proceedings page confirms the title, 42 authors (first author Andrew M. Bean), NeurIPS 2025 Datasets and Benchmarks Track, and the numbers 29 reviewers, 445 benchmarks and 8 recommendations. The page gives DOI 10.52202/085713-0590 and no arXiv id, so the arXiv id 2511.04703 was not verified here. The key finding says the paper offers a checklist. The abstract page does not mention a checklist, so that claim is unverified and should be checked in the full paper before it is quoted.",
+     "corrected_citation": "Bean, A. M. et al. (2025). Measuring what Matters: Construct Validity in Large Language Model Benchmarks. In Advances in Neural Information Processing Systems 38 (NeurIPS 2025), Datasets and Benchmarks Track. DOI 10.52202/085713-0590.",
+     "checked_at": "https://papers.neurips.cc/paper_files/paper/2025/hash/1967e0fc3aa6cbbace562f5cb8e3954e-Abstract-Datasets_and_Benchmarks_Track.html"
+    },
+    {
+     "title": "Lessons from the Trenches on Reproducible Evaluation of Language Models",
+     "verdict": "confirmed",
+     "note": "The arXiv page shows this title, first author Stella Biderman, and 2024 as the first submission year (May 2024). The author list is long, so the et al. form is correct. The abstract names sensitivity to evaluation setup, three years of lm-eval-harness work, codification of tacit knowledge, and recommendations. This matches the key finding.",
+     "checked_at": "https://arxiv.org/abs/2405.14782"
+    },
+    {
+     "title": "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+     "verdict": "confirmed",
+     "checked_at": "https://arxiv.org/abs/2411.00640",
+     "note": "Title, sole author (Evan Miller) and 2024 submission match. The abstract says evaluations are experiments and gives formulas for analysing data, comparing two models, and planning an evaluation. It does not mention standard errors, paired comparison, or question counts by name, so those details are not confirmed by the abstract."
+    },
+    {
+     "title": "Breaking the Silence: the Threats of Using LLMs in Software Engineering",
+     "verdict": "corrected",
+     "checked_at": "https://arxiv.org/abs/2312.08055",
+     "corrected_citation": "Sallou, J.; Durieux, T.; Panichella, A. (2024). Breaking the Silence: the Threats of Using LLMs in Software Engineering. In Proceedings of ICSE 2024, New Ideas and Emerging Results (NIER) track. DOI 10.1145/3639476.3639764. arXiv:2312.08055 (first posted December 2023).",
+     "note": "Authors and title match. The year 2024 is the venue year. arXiv first posted in 2023, so the given identifier fits either year, but the venue is ICSE 2024. The abstract names closed-source models and possible data leakage between training and evaluation data. It does not mention change of model behaviour over time, so that part of the key finding is not supported by the abstract."
+    },
+    {
+     "title": "Guidelines for Empirical Studies in Software Engineering involving Large Language Models",
+     "verdict": "confirmed",
+     "checked_at": "https://arxiv.org/abs/2508.15503",
+     "note": "First author Sebastian Baltes, 22 authors, first posted 2025, and the comments say it is accepted in Empirical Software Engineering. The abstract describes seven study types and eight guidelines, each marked must or should. Label as an arXiv preprint until the journal version is cited."
+    },
+    {
+     "title": "What does research reproducibility mean?",
+     "verdict": "confirmed",
+     "checked_at": "https://api.crossref.org/works/10.1126/scitranslmed.aaf5027",
+     "note": "Crossref confirms the title, the three authors, 2016, Science Translational Medicine, volume 8, issue 341, and DOI 10.1126/scitranslmed.aaf5027. Crossref has no article number, so 341ps12 is not verified. The abstract only says the terms are nonstandard and unsettled. It does not mention methods, results or inferential reproducibility, so that part of the key finding rests on the commentary and is not supported by the abstract. The DOI publisher page returned HTTP 403."
+    },
+    {
+     "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+     "verdict": "confirmed",
+     "checked_at": "https://arxiv.org/abs/2306.05685",
+     "note": "Title, authors (Zheng et al.), 2023 and the NeurIPS 2023 Datasets and Benchmarks venue all match. The abstract reports over 80 percent agreement, matching human-human agreement, and names position, verbosity and self-enhancement biases."
+    },
+    {
+     "title": "Can LLMs Replace Manual Annotation of Software Engineering Artifacts?",
+     "verdict": "confirmed",
+     "checked_at": "https://arxiv.org/abs/2408.05534",
+     "note": "Title and authors (Ahmed, Devanbu, Treude, Pradel) match. v1 was August 2024 and v2 was February 2025, as given. The abstract covers six LLMs on ten tasks, agreement equal or close to human-rater agreement, and model confidence and model-model agreement as safety signals. The wording is close to the key finding but not identical. Label as an arXiv preprint."
+    }
+   ]
+  },
+  {
+   "angle": "background_anchors",
+   "synthesis": "All leads that I kept were confirmed on an opened page. ASVS 5.0.0 (30 May 2025) is current. It replaces 4.0.3 with 17 chapters, about 350 requirements and levels 1 to 3 chosen by risk and effort. Only 11 of the old requirements are unchanged, and direct CWE and NIST mappings were dropped. A thesis that frames output with ASVS must name the version and say which one it used. NIST SP 800-218 (SSDF 1.1, Feb 2022) and SP 800-218A (Jul 2024) give the secure SDLC frame. SAMM and BSIMM give maturity views: SAMM is prescriptive, BSIMM is descriptive. The security requirements classics (Firesmith 2003, Mead and Stehney 2005, Haley et al. 2008) all work from risk and threats, and Firesmith warns that engineers confuse requirements with mechanisms. This matters because the thesis does not implement threat modelling. Lucassen et al. 2016 is the anchor for user story quality. The method chain is standard: RAG (Lewis 2020), dense retrieval (Karpukhin 2020), SBERT, MPNet, and BERT reranking (Nogueira and Cho 2019). Statistics anchors are Wilcoxon 1945, Cohen 1960 and 1988, and Holm 1979. New: the audit episode (silent empty retrieval with significant paired statistics) and the cite-a-documented-identifier outcome. No source here measures either. An examiner will expect ASVS version control, SSDF and SQUARE in Background, and a multiple-comparison correction in Methods. Not opened, so dropped: Vaswani 2017 is confirmed only as arXiv 1706.03762; the Microsoft SDL book page had an inconsistent author field.",
+   "sources": [
+    {
+     "title": "OWASP Application Security Verification Standard 5.0.0",
+     "authors": "OWASP ASVS project",
+     "year": "2025",
+     "venue": "OWASP (standard)",
+     "url": "https://asvs.owasp.org/",
+     "identifier": "ASVS 5.0.0; repo https://github.com/OWASP/ASVS/releases",
+     "key_finding": "ASVS 5.0.0 is the stable release, published 30 May 2025. IDs follow chapter.section.requirement. The release notes say changes from 4.0.3 are too extensive to list and point to mapping files.",
+     "use_in_thesis": "Background: define ASVS as the requirement frame and fix the version. Methodology: state which version the category labels come from.",
+     "how_found": "Fetched asvs.owasp.org and the GitHub releases page"
+    },
+    {
+     "title": "ASVS 5.0: For Users of 4.0 (repo file 0x05-For-Users-Of-4.0.md) and 'What is the ASVS' (0x03)",
+     "authors": "OWASP ASVS project",
+     "year": "2025",
+     "venue": "OWASP ASVS GitHub repository, 5.0/en",
+     "url": "https://github.com/OWASP/ASVS/blob/master/5.0/en/0x05-For-Users-Of-4.0.md",
+     "identifier": "https://github.com/OWASP/ASVS/blob/master/5.0/en/0x03-What-is-the-ASVS.md",
+     "key_finding": "5.0 has 17 chapters and about 345 to 350 requirements. The old V1 Architecture chapter was removed. New chapters cover OAuth/OIDC, WebRTC, self-contained tokens, web frontend and secure coding. Only 11 of the 4.0.3 requirements are unchanged. Level 1 shrank from about 46% to about 20% of requirements. The page itself gives two different 4.0.3 counts (286 and 278), so check the count before quoting it.",
+     "use_in_thesis": "Background and Limitations: explain 4.0.3 to 5.0 changes and why category labels in older prompts may not map one to one to 5.0 chapters.",
+     "how_found": "Listed the repo through the GitHub API, then fetched the two files"
+    },
+    {
+     "title": "Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities (SP 800-218)",
+     "authors": "Souppaya, Scarfone, Dodson",
+     "year": "2022",
+     "venue": "NIST Special Publication 800-218",
+     "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+     "identifier": "DOI 10.6028/NIST.SP.800-218",
+     "key_finding": "SSDF is a core set of high-level secure development practices that fit into any SDLC model. It aims to cut vulnerabilities in released software and gives buyers and suppliers a shared vocabulary. Published Feb 2022; it supersedes CSWP 13.",
+     "use_in_thesis": "Background: place security requirements work inside a secure SDLC and name the SSDF as the regulatory anchor.",
+     "how_found": "Fetched the NIST CSRC publication page"
+    },
+    {
+     "title": "SP 800-218A: Secure Software Development Practices for Generative AI and Dual-Use Foundation Models: An SSDF Community Profile",
+     "authors": "Booth, Souppaya, Vassilev, Ogata, Stanley, Scarfone",
+     "year": "2024",
+     "venue": "NIST Special Publication 800-218A",
+     "url": "https://csrc.nist.gov/pubs/sp/800/218/a/final",
+     "identifier": "NIST SP 800-218A (Jul 2024)",
+     "key_finding": "Extends SSDF 1.1 with practices specific to AI model development, for model producers, system producers and acquirers. It is meant to be read with SP 800-218.",
+     "use_in_thesis": "Background and Limitations: note that the tool is an AI system and that SSDF-A covers the producer side, which this thesis does not address.",
+     "how_found": "Fetched the NIST CSRC publication page"
+    },
+    {
+     "title": "OWASP SAMM (Software Assurance Maturity Model), about page",
+     "authors": "OWASP SAMM project",
+     "year": "2020 (v2)",
+     "venue": "OWASP (maturity model)",
+     "url": "https://owaspsamm.org/about/",
+     "identifier": "SAMM v2 (page links v2 overview and v1.5 mapping)",
+     "key_finding": "SAMM is a technology-agnostic self-assessment model with 5 business functions, 3 practices each (15 total), and 3 maturity levels per practice. The page does not state the version number or year; v2 is inferred from its links.",
+     "use_in_thesis": "Background: contrast a prescriptive maturity model with the SSDF and place requirements work under the Design function.",
+     "how_found": "Fetched owaspsamm.org/about"
+    },
+    {
+     "title": "BSIMM (Building Security In Maturity Model)",
+     "authors": "Black Duck (formerly Synopsys)",
+     "year": "2025 (BSIMM16 per page)",
+     "venue": "Vendor maturity model",
+     "url": "https://www.blackduck.com/services/security-program/bsimm-maturity-model.html",
+     "identifier": "BSIMM16",
+     "key_finding": "BSIMM is descriptive: it records what firms actually do, from observed practices across 100+ organisations, refreshed yearly. It benchmarks a program against peers.",
+     "use_in_thesis": "Background: say that BSIMM describes practice and SAMM prescribes it. Treat it as a vendor source and label it so.",
+     "how_found": "Followed the bsimm.com redirect and fetched the vendor page"
+    },
+    {
+     "title": "Security Requirements Engineering: A Framework for Representation and Analysis",
+     "authors": "Haley, Laney, Moffett, Nuseibeh",
+     "year": "2008",
+     "venue": "IEEE Transactions on Software Engineering 34(1), 133-153",
+     "url": "https://doi.org/10.1109/TSE.2007.70754",
+     "identifier": "DOI 10.1109/TSE.2007.70754",
+     "key_finding": "Record confirmed through Crossref (title, authors, venue, pages). The abstract was not retrievable in this session, so read the paper itself before you describe it. The author's own lead describes a framework that ties security requirements to assets, threats and arguments.",
+     "use_in_thesis": "Background and Related Work: a classic problem-oriented, threat-driven view of security requirements; contrast with the tool, which has no threat model.",
+     "how_found": "Lead from orchestrator, checked via DOI and Crossref API; IEEE page returned no text"
+    },
+    {
+     "title": "Security quality requirements engineering (SQUARE) methodology",
+     "authors": "Mead, Stehney",
+     "year": "2005",
+     "venue": "ACM SIGSOFT Software Engineering Notes 30(4), 1-7",
+     "url": "https://doi.org/10.1145/1082983.1083214",
+     "identifier": "DOI 10.1145/1082983.1083214",
+     "key_finding": "Presents a methodology from the SEI for eliciting and prioritising security requirements, and applies it to two client case studies. It argues that requirements engineering often neglects security.",
+     "use_in_thesis": "Background and Related Work: a manual, stepwise process that the tool automates only in part (generation, not elicitation or prioritisation).",
+     "how_found": "Lead from orchestrator, checked via DOI, Crossref record and abstract; ACM page gave 403"
+    },
+    {
+     "title": "Engineering Security Requirements (Journal of Object Technology column)",
+     "authors": "Firesmith",
+     "year": "2003",
+     "venue": "Journal of Object Technology 2(1), column 6",
+     "url": "https://www.jot.fm/issues/issue_2003_01/column6/",
+     "identifier": "dblp journals/jot/Firesmith03 (pp. 53-68)",
+     "key_finding": "Engineers confuse security requirements with mechanisms such as passwords or encryption. The article sets out twelve categories of security requirement and says mandated mechanisms are design constraints. A thesis claim that a requirement should name an outcome, not a mechanism, can cite this.",
+     "use_in_thesis": "Background and Results discussion: supports a quality check that separates requirement from mechanism. Note: the first URL I tried (issue_2003_03) is a different Firesmith column, not this one.",
+     "how_found": "Lead from orchestrator; first fetch was the wrong column, second fetch matched; page count checked by web search of dblp"
+    },
+    {
+     "title": "Improving agile requirements: the Quality User Story framework and tool",
+     "authors": "Lucassen, Dalpiaz, van der Werf, Brinkkemper",
+     "year": "2016",
+     "venue": "Requirements Engineering 21(3), 383-403",
+     "url": "https://doi.org/10.1007/s00766-016-0250-x",
+     "identifier": "DOI 10.1007/s00766-016-0250-x",
+     "key_finding": "User stories are widely used but often badly written. The authors propose 13 quality criteria (QUS) and an NLP tool (AQUSA), tested on 1023 stories from 18 firms. Recall did not reach the 100% that Berry et al. ask of RE tools.",
+     "use_in_thesis": "Background: defend user stories as input and cite story quality as a threat to validity. Limitations: the dataset stories were not checked against QUS.",
+     "how_found": "Lead from orchestrator; abstract read through Semantic Scholar record, venue and pages via Crossref"
+    },
+    {
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "authors": "Lewis et al.",
+     "year": "2020",
+     "venue": "NeurIPS 2020 (arXiv preprint cs.CL)",
+     "url": "https://arxiv.org/abs/2005.11401",
+     "identifier": "arXiv 2005.11401",
+     "key_finding": "Combines a pretrained seq2seq model with a dense index of Wikipedia, reached through a neural retriever. Sets state of the art on three open-domain QA tasks and gives more specific and factual text than a parametric-only baseline. Note that the paper fine-tunes the generator; this thesis uses frozen prompts.",
+     "use_in_thesis": "Background: define RAG. Limitations: say the tool uses the later prompt-only usage of the term.",
+     "how_found": "Fetched arXiv abstract"
+    },
+    {
+     "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+     "authors": "Karpukhin et al.",
+     "year": "2020",
+     "venue": "EMNLP 2020 (arXiv preprint)",
+     "url": "https://arxiv.org/abs/2004.04906",
+     "identifier": "arXiv 2004.04906",
+     "key_finding": "A dual-encoder trained on a small set of question and passage pairs beats a strong BM25 baseline by 9 to 19 points in top-20 passage accuracy. Dense retrieval alone can work.",
+     "use_in_thesis": "Background and Methodology: justify dense top-k retrieval. Limitations: BM25 was not used as a baseline for code or docs.",
+     "how_found": "Fetched arXiv abstract"
+    },
+    {
+     "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+     "authors": "Reimers, Gurevych",
+     "year": "2019",
+     "venue": "EMNLP 2019 (arXiv preprint)",
+     "url": "https://arxiv.org/abs/1908.10084",
+     "identifier": "arXiv 1908.10084",
+     "key_finding": "Siamese and triplet BERT networks produce sentence embeddings that compare by cosine similarity. Finding the closest pair among 10,000 sentences drops from about 65 hours to about 5 seconds.",
+     "use_in_thesis": "Methodology: the basis for both retrieval embeddings and the semantic-match F1. Results discussion: cosine match scores phrasing similarity, not quality.",
+     "how_found": "Fetched arXiv abstract"
+    },
+    {
+     "title": "MPNet: Masked and Permuted Pre-training for Language Understanding",
+     "authors": "Song, Tan, Qin, Lu, Liu",
+     "year": "2020",
+     "venue": "arXiv preprint (NeurIPS 2020 per other sources; the page only says arXiv)",
+     "url": "https://arxiv.org/abs/2004.09297",
+     "identifier": "arXiv 2004.09297",
+     "key_finding": "Combines masked and permuted language modelling with position information. Beats BERT, XLNet and RoBERTa under matched settings on GLUE and SQuAD. It is the base of all-mpnet-base-v2.",
+     "use_in_thesis": "Methodology: cite as the base model of the embedder. Also cite the sentence-transformers model card for the fine-tuned checkpoint.",
+     "how_found": "Fetched arXiv abstract"
+    },
+    {
+     "title": "Passage Re-ranking with BERT",
+     "authors": "Nogueira, Cho",
+     "year": "2019",
+     "venue": "arXiv preprint",
+     "url": "https://arxiv.org/abs/1901.04085",
+     "identifier": "arXiv 1901.04085",
+     "key_finding": "Uses BERT to reorder candidate passages by relevance. Reports state of the art on TREC-CAR and a 27% relative MRR@10 gain on the MS MARCO leaderboard at the time.",
+     "use_in_thesis": "Methodology: justify the cross-encoder reranking stage. The thesis model is a small MS MARCO MiniLM cross-encoder, so say so.",
+     "how_found": "Fetched arXiv abstract"
+    },
+    {
+     "title": "Individual Comparisons by Ranking Methods",
+     "authors": "Wilcoxon",
+     "year": "1945",
+     "venue": "Biometrics Bulletin 1(6), 80-83",
+     "url": "https://doi.org/10.2307/3001968",
+     "identifier": "DOI 10.2307/3001968",
+     "key_finding": "Record confirmed via Crossref (title, journal, volume, issue, year). It is the origin of the signed-rank and rank-sum tests. The Crossref record lists only the start page.",
+     "use_in_thesis": "Methodology: cite for the paired Wilcoxon signed-rank test on per-story scores.",
+     "how_found": "Lead from orchestrator; checked via Crossref API and a second fetch of the record"
+    },
+    {
+     "title": "A Coefficient of Agreement for Nominal Scales",
+     "authors": "Cohen",
+     "year": "1960",
+     "venue": "Educational and Psychological Measurement 20(1), 37-46",
+     "url": "https://doi.org/10.1177/001316446002000104",
+     "identifier": "DOI 10.1177/001316446002000104",
+     "key_finding": "Record confirmed via Crossref (title, journal, volume, pages). It introduces kappa, agreement between raters corrected for chance.",
+     "use_in_thesis": "Methodology and Limitations: cite for the judge-versus-human agreement check. The notes say a calibration kappa was never scored; either score it or say so.",
+     "how_found": "Lead from orchestrator; checked via Crossref API"
+    },
+    {
+     "title": "Statistical Power Analysis for the Behavioral Sciences (2nd ed.)",
+     "authors": "Cohen",
+     "year": "1988",
+     "venue": "Routledge (originally Lawrence Erlbaum Associates)",
+     "url": "https://www.routledge.com/Statistical-Power-Analysisfor-the-Behavioral-Sciences/Cohen/p/book/9780805802832",
+     "identifier": "ISBN 9780805802832",
+     "key_finding": "A guide to power analysis and effect size for applied researchers, with sample-size tables. It is the source of the small, medium and large effect-size conventions.",
+     "use_in_thesis": "Methodology and Results discussion: cite for d and for any N justification. Cohen defines d for two groups; for paired data use d_z and cite a paired-design source as well.",
+     "how_found": "Fetched the Routledge page; web search confirmed the Erlbaum original"
+    },
+    {
+     "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+     "authors": "Holm",
+     "year": "1979",
+     "venue": "Scandinavian Journal of Statistics 6(2), 65-70",
+     "url": "https://bibbase.org/network/publication/holm-asimplesequentiallyrejectivemultipletestprocedure-1979",
+     "identifier": "JSTOR 4615733 (DOI 10.2307/4615733)",
+     "key_finding": "A step-down method that rejects hypotheses one at a time and keeps the family-wise error rate at the chosen level whatever combination of nulls is true. It is more powerful than plain Bonferroni. Note: this URL is a bibliography index; the JSTOR page would not load.",
+     "use_in_thesis": "Methodology: cite for the correction across the four arms, five projects and four models. Say whether the correction was applied.",
+     "how_found": "Web search for the citation, then fetched the BibBase record because JSTOR failed"
+    }
+   ],
+   "search_strings": [
+    "(\"security requirements\") AND (\"user stories\") AND (\"large language model\" OR LLM OR \"generative AI\") AND (generation OR elicitation)",
+    "TITLE-ABS-KEY(\"security requirements\" AND (\"retrieval-augmented generation\" OR RAG) AND (\"software\" OR \"requirements engineering\"))",
+    "(\"ASVS\" OR \"Application Security Verification Standard\") AND (\"requirements\" OR \"user stories\") AND (LLM OR \"language model\" OR automated)",
+    "(\"security requirements engineering\") AND (SQUARE OR \"misuse cases\" OR \"threat modeling\") AND (agile OR \"user stories\") AND (review OR survey)",
+    "(\"retrieval-augmented generation\" OR RAG) AND (\"code search\" OR \"repository-level\") AND (\"requirements\" OR \"specification\") AND (\"open-weight\" OR \"local LLM\" OR Ollama)",
+    "(\"LLM-as-a-judge\" OR \"LLM judge\") AND (\"requirements\" OR \"software engineering\") AND (agreement OR \"Cohen's kappa\" OR \"human evaluation\")",
+    "(\"semantic similarity\" OR BERTScore OR \"embedding-based\") AND (evaluation) AND (\"generated requirements\" OR \"requirements generation\") AND (limitations OR validity)",
+    "(\"silent failure\" OR \"retrieval failure\" OR \"empty retrieval\") AND (\"retrieval-augmented\") AND (evaluation OR ablation OR \"negative control\")"
+   ],
+   "implications": [
+    "Fix the ASVS version in one sentence in Background and Methodology (ASVS 5.0.0, 30 May 2025, 17 chapters, about 345 to 350 requirements). Check which version the prompts and category labels in the code actually use. If they use 4.0.3 names, say so as a limitation, because 5.0 removed V1 Architecture and added new chapters. Verify the 4.0.3 requirement count yourself (the source page gave 286 and 278).",
+    "Add a Limitations paragraph on the title. Haley et al., SQUARE and Firesmith all build requirements from assets, threats and risk. The thesis title promises threat modelling but the tool does not do it. State this once, say what would be needed, and move it to Future Work.",
+    "Cite Firesmith 2003 when you describe the requirement-versus-mechanism quality problem, and cite Lucassen et al. 2016 when you describe story quality. Both support a manual read of generated text and a threat to validity on the 15 stories.",
+    "In Methodology, write the statistics section from Wilcoxon 1945, Cohen 1988 and Holm 1979. Name the effect size as d_z (paired) and state whether Holm correction was applied across arms, projects and models. If it was not, report corrected and uncorrected p-values. Score the judge kappa (Cohen 1960) or write plainly that it was not scored.",
+    "Use the Lewis, Karpukhin, SBERT, MPNet and Nogueira and Cho papers only for what they show. Lewis fine-tuned the generator, and Nogueira and Cho used a large BERT, while this tool uses frozen prompts and a small MiniLM cross-encoder. Say that. Then position the audit episode (empty retrieval, still significant paired tests) as the new methodological finding, and frame it as a lesson, not a result about RAG.",
+    "Must-read for the author this week: SP 800-218 practice PW.1 (design software to meet security requirements) and Firesmith 2003. They give the shortest, most defensible reason why a tool that drafts security requirements belongs in a secure SDLC. Haley et al. is a must-read before you cite it, because its abstract could not be opened here."
+   ],
+   "scope_out_paragraph": null,
+   "verification": [
+    {
+     "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+     "verdict": "confirmed",
+     "note": "arXiv abstract shows the title, authors Reimers and Gurevych, and date 2019/08/27. The abstract supports the key finding: about 65 hours with BERT for 10,000 sentences, reduced by SBERT embeddings compared with cosine similarity. The read stopped before the 5 second figure, so that number is not checked here.",
+     "checked_at": "https://arxiv.org/abs/1908.10084"
+    },
+    {
+     "title": "MPNet: Masked and Permuted Pre-training for Language Understanding",
+     "verdict": "confirmed",
+     "note": "arXiv abstract shows the title and authors Song, Tan, Qin, Lu, Liu, dated 2020/04/20. The abstract confirms the method combines permuted language modelling with position information. The GLUE and SQuAD comparison with BERT, XLNet and RoBERTa was not in the part read. The page is an arXiv preprint and is labelled as such. Other sources place it at NeurIPS 2020.",
+     "checked_at": "https://arxiv.org/abs/2004.09297"
+    },
+    {
+     "title": "Passage Re-ranking with BERT",
+     "verdict": "confirmed",
+     "note": "arXiv preprint. Abstract shows authors Nogueira and Cho, dated 2019/01/13. It confirms state of the art on TREC-CAR and a 27 percent relative gain in MRR@10 on the MS MARCO passage leaderboard. The claim matches the abstract.",
+     "checked_at": "https://arxiv.org/abs/1901.04085"
+    },
+    {
+     "title": "Individual Comparisons by Ranking Methods",
+     "verdict": "confirmed",
+     "note": "Crossref record matches: author Frank Wilcoxon, Biometrics Bulletin, volume 1, issue 6, page 80, dated December 1945. The record gives only the start page, as the source says.",
+     "checked_at": "https://doi.org/10.2307/3001968"
+    },
+    {
+     "title": "A Coefficient of Agreement for Nominal Scales",
+     "verdict": "confirmed",
+     "note": "Crossref record matches: author Jacob Cohen, Educational and Psychological Measurement, volume 20, issue 1, pages 37-46, dated April 1960. The record supports the introduction of kappa.",
+     "checked_at": "https://doi.org/10.1177/001316446002000104"
+    },
+    {
+     "title": "Statistical Power Analysis for the Behavioral Sciences (2nd ed.)",
+     "verdict": "confirmed",
+     "note": "The Routledge page shows the title with the 2nd Edition label and author Cohen. The 1988 year and the ISBN 9780805802832 were not shown on the page and were not verified. Crossref lists a Routledge record with ISBN 9781134742707, dated 2013, which is a later reprint. The work exists. Check the 1988 date and ISBN against a library catalogue before the thesis cites them.",
+     "checked_at": "https://www.routledge.com/Statistical-Power-Analysisfor-the-Behavioral-Sciences/Cohen/p/book/9780805802832"
+    },
+    {
+     "title": "OWASP Application Security Verification Standard 5.0.0",
+     "verdict": "confirmed",
+     "note": "The page at asvs.owasp.org is titled 'Overview | OWASP Application Security Verification Standard'. It labels 5.0.0 as 'Stable release' and says 'Published 30 May 2025'. It gives the ID format <chapter>.<section>.<requirement>, such as 1.11.3. The release-notes sentence about 4.0.3 changes being too extensive to list was NOT on this page. The page only links to 'Release news'. Do not quote that sentence without a source.",
+     "checked_at": "https://asvs.owasp.org/"
+    },
+    {
+     "title": "ASVS 5.0: For Users of 4.0 (repo file 0x05-For-Users-Of-4.0.md) and 'What is the ASVS' (0x03)",
+     "verdict": "confirmed",
+     "note": "Both GitHub pages open. The 0x05 page says 'In 5.0.0 there are 70 L1 requirements out of a total of 345 requirements, representing 20%.' It also says the V1 Architecture chapter was removed, and it names the new chapters (OAuth and OIDC, WebRTC, Self-contained Tokens, Web Frontend Security, Secure Coding and Architecture). It says only 11 of 286 requirements from 4.0.3 remain unchanged. It also says 4.0.3 had 128 L1 requirements out of 278 (46%). So the page gives 286 and 278 in two places. The 0x03 page says 'around 350 requirements which are divided into 17 chapters'. The 17 chapter count and the 345 to 350 range are both supported. Quote the 286 and 278 counts with care.",
+     "checked_at": "https://github.com/OWASP/ASVS/blob/master/5.0/en/0x05-For-Users-Of-4.0.md ; https://github.com/OWASP/ASVS/blob/master/5.0/en/0x03-What-is-the-ASVS.md"
+    },
+    {
+     "title": "Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities (SP 800-218)",
+     "verdict": "confirmed",
+     "note": "The CSRC page title is 'SP 800-218, Secure Software Development Framework (SSDF) Version 1.1: Recommendations for Mitigating the Risk of Software Vulnerabilities'. The page gives a final date of 02/03/22 (February 2022). The DOI is 10.6028/NIST.SP.800-218. The abstract calls SSDF 'a core set of high-level secure software development practices' that 'can be integrated into each SDLC implementation'. It says the work supersedes CSWP 13. The author list (Souppaya, Scarfone, Dodson) was not shown on the fetched page, so it is unverified.",
+     "checked_at": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    },
+    {
+     "title": "SP 800-218A: Secure Software Development Practices for Generative AI and Dual-Use Foundation Models: An SSDF Community Profile",
+     "verdict": "confirmed",
+     "note": "The CSRC page title matches. The final version is dated 07/26/24 (July 2024). The authors are Booth, Souppaya, Vassilev, Ogata, Stanley (CISA) and Scarfone. The abstract says the profile 'augments' SSDF 1.1 with AI-specific practices, and that it 'should be used in conjunction with NIST Special Publication (SP) 800-218'. The key finding is supported.",
+     "checked_at": "https://csrc.nist.gov/pubs/sp/800/218/a/final"
+    },
+    {
+     "title": "OWASP SAMM (Software Assurance Maturity Model), about page",
+     "verdict": "confirmed",
+     "note": "The page title is 'What is OWASP SAMM? | OWASP SAMM'. It says SAMM is technology and process agnostic, has five business functions, three practices per function (15 total), and three maturity levels per practice. The page mentions version 2.0 (in a mapping link and an image caption 'SAMM v2 model overview'). It gives no publication year. The '2020' year is not supported by this page and should be checked elsewhere before citing.",
+     "checked_at": "https://owaspsamm.org/about/"
+    },
+    {
+     "title": "BSIMM (Building Security In Maturity Model)",
+     "verdict": "confirmed",
+     "note": "The page is on blackduck.com and lists a BSIMM16 report. It says BSIMM is 'built on observed practices from hundreds of assessments across 100+ organizations', that it is 'descriptive', and that it provides benchmarking across 100+ companies. It mentions 'annually refreshed observations'. The page gives no year for BSIMM16, so the '2025' year is not supported by this page. The 'Formerly Synopsys' label was not checked. The page title was not extracted, so the title match is based on the page content.",
+     "checked_at": "https://www.blackduck.com/services/security-program/bsimm-maturity-model.html"
+    },
+    {
+     "title": "Security Requirements Engineering: A Framework for Representation and Analysis",
+     "verdict": "confirmed",
+     "note": "Crossref record matches: authors C.B. Haley, R. Laney, J.D. Moffett, B. Nuseibeh; IEEE TSE vol. 34, issue 1, pp. 133-153; 2008. The IEEE and DOI landing pages did not load, so the Crossref API was the page used. The abstract was not retrieved, so the key finding (framework tying requirements to assets, threats and arguments) is unverified. Read the paper before describing it.",
+     "checked_at": "https://api.crossref.org/works/10.1109/TSE.2007.70754"
+    },
+    {
+     "title": "Security quality requirements engineering (SQUARE) methodology",
+     "verdict": "confirmed",
+     "note": "Crossref record matches: authors Nancy R. Mead and Ted Stehney; ACM SIGSOFT Software Engineering Notes vol. 30, issue 4, pp. 1-7; 2005. The ACM page returned HTTP 403. The abstract was not found. The claims about the SEI methodology and the two case studies come from secondary sources, so they are unverified against the paper. Read the paper before describing them.",
+     "checked_at": "https://api.crossref.org/works/10.1145/1082983.1083214"
+    },
+    {
+     "title": "Engineering Security Requirements (Journal of Object Technology column)",
+     "verdict": "confirmed",
+     "note": "The JOT page shows the title, author Donald G. Firesmith, Journal of Object Technology Vol. 2, No. 1 (2003). The page does not state the column number. Column 6 comes from the URL and the previous-column link. The page supports the key finding: requirements should name what must be protected, and mechanisms belong in design constraints. The twelve categories are listed on the page. The page numbers (pp. 53-68) were not verified because the dblp record was blocked.",
+     "checked_at": "https://www.jot.fm/issues/issue_2003_01/column6/"
+    },
+    {
+     "title": "Improving agile requirements: the Quality User Story framework and tool",
+     "verdict": "confirmed",
+     "note": "Crossref record matches: Lucassen, Dalpiaz, van der Werf, Brinkkemper; Requirements Engineering vol. 21, issue 3, pp. 383-403; 2016. A search summary of the paper confirms 13 quality criteria, the AQUSA tool, 1023 user stories and 18 companies. The Springer abstract page was not opened. The recall statement (below 100 percent) is unverified. One citing source reports 14 criteria, so the count varies by source.",
+     "checked_at": "https://api.crossref.org/works/10.1007/s00766-016-0250-x"
+    },
+    {
+     "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+     "verdict": "confirmed",
+     "note": "arXiv abstract page matches: Lewis et al. (12 authors), accepted at NeurIPS 2020. The abstract supports the key finding: state of the art on three open-domain QA tasks, and more specific, diverse and factual generation than a parametric-only seq2seq baseline. The abstract does not mention fine-tuning. The note that the generator is fine-tuned comes from the paper body, which was not read here.",
+     "checked_at": "https://arxiv.org/abs/2005.11401"
+    },
+    {
+     "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+     "verdict": "confirmed",
+     "note": "arXiv abstract page matches: Karpukhin et al., submitted April 2020. The page's comments field gives EMNLP 2020. The abstract supports the key finding: the dense retriever beats a strong Lucene-BM25 system by 9% to 19% absolute in top-20 passage accuracy, using a dual encoder trained on a small set of question and passage pairs.",
+     "checked_at": "https://arxiv.org/abs/2004.04906"
+    },
+    {
+     "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+     "verdict": "confirmed",
+     "note": "The BibBase page shows the title, author (Holm, S.), year 1979, and venue (Scandinavian Journal of Statistics, vol. 6, no. 2, pp. 65-70). Caveats: the JSTOR page did not load. Crossref has no record for DOI 10.2307/4615733 (404), and a Crossref title search did not return this paper. So the identifier is not confirmed. The key finding was not checked against the paper's text or an abstract. The step-down, family-wise error control and power-over-Bonferroni claims match the well-known description of Holm's method, but this checker did not verify them from the source. The citation rests on a bibliography index, not a publisher or DOI landing page. Semantic Scholar was rate-limited.",
+     "checked_at": "https://bibbase.org/network/publication/holm-asimplesequentiallyrejectivemultipletestprocedure-1979 (also tried: https://www.jstor.org/stable/4615733, https://api.crossref.org/works/10.2307/4615733, Crossref title and author searches)"
+    }
+   ]
+  },
+  {
+   "angle": "llm_threat_modelling",
+   "synthesis": "The classic methods put a threat step before requirements, and that step needs a model of the system. Misuse and abuse cases add hostile actors to use cases (McDermott and Fox 1999; Sindre and Opdahl 2005). SQUARE builds artifacts (architecture diagrams, misuse cases, attack trees) and does a risk assessment before it elicits requirements. Its case studies say teams must \"define system architectures before outlining security goals\" (Mead and Stehney 2005). Haley et al. (2008) treat security requirements as constraints and argue for them inside a system context. OWASP and the Threat Modeling Manifesto define threat modelling as analysis of a system representation. That representation is usually a DFD with trust boundaries, plus threats, responses and a review step.\n\nThe LLM evidence is weak on reliability. Off-the-shelf models reach about 0.35 precision on DFD-based banking threats, and about 0.73 only after fine-tuning and prompt optimisation (Wu et al. 2024). STRIDE classification is inconsistent, and no model abstains (Pourhanifeh et al. 2026). 76.9% of LLM attack graphs contain at least one hallucinated element (Pi et al. 2026). Neither LLM advice nor a DFD improved how well 68 practitioners validated threats (Mbaka and Tuma 2026). The only positive industrial result needs specialist review in a hybrid workflow (Martins and Venson 2026).\n\nA small link, such as a STRIDE label or a CWE id on each requirement, is a classification with no threat analysis behind it. Mapping CVEs to CWEs peaks at 72% accuracy (Alam et al. 2024). ASVS 5.0 moved its CWE mapping out of the standard into a separate file because the mappings were imprecise. Without a system model and validation, a five-story demo adds labels. It does not add a threat model.",
+   "sources": [
+    {
+     "title": "An Empirical Evaluation of Generative AI in Security Requirements Engineering and Threat Modeling",
+     "authors": "Francis Martins; Elaine Venson",
+     "year": "2026",
+     "venue": "FSE 2026 (ACM ESEC/FSE) Industry Papers track",
+     "url": "https://conf.researchr.org/details/fse-2026/fse-2026-industry-papers/2/An-Empirical-Evaluation-of-Generative-AI-in-Security-Requirements-Engineering-and-Thr",
+     "identifier": "No DOI listed on the programme page",
+     "key_finding": "An LLM assistant made candidate security requirements and STRIDE threat models from business documents. The study compared AI-only, manual and hybrid workflows on 20 real projects in a Brazilian public organisation. It reports 18.3% less generation time, 13.6% more STRIDE coverage and 73% semantic precision. The hybrid workflow, with specialist review, beat the manual process on completeness and quality.",
+     "use_in_thesis": "Closest related work. It shows that the credible LLM result for requirements plus threat models needs expert validation and organisational governance. The thesis has neither for threats."
+    },
+    {
+     "title": "Threat Modelling using Domain-Adapted Language Models: Empirical Evaluation and Insights",
+     "authors": "Saba Pourhanifeh; AbdulAziz AbdulGhaffar; Ashraf Matrawy",
+     "year": "2026",
+     "venue": "arXiv preprint (cs.CR)",
+     "url": "https://arxiv.org/abs/2605.10808",
+     "identifier": "arXiv:2605.10808",
+     "key_finding": "52 configurations across 8 models on STRIDE threat classification for 5G. Domain-adapted models did not consistently beat general models. Decoding strategy strongly changed output validity. Larger models scored higher, but the gains were too inconsistent for reliable threat modelling. No model expressed uncertainty or abstained.",
+     "use_in_thesis": "Evidence that even the smallest link, a STRIDE label, is unreliable when an LLM produces it. Cite in the scope-out paragraph and in related work. Label it as a preprint."
+    },
+    {
+     "title": "ThreatModeling-LLM: Automating Threat Modeling using Large Language Models for Banking System",
+     "authors": "Tingmin Wu; Shuiqiao Yang; Shigang Liu; David Nguyen; Seung Jang; Alsharif Abuadbba",
+     "year": "2024 (v2 2025)",
+     "venue": "arXiv preprint (cs.CR)",
+     "url": "https://arxiv.org/abs/2411.17058",
+     "identifier": "arXiv:2411.17058",
+     "key_finding": "50 banking systems drawn as DFDs in Microsoft Threat Modeling Tool (40 train, 10 test). The initial GPT-3.5 prompt gave precision 0.35 and accuracy 0.17. CoT plus OPRO prompting and LoRA fine-tuning raised Llama-3.1-8B to about 0.73 precision and recall. Baselines, including STRIDE GPT, stayed below 0.6 precision and 0.3 recall. The input is always a DFD.",
+     "use_in_thesis": "Shows that LLM threat generation is built on a DFD and an expert-made ground truth, and that zero-shot quality is low. The thesis datasets have neither. Label it as a preprint, and note the internal inconsistencies in its reported numbers."
+    },
+    {
+     "title": "Less is more: usefulness of data flow diagrams and large language models for security threat validation",
+     "authors": "Winnie Bahati Mbaka; Katja Tuma",
+     "year": "2026",
+     "venue": "Empirical Software Engineering 31(5):122 (peer-reviewed; registered report arXiv:2408.07537)",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13099727",
+     "identifier": "DOI 10.1007/s10664-026-10837-z",
+     "key_finding": "Controlled experiment with 68 practitioners, plus a pilot with 41 MSc students. Neither LLM advice nor a DFD significantly improved threat validation correctness (p = 0.820 and p = 0.827). LLM advice was often inconclusive. One participant said the LLM was 'just agreeing with everything'. The authors treat LLM threat lists only as supplementary material because LLMs hallucinate.",
+     "use_in_thesis": "Strongest peer-reviewed evidence that LLM threat output needs human validation. Cite it to argue that an unvalidated five-story demo would not count as threat modelling."
+    },
+    {
+     "title": "GARAGE: Characterizing the Automation Boundary in LLM-based Attack Graph Generation",
+     "authors": "Daekwon Pi; Sangho Lee; Young Hun Lee; Huy Kang Kim",
+     "year": "2026",
+     "venue": "arXiv preprint",
+     "url": "https://arxiv.org/abs/2607.18108",
+     "identifier": "arXiv:2607.18108",
+     "key_finding": "A RAG framework over 12,786 CVEs and 140 incident reports generates automotive attack graphs. Across 320 leave-one-out experiments, 76.9% of the generated graphs had at least one hallucinated element. The rate ranged from about 52.5% to 95.0% by model. The authors place the tool in human-in-the-loop TARA.",
+     "use_in_thesis": "Attack-tree and attack-graph evidence. Even RAG-grounded LLM threat structures hallucinate often, which matters because the thesis tool is also RAG-based. Label it as a preprint."
+    },
+    {
+     "title": "CTIBench: A Benchmark for Evaluating LLMs in Cyber Threat Intelligence",
+     "authors": "Md Tanvirul Alam; Dipkamal Bhusal; Le Nguyen; Nidhi Rastogi",
+     "year": "2024",
+     "venue": "arXiv preprint (cs.CR); no venue shown on the arXiv page",
+     "url": "https://arxiv.org/abs/2406.07599",
+     "identifier": "arXiv:2406.07599",
+     "key_finding": "The CTI-RCM task maps 1,000 CVE descriptions from 2024 to CWE root causes. Accuracy was GPT-4 72.0, GPT-3.5 67.2, Gemini-1.5 66.6, LLaMA3-70B 65.9 and LLaMA3-8B 44.7.",
+     "use_in_thesis": "Quantifies how reliable a CWE link is when an LLM makes it, even with a precise vulnerability text as input. Small local models are much weaker. Use it in the step-3 argument about a 'smallest link'."
+    },
+    {
+     "title": "Threat Modeling: Designing for Security",
+     "authors": "Adam Shostack",
+     "year": "2014",
+     "venue": "Wiley (book), ISBN 978-1-118-80999-0",
+     "url": "https://www.wiley.com/en-us/Threat+Modeling%3A+Designing+for+Security-p-9781118809990",
+     "identifier": "ISBN 978-1-118-80999-0",
+     "key_finding": "The publisher page describes asset-centric, attacker-centric and software-centric approaches, and covers testing designs against threats and addressing validated threats. Note: the page does not mention STRIDE or STRIDE per element. Check the chapter numbers in the book before citing them.",
+     "use_in_thesis": "The standard reference for what threat modelling is. Cite it in the scope-out paragraph."
+    },
+    {
+     "title": "Threat Modeling Manifesto",
+     "authors": "Braiterman, Shostack, Marcil, de Vries, Michlin, Wuyts, Hurlbut, Schoenfield, Scott, Coles, Romeo, Miller, Tarandach, Douglen, French",
+     "year": "2020 (year not shown on the page; verify)",
+     "venue": "Practitioner working-group statement (web)",
+     "url": "https://www.threatmodelingmanifesto.org/",
+     "identifier": "none",
+     "key_finding": "Definition: 'Threat modeling is analyzing representations of a system to highlight concerns about security and privacy characteristics.' Four questions: What are we working on? What can go wrong? What are we going to do about it? Did we do a good enough job?",
+     "use_in_thesis": "A minimum definition for the examiner test. The tool answers part of question 3 (requirements). It does not answer questions 1 and 2 in a structured way, and it does not answer question 4."
+    },
+    {
+     "title": "Threat Modeling Cheat Sheet",
+     "authors": "OWASP Cheat Sheet Series",
+     "year": "current web version (accessed 2026-11-14)",
+     "venue": "OWASP (web)",
+     "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+     "identifier": "none",
+     "key_finding": "Four steps: system modelling (usually a DFD with trust boundaries, data flows, data stores, processes and external entities), threat identification (for example STRIDE against the modelled components), response and mitigation, and review and validation. Trust boundaries 'often represent possible attack points'.",
+     "use_in_thesis": "The minimum components list. It fits the thesis because the thesis already uses OWASP ASVS. Use it to state what would be needed for future work."
+    },
+    {
+     "title": "Eliciting security requirements with misuse cases",
+     "authors": "Guttorm Sindre; Andreas L. Opdahl",
+     "year": "2005",
+     "venue": "Requirements Engineering 10(1):34-44 (Springer)",
+     "url": "https://api.crossref.org/works/10.1007%2Fs00766-004-0194-4",
+     "identifier": "DOI 10.1007/s00766-004-0194-4",
+     "key_finding": "The journal version of the misuse case method: use cases extended with the actions of hostile actors, to elicit security requirements. The publisher page was blocked, so this was verified through the Crossref DOI record only. The abstract was not read, so check its wording before quoting.",
+     "use_in_thesis": "Classic link from threats to requirements. User stories are close to use cases, so misuse stories are the natural future-work step."
+    },
+    {
+     "title": "Using abuse case models for security requirements analysis",
+     "authors": "John McDermott; Chris Fox",
+     "year": "1999",
+     "venue": "15th Annual Computer Security Applications Conference (ACSAC '99), pp. 55-64",
+     "url": "https://www.acsac.org/1999/abstracts/wed-b-1030-john.html",
+     "identifier": "DOI 10.1109/CSAC.1999.816013",
+     "key_finding": "Adapts use cases into abuse case models to capture and analyse security requirements in a form that people without security expertise can understand. The authors say it is simpler than mathematical security models, and they do not claim a full solution.",
+     "use_in_thesis": "Origin of abuse cases. Supports the claim that requirements are derived from a stated threat, which the tool skips."
+    },
+    {
+     "title": "Security Quality Requirements Engineering (SQUARE) Methodology",
+     "authors": "Nancy R. Mead; Ted Stehney",
+     "year": "2005",
+     "venue": "ACM SIGSOFT Software Engineering Notes 30(4):1-7 (SESS 2005)",
+     "url": "https://api.crossref.org/works/10.1145%2F1082983.1083214",
+     "identifier": "DOI 10.1145/1082983.1083214",
+     "key_finding": "Nine steps: agree on definitions, identify security goals, develop artifacts, perform risk assessment, select elicitation techniques, elicit requirements, categorise, prioritise, inspect. The artifacts include architecture diagrams, misuse cases and attack trees. A case-study lesson was 'the need to define system architectures before outlining security goals'. Full text read from a university-hosted PDF copy.",
+     "use_in_thesis": "Shows that threat analysis and risk assessment come before requirements elicitation. The tool jumps to the elicitation and categorisation steps (6 to 7) with ASVS categories."
+    },
+    {
+     "title": "Security Requirements Engineering: A Framework for Representation and Analysis",
+     "authors": "Charles B. Haley; Robin Laney; Jonathan D. Moffett; Bashar Nuseibeh",
+     "year": "2008",
+     "venue": "IEEE Transactions on Software Engineering 34(1):133-153",
+     "url": "https://api.crossref.org/works/10.1109%2FTSE.2007.70754",
+     "identifier": "DOI 10.1109/TSE.2007.70754",
+     "key_finding": "A framework that builds a system context, treats security requirements as constraints on functional requirements, and validates them with satisfaction arguments. It was evaluated on an air traffic control project. The abstract is known only from a search summary of the Open University repository record, which was blocked when opened. The title and metadata were verified through Crossref.",
+     "use_in_thesis": "Supports the claim that a requirement-threat link needs a system context and an argument for it. A bare label does not give that."
+    },
+    {
+     "title": "CWE mapping will be dropped (OWASP ASVS issue #1481)",
+     "authors": "OWASP ASVS project maintainers and contributors",
+     "year": "2022-2025 (opened 27 Dec 2022, closed 24 Mar 2025)",
+     "venue": "OWASP ASVS official GitHub repository",
+     "url": "https://github.com/OWASP/ASVS/issues/1481",
+     "identifier": "GitHub issue #1481",
+     "key_finding": "ASVS 5.0 removed the CWE column from its requirements and moved the mapping to a separate file (5.0/mappings/v5.0.be_cwe_mapping.json). Reasons: many mappings pointed to CWE categories, views or obsolete entries, 17 requirements had no mapping, and 'incorrect' mappings were judged worse than none.",
+     "use_in_thesis": "Shows that ASVS's own maintainers found the ASVS-to-CWE link imprecise. So adding a CWE id to each generated ASVS requirement is a weak threat link. Label it as a standards-body discussion, not a paper."
+    }
+   ],
+   "search_strings": [
+    "(\"large language model\" OR LLM OR GPT) AND (\"threat modeling\" OR \"threat modelling\") AND (STRIDE OR \"data flow diagram\")",
+    "(LLM OR \"generative AI\") AND (\"attack tree\" OR \"attack graph\") AND (generation OR synthesis) AND (hallucination OR evaluation)",
+    "(LLM OR \"language model\") AND (CWE OR CAPEC OR \"ATT&CK\") AND (mapping OR classification) AND accuracy",
+    "(\"security requirements\") AND (\"misuse case\" OR \"abuse case\" OR SQUARE) AND (threat OR elicitation)",
+    "(\"security requirements engineering\") AND (LLM OR \"generative AI\") AND (\"threat model\" OR STRIDE) AND (expert OR practitioner)",
+    "(\"threat validation\" OR \"threat analysis\") AND (LLM OR ChatGPT) AND (\"controlled experiment\" OR \"user study\")",
+    "(\"user stories\" OR \"agile\") AND (\"security requirements\" OR \"threat\") AND (LLM OR \"large language model\")"
+   ],
+   "implications": [
+    "Insert the scope-out paragraph (or a shortened form) in three places: one sentence in the abstract, a 'Scope and limitations' subsection in the introduction, and the future-work section of the conclusions. Keep the citations to Shostack 2014, the Threat Modeling Manifesto, Mead and Stehney 2005, and Mbaka and Tuma 2026.",
+    "Describe the unused feature accurately in the methods or limitations section. ThreatAgentMapping is defined in src/secreqgen/generation/schemas.py:86, parsed in generation/generator.py:341, and formatted in output/formatter.py:198. No prompt asks the model to fill threat_mappings. Do not write 'no prompt mentions threats': data/winning_prompts/system_prompt.txt line 15 says 'Consider THREATS - think about who might attack this functionality'. Describe that line as a reasoning cue, not as threat modelling.",
+    "Do not run the five-story demo. If it is run anyway, put it in an appendix labelled 'illustration, not evaluated'. Keep it out of the abstract and results, and never call it threat modelling.",
+    "Prepare a one-paragraph title amendment request for the handover package, for example one that drops 'threat modelling' or replaces it with 'threat-informed' wording. Raise it only at handover, consistent with the no-interim-contact rule.",
+    "Add a short related-work subsection (about 300 words) on LLM-assisted threat modelling. Cite Martins and Venson 2026, Wu et al. 2024, Pourhanifeh et al. 2026, Pi et al. 2026, Mbaka and Tuma 2026 and Alam et al. 2024, and label the preprints. Note that ASVS 5.0 moved its CWE mapping out of the standard (GitHub issue #1481), which matters because the thesis frames requirements with ASVS.",
+    "Check the defence deck and script_final.md for any wording that claims or implies threat modelling, and align them with the scope-out paragraph."
+   ],
+   "scope_out_paragraph": "The registered title of this thesis refers to threat modelling, but the work did not build a threat modelling component. The tool generates security requirements from user stories and frames them with OWASP ASVS categories. It does not identify threats explicitly, and the threat-mapping field in its output schema is never filled. This boundary follows from what a threat model requires. A threat model analyses a representation of the system, usually a data flow diagram with processes, data stores and trust boundaries, and then records threats, responses and a validation step (Shostack, 2014; Threat Modeling Manifesto, 2020). Classic methods also place threat and risk analysis before requirements elicitation (Mead and Stehney, 2005). The datasets used here contain user stories, documentation and code, but no system model and no expert-validated threat ground truth. Recent studies show that LLM threat outputs are unreliable without such grounding and human review (Mbaka and Tuma, 2026). Threat modelling is therefore future work. It needs a data flow diagram for each project, a STRIDE-per-element threat list as ground truth, and expert validation of each link between a threat and a requirement.",
+   "verification": [
+    {
+     "title": "An Empirical Evaluation of Generative AI in Security Requirements Engineering and Threat Modeling",
+     "verdict": "confirmed",
+     "note": "The FSE 2026 programme page lists this title in the Industry Papers track, with authors Francis Martins and Elaine Venson. The abstract matches the key finding on a hybrid human-AI workflow for requirements and STRIDE models. The percentages (18.3%, 13.6%, 73%) and the 20-project Brazilian case were not in the text I read, so they are unverified. No DOI is listed on the page.",
+     "checked_at": "https://conf.researchr.org/details/fse-2026/fse-2026-industry-papers/2/An-Empirical-Evaluation-of-Generative-AI-in-Security-Requirements-Engineering-and-Thr"
+    },
+    {
+     "title": "Threat Modelling using Domain-Adapted Language Models: Empirical Evaluation and Insights",
+     "verdict": "confirmed",
+     "note": "arXiv shows this title, authors Pourhanifeh, AbdulGhaffar and Matrawy, and date 2026/05/11. The abstract supports the key finding: domain-adapted models do not consistently win, decoding strategy changes validity, and larger models gain inconsistently. It mentions 52 configurations on 8 models. The claim that no model abstained was not in the abstract and is unverified.",
+     "checked_at": "https://arxiv.org/abs/2605.10808"
+    },
+    {
+     "title": "ThreatModeling-LLM: Automating Threat Modeling using Large Language Models for Banking System",
+     "verdict": "confirmed",
+     "note": "arXiv shows this title, authors Wu, Yang, Liu, Nguyen, Jang and Abuadbba, first submitted 2024/11/26 with online date 2025/05/14. The year 2024 (v2 2025) is correct. The abstract supports the method (CoT, OPRO, LoRA on Llama-class models). The specific figures (50 systems, precision 0.35, about 0.73, baselines below 0.6) and the claim that input is always a DFD were not in the abstract, and I did not verify them against the full text.",
+     "checked_at": "https://arxiv.org/abs/2411.17058"
+    },
+    {
+     "title": "Less is more: usefulness of data flow diagrams and large language models for security threat validation",
+     "verdict": "confirmed",
+     "note": "PMC shows this title in Empirical Software Engineering, volume 31, issue 5, published 2026 Apr 21. Authors are Winnie Bahati Mbaka and Katja Tuma. The DOI 10.1007/s10664-026-10837-z matches the stated identifier. The participant counts (68 and 41) and p-values were not checked against the full text, so those details are unverified.",
+     "checked_at": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13099727"
+    },
+    {
+     "title": "GARAGE: Characterizing the Automation Boundary in LLM-based Attack Graph Generation",
+     "verdict": "confirmed",
+     "note": "arXiv shows this title, authors Pi, Lee, Lee and Kim, dated 2026/07/20. The abstract confirms 12,786 CVEs, 140 incident reports, 320 leave-one-out experiments and a human-in-the-loop TARA role. The 76.9% hallucination rate and the per-model range were not in the abstract, so they are unverified.",
+     "checked_at": "https://arxiv.org/abs/2607.18108"
+    },
+    {
+     "title": "CTIBench: A Benchmark for Evaluating LLMs in Cyber Threat Intelligence",
+     "verdict": "confirmed",
+     "note": "The arXiv abstract page shows this title, the four authors (Alam, Bhusal, Nguyen, Rastogi) and submission date 11 Jun 2024. The abstract does not state the CTI-RCM accuracy figures (GPT-4 72.0, GPT-3.5 67.2, and so on). Those numbers were not verified and must be checked in the paper body before they are cited. The abstract only says the benchmark evaluates several state-of-the-art models.",
+     "checked_at": "https://arxiv.org/abs/2406.07599"
+    },
+    {
+     "title": "Threat Modeling: Designing for Security",
+     "verdict": "confirmed",
+     "note": "The Wiley page shows this title and ISBN 978-1-118-80999-0, published February 2014, 624 pages. The author is Adam Shostack per the task. Chapter numbers were not checked, and the page does not mention STRIDE, as the task noted.",
+     "checked_at": "https://www.wiley.com/en-us/Threat+Modeling%3A+Designing+for+Security-p-9781118809990"
+    },
+    {
+     "title": "Threat Modeling Manifesto",
+     "verdict": "confirmed",
+     "note": "The manifesto site shows this title. The year 2020 appears on the page, which resolves the open year question. The definition and the four questions were not quoted on the page text I retrieved, so they were not verified word for word.",
+     "checked_at": "https://www.threatmodelingmanifesto.org/"
+    },
+    {
+     "title": "Threat Modeling Cheat Sheet",
+     "verdict": "confirmed",
+     "note": "The OWASP page is titled 'Threat Modeling - OWASP Cheat Sheet Series'. It lists four steps: system modeling (data flow diagrams), threat identification and ranking, response and mitigations, and review and validation. It says trust boundaries and data flows 'often represent possible attack points'. The exact wording is 'These often represent possible attack points', where 'These' refers to the listed elements. It recommends STRIDE as a prompt when reviewing the system model. The citation is accurate, but the quote should keep the 'These' context.",
+     "checked_at": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+    },
+    {
+     "title": "Eliciting security requirements with misuse cases",
+     "verdict": "confirmed",
+     "note": "The Crossref DOI record shows this title, authors Guttorm Sindre and Andreas L. Opdahl, journal Requirements Engineering, volume 10, issue 1, pages 34-44, published print January 2005 (online June 2004), publisher Springer. The abstract was not read, so the wording of the key finding has not been checked against the paper.",
+     "checked_at": "https://api.crossref.org/works/10.1007%2Fs00766-004-0194-4"
+    },
+    {
+     "title": "Using abuse case models for security requirements analysis",
+     "verdict": "confirmed",
+     "checked_at": "https://www.acsac.org/1999/abstracts/wed-b-1030-john.html; https://api.crossref.org/works/10.1109/CSAC.1999.816013",
+     "note": "The ACSAC 1999 page shows this title, the 15th ACSAC venue and the year 1999. Crossref confirms DOI 10.1109/CSAC.1999.816013, pages 55-64, and the same title. Author order differs: the page lists Chris Fox first, Crossref lists J. McDermott first. The key finding is supported. The abstract adapts use cases into abuse case models, says they are easier to understand than mathematical security models, and says 'we do not have a solution to this problem'."
+    },
+    {
+     "title": "Security Quality Requirements Engineering (SQUARE) Methodology",
+     "verdict": "confirmed",
+     "checked_at": "https://api.crossref.org/works/10.1145%2F1082983.1083214",
+     "note": "Crossref confirms DOI 10.1145/1082983.1083214, title 'Security quality requirements engineering (SQUARE) methodology', authors Nancy R. Mead and Ted Stehney, ACM SIGSOFT Software Engineering Notes, issue 4, pages 1-7, July 2005. The venue label 'SESS 2005' is not shown in Crossref and was not verified. The abstract describes an NSS Program model and two case studies. It does not list the nine steps, the artifacts or the lesson quoted in the key finding. The key finding is therefore not verified from the abstract. Full text was not opened here."
+    },
+    {
+     "title": "Security Requirements Engineering: A Framework for Representation and Analysis",
+     "verdict": "confirmed",
+     "checked_at": "https://api.crossref.org/works/10.1109%2FTSE.2007.70754; https://doi.org/10.1109/TSE.2007.70754 (redirects to http://ieeexplore.ieee.org/document/4359475/, which returned empty content)",
+     "note": "Crossref confirms DOI 10.1109/TSE.2007.70754, the title, authors C.B. Haley, R. Laney, J.D. Moffett and B. Nuseibeh, IEEE Transactions on Software Engineering vol. 34, issue 1, pages 133-153, published January 2008 (print date 2008-01). The key finding could not be checked. Crossref holds no abstract, and the IEEE Xplore page returned no text, so the air traffic control evaluation and the satisfaction-argument claims are unverified."
+    },
+    {
+     "title": "CWE mapping will be dropped (OWASP ASVS issue #1481)",
+     "verdict": "confirmed",
+     "checked_at": "https://github.com/OWASP/ASVS/issues/1481",
+     "note": "The GitHub page shows the title 'CWE mapping will be dropped' in issue #1481 of OWASP/ASVS. It was opened December 27, 2022 and closed March 24, 2025 as completed. The text says there are '17 ASVS requirements without CWE mapping'. A maintainer says they see no reason to keep incorrect CWE mappings, which supports the 'worse than none' point. A March 2025 comment confirms the CWE column was dropped and that the mapping is exported to 5.0/mappings/v5.0.be_cwe_mapping.json. The claim that many mappings pointed to CWE categories, views or obsolete entries was not seen in the fetched text. The authors field is a generic label, not named individuals."
+    }
+   ]
+  }
+ ]
+}

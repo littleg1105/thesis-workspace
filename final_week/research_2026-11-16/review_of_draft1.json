@@ -1,0 +1,262 @@
+{
+ "attack:engineer": {
+  "verdict": "The diagnosis is good and most changes are real. But the plan cannot be built as written: about 40 to 55 build hours (changes 1 to 8) plus about 15 hours of shared base are due before the Wednesday 18 20:00 freeze, and the final test (B3) rewards the opposite of what changes 1, 4, 6 and 8 do. Fix the metric conflict first, cut the build to 1, 2-lite, 4 and 5-lite (sentence-ID citation), plus 3 only if time remains, and build on a new store with no Chroma and no write path near study2, study2b or data/vectordb.",
+  "problems": [
+   {
+    "severity": "blocker",
+    "point": "Final test B3 primary measure (name use, NEW minus OLD) and Guard 1 (requirements with a documented name per story, NEW minus OLD at least 0) against changes 1, 4, 6 and 8",
+    "why": "Changes 1, 4, 6 and 8 are built to remove names, specifics and requirements: code-hit names, filler requirements, unsupported names, and sentences deleted by the second pass. Change 4 also drops the '4-6 requirements' rule. They push name use and Guard 1 down. A successful tuning run can therefore end in B3 sentence 4 ('recommends the old tool') or sentence 2. The draft section 5 says a change keeps only if 'no other number is worse', but it does not say which number is the target for each change.",
+    "fix": "Choose one primary for the final test and state a target and guards for every change before any run. Either make the primary the share of requirements whose names all have text in the passages (the 'name only' measure, 2.3) paired with name use as a guard, or accept that the final test measures coverage and only change 3 can win it. Replace Guard 1 by 'documented-name share per requirement' (a share, not a count). Write a table with change, target number, guards and a keep rule in the lock line."
+   },
+   {
+    "severity": "blocker",
+    "point": "Change 5 in B4: quotes go into source_references with 'evidence before text', and the draft assumes the existing parser can carry them",
+    "why": "Three code facts. (a) SecurityRequirement.source_references is list[str], and _parse_response skips a requirement that fails validation (it logs 'Failed to parse requirement' and continues). A model that writes {passage, quote} objects loses that requirement silently, and the requirement count drops with no error. (b) The JSON key order comes from get_json_schema() in prompts.py, not from the prompt folder, so 'evidence first' needs a builder subclass. (c) _extract_json tries the ```fence``` regex first. A raw JSON answer whose strings hold a fenced command (Keycloak passages are full of them) gets the inner snippet, json.loads fails, and the generator retries the same prompt 3 times and raises. Only JSONDecodeError is retried, so a network error ends the story at once. The record also stores no raw reply, so a failure cannot be audited.",
+    "fix": "In tuning_lib, subclass the generator and the builder. Override _extract_json: try the whole text first, then the greedy object, then the fence. Keep source_references as strings only. Store the raw reply and a 'parsed_by_fallback' flag in every record. Give the OLD control the same parser, since it only changes the outcome where the old parser fails. Add a unit test with a fence inside a JSON string."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Change 5: the model must copy an exact quote; the checker compares text with spaces and case made equal (B4)",
+    "why": "Passages are raw Markdown and AsciiDoc leftovers: '>' markers, '- ' bullets, backticks, '\\<@kc.start ...>', tables, curly quotes. The draft cites 64 to 87 of 100 exact copies for small models, so 13 to 36 of 100 would show 'not confirmed' by formatting alone, and the 'confirmed quotes at least 0.70' keep rule of Tune-3 sits on that noise. An inner double quote in a quote breaks the JSON.",
+    "fix": "Simpler variant with most of the gain: split each passage into numbered units ([P3.1], [P3.2] by paragraph, list item, table row or sentence) and have the model cite unit IDs, never text. The script fills in the exact text, and then checks that each product name of the requirement occurs in a cited unit. Short JSON, no copy errors, and the rater sees the real text. If quotes stay, say 'no double quotes inside the quote', compare after stripping Markdown characters and unifying quote characters, and match on word tokens."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Change 2: 'Keycloak template text becomes real commands' and 'no description' marks, estimated 3 to 5 h",
+    "why": "The 706 '{project_name}', 108 '<#import', and about 27 '<@kc.*' and '<@links.*' macros are Freemarker. The macros do not map to commands without knowing the macro definitions in the Keycloak source (for example <@kc.bootstrapadmin parameters=\"user\"/> to bin/kc.sh bootstrap-admin user). A rewritten command is text that is not in the documentation folder, so the registered name search (study2_names, which reads the raw docs) calls it 'nowhere', and the raters' sheets show different text. The 'no description' rule has no definition (heading with no text, list entry, table row?) and it is also circular with the 'name only' measure. If the mark makes the AI avoid names, name use falls.",
+    "fix": "Phase 1: only the safe edits: remove <#import and <#list lines, '{project_name}' to 'Keycloak', an explicit table for the 4 or 5 <@kc.*> macros, and a header with path plus title. Keep every other character. Run the name measures against the cleaned corpus text as an extra source, and give raters the cleaned passage. Phase 2 (only if time): a rule-based 'name only' flag, tested on the 60 reviewed items before use. Drop the dedupe from run 1."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Change 3 and every changed context: the 6,000-token limit and the local 16,384 window",
+    "why": "The limit is counted by bytes/4 (est_tokens; MAX_PROMPT_TOKENS_EST is 12,000). Code-like names tokenise at about 3 bytes per token, so 6,000 est can be 8,000 real. The prompt already holds 3.5k of exemplars. Output uses num_predict 4096 (gemma took up to 5.6k completion tokens over retries). 8k context + 3.5k + 4.1k output is close to 16,384, and Ollama cuts silently. Hosted tokenizers and the local ones differ, so the hosted tuning will not show the failure.",
+    "fix": "Cap the context at about 4,500 estimated tokens, or shorten the exemplars in change 4 first. In the driver, count with tiktoken at 3.2 bytes per token, and stop if prompt_tokens + 4096 is above 16,384 or prompt_tokens is near num_ctx. The final-test dry run must record real prompt_eval_count for the longest story of each product."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Change 1 as '8 passages in place of 5', and the way the control gets its passages",
+    "why": "Study 2 stored 8 chunks per story, about 4 documentation chunks plus 4 code hits, interleaved by Idea19Retriever (the retriever caps at max_chunks=8). Putting 8 documentation passages in needs a new retrieval over a new index of the project documentation. That is the same hidden work as change 3, and it mixes 'remove the code hits' with 'add 4 more passages'. The frozen contexts hold basenames only.",
+    "fix": "Run 1a: split each stored context on the passage separator and drop the 'code search hit' chunks. This is a string operation with no index, 30 minutes, and it isolates the code-hit effect. Check that the 4 documentation chunks are identical for both models. Run 1b: add re-retrieval of 8 documentation chunks from the new index. Keep the passage numbering contiguous."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Control prompt for change 4 (arm B prompt)",
+    "why": "The registered arm B uses winning_prompts_idea21 for all arms. That prompt has 'GROUNDED-CITATION INSTRUCTIONS' about a 'PROJECT-SPECIFIC TOKENS' list, but arm B has no token list. The 's2b' folder (n1, i0) has a cleaner variant. The draft's 2.5 never says this, so 'no pressure' changes are tested against a control with a dangling instruction.",
+    "fix": "Report it. For change 4 use two controls, arm B and n1, and write new exemplars with abstract placeholders that look like no real product, since the model copies from the examples in 15 of 100 requirements. Do not put real-looking product facts in them."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Final-test power for the claim the whole work is about (fewer U)",
+    "why": "Guard 2 uses 30 requirements per arm and tolerates +10 points. At 30 to 50% U, the standard error per arm is about 9 points, so a real fall of 15 points cannot be seen, and a rise cannot be excluded. The tuning keeps changes on proxy measures from AI readers (the 'name only' to U link: 62/81 vs 7/29), and one 2026 study shows a true quote does not make a claim true. The winner's curse after choosing among 8 changes on 15 stories is not mentioned.",
+    "fix": "Have the AI raters label many more items (for example all arm outputs of the first run of each story, about 100 per arm, paired by story) and report only a difference with its interval. Name the proxy and the Goodhart risk in the note. Keep the exact claim: 'changed the proxy', not 'reduced U'."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Hosted client and driver concurrency (4 to 8 calls at once)",
+    "why": "RecordingOllamaClient and SentPromptClient keep one shared call_log and sent list, and generate_one calls take_log() and take_sent() around each generation. Parallel generations mix the logs. generator.generate has no retry for 429, 5xx or timeouts; GenerationError ends a story. Pinning (order + allow_fallbacks false) with data_collection deny and require_parameters true can leave no endpoint. The docs page does not say which error comes back (I checked https://openrouter.ai/docs/features/provider-routing). Reasoning-off may be ignored by a provider, and thinking tokens then eat the 4096.",
+    "fix": "New client class with one instance per worker thread, with the provider, model, cost, usage and reasoning_tokens returned inside each LLMResponse.raw_response (no shared log). Retry 429 and 5xx with backoff inside the client. At the first call, fail with a clear message if the pinned endpoint has no match, and refuse a reply with reasoning_tokens above 0. Send the same max_tokens, temperature and num-like limits as the local runs."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Total build load against the schedule",
+    "why": "The draft's estimates add up to 36 to 52 h for the 8 changes, plus code tests, plus the shared base below. Plan v2 B7 puts the freeze at Wednesday 18, 20:00 and also needs threat build, raters and the final-test driver in the same days. Change 7 (catalogue) and change 8 (second pass, two calls per story, 8 to 10 h) cannot be built, tuned and tested twice by then.",
+    "fix": "Decide now: build 1, 2-lite, 4, 5-lite, then 3 as the optional fifth. Move 6, 7 and 8 to 'not built; written as future work'. Test change 8's idea offline on the 60 labelled items only if an agent is free."
+   },
+   {
+    "severity": "minor",
+    "point": "Draft 2.1 versus the plan: model setting and noise",
+    "why": "Plan v2 B2 tunes with gemma4:26b only, 30 generations, with noise from two local registered runs. The draft runs both models on OpenRouter. The noise from local runs does not describe hosted outputs (4-bit versus bf16, provider variation), and one run per story hides within-story noise.",
+    "fix": "Re-estimate Tune-0 on the hosted endpoint (control run twice, about $0.20) and use the hosted noise for the keep rule. State per model."
+   },
+   {
+    "severity": "minor",
+    "point": "Where the stores sit: real_test_cases is in iCloud Drive",
+    "why": "The project notes record that iCloud removes the local content of files. A Chroma sqlite store, and the 20-minute T2 delay, show the risk. A store under tuning/ would be synced and evicted mid-run.",
+    "fix": "Do not use Chroma for the new index (see the protection point). Keep the numpy file of embeddings in tuning/ and copy it to a local scratch folder for the run, or read it once into memory."
+   }
+  ],
+  "missing": [
+   "Smallest common base (build this first, about 15 to 18 h in all, in this order). (1) tuning_lib/guard.py: allowed-write roots (tuning/ and final_test/ only), refusal of any path under study2, study2b or secreqgen/data, lock file, a process check with its own name regex (the registered OTHER_SCRIPTS regex does not know the new drivers), SHA-256 list of data/vectordb before and after, 1.5 h. (2) tuning_lib/openrouter_client.py, 4 h with mock tests (key from keyring, which is installed in the venv). (3) tuning_lib/passages.py: reads study2/*/results/*/retrieval_frozen.json read-only, splits contexts, renders formats, token count, 2 h. (4) tuning_lib/parse.py: robust JSON extraction, unit IDs or quote normalisation and checker, 2.5 h. (5) run_tuning.py: arm list = prompt folder + passage set + parser, resume from records.jsonl, per-thread clients, 41-character check, stores the raw reply, 5 h. (6) tuning_lib/measures.py: coverage from fact_sheet.identifiers in stories.json (status is still 'DRAFT'), name use and name-only through study2_names with a cached index (the registered census needed 3.5 minutes with the git check), outside names, counts, parse failures, 5 to 6 h. Parallel builders with no conflict: (2) plus (1); (3) plus (4); (6) alone once (3) exists. Change 4 prompts (new folders, no code) and the cleaning of change 2 can be written by separate agents at the same time as (2) and (3), each in its own files.",
+   "Retrieval index for changes 1b, 2 and 3 without Chroma: tuning_lib/index.py that chunks with the registered ArchitectureAwareChunker, embeds with DocumentEmbedder, and stores a .npy matrix plus a JSON of chunks. Dense search is a dot product, BM25 uses rank_bm25 (already installed), the merge is reciprocal rank fusion, and CrossEncoderReranker.rerank takes QueryResult objects, so build those from the JSON. About 4 h in addition to the base. First test: with raw text, the top-5 documentation chunks must equal the stored registered ones for all 15 stories (check by hash). Without that, 'OLD' cannot be reproduced.",
+   "Corpus sizes that change the design: Bitwarden documentation is 89 KB (17 files, about 22k tokens), Mastodon 202 KB (20 files), Keycloak 527 KB (70 files, about 130k tokens). 'Whole small pages' is cheap for Bitwarden. The 15 stories were written from the documentation, so BM25 is inflated here (the draft names this risk), and the chunker uses 512 tiktoken tokens while all-mpnet-base-v2 embeds at most 384 word pieces (unmeasured, the project notes record this).",
+   "The answer key (fact_sheet.identifiers of stories.json) is also the target of the tuning, and the status field reads 'DRAFT ... frozen only after George's review'. State that the tuning measure is not independent of the key.",
+   "Raters and the parser: a fixed list of 'standard names' for the name gate of change 6 (the draft says it needs one but gives none), and the owner of the raters' sheets for the cleaned passages.",
+   "The 41-character retrieval check for new retrievers (an empty set of passages must stop the run, not fall back silently), and a refusal when a context holds zero documentation chunks after code hits are removed."
+  ],
+  "best_first_three": "1) Change 1a (drop the code-hit chunks from the stored contexts, a string operation, under 1 hour on top of the base) together with the parser fix. Reason: it removes the largest visible U source (11 of 14 reviewed code-hit names got U) at almost no build cost, and it tests the hosted client, the measures and the keep rule at the same time. 2) Change 4 (prompt with no pressure, new abstract exemplars, tested against both arm B and n1 as controls). Reason: it is pure prompt text in new folders, so an agent can write it in parallel while the base is built, and the invention pressure (4-6 requirements, 'supplement with OWASP', 'use SPECIFIC values', copied exemplars in 15 of 100) is a direct cause. 3) Change 5-lite (cite unit IDs, the script fills in the text and checks the names). Reason: it is the only change that makes the source field checkable for the thesis claim, and the ID form avoids the exact-quote and JSON-quote failures that gemma4:26b and qwen3.8:27b would hit. If a fourth is possible, take change 3 on the new numpy index (not Chroma), because it is the lever for coverage, which the final test primary measures.\"]"
+ },
+ "attack:methodologist": {
+  "verdict": "The diagnosis in section 2 follows the nine answers on most points, but several small post-hoc numbers carry more confidence than their sources. One statement is false: of the 30 U items, 7 do not \"use a name that does not exist\"; /health, accounts.domain and \"the SDK\" do exist. The measurement plan is the weakest part: the keep rule has no valid hosted noise, it ignores story-to-story variance, and its guards reject good changes by chance; measures 1 to 4 also move by construction under changes 1, 3 and 4, so the first run must be split and all keep rules fixed before any tuning run.",
+  "problems": [
+   {
+    "severity": "blocker",
+    "point": "Section 5, keep rule (\"gain larger than two times the noise, no other number worse by more than the noise\"), together with section 6 (\"the stored prompts of Study 2b run one time on the hosted models\")",
+    "why": "(a) No valid noise exists for hosted runs. Plan B2 takes the noise from local runs. The OpenRouter answer says to measure it with two control runs on the pinned endpoint, but the draft cut the replay to one run. If the endpoint is almost deterministic at temperature 0.1, the noise is near 0 and any gain passes. (b) The noise of control against control measures only run jitter. It does not measure how the effect changes from story to story, so a pass says nothing about new stories. (c) A change with no effect is worse by more than 1 noise on each guard in about 16 of 100 runs. With about 5 guards for each model, at least one guard fails by chance in roughly half to 80 of 100 runs (the guards are correlated, so this is an upper estimate). (d) The draft does not fix the target measure of each change, the direction of 'worse' (for example, fewer requirements), or 'per model or pooled'. The local noise of the name-only share is 4.9 points (Gemma) and 8.4 points (Qwen), so the required gain is 10 to 17 points.",
+    "fix": "Before the first run, write one lock line for all 8 changes. Give each change one target measure, its direction, and one story value (the mean of both models). Keep a change if (1) the mean of the 15 paired story differences (candidate minus control) is above 2 times their own standard error, (2) both models show the same sign, and (3) 10 or more of the 15 stories move in the right direction. Use 2 or 3 guards only (requirements with a documented name for each story, parse failures, the found-nowhere count), each with a limit of 2 noise. Measure the hosted noise with 2 control repeats on the pinned endpoint, or run 3 repeats for each arm (less than 1 dollar for each change)."
+   },
+   {
+    "severity": "blocker",
+    "point": "Section 5, measures 3 (name only) and 4 (outside names), used for changes 1, 2 and 3",
+    "why": "Both measures are counted against the candidate's own passages. Change 1 removes the code hits, and a code hit is 'name only' by definition, so measure 3 falls with no change in the model. Names from removed hits that the model still writes move into measure 4. Change 2 adds the mark 'no description' (about 9 words). The self-checks script counts a section with a line of 5 or more words as text, so the mark can make a bare heading count as described. Change 3 gives 2 to 4 times more text, so measure 4 falls and coverage (measure 1) rises because of size alone. The grounding answer also says that measure 3 predicts the rater label partly by construction of the labelling rules.",
+    "fix": "Compute measures 3 and 4 for all arms against one fixed reference: the control passages, the documentation folder and the repository. Never compute them against the candidate's own passages. Remove the marks before the name-only check. Report coverage for each 1,000 tokens, plus the share of passage tokens from the story's source files. Do not use measure 3 as the target of changes 1 or 2. Use the found-nowhere count, because it does not depend on the passages."
+   },
+   {
+    "severity": "blocker",
+    "point": "Section 2.6 \"7 use a name that does not exist\", and the table row of change 6 \"Names that do not exist (7 of 30 U)\"",
+    "why": "This is false. The category is name_not_found, which means 'not in the evidence of this story'. The code-graphs answer checked the repository: `get 'health'` is in mastodon config/routes.rb (R45), and the `accounts` table has a `domain` column (R59). 'The SDK' (R13) is in the crypto guide of a different story. Only OwnerId and ICryptoService are confirmed to be in no source. The review result also says that 1 of 85 product names was not found with documents, but 5 of 12 without documents. So most of these 7 items probably come from arm A, and the reach of change 6 is smaller than the draft says.",
+    "fix": "Write: \"7 use a name that the evidence of the story does not contain; at least 3 of these names exist in the product.\" In change 6, write that a plain exists-check flags about 5 of the 30 U items (code-graphs replay) and fewer of the items with documents."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 6, the first run tests \"changes 1 and 2\", and change 1 gives \"8 [passages] in place of 5\"",
+    "why": "The first run mixes at least five manipulations: no code hits; 3 more documentation passages (a coverage change); template rendering (Keycloak); 'no description' marks (mostly Mastodon); and path and title in each chunk plus removal of equal chunks (new embeddings, so new retrieval). The effects can cancel. In Mastodon the code hits were on topic (26 of 34 hold a key name, and 6 of 6 read uses were correct), so change 1 can hurt Mastodon while the marks help it. If the bundle fails a guard, the well-supported template fix is dropped too. Low cost is no reason to bundle: one hosted run of both models costs about 0.24 dollars.",
+    "fix": "Run 4 arms in one session: control; change 1 on the stored passages (remove the code-hit blocks, keep the same 5 documentation passages, optionally add a list of file paths); change 2 alone; changes 1 and 2 together. Test '8 passages' as a retrieval variant under change 3. Before any generation, test the prefix and removal parts of change 2 by retrieval only (coverage, number of duplicates)."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 3: which changes must run alone (changes 3, 4, 5 and 8)",
+    "why": "Change 4 changes the number of requirements, so every share moves. The self-checks answer shows that if only the first 4 requirements are kept, name use goes from 47.1% to 52.6% with no new content. Change 5 changes the output format (parse failures, length) and needs new examples, and these overlap with the new examples of change 4. Change 3 is three changes in one (plain query, BM25 fusion, whole pages). Plan Tune-1 has the same problem.",
+    "fix": "Run change 4 alone and judge it with count measures. Write the new examples one time, for change 4, with no source format, then add the quote field in change 5 as the only difference. Test the three parts of change 3 one at a time by retrieval only (no model, no noise), then do one generation run. Test change 8 before and after on the same frozen generations."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 5: the count guard of plan B3 (Guard 1, requirements with a documented name for each story) is not in the list",
+    "why": "Name use is a share, so it rises when the model writes fewer requirements (change 4) or when it repeats names from a larger context (change 3), even if those claims are wrong. Name use is also the primary of the final test.",
+    "fix": "Add the count for each story as the main guard of every run. Make it the primary of the final test, or a co-primary, because change 4 makes the share rise by itself."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 2.2: \"Of 14 reviewed requirements with such a name, 11 got a U\" and the heading \"largest visible source of wrong statements\"",
+    "why": "The source (code-graphs, medium) counts a U from one or both raters, mixes all arms, is post hoc, and gives Fisher p = 0.075. Items with documentation names only had a U in 8 of 18 (44%), not near 0. The origin-of-errors answer gives counter-evidence: arm C uses more code-hit names than arm B (41% against 31%), but both raters gave arm C a lower U. The 'largest source' reading comes from one AI reader's sample of 32 requirements.",
+    "fix": "Give the number with 'one or both raters', the 44% comparison, p = 0.075 and the arm C point. Write 'a probable source', as the source does."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 2.3: U in 62 and 81 of 100 against 7 and 29 of 100",
+    "why": "The numbers come from n = 21 and n = 14 items (medium confidence). The grounding agent used a different rule and found 59/78 (n = 27) against 7/33 (n = 15). It also says that the link is partly by construction, because the rules call a claim unsupported when the evidence has no sentence for it. 5 of 11 U claims that were checked in the code are true.",
+    "fix": "Give the n values and both versions. Say that the measure predicts the rater rule, not the truth of the claim. In section 5, remove \"the best sign of a U that we found\", or add \"on 35 post-hoc items\"."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 2.1: \"BM25 together with whole small pages gives 94 to 99 of 100 names ... inside 3,000 to 6,000 tokens\"",
+    "why": "The source (retrieval-misses, medium) is a union: the stored dense passages plus BM25 sections plus page expansion. It is not a fused ranking with a cut. It uses the same 15 stories that were used for the diagnosis, and their keys were written page by page, so page expansion raises coverage partly by construction. The retrieval-methods answer gives 88% and 80% at 3,000 tokens, and Bitwarden falls from 93% to 77% when the dense order is used.",
+    "fix": "Write 'an upper bound of 94 to 99 in a word-search simulation on the same 15 stories', and give the 88/80 figure. Add these limits to the risk of change 3."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 2.1: \"62 are a ranking fault, 20 are a fault of the search text, 3 ... chunks\" and \"off the topic in 12 of 15 stories\"",
+    "why": "In the source, 'query' is the residual class ('all other'), and 'ranking' means 'a word search finds it'. Nobody measured the dense scores, the 0.4 threshold or the reranker, and the counts use the old key. The word-search test of the keyword list is mixed: for the Keycloak best 5 the coverage is 54.5% with the list and 47.0% without; Bitwarden is better without the list. '12 of 15' is the number of stories that get list words.",
+    "fix": "Mark these numbers 'medium, a proxy'. Before you build the query repair, run the retrieval log (retrieval-misses candidate 5, 1.5 h, no generation)."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 6, hosted-to-local check (one replay before tuning, one local run before the freeze)",
+    "why": "The replay checks the level of name use. It does not check whether a change has the same effect on the local 4-bit build. The accept limits of the OpenRouter answer (8 and 5 points) are larger than the gains that the tuning looks for. The draft gives no accept rule for the replay or for the local run. Three failure modes have no guard. (a) The hosted window is 262K tokens, but the local num_ctx is 16,384 with 4,096 output tokens. Change 3 makes prompts of about 10K to 12K tokens, the plan counts tokens with tiktoken, the Gemma and Qwen tokenizers can give more tokens for code, and Ollama can cut a long prompt with no error. (b) Hosted structured output must stay off, because the local runner returns 501. (c) The quote format needs exact copies from long input, and in one study 4-bit builds lost the most on long input.",
+    "fix": "Lock the replay with 2 repeats and the 8 and 5 point limits. Limit prompt plus output to 12,288 native tokens (usage.prompt_tokens). Send no response_format. In the local run, compare prompt_eval_count with the hosted count. Write the freeze rule before the local run: same sign as on the hosted model, above 2 times the local noise, and the guards hold. Run a 5-story local check of the quote format as soon as change 5 exists."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Tuning on the 15 stories that were written from the documentation, and the fairness of the final test (plan B3)",
+    "why": "The 15 stories and their keys were written page by page from the same documents, and the diagnosis used these stories. So BM25 and page expansion will look best here. The final-test stories are written from one section each, by an AI that read the documentation, so word search gets an easy match there too and page expansion gains less. The changes were also designed against the labelling rules of the same AI raters that give Guard 2.",
+    "fix": "In the final test, report for each story the word-search rank of its source section and the share of rare section words in the story. Tell the story writer to paraphrase and to use no code-like name. Report the result split by this overlap. The thesis must say that the stories are AI-written from documentation, so the result does not show a gain on stories from product owners. Keep the planted wrong requirements in Guard 2."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Change 2, \"Main risk: Small\"",
+    "why": "Change 2 changes the chunk text, so it needs a new vector store and new embeddings. That is new retrieval, and the passages are no longer equal to Study 2. A regex rewrite can change a key name that coverage reads as an exact substring (retrieval-misses candidate 7). The path prefix has weak support: one study found no meaningful gain with a strong embedder plus a reranker.",
+    "fix": "Change the risk text. Split change 2 into 2a (template rendering, Keycloak, strong evidence), 2b (marks) and 2c (prefix and removal of equal chunks, checked by retrieval only first). Check that each key name survives the rewrite."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 3 ranking: a cheap change with strong evidence is ranked too low",
+    "why": "The deletion part of change 4 removes '4-6', the topic list, 'supplement with OWASP ASVS', 'Use SPECIFIC values', the unsourced default and incident sentences in the examples, and the ASVS numbers. Three answers estimate 1 to 3 h for this (pipeline-map 1 to 2, origin 1.5 to 2, self-checks 2 to 3), not 4 to 6 h, and its facts are high confidence (330 of 330 generations give 4 to 6 requirements; the example default is copied). The table also leaves out the 'present-state rule' (grounding candidate 3, self-checks candidate 2): 'say how the product is now only if a passage says it; use a name-only name only as the place for new work'. That rule targets the main U kind (18 of 30).",
+    "fix": "Move the deletion part of change 4, plus the present-state rule, to rank 2 as its own run. Use the old examples without their unsourced facts. Leave the new examples for later."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Change 8: the sources and \"the error that it removes: a wrong statement about a real name\"",
+    "why": "VeriCite (https://arxiv.org/html/2510.11394v1) uses an NLI model (TRUE) as the checker, not an LLM of the other family. It tests question answering. For Qwen2.5-14B, correctness goes from 30.60 to 30.61 and citation F1 from 47.15 to 57.57. So it supports better citations, not fewer wrong statements. Chain-of-Verification (https://arxiv.org/abs/2309.11495) checks with the model's own answers and uses no outside evidence, but the self-checks answer lists it under 'a check against evidence'.",
+    "fix": "Write the target of change 8 as 'fewer statements with no quote; the effect on U is not shown'. Remove CoVe as support. Keep the offline test on the 60 labelled items as the gate, with a rule that you fix first (for example: flag precision above about 0.7 and recall above about 0.5 against both raters, or drop the change)."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Change 5: the sources for 'evidence before the text'",
+    "why": "Attribute First, then Generate (https://arxiv.org/html/2403.17104v3) used Gemini (closed, prompted) and Primera (447M parameters, fine-tuned), and the selection was a separate model call before the text. Human-rated support fell from 89.3 to 79.9 in one task. The 98.0%/37.1% result (https://arxiv.org/abs/2609.15964) is for claude-opus-5 on clinical questions. The 0.64 to 0.87 exact-copy result (https://arxiv.org/html/2609.10046v2) is for 4B to 12B models on question-answering contexts of about 830 tokens. These sources support 'a script must check the quote' and 'a true quote does not prove support'. They do not show that an evidence field inside one JSON answer of a 26B to 27B 4-bit model lowers U.",
+    "fix": "In change 5, write 'expected effect on U: small (grounding answer)'. Keep its goal as 'a source that a script can check'."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Section 3: no cut line against the freeze date",
+    "why": "The build times in section 3 add up to 36 to 52 h. The common OpenRouter work (client, pin, records, replay, parallel driver, key guard) adds about 12 to 15 h. Plan B3 and B7 put the freeze on Wednesday 18 November at 20:00.",
+    "fix": "Add a cut line that says what is built before the freeze and what becomes future work. My proposal for before the freeze: change 1 on the stored passages, the change 4 deletions plus the present-state rule, template rendering, and the query repair as a retrieval-only test."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Product-specific changes, against plan B10 risk 4 (\"a gain on one product only: drop the change\")",
+    "why": "Template rendering and the catalogue help Keycloak only, and the marks help mostly Mastodon. Under B10 these changes are dropped. Under a pooled 15-story mean, a real gain on 5 stories is diluted.",
+    "fix": "For a product-specific change, make the target its own product's 5 stories, with a stated limit, and add the guard 'the other products are not worse'."
+   },
+   {
+    "severity": "should_fix",
+    "point": "Claims that the thesis cannot make (section 2 headings, the section 3 column \"The error that it removes\", section 2.8)",
+    "why": "These are exploratory, post-hoc results from AI readers: 'code hits are the largest source', 'name only predicts U' as a validated proxy, 'better text removes two thirds', and 'change X removes error Y'. Tuning on hosted models does not show that the local tool improves (plan B9). Guard 2 has 30 items for each arm, so the standard error of the U difference is about 12 to 13 points, and the guard cannot show that U fell.",
+    "fix": "Rename the column to 'The error that it targets'. Mark each number in section 2 'exploratory'. In the thesis, use only the fixed sentences of B3. Report the anchor replay as a check, not as a finding."
+   },
+   {
+    "severity": "minor",
+    "point": "Section 2.1: \"4 or 5 documentation sections, about 1,300 to 1,700 tokens\"",
+    "why": "The sources say 2 to 5 sections (mean 4.2; 2 for MT-ADV-002) and 557 to 1,743 tokens.",
+    "fix": "Write '2 to 5 sections (usually 4 or 5), 557 to 1,743 tokens'."
+   },
+   {
+    "severity": "minor",
+    "point": "Section 2.1: \"About half of this text comes from files that are not about the story\"",
+    "why": "The source gives 36% from other files for Keycloak (50% with the code hits) and 50% for Bitwarden (61%). 'Not a fact-sheet page' does not mean 'not about the story'.",
+    "fix": "Write 'a third to a half comes from pages that the fact sheet does not name'."
+   },
+   {
+    "severity": "minor",
+    "point": "Section 2.2: \"They add 3 needed names in total\"",
+    "why": "One of the 3 is a false credit: hostname-strict matched inside the removed option hostname-strict-https.",
+    "fix": "Write '2 or 3'."
+   },
+   {
+    "severity": "minor",
+    "point": "Section 2.5: \"98 of 100 numbers exist ... 23 of 100 of the most cited numbers\"",
+    "why": "98% of the 1,897 citations exist. For the 12 most cited numbers, a keyword screen finds the correct topic in 23% of 1,120 citing requirements. This is not a rater result.",
+    "fix": "Correct the wording and add 'keyword screen'."
+   },
+   {
+    "severity": "minor",
+    "point": "Section 2.8: \"The confidence is low to medium\"",
+    "why": "The finding is marked [low]. It rests on arm D against arm B with 16 and 11 items, and arm D has no Keycloak items.",
+    "fix": "Write 'low'."
+   },
+   {
+    "severity": "minor",
+    "point": "Section 2.6: the 30 U items",
+    "why": "10 of the 30 items are GPT-only, and the arm of each item was unknown when the analysis was made.",
+    "fix": "Say so, or recompute with the arms (see missing)."
+   },
+   {
+    "severity": "minor",
+    "point": "Change 3 source: Anthropic contextual retrieval",
+    "why": "I opened https://www.anthropic.com/news/contextual-retrieval. The drop from 5.7% to 2.9% is for contextual embeddings plus contextual BM25, with chunk context written by an LLM. For plain BM25 plus plain embeddings the post gives no number ('Embeddings+BM25 is better than embeddings on their own'). The retrieval-misses and pipeline-map answers give the drop to plain BM25. The post supports the direction of change 3, not its size.",
+    "fix": "Use the post for direction only."
+   }
+  ],
+  "missing": [
+   "Since 16 November 11:04 the review key is open (commit a8f67be). Split the 30 U items, the name-only predictor and the code-hit association by arm (A against B/C/D, and B against C) before you rank change 1 first. This takes about 10 minutes and needs no model. If the code-hit link does not hold inside arms B and C, change 1 loses its main reason.",
+   "A cut line against the plan freeze (Wednesday 18 November, 20:00). The 8 changes plus the OpenRouter work need about 50 to 65 build hours.",
+   "Hosted noise. The OpenRouter answer asks for 2 control repeats on the pinned endpoint, but the draft has one replay. 3 repeats for each arm cost less than 1 dollar and make the keep decision much less noisy.",
+   "Which answer key the tuning uses: the registered key (87/46/31) or the corrected key v4 (100/44/27). The numbers and the Mastodon ceiling are different.",
+   "A prompt-length rule in native tokens (prompt plus output at most 16,384, so at most 12,288 for the prompt), a local truncation check (prompt_eval_count), and 'no response_format' on the hosted runs.",
+   "Reproducible OLD retrieval. The keyword order of the old query comes from a Python set, so it changes between processes. Fix PYTHONHASHSEED and store the real query text before the final test.",
+   "A drift count: requirements that use passage names which serve no acceptance criterion (R41, R43). More text can push the model away from the story.",
+   "When the AI judges run, and how long they take. With 30 items for each arm, the U difference has a standard error of about 12 to 13 points, so the judges can find only large harm.",
+   "A lab notebook entry for the retrieval changes. BM25 fusion lets BM25-only hits enter without the locked 0.4 cosine threshold, and the number of passages changes from 5 to 8.",
+   "The labelling rule that a MUST sentence is not a claim. A prompt that turns present-state statements into MUST sentences can lower U by form alone. Add a script count of present-state sentences that hold a product name."
+  ],
+  "best_first_three": "1. Change 1 alone, on the stored passages: remove the code-hit blocks and keep the same 5 documentation passages. It takes about 0.5 h and changes no retrieval, so the result is clean. Judge it by the count guard, the found-nowhere count and a blind rater sample, not by measure 3, which falls by construction. 2. The prompt deletions plus the present-state rule, as their own run: no '4-6', no topic list, no 'supplement with ASVS', no 'Use SPECIFIC values', no unsourced facts in the examples, and 'say how the product is now only if a passage says it'. It takes 1 to 3 h, its facts are high confidence, and it targets the main U kind (18 of 30). 3. A retrieval-only test of the change 3 parts and the Keycloak template rendering, one at a time, with no generator: first the plain query, then BM25 fusion, then page expansion, each reported with coverage for each 1,000 tokens and the source-file share. It costs no model time and has no run noise, and it shows before the freeze whether the 7 to 8 h build of change 3 is worth it."
+ }
+}
