@@ -1,0 +1,247 @@
+{
+ "story_id": "BW-S2-001",
+ "project": "bitwarden",
+ "n_items": 60,
+ "items": [
+  {
+   "qid": "BW-S2-001-q01",
+   "text": "**Title.** Email-based 2FA support for SSO users\n\n**Description.** The system must support email-based second factor authentication for users who sign in through SSO.\n\n**Rationale.** To ensure consistent security policy enforcement across different authentication methods, including SSO.\n\n**Acceptance criteria.**\n- Users authenticated via SSO can successfully complete an email-based second factor challenge.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q02",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** Every login request must include a consistent identifier to represent the device.\n\n**Rationale.** The user story requires that every login request identifies the device consistently.\n\n**Acceptance criteria.**\n- Each login request contains a unique and consistent device identifier.\n- The server can distinguish between different devices based on the provided identifier.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q03",
+   "text": "**Title.** Verify master password hash or device access code\n\n**Description.** The server must verify the user's identity by checking that either the master password hash matches the database record for the user, or the Login with Device access code has not expired and matches the server-side code on the `authRequest` presented by the client.\n\n**Rationale.** The documentation states that for the `password` grant type, the password is correct if the master password hash matches the database record, or if the Login with Device access code is valid and matches the server-side code (passage 4). This ensures the primary factor is correctly authenticated.\n\n**Acceptance criteria.**\n- Login with correct master password hash succeeds (assuming 2FA is handled).\n- Login with incorrect master password hash fails.\n- Login with a valid, unexpired Login with Device access code succeeds.\n- Login with an expired Login with Device access code fails.\n\n**Implementation notes.** Ensure the comparison of the master password hash is performed in constant time to prevent timing attacks. Validate the expiration of the device access code strictly.\n"
+  },
+  {
+   "qid": "BW-S2-001-q04",
+   "text": "**Title.** Support skipping second factor for remembered devices\n\n**Description.** If a user has previously chosen to 'remember' a specific device, the server must allow the login to proceed without requiring a second factor for subsequent logins from that device, provided the device identifier matches and the session is valid.\n\n**Rationale.** This improves user experience for trusted devices while maintaining security by limiting the skip to specific, previously authenticated devices.\n\n**Acceptance criteria.**\n- The server identifies the device using a consistent device identifier.\n- If the device is marked as 'remembered', the 2FA requirement is waived.\n- The 'remembered' status is tied to the specific device and user account.\n\n**Implementation notes.** Ensure the device identifier is securely generated and stored. The 'remembered' flag should be revocable by the user.\n"
+  },
+  {
+   "qid": "BW-S2-001-q05",
+   "text": "**Title.** Return available second-factor methods on initial login attempt\n\n**Description.** When a user attempts to log in with a valid master password but has two-factor authentication enabled, the server must respond with a list of the specific second-factor methods available to that user (e.g., TOTP, WebAuthn, Email, Duo) so the client can present the correct options.\n\n**Rationale.** The client needs to know which 2FA methods are configured to prompt the user for the correct input. Without this, the user cannot complete the authentication flow.\n\n**Acceptance criteria.**\n- The API response for a login attempt requiring 2FA includes a list of enabled 2FA providers.\n- The list matches the 2FA methods actually configured for the user account.\n- The response does not reveal the status of disabled 2FA methods.\n\n**Implementation notes.** Ensure the response payload includes a structured list of provider types (e.g., 'totp', 'webauthn', 'email', 'duo') corresponding to the user's active 2FA settings.\n"
+  },
+  {
+   "qid": "BW-S2-001-q06",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** The system must ensure that every login request includes a consistent identifier for the device making the request.\n\n**Rationale.** The user story requires that every login request identifies the device consistently to support features like remembered devices.\n\n**Acceptance criteria.**\n- Each login request contains a unique and consistent device identifier.\n- The server can distinguish between different devices based on the identifier provided in the request.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q07",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA during the password grant validation process.\n\n**Rationale.** The documentation states that for a request to be validated via the ResourceOwnerPasswordValidator, if the request requires 2FA, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if no twoFactorToken is present.\n- Login requests requiring 2FA are rejected if the provided twoFactorToken is invalid.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q08",
+   "text": "**Title.** Identify device consistently in login requests\n\n**Description.** Every login request must include a consistent device identifier that allows the server to recognize the device for purposes such as remembering the device or applying device-specific policies. The client must send this identifier in a standardized format.\n\n**Rationale.** The user story requires that every login request identifies the device consistently. This is necessary to support the 'remembered device' feature where a device can skip 2FA on later logins. Without a consistent identifier, the server cannot link the current login to a previously remembered device.\n\n**Acceptance criteria.**\n- Login requests from the same device include the same device identifier.\n- Login requests from different devices include different device identifiers.\n- The device identifier is present in all login requests.\n\n**Implementation notes.** Define a standard header or parameter (e.g., `X-Device-Id`) for the device identifier. Ensure the client generates and persists this ID securely.\n"
+  },
+  {
+   "qid": "BW-S2-001-q09",
+   "text": "**Title.** Allow skipping 2FA for remembered devices\n\n**Description.** The system must allow users to skip the second-factor authentication step on subsequent logins if the current device has been previously marked as 'remembered' by the user.\n\n**Rationale.** The user story requires that a device the user chose to remember can skip the second factor on later logins. This is a standard 2FA bypass mechanism for trusted devices.\n\n**Acceptance criteria.**\n- A login request from a remembered device does not require a `twoFactorToken`.\n- A login request from a non-remembered device requires a `twoFactorToken` if 2FA is enabled.\n- The 'remembered' status is tied to the specific device identifier.\n\n**Implementation notes.** Implement a device trust store that associates device identifiers with user accounts and allows bypassing 2FA validation for trusted devices.\n"
+  },
+  {
+   "qid": "BW-S2-001-q10",
+   "text": "**Title.** Two-factor authentication validation for password grant\n\n**Description.** The system must validate that a request does not require 2FA, or if it does, a valid twoFactorToken is provided during the password grant validation process.\n\n**Rationale.** The documentation states that for a request to be validated during password token validation, the request must not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if a valid twoFactorToken is missing.\n- Login requests with a valid twoFactorToken are accepted when 2FA is required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q11",
+   "text": "**Title.** Allow skipping 2FA on remembered devices\n\n**Description.** The system must allow users to skip the second-factor authentication step on subsequent logins if the current device has been previously marked as 'remembered' by the user. The server must validate the device's remembered status before bypassing the 2FA requirement.\n\n**Rationale.** The user story requires that a device the user chose to remember can skip the second factor on later logins. This is a common 2FA UX pattern but requires strict server-side validation to prevent abuse.\n\n**Acceptance criteria.**\n- First login on a new device requires 2FA.\n- Subsequent logins on a remembered device skip 2FA.\n- The 'remembered' status is tied to the specific device identifier.\n\n**Implementation notes.** Store device trust status in the user's profile or a separate device trust table. Validate the device ID against this trust list before skipping 2FA.\n"
+  },
+  {
+   "qid": "BW-S2-001-q12",
+   "text": "**Title.** Support remembered device exemption for second factor\n\n**Description.** The system must allow a device that the user has explicitly chosen to remember to skip the second-factor authentication requirement on subsequent logins. The server must validate that the device is in the user's trusted list before waiving the 2FA check.\n\n**Rationale.** The user story requires that a device the user chose to remember can skip the second factor on later logins. While the documentation does not explicitly detail the 'remembered device' logic in the provided passages, the general requirement for 2FA validation (passage 4) implies that exceptions must be strictly controlled and validated server-side to prevent bypassing security controls.\n\n**Acceptance criteria.**\n- First login on a new device requires 2FA.\n- After user selects 'remember this device', subsequent logins from that device do not require 2FA.\n- Logins from a different device still require 2FA.\n- If the user revokes the trusted device status, 2FA is required again.\n\n**Implementation notes.** Store trusted device identifiers securely. During the 2FA check, verify if the current device identifier matches a trusted device for the user. If it does, bypass the 2FA token validation step.\n"
+  },
+  {
+   "qid": "BW-S2-001-q13",
+   "text": "**Title.** Allow skipping second factor for remembered devices\n\n**Description.** If a user has previously chosen to remember a device, subsequent login attempts from that device should be allowed to skip the second-factor challenge, provided the device identifier is valid and the remember-me token has not expired or been revoked.\n\n**Rationale.** This improves user experience for trusted devices while maintaining security by requiring re-authentication on new or untrusted devices.\n\n**Acceptance criteria.**\n- A login request from a remembered device with a valid remember-me token skips the 2FA challenge.\n- A login request from a remembered device with an expired or revoked remember-me token requires 2FA.\n- A login request from a new device always requires 2FA if enabled.\n\n**Implementation notes.** The server must maintain a record of remembered devices associated with the user. The remember-me token should have a limited lifetime and be revocable by the user or admin.\n"
+  },
+  {
+   "qid": "BW-S2-001-q14",
+   "text": "**Title.** Identify device consistently in login requests\n\n**Description.** Every login request must include consistent device identification information to allow the server to distinguish between new and remembered devices.\n\n**Rationale.** The user story acceptance criteria state that every login request identifies the device consistently. This is necessary to support the 'remembered device' feature.\n\n**Acceptance criteria.**\n- Login requests include a unique and consistent device identifier.\n- The same device generates the same identifier across multiple login attempts.\n\n**Implementation notes.** Ensure the client sends a stable device fingerprint or ID in the login payload.\n"
+  },
+  {
+   "qid": "BW-S2-001-q15",
+   "text": "**Title.** Support email 2FA for SSO users\n\n**Description.** The server must support email-based second-factor authentication for users who sign in via SSO, ensuring that the email code is validated correctly and that the SSO session is properly linked to the 2FA verification.\n\n**Rationale.** The user story requires email-based second factor to work for SSO users. The documentation mentions that the user must not be part of an organization that requires SSO for the standard password flow (passage 4), implying SSO is a distinct flow. The requirement ensures that 2FA is not bypassed or broken for SSO users who also have 2FA enabled.\n\n**Acceptance criteria.**\n- An SSO user with email 2FA enabled receives an email code after SSO authentication.\n- The email code is validated against the user's account.\n- The SSO session is not compromised or prematurely terminated during the 2FA step.\n- The final token issued reflects both the SSO identity and the 2FA verification.\n\n**Implementation notes.** Ensure the SSO flow integrates with the 2FA check. If the SSO provider does not provide 2FA, the Bitwarden server must enforce its own 2FA policy for the account.\n"
+  },
+  {
+   "qid": "BW-S2-001-q16",
+   "text": "**Title.** Consistent device identification in login requests\n\n**Description.** Every login request must include a consistent device identifier that allows the server to recognize the device for purposes such as remembering the device or applying device-specific policies.\n\n**Rationale.** The user story requires that every login request identifies the device consistently. This is necessary to support the 'remembered device' feature and for audit logging.\n\n**Acceptance criteria.**\n- All login requests include a device identifier field.\n- The same physical device generates the same identifier across multiple login attempts.\n- Different devices generate different identifiers.\n\n**Implementation notes.** Define a standard device identifier format (e.g., a hash of device-specific attributes) and ensure the client sends it in every login request.\n"
+  },
+  {
+   "qid": "BW-S2-001-q17",
+   "text": "**Title.** Two-factor authentication validation during login\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA.\n\n**Rationale.** To ensure that users with 2FA enabled cannot bypass the second factor during the authentication process.\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if a valid twoFactorToken is not provided.\n- Login requests requiring 2FA are accepted when a valid twoFactorToken is provided.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q18",
+   "text": "**Title.** Enforce SSO restriction for password-based 2FA\n\n**Description.** The server must reject password-based login requests (including those with 2FA) for users who are part of an organization that requires Single Sign-On (SSO).\n\n**Rationale.** The documentation states that for the password grant type to be valid, the user must not be part of an organization that requires SSO (passage 4).\n\n**Acceptance criteria.**\n- Login request for a user in an SSO-required organization is rejected even with valid credentials and 2FA token.\n- Login request for a user not in an SSO-required organization proceeds to 2FA validation if enabled.\n\n**Implementation notes.** Check the user's organization policies during the 'ResourceOwnerPasswordValidator' execution.\n"
+  },
+  {
+   "qid": "BW-S2-001-q19",
+   "text": "**Title.** Enforce SSO restriction for password-based 2FA login\n\n**Description.** The server must reject password-based login attempts (including those with 2FA) for users who are part of an organization that requires Single Sign-On (SSO). The `ResourceOwnerPasswordValidator` must check the user's organization policies before validating the password or 2FA token.\n\n**Rationale.** The documentation states that for the password grant type to be valid, the user must not be part of an organization that requires SSO (passage 4). This prevents bypassing SSO enforcement via the password/2FA flow.\n\n**Acceptance criteria.**\n- Users in SSO-mandated organizations cannot log in via the password grant type.\n- The error response clearly indicates that SSO is required for the organization.\n\n**Implementation notes.** Check organization policies early in the validation pipeline to fail fast.\n"
+  },
+  {
+   "qid": "BW-S2-001-q20",
+   "text": "**Title.** Allow skipping 2FA for remembered devices\n\n**Description.** If a user has previously marked a device as 'remembered' (trusted), the server must allow the login to proceed without requiring a second-factor token, provided the device identifier matches the trusted record and the trust period has not expired.\n\n**Rationale.** Improves user experience for trusted devices while maintaining security by limiting the trust to specific, previously authenticated devices.\n\n**Acceptance criteria.**\n- Login succeeds without 2FA if device ID matches a trusted device record\n- Login requires 2FA if the device ID is not in the trusted list\n- Trusted device status expires after a defined period\n\n**Implementation notes.** Store trusted device identifiers securely and check them against the incoming request's device ID before bypassing 2FA validation.\n"
+  },
+  {
+   "qid": "BW-S2-001-q21",
+   "text": "**Title.** Email-based 2FA support for SSO users\n\n**Description.** The system must allow email-based second factor authentication even for users belonging to an organization that requires SSO.\n\n**Rationale.** The user story requires that email-based second factor works for users who sign in through SSO.\n\n**Acceptance criteria.**\n- Users in an organization requiring SSO can successfully complete an email-based 2FA challenge.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q22",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** Every login request must identify the device consistently.\n\n**Rationale.** Consistent device identification is necessary to implement 'remembered device' functionality and skip 2FA for trusted devices.\n\n**Acceptance criteria.**\n- Each authentication request contains a unique and consistent identifier for the device making the request.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q23",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** The client must include a consistent identifier for the device in every login request to support remembered device functionality.\n\n**Rationale.** The user story requires that every login request identifies the device consistently to allow users to skip second factor on remembered devices.\n\n**Acceptance criteria.**\n- Each login request sent by the client contains a unique and consistent device identifier.\n- The server can recognize a previously seen device based on the provided identifier.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q24",
+   "text": "**Title.** Two-factor authentication validation during login\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA.\n\n**Rationale.** To ensure that users with 2FA enabled cannot bypass the second factor during the authentication process.\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if a valid twoFactorToken is not provided.\n- Login requests requiring 2FA are accepted when a valid twoFactorToken is provided.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q25",
+   "text": "**Title.** Allow skipping second factor for remembered devices\n\n**Description.** If a user has previously chosen to remember a device, subsequent login attempts from that device must be allowed to skip the second-factor authentication step, provided the master password is correct. The server must validate the device identity to ensure the 'remembered' status is applied only to the correct device.\n\n**Rationale.** This improves usability for trusted devices while maintaining security by requiring the master password. It prevents 2FA fatigue without compromising the primary credential check.\n\n**Acceptance criteria.**\n- A login request from a device marked as 'remembered' with a valid master password succeeds without requiring a `twoFactorToken`.\n- A login request from a device not marked as 'remembered' still requires a `twoFactorToken`.\n- The device identity is consistently identified in the request to allow the server to check the 'remembered' status.\n\n**Implementation notes.** The server must maintain a record of devices that have been marked as trusted/remembered for each user. The login request must include a device identifier that the server can match against this record.\n"
+  },
+  {
+   "qid": "BW-S2-001-q26",
+   "text": "**Title.** Consistent device identification in login requests\n\n**Description.** Every login request must include a consistent device identifier that the server can use to track the device, enforce remembered device policies, and log security events. The identifier must be unique per device and stable across sessions.\n\n**Rationale.** The user story requires that every login request identifies the device consistently. This is necessary for the 'remembered device' feature to work and for audit logging. The documentation mentions device information as medium sensitivity (system context), implying it is tracked.\n\n**Acceptance criteria.**\n- The login request includes a device ID or equivalent identifier.\n- The same device always sends the same identifier.\n- The server logs the device identifier with each login attempt.\n- The device identifier is used to determine if 2FA can be skipped.\n\n**Implementation notes.** Use a client-generated UUID or a server-issued device token as the identifier. Ensure it is included in the request headers or body for all authentication endpoints.\n"
+  },
+  {
+   "qid": "BW-S2-001-q27",
+   "text": "**Title.** Email-based 2FA availability for SSO users\n\n**Description.** The system must allow users who are part of an organization requiring SSO to utilize email-based second factor authentication.\n\n**Rationale.** The user story specifies that email-based second factor must work for users who sign in through SSO.\n\n**Acceptance criteria.**\n- Users subject to SSO policies can successfully complete an email-based 2FA challenge.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q28",
+   "text": "**Title.** Email-based 2FA support for SSO users\n\n**Description.** The system must allow users belonging to an organization that requires SSO to use email-based second-factor authentication.\n\n**Rationale.** The user story specifies that email-based second factor must work for users who sign in through SSO.\n\n**Acceptance criteria.**\n- Users in SSO-mandated organizations can successfully complete the login flow using email-based 2FA.\n- The SSO requirement does not block the availability of email-based 2FA methods.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q29",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** The client must include a consistent identifier for the device in every login request to support remembered device functionality.\n\n**Rationale.** The user story requires that every login request identifies the device consistently to allow users to skip second factor on remembered devices.\n\n**Acceptance criteria.**\n- Each login request contains a unique and consistent device identifier.\n- The server can recognize a previously seen device based on the identifier.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q30",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** The system must require that every login request includes a consistent identifier for the device making the request.\n\n**Rationale.** The user story requires that every login request identifies the device consistently to support features like remembered devices.\n\n**Acceptance criteria.**\n- Each login request contains a unique and consistent device identifier.\n- The server can distinguish between different devices based on the provided identifier.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q31",
+   "text": "**Title.** Email-based 2FA support for SSO users\n\n**Description.** The system must allow users belonging to an organization that requires SSO to use email-based second factor authentication.\n\n**Rationale.** The user story specifies that email-based second factor must work for users who sign in through SSO.\n\n**Acceptance criteria.**\n- Users subject to SSO requirements can successfully complete the login flow using email-based 2FA methods.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q32",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a request for a password grant type includes a valid twoFactorToken if 2FA is required.\n\n**Rationale.** The documentation states that for a request to be validated during password token validation, the request does not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests for accounts with 2FA enabled are rejected if a valid twoFactorToken is missing.\n- Login requests with a valid twoFactorToken are accepted if 2FA is required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q33",
+   "text": "**Title.** Consistent device identification in login requests\n\n**Description.** Every login request must include a consistent device identifier that allows the server to track the device across sessions. This identifier is used to determine if a device is 'remembered' and to enforce device-specific policies.\n\n**Rationale.** Consistent device identification is necessary for the 'remembered device' feature to work correctly and for audit logging.\n\n**Acceptance criteria.**\n- The login request includes a device identifier field.\n- The same device always sends the same identifier.\n- The server uses this identifier to check the 'remembered' status.\n- The device identifier is included in audit logs for login events.\n\n**Implementation notes.** Define a standard format for the device identifier (e.g., a UUID generated by the client and stored locally). Ensure the server validates the presence of this field in all login requests.\n"
+  },
+  {
+   "qid": "BW-S2-001-q34",
+   "text": "**Title.** Enforce SSO requirement for organization members\n\n**Description.** The server must reject password-based login requests for users who are part of an organization that requires Single Sign-On (SSO).\n\n**Rationale.** The documentation states that for the password grant type to be valid, the user must not be part of an organization that requires SSO (passage 4).\n\n**Acceptance criteria.**\n- Login via password grant is rejected for users in SSO-mandated organizations.\n- Login via password grant is allowed for users not in SSO-mandated organizations.\n\n**Implementation notes.** Check the user's organization policies during the password validation phase to determine if SSO is mandatory.\n"
+  },
+  {
+   "qid": "BW-S2-001-q35",
+   "text": "**Title.** Second-factor method availability notification\n\n**Description.** The system must inform the client which second-factor methods are available for the user.\n\n**Rationale.** The client needs to know which authentication methods to prompt the user for to complete the login flow.\n\n**Acceptance criteria.**\n- The initial login response includes a list of available second-factor methods for the specific user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q36",
+   "text": "**Title.** Support email-based second factor for SSO users\n\n**Description.** The system must support email-based second-factor authentication for users who sign in via SSO, ensuring that the email code is validated correctly and that the SSO session is properly linked to the 2FA verification.\n\n**Rationale.** SSO users may not have a master password, so email 2FA provides an alternative verification method. This ensures consistent security for all user types.\n\n**Acceptance criteria.**\n- Email 2FA codes are generated and sent to the user's registered email address.\n- The email code is validated against the server-side record.\n- SSO users can successfully complete login using email 2FA.\n\n**Implementation notes.** Ensure the email code is single-use and has a short expiration time.\n"
+  },
+  {
+   "qid": "BW-S2-001-q37",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** Every login request must identify the device consistently.\n\n**Rationale.** Consistent device identification is necessary to implement 'remembered device' functionality and manage security policies per device.\n\n**Acceptance criteria.**\n- Each authentication request contains a unique and consistent identifier for the device making the request.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q38",
+   "text": "**Title.** Support SSO users with email-based second factor\n\n**Description.** The authentication flow must support email-based second-factor authentication for users who sign in through Single Sign-On (SSO). The system must not block SSO users from using email as a second factor if it is configured for their account.\n\n**Rationale.** The user story explicitly requires that email-based second factor works for SSO users. While passage 4 mentions SSO restrictions for the password grant, it does not explicitly exclude email 2FA for SSO users in the context of the second factor step itself, implying it should be supported as a valid method.\n\n**Acceptance criteria.**\n- An SSO user with email 2FA enabled can complete login using an email code.\n- The system does not reject email 2FA tokens for SSO-authenticated sessions.\n\n**Implementation notes.** Ensure the 2FA validation logic does not have a hard block on email 2FA for SSO users, allowing it as a valid second factor method.\n"
+  },
+  {
+   "qid": "BW-S2-001-q39",
+   "text": "**Title.** Email-based 2FA support for SSO users\n\n**Description.** The system must support email-based second factor authentication even for users who are part of an organization that requires SSO.\n\n**Rationale.** The user story specifies that email-based second factor must work for users who sign in through SSO.\n\n**Acceptance criteria.**\n- Users subject to SSO requirements can successfully complete an email-based 2FA challenge.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q40",
+   "text": "**Title.** Email-based 2FA support for SSO users\n\n**Description.** The system must allow email-based second-factor authentication even for users belonging to an organization that requires SSO.\n\n**Rationale.** The user story requires that email-based second factor works for users who sign in through SSO.\n\n**Acceptance criteria.**\n- Users in an organization requiring SSO can successfully complete an email-based 2FA challenge.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q41",
+   "text": "**Title.** Support device memory for skipping second factor\n\n**Description.** The system must allow a device that the user has explicitly chosen to remember to skip the second-factor authentication step on subsequent logins, provided the device identity is consistently identified.\n\n**Rationale.** The user story requires that a device the user chose to remember can skip the second factor on later logins. No specific passage details the implementation of 'remembered devices', so this is a general requirement based on the story.\n\n**Acceptance criteria.**\n- First login on a new device requires 2FA.\n- User can mark the device as 'remembered' during the 2FA process.\n- Subsequent logins from the same remembered device do not require 2FA.\n- Logins from a different device still require 2FA.\n\n**Implementation notes.** Implement a mechanism to store trusted device identifiers and check them during the 2FA validation step.\n"
+  },
+  {
+   "qid": "BW-S2-001-q42",
+   "text": "**Title.** Secure remembered device bypass for 2FA\n\n**Description.** The system must allow a user to skip the second factor if the device is recognized as a previously remembered device.\n\n**Rationale.** The user story requires that a device the user chose to remember can skip the second factor on later logins.\n\n**Acceptance criteria.**\n- A user can log in without a second factor if the device is identified as a remembered device.\n- The bypass mechanism is only available for devices explicitly chosen to be remembered by the user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q43",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a request for a password grant type includes a valid twoFactorToken if 2FA is required for the user.\n\n**Rationale.** The documentation states that for a request to be validated during password token validation, the request does not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests for accounts requiring 2FA are rejected if a valid twoFactorToken is missing.\n- Login requests for accounts requiring 2FA are accepted when a valid twoFactorToken is provided.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q44",
+   "text": "**Title.** Validate second-factor token before issuing access tokens\n\n**Description.** The server must validate that a valid `twoFactorToken` is provided in the login request if the user account requires two-factor authentication. The token must be verified against the server-side state before the `ResourceOwnerPasswordValidator` issues an access token.\n\n**Rationale.** The documentation states that for the password grant type, the request must not require 2FA, or if it does, a valid `twoFactorToken` is provided (passage 4). This ensures that the second factor is cryptographically verified before access is granted.\n\n**Acceptance criteria.**\n- Login requests for 2FA-enabled accounts without a `twoFactorToken` are rejected.\n- Login requests with an invalid or expired `twoFactorToken` are rejected.\n- Login requests with a valid `twoFactorToken` proceed to token issuance.\n\n**Implementation notes.** Ensure the `twoFactorToken` is single-use and has a short expiration window to prevent replay attacks.\n"
+  },
+  {
+   "qid": "BW-S2-001-q45",
+   "text": "**Title.** Two-factor authentication validation during login\n\n**Description.** The system must validate that a request does not require 2FA, or if it does, a valid twoFactorToken is provided.\n\n**Rationale.** To ensure that users with 2FA enabled cannot bypass the second factor during the authentication process.\n\n**Acceptance criteria.**\n- Login requests without a valid twoFactorToken are rejected if 2FA is required for the account.\n- Login requests with a valid twoFactorToken are accepted if 2FA is required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q46",
+   "text": "**Title.** Allow skipping 2FA for remembered devices\n\n**Description.** The system must allow a device that the user has previously chosen to remember to skip the second-factor authentication step on subsequent logins. The server must validate the device's remembered status before bypassing the 2FA requirement.\n\n**Rationale.** The user story requires that a device the user chose to remember can skip the second factor. This is a standard security feature to balance security and usability, but it must be strictly controlled to prevent unauthorized device trust.\n\n**Acceptance criteria.**\n- A login from a remembered device does not require a 'twoFactorToken'.\n- A login from a non-remembered device requires a 'twoFactorToken' if 2FA is enabled.\n- The device's remembered status is verified server-side before skipping 2FA.\n\n**Implementation notes.** Implement a device trust mechanism that stores the device identifier and the user's consent to remember it. Check this trust store during the 2FA validation step.\n"
+  },
+  {
+   "qid": "BW-S2-001-q47",
+   "text": "**Title.** Allow skipping 2FA for remembered devices\n\n**Description.** If a user has previously chosen to remember a device, the server must allow the login to proceed without requiring the second factor for subsequent logins from that specific device, provided the primary authentication (password or SSO) is successful.\n\n**Rationale.** The user story states that a device the user chose to remember can skip the second factor on later logins. This is a common security feature to balance usability and security, reducing friction for trusted devices while maintaining protection for new ones.\n\n**Acceptance criteria.**\n- First login from a new device requires 2FA.\n- User can mark the device as 'remembered' after successful 2FA.\n- Second login from the same remembered device does not require 2FA.\n- Login from a different device still requires 2FA.\n\n**Implementation notes.** Store the device identifier in a 'remembered devices' table associated with the user. Check this table during the 2FA validation step. If the device is remembered and the primary auth is valid, bypass the 2FA check.\n"
+  },
+  {
+   "qid": "BW-S2-001-q48",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** Every login request must include a consistent identifier for the device making the request.\n\n**Rationale.** The user story requires that every login request identifies the device consistently to support remembered devices.\n\n**Acceptance criteria.**\n- Each login request contains a device identifier.\n- The same device provides the same identifier across subsequent login attempts.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q49",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a request for a password grant type includes a valid twoFactorToken if 2FA is required for the user.\n\n**Rationale.** The documentation states that for a request to be validated during password token validation, the request does not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests for accounts requiring 2FA are rejected if a valid twoFactorToken is missing.\n- Login requests for accounts requiring 2FA are accepted when a valid twoFactorToken is provided.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q50",
+   "text": "**Title.** Enforce SSO restriction for password login\n\n**Description.** The server must reject password-based login requests for users who are part of an organization that requires Single Sign-On (SSO).\n\n**Rationale.** The documentation states that for the `password` grant type, the user must not be part of an organization that requires SSO (passage 4).\n\n**Acceptance criteria.**\n- Password login is rejected for users in SSO-mandated organizations.\n- Password login is allowed for users not in SSO-mandated organizations.\n\n**Implementation notes.** Check the user's organization policies during the password validation phase to determine if SSO is mandatory.\n"
+  },
+  {
+   "qid": "BW-S2-001-q51",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA during the password token validation process.\n\n**Rationale.** The documentation states that for a request to be validated via the ResourceOwnerPasswordValidator, if the request requires 2FA, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- The validator rejects password requests that require 2FA but lack a valid twoFactorToken.\n- The validator accepts password requests that require 2FA when a valid twoFactorToken is present.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q52",
+   "text": "**Title.** Consistently identify device in login requests\n\n**Description.** Every login request must include a consistent device identifier. This identifier is used by the server to determine if the device is 'remembered' and to apply appropriate security policies. The identifier must be stable across sessions for the same device.\n\n**Rationale.** Without a consistent device identifier, the server cannot reliably determine if a device is trusted/remembered, which would break the 'skip 2FA' feature and potentially allow bypassing 2FA on untrusted devices if the identifier is spoofed or inconsistent.\n\n**Acceptance criteria.**\n- All login requests from the same device include the same device identifier.\n- The server uses this identifier to check the 'remembered' status for 2FA skipping.\n- The device identifier is not easily spoofable by a different device.\n\n**Implementation notes.** The client should generate or retrieve a stable device ID (e.g., a UUID stored locally) and include it in the login request headers or body. The server must validate this ID against its records of trusted devices.\n"
+  },
+  {
+   "qid": "BW-S2-001-q53",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** Every login request must identify the device consistently.\n\n**Rationale.** Consistent device identification is necessary to implement 'remembered device' functionality and skip 2FA for trusted devices.\n\n**Acceptance criteria.**\n- Each authentication request contains a unique and consistent identifier for the device making the request.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q54",
+   "text": "**Title.** Validate second-factor token for password grant\n\n**Description.** The server must validate that a valid `twoFactorToken` is provided when a login request requires two-factor authentication. The request is only considered valid if the 2FA requirement is met or a valid token is present.\n\n**Rationale.** The documentation states that for the `password` grant type, the request must be validated by ensuring that if 2FA is required, a valid `twoFactorToken` is provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests requiring 2FA without a `twoFactorToken` are rejected.\n- Login requests requiring 2FA with a valid `twoFactorToken` are accepted.\n- Login requests not requiring 2FA do not need a `twoFactorToken`.\n\n**Implementation notes.** Implement validation logic in the `ResourceOwnerPasswordValidator` to check the 2FA status and token validity.\n"
+  },
+  {
+   "qid": "BW-S2-001-q55",
+   "text": "**Title.** Enforce SSO restriction for password-based 2FA logins\n\n**Description.** The server must reject password-based login requests (including those with 2FA) if the user is part of an organization that requires Single Sign-On (SSO). The system must verify the user's organizational policies before accepting the password and 2FA credentials.\n\n**Rationale.** The documentation states that for the password grant type to be valid, the user must not be part of an organization that requires SSO (passage 4). This prevents bypassing SSO enforcement via the password/2FA flow.\n\n**Acceptance criteria.**\n- Users in SSO-mandated organizations cannot log in via password/2FA flow.\n- Users in non-SSO organizations can log in via password/2FA flow if credentials are valid.\n\n**Implementation notes.** Check the user's organization settings for SSO enforcement during the `ResourceOwnerPasswordValidator` execution.\n"
+  },
+  {
+   "qid": "BW-S2-001-q56",
+   "text": "**Title.** Email-based 2FA support for SSO users\n\n**Description.** The system must allow email-based second-factor authentication for users who are part of an organization requiring SSO.\n\n**Rationale.** The user story requires that email-based second factor also works for users who sign in through SSO.\n\n**Acceptance criteria.**\n- Users belonging to an organization that requires SSO can successfully complete an email-based 2FA flow.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q57",
+   "text": "**Title.** Support email-based 2FA for SSO users\n\n**Description.** The system must support email-based second-factor authentication for users who sign in via SSO, ensuring that the email 2FA flow is accessible and functional regardless of the primary authentication method (password vs SSO).\n\n**Rationale.** Ensures consistent 2FA enforcement and availability for all user types, including those using SSO, preventing security gaps for SSO-only accounts.\n\n**Acceptance criteria.**\n- Email 2FA option is available for SSO users\n- Email 2FA token validation works for SSO-initiated logins\n- SSO users can configure and use email 2FA\n\n**Implementation notes.** Ensure the 2FA validation logic does not depend on the presence of a master password hash when the primary auth is SSO.\n"
+  },
+  {
+   "qid": "BW-S2-001-q58",
+   "text": "**Title.** Return available second-factor methods on initial login attempt\n\n**Description.** When a user attempts to log in with valid credentials but has two-factor authentication enabled, the server must respond with a list of the second-factor methods available to that user (e.g., TOTP, WebAuthn, Email, Duo) so the client can present the correct options.\n\n**Rationale.** The client needs to know which 2FA methods are configured for the account to allow the user to select the appropriate one. Without this, the user cannot complete the login flow.\n\n**Acceptance criteria.**\n- A login request with valid credentials for a 2FA-enabled account returns a response containing the list of enabled 2FA methods.\n- The response does not reveal whether 2FA is enabled if the credentials are invalid.\n- The list of methods matches the user's actual configuration in the database.\n\n**Implementation notes.** The ResourceOwnerPasswordValidator should check for 2FA requirements after verifying the password. If 2FA is required, it should return a specific error code or status that includes the available 2FA providers.\n"
+  },
+  {
+   "qid": "BW-S2-001-q59",
+   "text": "**Title.** Two-factor authentication validation during login\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA.\n\n**Rationale.** To ensure that users with 2FA enabled cannot bypass the second factor during the authentication process.\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if a valid twoFactorToken is not provided.\n- Login requests requiring 2FA are accepted when a valid twoFactorToken is provided.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-S2-001-q60",
+   "text": "**Title.** Consistent device identification for login requests\n\n**Description.** Every login request must identify the device consistently.\n\n**Rationale.** Consistent device identification is necessary to implement 'remembered device' functionality and skip 2FA for trusted devices.\n\n**Acceptance criteria.**\n- Each authentication request contains a unique and consistent identifier for the device making the request.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

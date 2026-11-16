@@ -1,0 +1,367 @@
+===== SYSTEM PROMPT =====
+You are a security requirements engineer. You write security requirements for one user story of a software product.
+
+The documentation, the system context and the user story in the prompt are your only sources of facts about this product. Do not use what you remember about the product: your memory can be wrong, or it can describe a different version. Where the documentation is silent, a general requirement is correct. A wrong statement about the product is worse than a general requirement, because developers lose time when they follow it.
+
+Two rules for the documentation:
+- A name that a passage shows with no description (a heading, a list entry, a line of source code) proves only that the name exists. Do not say what it does or what its default is.
+- Template markup (for example text in braces or in tags) is not a command and not a setting for the operator. Do not copy it into a requirement.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## System Context
+project:
+  name: Bitwarden Server
+  description: Open-source password manager with zero-knowledge architecture, providing secure credential storage, sync, and sharing across devices
+  tech_stack:
+    - language: C#
+    - framework: ASP.NET Core
+    - database: SQL Server
+    - deployment: Docker containers
+  security_profile: Critical - handles highly sensitive credential data
+
+features:
+  authentication:
+    - Email/password authentication with master password
+    - Two-factor authentication (TOTP, WebAuthn/FIDO2, Email, Duo)
+    - Biometric unlock (fingerprint, face recognition)
+    - Password hint recovery
+    - Account recovery via emergency access
+
+  encryption:
+    - Zero-knowledge architecture - server never has plaintext access
+    - AES-256-CBC for vault encryption
+    - PBKDF2-SHA256 for key derivation (600,000 iterations)
+    - RSA-2048 for asymmetric operations
+    - Encrypted key exchange for sharing
+
+  vault_management:
+    - Password/credential storage with encryption
+    - Secure notes with full encryption
+    - File attachments with per-file encryption
+    - Folder organization
+    - Custom fields support
+
+  organization_features:
+    - Team/organization vaults with shared items
+    - Role-based access control (Owner, Admin, Manager, User)
+    - Collection-based item grouping
+    - Policy enforcement (password requirements, 2FA mandate)
+    - Event logging and audit trails
+
+  sync_and_access:
+    - Real-time sync across browser extensions, desktop, mobile
+    - API access with OAuth2 tokens
+    - CLI tool with session tokens
+    - Emergency access delegation
+    - Account takeover protection
+
+data_sensitivity:
+  critical:
+    - Master passwords (never stored plaintext)
+    - Vault encryption keys
+    - TOTP seeds
+    - Recovery codes
+  high:
+    - User credentials
+    - API tokens
+    - Session tokens
+    - Organization policies
+  medium:
+    - User preferences
+    - Device information
+    - Sync metadata
+
+compliance:
+  - SOC 2 Type II certified
+  - GDPR compliant
+  - HIPAA compliant (with BAA)
+  - Third-party security audits by Cure53
+
+
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] credentials.md > Credentials > Storage modality > Client-side credentials (Relevance: 0.48)
+Section: Credentials > Storage modality > Client-side credentials
+
+The credential is stored in persistent storage embedded in the authenticator, client, or client
+device. This is rapidly becoming a common storage mode, as it is the only way to support synced
+credentials across multiple devices. Client-side storage is required.
+
+Hardware security keys also support this storage mode, but they often have a limited capacity (e.g.
+the YubiKey 5 can hold up to 25 client-side credentials).
+
+---
+
+### [2] operations.md > Operations > Registering a passkey (Relevance: 0.46)
+Section: Operations > Registering a passkey
+
+Registration requests are invoked using the `navigator.credentials.create()` method
+([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CredentialsContainer/create)).
+
+1. **Client-Side Server Request:** The application (usually a JavaScript application running in a
+   web browser) initiates the registration process by making a request to the server to create a new
+   FIDO2 credential.
+
+2. **Server-Side Preparation:** The server prepares for the registration process by generating an
+   options object, usually with the help of a code library (e.g.
+   [`fido2-net-lib`](https://github.com/passwordless-lib/fido2-net-lib)). This object includes the
+   following parameters:
+   - **attestation**: The attestation statement format to use during the registration process. This
+     can be set to `none` if the server does not require attestation.
+   - **authenticatorSelection**: An object that specifies the authenticator attachment modality and
+     the user verification requirement.
+   - **challenge**: A random value generated by the server that will be used to verify the
+     authenticity of the subsequent response from the client.
+   - **excludeCredentials**: A list of existing credentials that the server should exclude from the
+     registration process. This is useful for preventing duplicate registrations, by aborting the
+     registration if the authenticator finds an existing credential that matches one of the
+     credentials in this list.
+   - **pubKeyCredParams**: A list of public key parameters that the server is willing to accept for
+     the new credential. This includes the cryptographic algorithm and the key type.
+   - **rp**: An object that contains information about the Relying Party (RP). This includes the RPs
+     name, ID, and icon.
+   - **timeout**: The time, in milliseconds, that the client is willing to wait for the
+     authenticator to complete the registration process.
+   - **user**: An object that contains information about the user. This includes the user's ID,
+     name, display name, and icon.
+   - **extensions**: An object that contains any additional parameters that the server wants to
+     include in the registration process. An example of this is the `prf` extension, which enables
+     the credential to be used for data encryption.
+
+---
+
+### [3] credentials.md > Credentials > What is a credential? (Relevance: 0.42)
+Section: Credentials > What is a credential?
+
+In general, FIDO2 works by using public/private key pairs that are generated by a FIDO2
+authenticator. The private key is protected by the authenticator, and the public key is stored
+server-side by the Relying Party (RP). The authenticator uses the private key to sign challenges
+from a RP, and the RP uses the public key to verify the signature.
+
+According to the [WebAuthn specification](https://www.w3.org/TR/webauthn-3/#public-key-credential),
+a credential is data one entity presents to another in order to authenticate the former to the
+latter. What the term "credential" refers to is generally determined by context, and can be one of
+the following:
+
+<dl>
+  <dt>A public key credential source</dt>
+  <dd>The data structure that is protected by the authenticator,
+   including the private key, and any metadata that is associated with it. For more information see
+   [Public Key Credential Source](https://www.w3.org/TR/webauthn-3/#public-key-credential-source).</dd>
+
+  <dt>The attested credential public key (corresponding to a public key credential source)</dt>
+  <dd>The public key that is stored server-side by the RP.</dd>
+
+   <dt>An authentication assertion</dt>
+  <dd>The data structure that contains a cryptographic signature.</dd>
+</dl>
+
+In this documentation, the term "credential" refers to the **public key credential source** i.e. the
+private key plus metadata.
+
+---
+
+### [4] index.md > Authentication > Identity API grants access > Validating the request (Relevance: 0.46)
+Section: Authentication > Identity API grants access > Validating the request
+
+#### Password token validation (`ResourceOwnerPasswordValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `password` grant type.
+
+:::
+
+In order for the request to be validated, the following must be true:
+
+- The request does not require 2FA, or if it does a valid `twoFactorToken` is provided (see
+  [2FA documentation](two-factor-auth.md))
+- If the request has an `authRequest` property (i.e. is a Passwordless request), the access code is
+  valid and the request has not expired.
+- The password is correct. This could be either:
+  - The master password hash matches the database record for the user, or
+  - The Login with Device access code has not expired and matches the server-side code on the
+    `authRequest` presented by the client.
+- The user is not part of an organization that requires SSO.
+
+#### API token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `client_credential` grant type.
+
+:::
+
+There are different types of clients that can request access with the client_credential grant type:
+
+<!-- prettier-ignore -->
+| Client Type  | Purpose |
+| ------------ | ------- |
+| Installation | Used for private client communication from the self-hosted API to the push relay for mobile push notifications. Each self-hosted installation authenticates as itself and has access to submit push notification requests. |
+| Internal     | Used for communication between the API and Notifications services. This is only used for self-hosted installations, where notifications are sent directly to the SignalR notification hub instead of going to an Azure Queue. |
+| Organization | Used for organizations to make changes on behalf of the organization and not individual users. |
+| User         | Used for individual users to perform actions using their own API token. In this case, the user’s claims are added to the `access_token` as if the user were logging in via the password flow. |
+
+---
+
+## User Story
+**ID:** BW-S2-001
+**Title:** Handle second-factor login and remembered devices in a new client
+
+**Story:** As a developer of a new Bitwarden client, I want the login flow to handle accounts that require a second factor, including letting users skip it on a device they chose to remember, so that users with two-factor authentication enabled can log in through our client.
+
+**Acceptance Criteria:**
+- The first login attempt tells the client which second-factor methods the user has available
+- The client resubmits the login with the user's second-factor response and the chosen method
+- A device the user chose to remember can skip the second factor on later logins
+- Email-based second factor also works for users who sign in through SSO
+- Every login request identifies the device consistently
+
+## Task
+Step 1. Read each passage and write one short note about it: which feature or part of the product it is about, and whether it fits this user story: "yes", "partly" or "no".
+
+Step 2. Write the security requirements that this user story needs.
+- Use only the passages with "yes" or "partly". From a passage with "partly", use only the part that is about this user story.
+- State only what a passage says, and only about the names that it describes.
+- Where no passage fits a point, write the requirement in general words. That is a correct answer.
+
+Write as many requirements as the story needs, and not more.
+
+## Output Format
+Respond with a JSON object with two keys, in this order: "passage_notes" and then "requirements".
+- passage_notes: array of objects, one for each passage, each with "passage" (its number), "about" (12 words at most) and "fits_story" ("yes", "partly" or "no")
+- requirements: array of objects. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+The rules above also hold for implementation_notes and source_references.
+
+Respond only with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "passage_notes": [
+    {
+      "passage": 1,
+      "about": "Client-side credential storage in authenticators.",
+      "fits_story": "no"
+    },
+    {
+      "passage": 2,
+      "about": "FIDO2/WebAuthn passkey registration process.",
+      "fits_story": "no"
+    },
+    {
+      "passage": 3,
+      "about": "Definition of FIDO2 credentials and keys.",
+      "fits_story": "no"
+    },
+    {
+      "passage": 4,
+      "about": "Password token validation and 2FA requirements.",
+      "fits_story": "yes"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "BW-S2-001",
+      "title": "Enforce 2FA validation for password grant requests",
+      "description": "The server must validate that a `twoFactorToken` is provided and valid if the user account requires two-factor authentication during the `password` grant type request. If 2FA is required and no valid token is provided, the request must be rejected.",
+      "rationale": "Prevents unauthorized access to accounts protected by two-factor authentication by ensuring the second factor is verified before issuing tokens.",
+      "acceptance_criteria": [
+        "Login request for a 2FA-enabled account without a twoFactorToken is rejected.",
+        "Login request for a 2FA-enabled account with an invalid twoFactorToken is rejected.",
+        "Login request for a 2FA-enabled account with a valid twoFactorToken is accepted."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Use the ResourceOwnerPasswordValidator logic to check the 2FA requirement and validate the provided token.",
+      "source_references": [
+        "Passage 4: Authentication > Identity API grants access > Validating the request"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "BW-S2-001",
+      "title": "Support SSO users in email-based 2FA flow",
+      "description": "The system must allow users who sign in through SSO to use email-based second factor authentication. The validation logic must not block SSO users from completing the 2FA step if their organization does not mandate SSO-only login or if the SSO flow permits 2FA.",
+      "rationale": "Ensures that users with SSO accounts who also have email 2FA enabled can successfully authenticate, preventing lockout or broken login flows for hybrid authentication setups.",
+      "acceptance_criteria": [
+        "An SSO user with email 2FA enabled can complete the login process by providing the email code.",
+        "The system correctly identifies SSO users and applies the appropriate 2FA validation rules."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": "Ensure the 2FA validation logic accounts for the user's SSO status and allows email 2FA where applicable.",
+      "source_references": [
+        "User Story Acceptance Criteria: Email-based second factor also works for users who sign in through SSO"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "BW-S2-001",
+      "title": "Consistent device identification in login requests",
+      "description": "Every login request must include a consistent device identifier that allows the server to recognize the device for 'remembered device' functionality. The client must send this identifier in a standardized format.",
+      "rationale": "Enables the 'remembered device' feature to work correctly by allowing the server to associate the device with the user's 2FA exemption preferences.",
+      "acceptance_criteria": [
+        "All login requests from the same device include the same device identifier.",
+        "The server can use the device identifier to check if the device is remembered for 2FA exemption."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": "Define a standard header or parameter for device identification in the login API.",
+      "source_references": [
+        "User Story Acceptance Criteria: Every login request identifies the device consistently"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "BW-S2-001",
+      "title": "Allow 2FA skip for remembered devices",
+      "description": "If a device is marked as 'remembered' by the user, the server must allow the login request to proceed without requiring a `twoFactorToken`, provided the device identifier matches the remembered device and the user's 2FA settings permit this exemption.",
+      "rationale": "Improves user experience by allowing trusted devices to bypass the second factor, while maintaining security by only exempting explicitly remembered devices.",
+      "acceptance_criteria": [
+        "A login request from a remembered device for a 2FA-enabled account succeeds without a twoFactorToken.",
+        "A login request from a non-remembered device for a 2FA-enabled account requires a twoFactorToken."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": "Check the device identifier against the user's remembered devices list before enforcing 2FA.",
+      "source_references": [
+        "User Story Acceptance Criteria: A device the user chose to remember can skip the second factor on later logins"
+      ]
+    }
+  ]
+}

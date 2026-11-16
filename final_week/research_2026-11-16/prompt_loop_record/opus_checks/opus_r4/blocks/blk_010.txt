@@ -1,0 +1,173 @@
+## Project Documentation
+The passages below come from the documentation of the product. A passage that is marked as a code search hit shows lines of its source code.
+
+### [1] index.md > Authentication > Identity API grants access > Validating the request (Relevance: 0.42)
+Section: Authentication > Identity API grants access > Validating the request
+
+#### Password token validation (`ResourceOwnerPasswordValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `password` grant type.
+
+:::
+
+In order for the request to be validated, the following must be true:
+
+- The request does not require 2FA, or if it does a valid `twoFactorToken` is provided (see
+  [2FA documentation](two-factor-auth.md))
+- If the request has an `authRequest` property (i.e. is a Passwordless request), the access code is
+  valid and the request has not expired.
+- The password is correct. This could be either:
+  - The master password hash matches the database record for the user, or
+  - The Login with Device access code has not expired and matches the server-side code on the
+    `authRequest` presented by the client.
+- The user is not part of an organization that requires SSO.
+
+#### API token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `client_credential` grant type.
+
+:::
+
+There are different types of clients that can request access with the client_credential grant type:
+
+<!-- prettier-ignore -->
+| Client Type  | Purpose |
+| ------------ | ------- |
+| Installation | Used for private client communication from the self-hosted API to the push relay for mobile push notifications. Each self-hosted installation authenticates as itself and has access to submit push notification requests. |
+| Internal     | Used for communication between the API and Notifications services. This is only used for self-hosted installations, where notifications are sent directly to the SignalR notification hub instead of going to an Azure Queue. |
+| Organization | Used for organizations to make changes on behalf of the organization and not individual users. |
+| User         | Used for individual users to perform actions using their own API token. In this case, the user’s claims are added to the `access_token` as if the user were logging in via the password flow. |
+
+---
+
+### [2] 0022-server-authorization.md > 0022 - Authorization > Context and problem statement > Requirements (Relevance: 0.70)
+Section: 0022 - Authorization > Context and problem statement > Requirements
+
+Our authorization requirements have increased in complexity, particularly with the release of
+collection management enhancements. Today, the outcome of an authorization decision relevant to an
+organization resource could depend on the user's role, their collection relationships, organization
+settings, provider relationships, and other factors.
+
+A solution to this problem should:
+
+- Separate authorization logic from other concerns.
+- Centralize authorization logic in a single location or pattern as much as possible.
+- Separate authorization logic from authorization checks/enforcement.
+- Be reusable between endpoints that access the same resource.
+- Support a range of authorization logic (e.g. based on role, resource, relationships, etc.).
+
+---
+
+### [3] 0022-server-authorization.md > 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization (Relevance: 0.54)
+Section: 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization
+
+#### Summary
+
+[Resource-based authorization](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-8.0)
+makes authorization decisions based on the **resource** being accessed, the **user** accessing the
+resource, and the **operations** (actions) they wish to take on the resource.
+
+To define authorization logic, developers implement one or more `IAuthorizationHandler` classes for
+the resource being accessed.
+
+Authorization checks are handled by the default implementation of `IAuthorizationService`, which
+calls each authorization handler for the resource to find at least 1 that will authorize the action.
+
+#### Advantages
+
+- Included in ASP.NET - standard C# code, no additional dependencies.
+- Already used by Secrets Manager and for some collection operations in Password Manager.
+- Handlers provide good encapsulation of authorization logic, separate to other concerns and the
+  `AuthorizationService` implementation itself.
+- The fixed `AuthorizationService` interface enforces a consistent usage across our teams.
+- Teams can write and have code ownership over their own authorization handlers.
+- Flexibly supports additional sources of authorization (e.g. scoped user API keys) by defining
+  additional handlers.
+
+#### Disadvantages
+
+- The interface works well for specific resources, but less well for bulk read operations (e.g.
+  reading all items the user has access to). Bulk read operations are likely to duplicate some of
+  the authorization logic in another class or database query.
+- Server-side solution only - client code needs to maintain its own logic to enable/disable UI flows
+  (although given the offline requirements of our clients, this is difficult to avoid).
+- We need to be mindful of database calls within authorization handlers, as they may be called in a
+  loop for each resource being authorized.
+
+---
+
+### [4] index.md > Authentication > Client requests a token > Type-specific authentication request properties (Relevance: 0.47)
+Section: Authentication > Client requests a token > Type-specific authentication request properties
+
+#### Password token requests
+
+- **Grant Type**: `password`
+
+<!-- prettier-ignore -->
+| Content Property | Description |
+| ----------------- | ------------ |
+| `client_id`       | The `ClientType` enum value for the type of client making the request. |
+| `scope`           | `api` `offline access` |
+| `username`        | Email address |
+| `password`        | Master Password Hash or access code if Login with Device |
+| `authRequest`     | The Login with Device authentication request ID, if this is a Login with Device request |
+
+#### API token requests
+
+- **Grant Type**: `client_credentials`
+- **Headers**: None
+
+| Content Property | Description                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `client_id`      | `client_id` provided by API client                                                |
+| `client_secret`  | `client_secret` provided by API client                                            |
+| `scope`          | `api.organization` if the `client_id` starts with “organization”, `api` otherwise |
+
+#### SSO token requests
+
+- **Grant Type**: `authorization_code`
+- **Headers**: None
+
+| Content Property | Description                                                           |
+| ---------------- | --------------------------------------------------------------------- |
+| `code`           | Code provided on SSO login in the code query string parameter         |
+| `code_verifier`  | Unique 64-digit verifier generated prior to SSO request on the client |
+| `redirect_uri`   | Set to `/sso-connector.html` in `SsoComponent` and `LinkSsoComponent` |
+
+---
+
+### [5] 0022-server-authorization.md > 0022 - Authorization > Context and problem statement > Current patterns (Relevance: 0.50)
+Section: 0022 - Authorization > Context and problem statement > Current patterns
+
+To date, we have broadly used the following authorization patterns:
+
+- In the individual user context, we match the user ID in the JWT to the resource being accessed.
+  This is usually a one-to-one match (e.g. the JWT user ID should match the cipher user ID) without
+  additional requirements.
+- In organizational contexts, we use role-based authorization, where the user is assigned a role in
+  an organization and permission is granted or denied based on that role. This closely tracks
+  [how access control is presented to the user](https://bitwarden.com/help/user-types-access-control/).
+  However, the expansion of collections has complicated this simple model, and it now looks more
+  like
+  [attribute-based access control](https://en.wikipedia.org/wiki/Attribute-based_access_control).
+
+This logic is spread throughout controllers in the API layer, JWT claims accessed via
+`CurrentContext`, the core service layer, and database queries.
+
+---
+
+## User Story
+**ID:** BW-S2-005
+**Title:** Rotate an organization API key used for machine-to-machine access
+
+**Story:** As a backend developer, I want to implement rotation of an organization's API key that automation uses for machine-to-machine access, following the server's architectural conventions, so that a compromised key can be replaced without affecting user logins.
+
+**Acceptance Criteria:**
+- The write operation that rotates the key is separated from the read operation that fetches it, following the server's pattern
+- The operation exposes a single public entry point and takes and returns whole domain objects
+- Automation authenticates with the rotated key through the documented grant and receives organization-scoped access
+- The server validates organization credentials differently from user and installation credentials

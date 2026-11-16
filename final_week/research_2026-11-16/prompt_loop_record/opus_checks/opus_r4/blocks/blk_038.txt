@@ -1,0 +1,179 @@
+## Project Documentation
+The passages below come from the documentation of the product. A passage that is marked as a code search hit shows lines of its source code.
+
+### [1] admin_config.md > External authentication {#external-authentication} > OmniAuth (Relevance: 0.55)
+Section: External authentication {#external-authentication} > OmniAuth
+
+#### `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH`
+Allow existing users to log in using external authentication providers they have not previously used, provided they use the same e-mail address. This can be useful if you want to offer users the ability to migrate from one external provider to another, but this is a potential security risk, as this allows attackers to hijack an account if they manage to create a new identity with their target's e-mail address on any of your configured providers.
+
+**Version history:**\
+4.2.6 - added
+
+#### `OMNIAUTH_ONLY`
+
+#### `ONE_CLICK_SSO_LOGIN`
+Enables the `Login or Register` button.
+Useful for instances where all authentication takes place using a single
+external provider (CAS, SAML or OIDC).
+
+Enabling this will prevent caching for anonymous sessions.
+And, when using OIDC discovery, the identity provider has to be available
+before Mastodon starts.
+
+---
+
+### [2] omniauthable.rb:55 > omniauthable.rb:55 (Relevance: 0.55)
+### code search hit (pattern: 'ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH')
+File: app/models/concerns/user/omniauthable.rb:55
+Source code, not documentation. Lines 52 to 58 of the file. The search found line 55.
+Line 45 starts the enclosing block: def reattach_for_auth(auth)
+```
+52:       # but this is discouraged because any insecure provider will put *all*
+53:       # local users at risk, regardless of which provider they registered with.
+54: 
+55:       return unless ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true'
+56: 
+57:       email, email_is_verified = email_from_auth(auth)
+58:       return unless email_is_verified
+```
+
+---
+
+### [3] spec_oauth.md > OAuth 2 Security Considerations > Proof Key for Code Exchange (PKCE) {#pkce} (Relevance: 0.51)
+Section: OAuth 2 Security Considerations > Proof Key for Code Exchange (PKCE) {#pkce}
+
+When performing an OAuth 2 [authorization code flow]({{< relref ref="methods/oauth#authorize" >}}), there is an additional security mechanism that you can employ to increase the security of the authorization code when the user is redirected back to your application. This is known as Proof Key for Code Exchange, or PKCE (pronounced pixie), and is supported by Mastodon 4.3.0 and above.
+
+We recommend, inline with [OAuth 2 Security Best Current Practices](https://www.ietf.org/archive/id/draft-ietf-oauth-security-topics-27.html#name-pkce), to use PKCE with the Authorization Code flow for both confidential clients and public clients.
+
+{{< caption-link url="https://oauth.net/2/pkce/" caption="Learn more about PKCE on the OAuth.net website" >}}
+
+---
+
+### [4] spec_activitypub.md > Extensions not defined by ActivityStreams > Identity proofs {{%deprecated%}} {#IdentityProof} (Relevance: 0.50)
+Section: Extensions not defined by ActivityStreams > Identity proofs {{%deprecated%}} {#IdentityProof}
+
+{{< hint style="warning" >}}
+This property is currently unused/deprecated due to the removal of Keybase support in Mastodon 3.5: <https://github.com/mastodon/mastodon/pull/17045>
+{{</hint>}}
+
+Mastodon supports integration with identity providers to prove that a profile is linked to a certain identity. This is implemented using the `attachment` property on actor objects, with objects in the array having a type of `IdentityProof` from the Mastodon namespace. The object also includes `signatureAlgorithm` and `signatureValue` from the W3ID Security Vocabulary namespace.
+
+```json
+{
+  "@context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://w3id.org/security/v1",
+    {
+      "IdentityProof": "http://joinmastodon.org/ns#IdentityProof"
+    }
+  ],
+  "id": "https://mastodon.social/users/Gargron",
+  "type": "Person",
+  "attachment": [
+    {
+      "type": "IdentityProof",
+      "name": "gargron",
+      "signatureAlgorithm": "keybase",
+      "signatureValue": "5cfc20c7018f2beefb42a68836da59a792e55daa4d118498c9b1898de7e845690f"
+    }
+  ]
+}
+```
+
+---
+
+### [5] admin_config.md > External authentication {#external-authentication} > CAS {#cas} (Relevance: 0.41)
+Section: External authentication {#external-authentication} > CAS {#cas}
+
+#### `CAS_ENABLED`
+
+#### `CAS_DISPLAY_NAME`
+
+#### `CAS_URL`
+
+#### `CAS_HOST`
+
+#### `CAS_PORT`
+
+#### `CAS_SSL`
+
+#### `CAS_VALIDATE_URL`
+
+#### `CAS_CALLBACK_URL`
+
+#### `CAS_LOGOUT_URL`
+
+#### `CAS_LOGIN_URL`
+
+#### `CAS_UID_FIELD`
+
+#### `CAS_CA_PATH`
+
+#### `CAS_DISABLE_SSL_VERIFICATION`
+
+#### `CAS_UID_KEY`
+The key to the username to use for the account.
+The created account will be `@uid@domain.tld`.
+
+#### `CAS_NAME_KEY`
+
+#### `CAS_EMAIL_KEY`
+
+#### `CAS_NICKNAME_KEY`
+
+#### `CAS_FIRST_NAME_KEY`
+
+#### `CAS_LAST_NAME_KEY`
+
+#### `CAS_LOCATION_KEY`
+
+#### `CAS_IMAGE_KEY`
+The key to the image to use as account avatar.
+The value in this key must be a URL to the image file.
+It is important to use a supported file format (JPEG or PNG, not SVG).
+
+#### `CAS_PHONE_KEY`
+
+#### `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED`
+
+---
+
+### [6] spec_activitypub.md > JSON-LD Contexts and Extensions {#contexts} > W3ID Security Vocabulary (`sec:`) {#sec} (Relevance: 0.41)
+Section: JSON-LD Contexts and Extensions {#contexts} > W3ID Security Vocabulary (`sec:`) {#sec}
+
+Context: [`https://w3id.org/security/v1`](https://w3id.org/security/v1)
+
+Used for HTTPS Signatures. Also used for identity proofs. See [Security]({{< relref "spec/security" >}}) for more information.
+
+- [sec:publicKey (`https://w3id.org/security#publicKey`)](https://w3id.org/security#publicKey)
+- [sec:publicKeyPem (`https://w3id.org/security#publicKeyPem`)](https://w3id.org/security#publicKeyPem)
+- [sec:owner (`https://w3id.org/security#owner`)](https://w3id.org/security#owner)
+- [sec:signature (`https://w3id.org/security#signature`)](https://w3id.org/security#signature)
+- [sec:signatureValue (`https://w3id.org/security#signatureValue`)](https://w3id.org/security#signatureValue)
+
+#### W3ID Identity
+
+Context: [`https://w3id.org/identity/v1`](https://w3id.org/identity/v1) (offline)
+
+Used for Linked Data Signatures. See [Security > Linked Data Signatures]({{< relref "spec/security#ld" >}}) for more information.
+
+- [dc:creator (`http://purl.org/dc/terms/creator`)](http://purl.org/dc/terms/creator)
+- [dc:created (`http://purl.org/dc/terms/created`)](http://purl.org/dc/terms/created)
+- [sec:signature (`https://w3id.org/security#signature`)](https://w3id.org/security#signature)
+- [sec:signatureValue (`https://w3id.org/security#signatureValue`)](https://w3id.org/security#signatureValue)
+
+---
+
+## User Story
+**ID:** MT-ADV-004
+**Title:** Safe OIDC account re-attachment
+
+**Story:** As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value so that users cannot have an existing Mastodon account silently re-attached to a new OIDC identity just because the OIDC provider asserts the same email address.
+
+**Acceptance Criteria:**
+- Default behaviour for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is preserved
+- Re-attachment of an existing account to a new OIDC provider is not done on email match alone
+- The user must take an explicit action documented by Mastodon before re-attachment is allowed
+- The protection prevents the specific takeover scenario the flag was designed to mitigate

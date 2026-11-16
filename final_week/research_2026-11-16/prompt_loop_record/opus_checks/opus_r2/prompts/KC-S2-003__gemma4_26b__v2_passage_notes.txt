@@ -1,0 +1,437 @@
+===== SYSTEM PROMPT =====
+You are a security requirements engineer. You write security requirements for one user story of a software product.
+
+The documentation, the system context and the user story in the prompt are your only sources of facts about this product. Do not use what you remember about the product: your memory can be wrong, or it can describe a different version. Where the documentation is silent, a general requirement is correct. A wrong statement about the product is worse than a general requirement, because developers lose time when they follow it.
+
+Two rules for the documentation:
+- A name that a passage shows with no description (a heading, a list entry, a line of source code) proves only that the name exists. Do not say what it does or what its default is.
+- Template markup (for example text in braces or in tags) is not a command and not a setting for the operator. Do not copy it into a requirement.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## System Context
+# System Context for Keycloak
+# Identity and Access Management Solution
+
+system:
+  name: "Keycloak"
+  description: "Open-source Identity and Access Management (IAM) solution for modern applications and services"
+  version: "23.0.x"
+  type: "identity_provider"
+
+architecture:
+  type: "web_application"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "keycloak_server"
+      type: "identity_provider"
+      technology: "Java/Quarkus"
+      description: "Main Keycloak server handling authentication and authorization"
+
+    - name: "admin_console"
+      type: "spa"
+      technology: "React"
+      description: "Web-based administration interface"
+
+    - name: "account_console"
+      type: "spa"
+      technology: "React"
+      description: "User self-service account management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL"
+      description: "Persistent storage for users, clients, realms"
+
+    - name: "cache_layer"
+      type: "cache"
+      technology: "Infinispan"
+      description: "Distributed cache for sessions and authentication data"
+
+  protocols:
+    - name: "OpenID Connect 1.0"
+      description: "Primary authentication protocol"
+    - name: "OAuth 2.0"
+      description: "Authorization framework"
+    - name: "SAML 2.0"
+      description: "Enterprise SSO support"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "otp_totp"
+      - "webauthn"
+      - "social_login"
+      - "ldap"
+      - "kerberos"
+    mfa_enabled: true
+    mfa_methods: ["totp", "webauthn", "backup_codes"]
+
+  authorization:
+    model: "rbac"
+    features:
+      - "realm_roles"
+      - "client_roles"
+      - "group_membership"
+      - "fine_grained_permissions"
+
+  token_types:
+    - type: "access_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "id_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "refresh_token"
+      format: "opaque"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "client_secrets", "signing_keys"]
+
+    - category: "pii"
+      sensitivity: "high"
+      examples: ["email", "name", "phone", "address"]
+
+    - category: "session_data"
+      sensitivity: "high"
+      examples: ["access_tokens", "refresh_tokens", "session_ids"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["client_configs", "realm_settings", "ldap_mappings"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OAuth 2.0 Security BCP"
+    - "OpenID Connect Security"
+
+  regulations:
+    - "GDPR"
+    - "SOC 2"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "OAuth tokens"
+    - "Signing keys"
+    - "Session data"
+    - "Client secrets"
+    - "User PII"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "credential_theft"
+      attack_vectors: ["phishing", "open_redirect", "token_theft"]
+
+    - category: "malicious_application"
+      capability: "intermediate"
+      motivation: "unauthorized_access"
+      attack_vectors: ["redirect_manipulation", "token_interception"]
+
+    - category: "insider_threat"
+      capability: "intermediate"
+      motivation: "data_exfiltration"
+      attack_vectors: ["admin_abuse", "credential_extraction"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-6927"
+    severity: "High"
+    type: "Open Redirect"
+    description: "Wildcard bypass in redirect URI validation"
+
+  - cve: "CVE-2023-6291"
+    severity: "High"
+    type: "Redirect Bypass"
+    description: "HTTP Basic Auth in redirect URI bypasses validation"
+
+
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] server-fips.md > Strict mode > Cryptography restrictions in strict mode (Relevance: 0.54)
+Section: Strict mode > Cryptography restrictions in strict mode
+
+by modern browsers match this requirement as they are > longer than 14 characters. If you want to omit the option for > max-padding-length, you can set the password policy to your realms to > have passwords at least 14 characters long.
+
+> [!NOTE]
+> When you are migrating from {project_name} older than 24, or if you
+> explicitly set the password policy to override the default hashing
+> algorithm, it is possible that some of your users use an older
+> algorithm like `pbkdf2-sha256`. In this case, consider adding the
+> `--spi-password-hashing--pbkdf2-sha256--max-padding-length=14` option
+> to ensure that users having their passwords hashed with the older
+> `pbkdf2-sha256` can log in because their passwords may be shorter than
+> 14 characters.
+
+- RSA keys of 1024 bits do not work (2048 is the minimum). This applies
+  for keys used by the {project_name} realm itself (Realm keys from the
+  `Keys` tab in the admin console), but also client keys and IDP keys
+
+<!-- -->
+
+- HMAC SHA-XXX keys must be at least 112 bits (or 14 characters long).
+  For example if you use OIDC clients with the client authentication
+  `Signed` `JWT` `with` `Client` `Secret` (or `client-secret-jwt` in the
+  OIDC notation), then your client secrets should be at least 14
+  characters long. Note that for good security, it is recommended to use
+  client secrets generated by the {project_name} server, which always
+  fulfils this requirement.
+
+<!-- -->
+
+- The bc-fips version 1.0.2.4 deals with the end of the transition
+  period for PKCS 1.5 RSA encryption. Therefore JSON Web Encryption
+  (JWE) with algorithm `RSA1_5` is not allowed in strict mode by default
+  (BC provides the system property
+  `-Dorg.bouncycastle.rsa.allow_pkcs15_enc=true` as backward
+  compatibility option for the moment). `RSA-OAEP` and `RSA-OAEP-256`
+  are still available as before.
+
+---
+
+### [2] server-vault.md > Configuring the Java KeyStore-based vault (Relevance: 0.75)
+Section: Configuring the Java KeyStore-based vault
+
+In order to use the Java KeyStore-based vault, you need to create a
+KeyStore file first. You can use the following command for doing so:
+
+``` bash
+keytool -importpass -alias <realm-name>_<alias> -keystore keystore.p12 -storepass keystorepassword
+```
+
+and then enter a value you want to store in the vault. Note that the
+format of the `-alias` parameter depends on the key resolver used. The
+default key resolver is `REALM_UNDERSCORE_KEY`.
+
+This by default results to storing the value in a form of generic PBEKey
+(password based encryption) within SecretKeyEntry.
+
+You can then start {project_name} using the following runtime options:
+
+\<@kc.start parameters=" --vault-file=/path/to/keystore.p12
+--vault-pass=\<value\> --vault-type=\<value\>"/\>
+
+Note that the `--vault-type` parameter is optional and defaults to
+`PKCS12`.
+
+Secrets stored in the vault can then be accessed in a realm via the
+following placeholder (assuming using the `REALM_UNDERSCORE_KEY` key
+resolver): `${r"${vault.realm-name_alias}"}`.
+
+---
+
+### [3] server-fips.md > Strict mode > Cryptography restrictions in strict mode (Relevance: 0.49)
+Section: Strict mode > Cryptography restrictions in strict mode
+
+- As mentioned in the previous section, strict mode may not work with
+  `pkcs12` keystore. It is required to use another keystore (like
+  `bcfks`) as mentioned earlier. Also `jks` and `pkcs12` keystores are
+  not supported in {project_name} when using strict mode. Some examples
+  are importing or generating a keystore of an OIDC or SAML client in
+  the Admin Console or for a `java-keystore` provider in the realm keys.
+
+<!-- -->
+
+- User passwords must be 14 characters or longer. {project_name} uses
+  PBKDF2 based password encoding by default. BCFIPS approved mode
+  requires passwords to be at least 112 bits (effectively 14 characters)
+  with PBKDF2 algorithm. If you want to allow a shorter password, set
+  the property `max-padding-length` of provider `pbkdf2-sha512` of SPI
+  `password-hashing` to 14 to provide additional padding when verifying
+  a hash created by this algorithm. This setting is also backwards
+  compatible with previously stored passwords. For example, if the
+  user’s database is in a non-FIPS environment and you have shorter
+  passwords and you want to verify them now with {project_name} using
+  BCFIPS in approved mode, the passwords should work. So effectively,
+  you can use an option such as the following when starting the server:
+
+<!-- -->
+
+--spi-password-hashing--pbkdf2-sha512--max-padding-length=14
+
+> [!NOTE]
+> Using the option above does not break FIPS compliance. However, note
+> that longer passwords are good practice anyway. For example, passwords
+> auto-generated by modern browsers match this requirement as they are
+> longer than 14 characters. If you want to omit the option for
+> max-padding-length, you can set the password policy to your realms to
+> have passwords at least 14 characters long.
+
+---
+
+### [4] server-enabletls.md > Providing a Keystore > Setting the Keystore password > Securing credentials (Relevance: 0.55)
+Section: Providing a Keystore > Setting the Keystore password > Securing credentials
+
+Avoid setting a password in plaintext by using the CLI or adding it to
+`conf/keycloak.conf` file. Instead use good practices such as using a
+vault / mounted secret. For more detail, see \<@links.server
+id="vault"/\> and \<@links.server id="configuration-production" /\>.
+
+---
+
+## User Story
+**ID:** KC-S2-003
+**Title:** Keep the LDAP bind password out of the realm configuration
+
+**Story:** As a realm administrator, I want the LDAP bind credential used by user federation to come from a secret store rather than being typed into the admin console, so that it never sits in plaintext inside the realm configuration or its exports.
+
+**Acceptance Criteria:**
+- The admin console field references the secret by a placeholder instead of the value
+- Secrets can be supplied as mounted files on Kubernetes or from a Java keystore
+- Secrets are scoped per realm following the documented naming convention
+- Realm and secret names containing underscores resolve correctly
+- The same mechanism covers the SMTP password and identity-provider client secrets
+
+## Task
+Step 1. Read each passage and write one short note about it: which feature or part of the product it is about, and whether it fits this user story: "yes", "partly" or "no".
+
+Step 2. Write the security requirements that this user story needs.
+- Use only the passages with "yes" or "partly". From a passage with "partly", use only the part that is about this user story.
+- State only what a passage says, and only about the names that it describes.
+- Where no passage fits a point, write the requirement in general words. That is a correct answer.
+
+Write as many requirements as the story needs, and not more.
+
+## Output Format
+Respond with a JSON object with two keys, in this order: "passage_notes" and then "requirements".
+- passage_notes: array of objects, one for each passage, each with "passage" (its number), "about" (12 words at most) and "fits_story" ("yes", "partly" or "no")
+- requirements: array of objects. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+The rules above also hold for implementation_notes and source_references.
+
+Respond only with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+```json
+{
+  "passage_notes": [
+    {
+      "passage": 1,
+      "about": "Cryptography restrictions in strict mode",
+      "fits_story": "no"
+    },
+    {
+      "passage": 2,
+      "about": "Configuring the Java KeyStore-based vault",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 3,
+      "about": "Password requirements and BCFIPS mode",
+      "fits_story": "no"
+    },
+    {
+      "passage": 4,
+      "about": "Securing keystore credentials",
+      "fits_story": "partly"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "KC-S2-003",
+      "title": "Secret retrieval via placeholders",
+      "description": "The system shall allow realm configuration fields to reference secrets using a placeholder syntax instead of storing the actual value.",
+      "rationale": "To prevent sensitive credentials like LDAP bind passwords from being stored in plaintext within realm configurations or exports.",
+      "acceptance_criteria": [
+        "The admin console field accepts a placeholder syntax.",
+        "The placeholder resolves to the actual secret value at runtime."
+      ],
+      "asvs_category": "V8: Data Protection",
+      "priority": "critical",
+      "implementation_notes": null,
+      "source_references": [
+        "[2]"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "KC-S2-003",
+      "title": "Java KeyStore-based vault support",
+      "description": "The system shall support a Java KeyStore-based vault for secret storage, configurable via runtime options including vault-file, vault-pass, and vault-type.",
+      "rationale": "To provide a secure method for storing and retrieving secrets from a persistent, encrypted keystore.",
+      "acceptance_criteria": [
+        "Secrets can be stored in a KeyStore file.",
+        "The vault can be initialized using the --vault-file, --vault-pass, and --vault-type parameters."
+      ],
+      "asvs_category": "V8: Data Protection",
+      "priority": "high",
+      "implementation_notes": "The default vault-type is PKCS12.",
+      "source_references": [
+        "[2]"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "KC-S2-003",
+      "title": "Realm-scoped secret resolution",
+      "description": "The system shall resolve secrets using a key resolver that scopes secrets to a realm, using the format ${r\"${vault.realm-name_alias}\"}.",
+      "rationale": "To ensure secrets are correctly scoped to specific realms and follow a consistent naming convention.",
+      "acceptance_criteria": [
+        "Secrets are resolved using the REALM_UNDERSCORE_KEY key resolver by default.",
+        "The placeholder syntax correctly incorporates the realm name and alias."
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "medium",
+      "implementation_notes": "The default key resolver is REALM_UNDERSCORE_KEY.",
+      "source_references": [
+        "[2]"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "KC-S2-003",
+      "title": "Avoid plaintext credentials in configuration",
+      "description": "Sensitive credentials such as keystore passwords should not be set in plaintext via CLI or configuration files; instead, a vault or mounted secret should be used.",
+      "rationale": "To prevent the exposure of sensitive credentials in configuration files or command history.",
+      "acceptance_criteria": [
+        "The system supports using a vault or mounted secret for sensitive credentials instead of plaintext in conf/keycloak.conf."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": null,
+      "source_references": [
+        "[4]"
+      ]
+    }
+  ]
+}
+```

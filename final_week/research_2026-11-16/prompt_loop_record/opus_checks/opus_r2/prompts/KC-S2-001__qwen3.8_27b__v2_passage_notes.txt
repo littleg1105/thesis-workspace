@@ -1,0 +1,469 @@
+===== SYSTEM PROMPT =====
+You are a security requirements engineer. You write security requirements for one user story of a software product.
+
+The documentation, the system context and the user story in the prompt are your only sources of facts about this product. Do not use what you remember about the product: your memory can be wrong, or it can describe a different version. Where the documentation is silent, a general requirement is correct. A wrong statement about the product is worse than a general requirement, because developers lose time when they follow it.
+
+Two rules for the documentation:
+- A name that a passage shows with no description (a heading, a list entry, a line of source code) proves only that the name exists. Do not say what it does or what its default is.
+- Template markup (for example text in braces or in tags) is not a command and not a setting for the operator. Do not copy it into a requirement.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## System Context
+# System Context for Keycloak
+# Identity and Access Management Solution
+
+system:
+  name: "Keycloak"
+  description: "Open-source Identity and Access Management (IAM) solution for modern applications and services"
+  version: "23.0.x"
+  type: "identity_provider"
+
+architecture:
+  type: "web_application"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "keycloak_server"
+      type: "identity_provider"
+      technology: "Java/Quarkus"
+      description: "Main Keycloak server handling authentication and authorization"
+
+    - name: "admin_console"
+      type: "spa"
+      technology: "React"
+      description: "Web-based administration interface"
+
+    - name: "account_console"
+      type: "spa"
+      technology: "React"
+      description: "User self-service account management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL"
+      description: "Persistent storage for users, clients, realms"
+
+    - name: "cache_layer"
+      type: "cache"
+      technology: "Infinispan"
+      description: "Distributed cache for sessions and authentication data"
+
+  protocols:
+    - name: "OpenID Connect 1.0"
+      description: "Primary authentication protocol"
+    - name: "OAuth 2.0"
+      description: "Authorization framework"
+    - name: "SAML 2.0"
+      description: "Enterprise SSO support"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "otp_totp"
+      - "webauthn"
+      - "social_login"
+      - "ldap"
+      - "kerberos"
+    mfa_enabled: true
+    mfa_methods: ["totp", "webauthn", "backup_codes"]
+
+  authorization:
+    model: "rbac"
+    features:
+      - "realm_roles"
+      - "client_roles"
+      - "group_membership"
+      - "fine_grained_permissions"
+
+  token_types:
+    - type: "access_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "id_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "refresh_token"
+      format: "opaque"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "client_secrets", "signing_keys"]
+
+    - category: "pii"
+      sensitivity: "high"
+      examples: ["email", "name", "phone", "address"]
+
+    - category: "session_data"
+      sensitivity: "high"
+      examples: ["access_tokens", "refresh_tokens", "session_ids"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["client_configs", "realm_settings", "ldap_mappings"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OAuth 2.0 Security BCP"
+    - "OpenID Connect Security"
+
+  regulations:
+    - "GDPR"
+    - "SOC 2"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "OAuth tokens"
+    - "Signing keys"
+    - "Session data"
+    - "Client secrets"
+    - "User PII"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "credential_theft"
+      attack_vectors: ["phishing", "open_redirect", "token_theft"]
+
+    - category: "malicious_application"
+      capability: "intermediate"
+      motivation: "unauthorized_access"
+      attack_vectors: ["redirect_manipulation", "token_interception"]
+
+    - category: "insider_threat"
+      capability: "intermediate"
+      motivation: "data_exfiltration"
+      attack_vectors: ["admin_abuse", "credential_extraction"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-6927"
+    severity: "High"
+    type: "Open Redirect"
+    description: "Wildcard bypass in redirect URI validation"
+
+  - cve: "CVE-2023-6291"
+    severity: "High"
+    type: "Redirect Bypass"
+    description: "HTTP Basic Auth in redirect URI bypasses validation"
+
+
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] server-reverseproxy.md > Enabling client certificate lookup (Relevance: 0.47)
+Section: Enabling client certificate lookup
+
+When the proxy is configured as a TLS termination proxy the client
+certificate information can be forwarded to the server through specific
+HTTP request headers and then used to authenticate clients. You are able
+to configure how the server is going to retrieve client certificate
+information depending on the proxy you are using.
+
+> [!WARNING]
+> Client certificate lookup via a proxy header for X.509 authentication
+> is considered security-sensitive. If misconfigured, a forged client
+> certificate header can be used for authentication. **Extra precautions
+> need to be taken to ensure that the client certificate information can
+> be trusted when passed via a proxy header.**
+>
+> - Double check your use case needs reencrypt or edge TLS termination
+>   which implies using a proxy header for client certificate lookup.
+>   TLS passthrough is recommended as a more secure option when X.509
+>   authentication is desired as it does not require passing the
+>   certificate via a proxy header. Client certificate lookup from a
+>   proxy header is applicable only to reencrypt and edge TLS
+>   termination.
+>
+> - If passthrough is not an option, implement the following security
+>   measures:
+>
+>   - Configure your network so that {project_name} is isolated and can
+>     accept connections only from the proxy.
+>
+>   - Make sure that the proxy overwrites the header that is configured
+>     in `spi-x509cert-lookup--<provider>--ssl-client-cert` option.
+>
+>   - Pay extra attention to the
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification`
+>     setting. Make sure you enable it only if you can trust your proxy
+>     to verify the client certificate. Setting
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification=true`
+>     without the proxy verifying the client certificate chain will
+>     expose {project_name} to security vulnerability when a forged
+>     client certificate can be used for authentication.
+
+The server supports some of the most commons TLS termination proxies
+such as:
+
+| Proxy              | Provider |
+|--------------------|----------|
+| Apache HTTP Server | apache   |
+| HAProxy            | haproxy  |
+| NGINX              | nginx    |
+
+---
+
+### [2] server-hostname.md > Using a reverse proxy > Fixed URLs (Relevance: 0.45)
+Section: Using a reverse proxy > Fixed URLs
+
+The `proxy-headers` is still relevant even when the `hostname` is set to
+a full URL as the headers are used to determine the origin of the
+request. For example:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--proxy-headers xforwarded"/\>
+
+In this case, while nothing is dynamically resolved from the
+X-Forwarded-\* headers, the X-Forwarded-\* headers are used to determine
+the correct origin of the request.
+
+---
+
+### [3] server-hostname.md > Defining specific parts of the hostname option (Relevance: 0.56)
+Section: Defining specific parts of the hostname option
+
+As demonstrated in the previous example, the scheme and port are not
+explicitly required. In such cases, {project_name} automatically handles
+these aspects. For instance, the server would be accessible at
+[`https://my.keycloak.org:8443`](https://my.keycloak.org:8443) in the
+given example. However, a reverse proxy will typically expose
+{project_name} at the default ports, e.g. `443`. In that case it’s
+desirable to specify the full URL in the `hostname` option rather than
+keeping the parts of the URL dynamic. The server can then be started
+with:
+
+\<@kc.start parameters="--hostname
+[https://my.keycloak.org"/](https://my.keycloak.org"/)\>
+
+Similarly, your reverse proxy might expose {project_name} at a different
+context path. It is possible to configure {project_name} to reflect that
+via the `hostname` and `hostname-admin` options. See the following
+example:
+
+\<@kc.start parameters="--hostname
+[https://my.keycloak.org:123/auth"/](https://my.keycloak.org:123/auth"/)\>
+
+---
+
+### [4] partials-idp_httpclient_subelement.md > IDP HttpClient sub element (Relevance: 0.49)
+Section: IDP HttpClient sub element
+
+contains one or more trusted host certificates or certificate authorities. You can create this truststore by extracting the public certificate of the {project_name} server’s SSL keystore. This is *REQUIRED* unless `disableTrustManager` is `true`.
+
+truststorePassword  
+Password for the truststore. This is *REQUIRED* if `truststore` is set
+and the truststore requires a password.
+
+clientKeystore  
+This is the file path to a keystore file. This keystore contains client
+certificate for two-way SSL when the adapter makes HTTPS requests to the
+{project_name} server. This is *OPTIONAL*.
+
+clientKeystorePassword  
+Password for the client keystore and for the client’s key. This is
+*REQUIRED* if `clientKeystore` is set.
+
+proxyUrl  
+URL to HTTP proxy to use for HTTP connections. This is *OPTIONAL*.
+
+socketTimeout  
+Timeout for socket waiting for data after establishing the connection in
+milliseconds. Maximum time of inactivity between two data packets. A
+timeout value of zero is interpreted as an infinite timeout. A negative
+value is interpreted as undefined (system default if applicable). The
+default value is `-1`. This is *OPTIONAL*.
+
+connectionTimeout  
+Timeout for establishing the connection with the remote host in
+milliseconds. A timeout value of zero is interpreted as an infinite
+timeout. A negative value is interpreted as undefined (system default if
+applicable). The default value is `-1`. This is *OPTIONAL*.
+
+connectionTtl  
+Connection time-to-live for client in milliseconds. A value less than or
+equal to zero is interpreted as an infinite value. The default value is
+`-1`. This is *OPTIONAL*.
+
+---
+
+## User Story
+**ID:** KC-S2-001
+**Title:** Run Keycloak behind a TLS-terminating reverse proxy
+
+**Story:** As a platform engineer, I want to run Keycloak behind our Nginx reverse proxy that terminates TLS, so that users reach single sign-on at https://sso.example.com while Keycloak itself listens on plain HTTP inside the cluster.
+
+**Acceptance Criteria:**
+- Keycloak reads client address, scheme and host from the proxy's forwarding headers only in the documented mode for our proxy
+- Only our proxy's addresses are allowed to supply those headers; headers from any other source are ignored
+- Issuer URLs, discovery documents and password-reset links always use the fixed public hostname, never a value taken from a request header
+- The management port with health and metrics endpoints is not reachable through the proxy
+- The admin console is served on a separate administrative hostname
+
+## Task
+Step 1. Read each passage and write one short note about it: which feature or part of the product it is about, and whether it fits this user story: "yes", "partly" or "no".
+
+Step 2. Write the security requirements that this user story needs.
+- Use only the passages with "yes" or "partly". From a passage with "partly", use only the part that is about this user story.
+- State only what a passage says, and only about the names that it describes.
+- Where no passage fits a point, write the requirement in general words. That is a correct answer.
+
+Write as many requirements as the story needs, and not more.
+
+## Output Format
+Respond with a JSON object with two keys, in this order: "passage_notes" and then "requirements".
+- passage_notes: array of objects, one for each passage, each with "passage" (its number), "about" (12 words at most) and "fits_story" ("yes", "partly" or "no")
+- requirements: array of objects. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+The rules above also hold for implementation_notes and source_references.
+
+Respond only with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "passage_notes": [
+    {
+      "passage": 1,
+      "about": "Security warnings for client certificate lookup via proxy headers.",
+      "fits_story": "no"
+    },
+    {
+      "passage": 2,
+      "about": "Using proxy-headers to determine request origin with fixed hostname.",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 3,
+      "about": "Configuring hostname option for reverse proxy public URLs.",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 4,
+      "about": "IDP HttpClient truststore and timeout configuration.",
+      "fits_story": "no"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "KC-S2-001",
+      "title": "Configure proxy headers mode for Nginx",
+      "description": "The Keycloak server must be configured to read client address, scheme, and host from the proxy's forwarding headers using the documented mode for Nginx (e.g., --proxy-headers xforwarded).",
+      "rationale": "To correctly identify the client and generate proper URLs when Keycloak is behind a reverse proxy.",
+      "acceptance_criteria": [
+        "Keycloak is started with the proxy-headers option set to the value corresponding to Nginx.",
+        "Requests from the proxy are processed with the correct client IP and scheme."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": "Use --proxy-headers xforwarded or the equivalent configuration for Nginx.",
+      "source_references": [
+        "Passage 2"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "KC-S2-001",
+      "title": "Restrict proxy header trust to proxy addresses",
+      "description": "Keycloak must only accept forwarding headers from the specific IP addresses of the Nginx reverse proxy. Headers from any other source must be ignored.",
+      "rationale": "Prevents attackers from spoofing client IP addresses or schemes by sending forged headers directly to Keycloak.",
+      "acceptance_criteria": [
+        "Keycloak is configured to trust forwarding headers only from the Nginx proxy IP addresses.",
+        "Requests with forwarding headers from non-proxy IPs are processed as if the headers were not present."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "critical",
+      "implementation_notes": "Configure the trusted proxy addresses in Keycloak (e.g., --proxy-trusted-addresses).",
+      "source_references": [
+        "General security best practice for reverse proxies"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "KC-S2-001",
+      "title": "Use fixed public hostname for URLs",
+      "description": "The hostname option must be set to the fixed public URL (https://sso.example.com) so that issuer URLs, discovery documents, and password-reset links use this value instead of values from request headers.",
+      "rationale": "Ensures consistent and secure URLs for OIDC discovery and user-facing links, preventing open redirect or host header injection issues.",
+      "acceptance_criteria": [
+        "The .well-known/openid-configuration endpoint returns the issuer as https://sso.example.com.",
+        "Password reset emails contain links to https://sso.example.com.",
+        "The hostname option is set to the full public URL."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": "Set --hostname https://sso.example.com.",
+      "source_references": [
+        "Passage 3"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "KC-S2-001",
+      "title": "Isolate management port from proxy",
+      "description": "The Keycloak management port (health and metrics) must not be reachable through the Nginx reverse proxy.",
+      "rationale": "Prevents external exposure of internal health and metrics endpoints which could leak sensitive information.",
+      "acceptance_criteria": [
+        "The Nginx configuration does not proxy requests to the Keycloak management port.",
+        "The management port is only accessible from within the cluster or trusted network."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": "Ensure Nginx only proxies the main HTTP port, not the management port.",
+      "source_references": [
+        "General security best practice"
+      ]
+    },
+    {
+      "id": "SR-005",
+      "user_story_id": "KC-S2-001",
+      "title": "Serve admin console on separate hostname",
+      "description": "The admin console must be served on a separate administrative hostname (e.g., admin.sso.example.com) using the hostname-admin option.",
+      "rationale": "Separates administrative access from user-facing SSO, reducing the attack surface and allowing different security policies.",
+      "acceptance_criteria": [
+        "The admin console is accessible at the separate administrative hostname.",
+        "The hostname-admin option is configured to the administrative URL."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "medium",
+      "implementation_notes": "Set --hostname-admin https://admin.sso.example.com.",
+      "source_references": [
+        "Passage 3"
+      ]
+    }
+  ]
+}

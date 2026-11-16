@@ -1,0 +1,60 @@
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] admin_config.md > Basic {#basic} > Federation and display {#federation} (Relevance: 0.45)
+Section: Basic {#basic} > Federation and display {#federation}
+
+some useful functionality even with up-to-date servers since linked-data signatures are used to make public conversation threads more complete; and because an authentication mechanism on public content means no caching is possible, it comes with an increased computational cost. {{</ hint >}}
+
+{{< hint style="warning" >}}
+Secure mode does not hide HTML representations of public posts and profiles. HTML is a more lossy format compared to first-class ActivityPub representations or the REST API but it is still a potential vector for scraping content.
+{{</ hint >}}
+
+#### `LIMITED_FEDERATION_MODE`
+
+When set to `true`, Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs. Limited federation mode is based on secure mode (`AUTHORIZED_FETCH`).
+
+Consider the impact of this feature on other features:
+
+- When limited federation mode is enabled, domain blocks are ignored and domain allows are enabled. When switching an existing instance to limited federation mode, the following command should be used to remove any already existent data on non-allowed domains:
+
+```bash
+    tootctl domain purge --limited-federation-mode
+    ```
+
+- When limited federation mode is disabled, domain allows are ignored and domain blocks are enabled. When disabling this mode (thus placing the server in a wider network) you may want to first import a domain blocklist to reduce the possibility of accidentally exposing your community to bad actors.
+
+{{< hint style="warning" >}}
+This mode is intended for private use only, such as in academic institutions or internal company networks, as it effectively creates a data silo, which is contrary to Mastodon's mission of decentralization.
+{{</ hint >}}
+
+{{< hint style="info" >}}
+This setting was known as `WHITELIST_MODE` prior to 3.1.5.
+{{</ hint >}}
+
+#### `DISALLOW_UNAUTHENTICATED_API_ACCESS`
+
+---
+
+### [2] admin_moderation.md > Moderating individual users {#individual-moderation} > Limit {#limit-user} (Relevance: 0.48)
+Section: Moderating individual users {#individual-moderation} > Limit {#limit-user}
+
+Previously known as "silencing". A limited account is hidden from all other users on that instance, except for its followers. All of the content is still there, and it can still be found via search, mentions, and following, but the content is invisible publicly. Notifications about activities from limited accounts will be handled according to account-level notification preferences (which default to "filter" for limited accounts).
+
+If a limited account attempts to follow a user on that instance, the follow is converted into a follow request.
+
+At this moment, limit does not affect federation. A locally limited account is *not* limited automatically on other servers. Account limitations are reversible.
+
+---
+
+## User Story
+**ID:** MT-ADV-002
+**Title:** Limited federation mode for closed instance
+
+**Story:** As an admin running a closed Mastodon instance for one organisation, I want to enable LIMITED_FEDERATION_MODE so the instance only federates with a manually approved allow-list of remote domains and does not expose public pages or REST APIs.
+
+**Acceptance Criteria:**
+- Limited federation mode is enabled via the documented env var
+- Only allow-listed remote domains can interact
+- Public-facing endpoints documented to be disabled in this mode are not reachable
+- Existing federated relationships with non-allowed domains are handled per the documented behaviour

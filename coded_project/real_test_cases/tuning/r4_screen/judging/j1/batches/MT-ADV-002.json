@@ -1,0 +1,247 @@
+{
+ "story_id": "MT-ADV-002",
+ "project": "mastodon",
+ "n_items": 60,
+ "items": [
+  {
+   "qid": "MT-ADV-002-q01",
+   "text": "**Title.** Enable Limited Federation Mode via Environment Variable\n\n**Description.** The system shall support enabling LIMITED_FEDERATION_MODE via an environment variable.\n\n**Rationale.** Admins need a configurable way to restrict the instance to a closed network.\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE to true activates the mode.\n- The system recognizes LIMITED_FEDERATION_MODE as the replacement for WHITELIST_MODE.\n\n**Implementation notes.** The environment variable WHITELIST_MODE is replaced by LIMITED_FEDERATION_MODE.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q02",
+   "text": "**Title.** Purge existing data from non-allowed domains upon mode activation\n\n**Description.** When switching an existing instance to LIMITED_FEDERATION_MODE, the admin must be able to purge existing data associated with non-allowed domains using the documented command.\n\n**Rationale.** Residual data from previously federated, non-allowed domains could leak information or maintain unwanted connections if not cleaned up.\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' is available and functional.\n- Running the command removes data related to domains not in the allowlist.\n- The system state is consistent after the purge, with no federated relationships to non-allowed domains.\n\n**Implementation notes.** Ensure the purge command correctly identifies and removes all relevant data (posts, follows, etc.) for domains not in the allowlist.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q03",
+   "text": "**Title.** Data Purging for Limited Federation Mode Transition\n\n**Description.** When switching an existing instance to limited federation mode, existing data on non-allowed domains must be removed using the documented command.\n\n**Rationale.** To ensure no residual data from non-approved federated domains remains in the system.\n\n**Acceptance criteria.**\n- Data from non-allowed domains is removed following the transition to limited federation mode.\n\n**Implementation notes.** Use the command: tootctl domain purge --limited-federation-mode\n"
+  },
+  {
+   "qid": "MT-ADV-002-q04",
+   "text": "**Title.** Disable Public Access in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system shall disable all public pages and some REST APIs.\n\n**Rationale.** Disabling public-facing components prevents unauthorized access and data exposure in a closed environment.\n\n**Acceptance criteria.**\n- Public pages are not accessible when mode is enabled.\n- Specified REST APIs are not reachable when mode is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q05",
+   "text": "**Title.** Enforce domain allowlist and ignore domain blocks in limited mode\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system must ignore domain blocks and enforce domain allows. Only domains explicitly added to the allowlist may interact with the instance.\n\n**Rationale.** The user story requires that only allow-listed remote domains can interact. The documentation specifies that domain blocks are ignored and domain allows are enabled in this mode.\n\n**Acceptance criteria.**\n- Federation requests from domains not in the allowlist are rejected.\n- Federation requests from domains in the allowlist are accepted.\n- Domain block entries do not prevent interaction with allowlisted domains.\n\n**Implementation notes.** Modify the federation access control logic to prioritize the allowlist over the blocklist when LIMITED_FEDERATION_MODE is true. Ensure that the allowlist is checked before any other federation rules.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q06",
+   "text": "**Title.** Enable Limited Federation Mode via Environment Variable\n\n**Description.** The system shall provide a mechanism to enable LIMITED_FEDERATION_MODE using an environment variable.\n\n**Rationale.** The documentation states that LIMITED_FEDERATION_MODE is a setting that can be set to true (passage 1).\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE to true activates the mode.\n- The mode is configurable via the environment variable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q07",
+   "text": "**Title.** Enable limited federation mode via documented environment variable\n\n**Description.** The system must support enabling limited federation mode by setting the environment variable LIMITED_FEDERATION_MODE to true. When enabled, the instance must restrict federation to manually approved remote domains only.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will restrict federation to servers you have manually approved only (passage 1).\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE=true in the environment enables the mode\n- The mode restricts federation to manually approved domains only\n- The mode is disabled by default or when the variable is not set to true\n\n**Implementation notes.** Use the environment variable LIMITED_FEDERATION_MODE. Do not use the deprecated WHITELIST_MODE variable.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q08",
+   "text": "**Title.** Disable Public Access in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system shall disable all public pages and some REST APIs.\n\n**Rationale.** Disabling public-facing components prevents unauthorized access and content scraping in a closed environment.\n\n**Acceptance criteria.**\n- Public pages are not reachable.\n- Specified REST APIs are not reachable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q09",
+   "text": "**Title.** Enforce domain allowlist in limited federation mode\n\n**Description.** When limited federation mode is enabled, the system must ignore domain blocks and enforce domain allows. Only allow-listed remote domains can interact with the instance.\n\n**Rationale.** This ensures that only explicitly approved instances can federate with the closed instance, maintaining the intended isolation.\n\n**Acceptance criteria.**\n- Domain blocks are ignored when LIMITED_FEDERATION_MODE is true.\n- Domain allows are enforced when LIMITED_FEDERATION_MODE is true.\n- Federation requests from non-allow-listed domains are rejected.\n\n**Implementation notes.** Implement logic to check the domain allowlist before processing any federation request. Ensure that the allowlist is properly managed and updated.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q10",
+   "text": "**Title.** Limited Federation Mode Domain Restriction\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must restrict federation to manually approved servers only, enabling domain allows and ignoring domain blocks.\n\n**Rationale.** To ensure the instance operates as a closed silo for specific organizations.\n\n**Acceptance criteria.**\n- Federation is only permitted with domains present in the allow-list when LIMITED_FEDERATION_MODE is true.\n- Domain blocks are ignored when LIMITED_FEDERATION_MODE is true.\n- Domain allows are enabled when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q11",
+   "text": "**Title.** Restricted federation via LIMITED_FEDERATION_MODE\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must restrict federation to manually approved servers only.\n\n**Rationale.** To ensure the instance operates as a closed network for specific organizations.\n\n**Acceptance criteria.**\n- Federation is restricted to manually approved domains when LIMITED_FEDERATION_MODE is true.\n- Domain allows are enabled and domain blocks are ignored when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** When switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove existing data on non-allowed domains.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q12",
+   "text": "**Title.** Purge existing data from non-allowed domains upon mode activation\n\n**Description.** When an existing instance switches to LIMITED_FEDERATION_MODE, the administrator must be able to purge existing federated data associated with non-allowed domains using the documented command. The system must support this cleanup to ensure no residual data from non-allowlisted domains remains.\n\n**Rationale.** The user story requires that existing federated relationships with non-allowed domains are handled per documented behavior. The documentation specifies using 'tootctl domain purge --limited-federation-mode' to remove data on non-allowed domains when switching to this mode.\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' successfully removes data from non-allowlisted domains\n- After purging, no federated content from non-allowlisted domains is visible or accessible\n- The purge operation is logged for audit purposes\n\n**Implementation notes.** Ensure the CLI command correctly identifies and deletes records associated with domains not in the allowlist when the flag is provided.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q13",
+   "text": "**Title.** Enforce domain allowlist in limited federation mode\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system must restrict federation interactions exclusively to remote domains that are explicitly present in the domain allowlist. All other remote domains must be treated as blocked for federation purposes.\n\n**Rationale.** The user story requires that only allow-listed remote domains can interact. The documentation states that in this mode, domain blocks are ignored and domain allows are enabled, meaning the allowlist is the sole determinant of federation access.\n\n**Acceptance criteria.**\n- Federation requests from domains not in the allowlist are rejected or ignored.\n- Federation requests from domains in the allowlist are processed normally.\n- Domain blocklist entries do not override the allowlist in this mode.\n\n**Implementation notes.** Ensure the federation layer checks the domain allowlist before processing any inbound or outbound ActivityPub requests when LIMITED_FEDERATION_MODE is true.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q14",
+   "text": "**Title.** Handle existing data on non-allowed domains during mode transition\n\n**Description.** When switching an existing instance to limited federation mode, the system must provide a mechanism to remove existing data on non-allowed domains.\n\n**Rationale.** The documentation states that when switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove any already existent data on non-allowed domains (passage 1).\n\n**Acceptance criteria.**\n- The system supports the removal of data associated with non-allowed domains when transitioning to limited federation mode.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q15",
+   "text": "**Title.** Enforce domain allowlist in limited federation mode\n\n**Description.** When limited federation mode is enabled, the system must ignore domain blocks and enforce domain allows. Only remote domains explicitly added to the allowlist may interact with the instance.\n\n**Rationale.** The documentation states that when limited federation mode is enabled, domain blocks are ignored and domain allows are enabled (passage 1).\n\n**Acceptance criteria.**\n- Remote domains not in the allowlist cannot federate with the instance\n- Domain blocklist entries do not override the allowlist in this mode\n- Only allowlisted domains can send or receive federated activities\n\n**Implementation notes.** Implement logic to check domain allowlist before processing any federated activity when LIMITED_FEDERATION_MODE is true.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q16",
+   "text": "**Title.** Disable public pages and specific REST APIs\n\n**Description.** When limited federation mode is enabled, the system must disable all public pages and the specific REST APIs documented to be disabled in this mode. These endpoints must not be reachable by unauthenticated users or external clients.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Public web pages (e.g., /, /explore, /tags) return 404 or 403 when mode is enabled\n- Documented public REST API endpoints return 404 or 403 when mode is enabled\n- Authenticated users on the instance can still access their private content\n\n**Implementation notes.** Apply middleware or route constraints that check the LIMITED_FEDERATION_MODE flag and block access to public-facing routes when the mode is active.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q17",
+   "text": "**Title.** Handle domain blocks and allows correctly in limited federation mode\n\n**Description.** When limited federation mode is enabled, domain blocks must be ignored and domain allows must be enforced. Only domains explicitly added to the allow-list can interact with the instance.\n\n**Rationale.** The documentation specifies that in limited federation mode, domain blocks are ignored and domain allows are enabled. This ensures that only approved domains can federate with the instance.\n\n**Acceptance criteria.**\n- Domain blocklist entries have no effect when LIMITED_FEDERATION_MODE is true\n- Only domains in the allow-list can establish federation relationships\n- Attempts to federate with non-allow-listed domains are rejected\n\n**Implementation notes.** Implement logic that bypasses domain block checks and strictly enforces domain allow-list checks when limited federation mode is active.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q18",
+   "text": "**Title.** Enable limited federation mode via environment variable\n\n**Description.** The system must support enabling limited federation mode by setting the LIMITED_FEDERATION_MODE environment variable to true. When enabled, the instance must restrict federation to manually approved remote domains only.\n\n**Rationale.** The user story requires enabling a closed instance mode that restricts federation to an allow-list. The documentation specifies this is controlled by the LIMITED_FEDERATION_MODE environment variable.\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE=true in the environment enables limited federation mode\n- When enabled, the instance only federates with domains explicitly added to the allow-list\n- The mode is based on secure mode (AUTHORIZED_FETCH) functionality\n\n**Implementation notes.** Use the LIMITED_FEDERATION_MODE environment variable. Do not use the deprecated WHITELIST_MODE variable.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q19",
+   "text": "**Title.** Data Purging for Non-Allowed Domains\n\n**Description.** The system shall provide a mechanism to remove existing data on non-allowed domains when switching to limited federation mode.\n\n**Rationale.** The documentation states that when switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove any already existent data on non-allowed domains (passage 1).\n\n**Acceptance criteria.**\n- A command exists to purge data from non-allowed domains during the transition to limited federation mode.\n\n**Implementation notes.** The documentation specifies the use of 'tootctl domain purge --limited-federation-mode'.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q20",
+   "text": "**Title.** Data Purging for Limited Federation Transition\n\n**Description.** When switching an existing instance to limited federation mode, existing data on non-allowed domains must be removed using the documented command.\n\n**Rationale.** To ensure no residual data from non-approved federated domains remains in the system.\n\n**Acceptance criteria.**\n- Data from non-allowed domains is removed following the transition to limited federation mode.\n\n**Implementation notes.** Use the command: tootctl domain purge --limited-federation-mode\n"
+  },
+  {
+   "qid": "MT-ADV-002-q21",
+   "text": "**Title.** Handle existing federated data for non-allowed domains\n\n**Description.** When enabling LIMITED_FEDERATION_MODE on an existing instance, the system must provide a mechanism to remove existing data associated with non-allowed domains, as per the documented behavior. The admin must be able to purge data from domains not in the allowlist.\n\n**Rationale.** The acceptance criteria require that existing federated relationships with non-allowed domains are handled per documented behavior. The documentation specifies using 'tootctl domain purge --limited-federation-mode' to remove data on non-allowed domains when switching to this mode.\n\n**Acceptance criteria.**\n- The 'tootctl domain purge --limited-federation-mode' command successfully removes data from non-allowed domains.\n- After purging, no federated content from non-allowed domains remains accessible on the instance.\n- The purge operation is logged for audit purposes.\n\n**Implementation notes.** Ensure the 'tootctl domain purge' command correctly identifies and removes data from domains not in the allowlist when the --limited-federation-mode flag is used.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q22",
+   "text": "**Title.** Data Purging for Limited Federation Transition\n\n**Description.** When switching an existing instance to limited federation mode, the system must provide a mechanism to remove existing data on non-allowed domains.\n\n**Rationale.** To ensure that data from previously federated, non-approved domains is removed when entering a restricted mode.\n\n**Acceptance criteria.**\n- A command exists to purge data on non-allowed domains when enabling limited federation mode.\n\n**Implementation notes.** The documentation mentions the use of 'tootctl domain purge --limited-federation-mode'.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q23",
+   "text": "**Title.** Enable Limited Federation Mode via Environment Variable\n\n**Description.** The system shall support enabling LIMITED_FEDERATION_MODE via an environment variable.\n\n**Rationale.** Admins need a configurable way to restrict the instance to a closed network.\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE to true activates the mode.\n- The system recognizes LIMITED_FEDERATION_MODE as the replacement for WHITELIST_MODE.\n\n**Implementation notes.** The environment variable WHITELIST_MODE is replaced by LIMITED_FEDERATION_MODE.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q24",
+   "text": "**Title.** Enforce domain allowlist in limited federation mode\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system must restrict federation interactions exclusively to remote domains that have been manually approved in the allowlist. All other remote domains must be treated as blocked for federation purposes.\n\n**Rationale.** The user story requires that only allow-listed remote domains can interact. The documentation states that limited federation mode restricts federation to manually approved servers and that domain blocks are ignored while domain allows are enabled.\n\n**Acceptance criteria.**\n- Federation requests from non-allowlisted domains are rejected or ignored\n- Federation requests from allowlisted domains are processed normally\n- Domain blocklist entries do not override the allowlist in this mode\n\n**Implementation notes.** Ensure the federation layer checks the domain allowlist before processing any inbound or outbound ActivityPub requests when LIMITED_FEDERATION_MODE is true.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q25",
+   "text": "**Title.** Enable limited federation mode via environment variable\n\n**Description.** The system must support enabling limited federation mode by setting the LIMITED_FEDERATION_MODE environment variable to true. When enabled, the instance restricts federation to manually approved servers only.\n\n**Rationale.** This is the primary mechanism for admins to configure a closed instance that only interacts with trusted domains, as described in the user story.\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE=true in the environment enables the mode\n- The mode is based on secure mode (AUTHORIZED_FETCH) functionality\n- The configuration is documented and accessible to administrators\n\n**Implementation notes.** Use the LIMITED_FEDERATION_MODE environment variable. Do not use the deprecated WHITELIST_MODE variable.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q26",
+   "text": "**Title.** Data Purging for Non-Allowed Domains\n\n**Description.** The system shall provide a mechanism to remove existing data on non-allowed domains when switching to limited federation mode.\n\n**Rationale.** The documentation states that when switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove any already existent data on non-allowed domains (passage 1).\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' successfully removes data associated with domains not in the allow-list.\n\n**Implementation notes.** This is implemented via a CLI command.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q27",
+   "text": "**Title.** Manage domain block/allow behavior during mode transitions\n\n**Description.** The system shall ignore domain blocks and enable domain allows when LIMITED_FEDERATION_MODE is true, and ignore domain allows and enable domain blocks when it is false.\n\n**Rationale.** The documentation states that when limited federation mode is enabled, domain blocks are ignored and domain allows are enabled; when disabled, domain allows are ignored and domain blocks are enabled (passage 1).\n\n**Acceptance criteria.**\n- When mode is true, domain blocks have no effect and domain allows are enforced.\n- When mode is false, domain allows have no effect and domain blocks are enforced.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q28",
+   "text": "**Title.** Restricted federation via LIMITED_FEDERATION_MODE\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must restrict federation to manually approved servers only.\n\n**Rationale.** To ensure the instance operates as a closed network for specific organizations.\n\n**Acceptance criteria.**\n- Federation is restricted to manually approved domains when LIMITED_FEDERATION_MODE is true.\n- Domain allows are enabled and domain blocks are ignored when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** When switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove existing data on non-allowed domains.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q29",
+   "text": "**Title.** Disable public pages and specific REST APIs\n\n**Description.** When limited federation mode is enabled, the system must disable all public pages and specific REST APIs that are documented to be unavailable in this mode. These endpoints must not be reachable by unauthenticated users or external clients.\n\n**Rationale.** The story requires that public-facing endpoints documented to be disabled are not reachable.\n\n**Acceptance criteria.**\n- Public web pages (e.g., /, /explore) return a 404 or 403 status when limited federation mode is enabled.\n- Public REST API endpoints that are documented as disabled return a 404 or 403 status.\n- Authenticated users can still access their private data via the API.\n\n**Implementation notes.** Add route constraints or middleware that checks the LIMITED_FEDERATION_MODE flag and blocks access to public routes and specific public API endpoints.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q30",
+   "text": "**Title.** Disable Public Access in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system shall disable all public pages and certain REST APIs.\n\n**Rationale.** To prevent unauthorized access to content and reduce the attack surface of the closed instance.\n\n**Acceptance criteria.**\n- Public pages are not reachable when mode is enabled.\n- Specified REST APIs are not reachable when mode is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q31",
+   "text": "**Title.** Purge existing data from non-allowed domains upon mode activation\n\n**Description.** When switching an existing instance to LIMITED_FEDERATION_MODE, the admin must be able to remove existing data on non-allowed domains using the documented command. The system should support this cleanup to ensure no residual federated data remains from non-approved sources.\n\n**Rationale.** The acceptance criteria require that existing federated relationships with non-allowed domains are handled per documented behaviour. The documentation provides a specific command for this purpose.\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' successfully removes data associated with domains not in the allowlist.\n- After purging, no federated content from non-allowed domains is visible or accessible.\n- The purge operation is idempotent and safe to run multiple times.\n\n**Implementation notes.** Ensure the purge command correctly identifies and deletes records (statuses, follows, etc.) linked to domains not in the allowlist. Verify that foreign key constraints are handled correctly during deletion.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q32",
+   "text": "**Title.** Disable public pages and specific REST APIs\n\n**Description.** When limited federation mode is enabled, the system must disable all public pages and the specific REST APIs documented to be disabled in this mode. These endpoints must not be reachable by unauthenticated users or external clients.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Public web pages (e.g., /, /about, /timeline/public) return 403 or 404 when mode is enabled\n- Documented public REST API endpoints return 403 or 404 when mode is enabled\n- Authenticated local users can still access their private data if applicable\n- No public content is exposed via HTML or API in this mode\n\n**Implementation notes.** Apply middleware or route-level guards that check the LIMITED_FEDERATION_MODE flag and block access to public-facing routes. Ensure that the blocklist of disabled endpoints is maintained and tested.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q33",
+   "text": "**Title.** Purge Data from Non-Allowlisted Domains on Mode Enablement\n\n**Description.** When switching an existing instance to limited federation mode, the administrator must be able to purge existing data associated with non-allowed domains using the documented command.\n\n**Rationale.** The documentation states that when switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove any already existent data on non-allowed domains (passage 1).\n\n**Acceptance criteria.**\n- Running 'tootctl domain purge --limited-federation-mode' removes data from non-allowlisted domains\n- Data from allowlisted domains is preserved after purge\n- The command is available in the CLI tooling\n\n**Implementation notes.** Ensure the tootctl command correctly identifies non-allowlisted domains and purges associated federated content and relationships.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q34",
+   "text": "**Title.** Restrict Federation to Approved Domains\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system must restrict federation to manually approved servers only and enable domain allows while ignoring domain blocks.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is true, Mastodon restricts federation to manually approved servers, ignores domain blocks, and enables domain allows (passage 1).\n\n**Acceptance criteria.**\n- Only remote domains on the manual allow-list can interact with the instance.\n- Domain blocks are ignored when mode is enabled.\n- Domain allows are enabled when mode is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q35",
+   "text": "**Title.** Disable Public Pages and REST APIs in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system shall disable all public pages and certain REST APIs.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Publicly accessible web pages are not reachable when the mode is enabled.\n- The specified REST APIs are inaccessible when the mode is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q36",
+   "text": "**Title.** Limited Federation Mode Domain Restriction\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must restrict federation to manually approved servers only.\n\n**Rationale.** To ensure the instance operates as a closed network for specific organizations.\n\n**Acceptance criteria.**\n- Federation is only permitted with domains present on the manual allow-list.\n- Domains not on the allow-list are prevented from federating with the instance.\n\n**Implementation notes.** When this mode is enabled, domain blocks are ignored and domain allows are enabled.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q37",
+   "text": "**Title.** Disable public pages and specific REST APIs\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system must disable all public pages and the specific REST APIs documented to be disabled in this mode. These endpoints must not be reachable by unauthenticated users or external clients.\n\n**Rationale.** The documentation states that when set to true, Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Public web pages return 403 or 404 status codes when accessed externally\n- Disabled REST API endpoints return 403 or 404 status codes\n- Authenticated users on the instance can still access their private content\n\n**Implementation notes.** Implement middleware or route guards that check the LIMITED_FEDERATION_MODE flag and block access to public-facing routes and APIs.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q38",
+   "text": "**Title.** Disable Public Pages and REST APIs in Limited Mode\n\n**Description.** When limited federation mode is enabled, the system must disable all public pages and some REST APIs to prevent unauthorized access to instance content.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Public web pages return 403 or 404 status codes when LIMITED_FEDERATION_MODE is true\n- Public REST API endpoints return 403 or 404 status codes when LIMITED_FEDERATION_MODE is true\n- Authenticated user access to private endpoints remains functional when LIMITED_FEDERATION_MODE is true\n\n**Implementation notes.** Implement middleware or route guards that check LIMITED_FEDERATION_MODE and block unauthenticated/public requests to designated endpoints.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q39",
+   "text": "**Title.** Disable Public Pages and REST APIs in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system shall disable all public pages and certain REST APIs.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is true, Mastodon will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Publicly accessible web pages are not reachable when the mode is enabled.\n- The specified REST APIs are inaccessible when the mode is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q40",
+   "text": "**Title.** Data Purging for Limited Federation Transition\n\n**Description.** When switching an existing instance to limited federation mode, existing data on non-allowed domains must be removed using the tootctl domain purge --limited-federation-mode command.\n\n**Rationale.** To ensure no residual data from non-approved domains remains after enabling restricted federation.\n\n**Acceptance criteria.**\n- Data from non-allowed domains is removed following the transition to limited federation mode.\n\n**Implementation notes.** Use the command: tootctl domain purge --limited-federation-mode\n"
+  },
+  {
+   "qid": "MT-ADV-002-q41",
+   "text": "**Title.** Disable Public Pages and REST APIs in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system must disable all public pages and certain REST APIs.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is true, the system will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Publicly accessible web pages are not reachable when mode is enabled.\n- Restricted REST APIs return appropriate error responses when accessed in this mode.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q42",
+   "text": "**Title.** Handle deprecation of WHITELIST_MODE variable\n\n**Description.** The system must detect the use of the deprecated WHITELIST_MODE environment variable and issue a warning directing the admin to use LIMITED_FEDERATION_MODE instead.\n\n**Rationale.** Ensures admins are aware of the configuration change and prevents confusion or misconfiguration due to outdated documentation or scripts.\n\n**Acceptance criteria.**\n- If WHITELIST_MODE is set, a warning message is logged at startup.\n- The warning explicitly states that WHITELIST_MODE has been replaced by LIMITED_FEDERATION_MODE.\n- The system does not crash but continues to operate based on the new variable if present.\n\n**Implementation notes.** Implement a check in the initializer to warn if the old variable is present in the environment.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q43",
+   "text": "**Title.** Limited Federation Mode Domain Restriction\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must restrict federation to manually approved servers only.\n\n**Rationale.** To ensure the instance operates as a closed network for specific organizations.\n\n**Acceptance criteria.**\n- Federation is only permitted with domains present on the manual allow-list.\n- Domains not on the allow-list are prevented from federating.\n\n**Implementation notes.** When this mode is enabled, domain blocks are ignored and domain allows are enabled.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q44",
+   "text": "**Title.** Restrict Federation to Approved Domains\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system shall restrict federation to manually approved servers only and enable domain allows while ignoring domain blocks.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is true, Mastodon restricts federation to manually approved servers, ignores domain blocks, and enables domain allows (passage 1).\n\n**Acceptance criteria.**\n- Only remote domains on the manual allow-list can interact with the instance.\n- Domain blocks are ignored when mode is enabled.\n- Domain allows are enabled when mode is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q45",
+   "text": "**Title.** Restrict Federation to Approved Domains\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system shall restrict federation to manually approved servers only and enable domain allows while ignoring domain blocks.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is true, Mastodon will restrict federation to servers you have manually approved only, domain blocks are ignored, and domain allows are enabled (passage 1).\n\n**Acceptance criteria.**\n- Only remote domains on the manual allow-list can interact with the instance.\n- Domain blocklists are ignored when LIMITED_FEDERATION_MODE is true.\n- Domain allowlists are enforced when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q46",
+   "text": "**Title.** Disable public access in limited federation mode\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must disable all public pages and some REST APIs.\n\n**Rationale.** To prevent unauthorized access to content and APIs in a closed instance environment.\n\n**Acceptance criteria.**\n- Public pages are not accessible when LIMITED_FEDERATION_MODE is true.\n- Specified REST APIs are not reachable when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q47",
+   "text": "**Title.** Enforce domain allowlist for federation in limited mode\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system must ignore domain blocks and enforce domain allows. Only manually approved remote domains can interact with the instance.\n\n**Rationale.** This ensures that only trusted, pre-approved instances can federate with the closed instance, preventing unwanted connections.\n\n**Acceptance criteria.**\n- Federation requests from non-allowlisted domains are rejected.\n- Domain block settings are ignored when limited mode is active.\n- Domain allow settings are strictly enforced for incoming and outgoing federation.\n\n**Implementation notes.** Modify the federation logic to check the LIMITED_FEDERATION_MODE flag and switch from blocklist-based to allowlist-based domain validation.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q48",
+   "text": "**Title.** Enforce domain allowlist and ignore domain blocks\n\n**Description.** In limited federation mode, the system must ignore domain blocks and strictly enforce domain allows. Only domains explicitly added to the allowlist may interact with the instance.\n\n**Rationale.** This ensures that the allowlist is the single source of truth for federation permissions, preventing accidental exposure via blocklist misconfigurations.\n\n**Acceptance criteria.**\n- Requests from domains not in the allowlist are rejected regardless of blocklist status.\n- Domain block settings do not override the allowlist in this mode.\n- Only allowlisted domains can send or receive federated activities.\n\n**Implementation notes.** The logic for domain filtering must prioritize the allowlist over the blocklist when LIMITED_FEDERATION_MODE is active.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q49",
+   "text": "**Title.** Enforce Domain Allowlist in Limited Federation Mode\n\n**Description.** When limited federation mode is enabled, domain blocks must be ignored and domain allows must be enforced. Only domains explicitly added to the allowlist may interact with the instance.\n\n**Rationale.** The documentation states that when limited federation mode is enabled, domain blocks are ignored and domain allows are enabled (passage 1).\n\n**Acceptance criteria.**\n- A domain in the blocklist but not in the allowlist is still blocked\n- A domain in the allowlist is permitted to federate\n- A domain in neither list is blocked\n- Domain blocklist entries do not override allowlist entries in this mode\n\n**Implementation notes.** Modify the domain filtering logic to prioritize the allowlist over the blocklist when LIMITED_FEDERATION_MODE is true.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q50",
+   "text": "**Title.** Purge existing data from non-allowed domains on mode activation\n\n**Description.** When an existing instance switches to limited federation mode, the administrator must be able to remove already existent data on non-allowed domains using the documented command. The system must support this cleanup operation to ensure no residual federated content from non-approved domains remains.\n\n**Rationale.** The documentation states that when switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove any already existent data on non-allowed domains (passage 1).\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' executes successfully\n- After execution, federated content from non-allow-listed domains is removed from the database\n- Content from allow-listed domains remains intact\n\n**Implementation notes.** Ensure the purge command correctly identifies and deletes statuses, follows, and other federated objects associated with domains not in the allowlist.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q51",
+   "text": "**Title.** Warn on Deprecated WHITELIST_MODE Variable\n\n**Description.** If the deprecated environment variable WHITELIST_MODE is set, the system must emit a warning message indicating that it has been replaced by LIMITED_FEDERATION_MODE and that the configuration should be updated.\n\n**Rationale.** The source code in config/initializers/deprecations.rb shows that if ENV.key?('WHITELIST_MODE') is true, a warning is emitted stating that WHITELIST_MODE has been replaced with LIMITED_FEDERATION_MODE (passage 2).\n\n**Acceptance criteria.**\n- Setting WHITELIST_MODE=true in the environment produces a warning log message\n- The warning message explicitly mentions LIMITED_FEDERATION_MODE as the replacement\n- The system continues to function using LIMITED_FEDERATION_MODE logic if both variables are set\n\n**Implementation notes.** Retain the deprecation check in config/initializers/deprecations.rb. Ensure the warning is logged at a visible level (e.g., WARN).\n"
+  },
+  {
+   "qid": "MT-ADV-002-q52",
+   "text": "**Title.** Disable public pages and REST APIs in limited mode\n\n**Description.** When limited federation mode is enabled, the system must disable all public pages and some REST APIs to prevent unauthorized access to content.\n\n**Rationale.** Preventing public access ensures that the closed instance does not expose content to unapproved external parties.\n\n**Acceptance criteria.**\n- Public web pages are not accessible when LIMITED_FEDERATION_MODE is true.\n- Specific REST API endpoints documented as disabled in this mode return appropriate access denied responses.\n- Authenticated users with appropriate permissions can still access necessary APIs.\n\n**Implementation notes.** Identify and block the specific public endpoints and REST APIs that must be disabled. Ensure that authentication checks are enforced for remaining APIs.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q53",
+   "text": "**Title.** Enable Limited Federation Mode via Environment Variable\n\n**Description.** The system shall provide a mechanism to enable LIMITED_FEDERATION_MODE via an environment variable.\n\n**Rationale.** The documentation states that LIMITED_FEDERATION_MODE is a setting that restricts federation to manually approved servers (passage 1).\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE to true activates the restricted federation behavior.\n- The setting can be configured via environment variables.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q54",
+   "text": "**Title.** Restrict federation to allow-listed domains only\n\n**Description.** When limited federation mode is enabled, the system must only federate with remote domains that are explicitly added to the domain allowlist. All other remote domains must be blocked from interacting with the instance.\n\n**Rationale.** The user story requires that only allow-listed remote domains can interact with the closed instance, ensuring data silo integrity.\n\n**Acceptance criteria.**\n- Only domains in the allowlist can send or receive federated activities\n- Domain blocks are ignored when limited federation mode is enabled\n- Domain allows are enforced when limited federation mode is enabled\n\n**Implementation notes.** Implement domain allowlist enforcement in the federation layer. Ensure that non-allowlisted domains are rejected at the protocol level.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q55",
+   "text": "**Title.** Handle domain blocks correctly when disabling limited mode\n\n**Description.** When LIMITED_FEDERATION_MODE is disabled, the system must ignore domain allows and re-enable domain blocks. Administrators should be advised to import a domain blocklist to mitigate risks from re-entering the wider federation network.\n\n**Rationale.** The documentation states that when limited federation mode is disabled, domain allows are ignored and domain blocks are enabled, and suggests importing a domain blocklist to reduce the possibility of accidentally exposing the community to bad actors (passage 1).\n\n**Acceptance criteria.**\n- Domain allows are no longer enforced when mode is disabled\n- Domain blocks are enforced when mode is disabled\n- System provides a mechanism or warning to import a blocklist upon disabling the mode\n\n**Implementation notes.** Ensure the configuration logic correctly toggles between allow-list and block-list enforcement based on the LIMITED_FEDERATION_MODE flag.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q56",
+   "text": "**Title.** Enable limited federation mode via environment variable\n\n**Description.** The system must support enabling limited federation mode by setting the LIMITED_FEDERATION_MODE environment variable to true. When enabled, the instance must restrict federation to manually approved servers only.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will restrict federation to servers you have manually approved only (passage 1).\n\n**Acceptance criteria.**\n- Setting LIMITED_FEDERATION_MODE=true in the environment configuration enables the mode\n- The mode is disabled by default or when set to false\n- The configuration change requires a server restart or reload to take effect\n\n**Implementation notes.** Ensure the environment variable is read during application boot and that the mode state is cached appropriately to avoid inconsistent behavior during runtime.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q57",
+   "text": "**Title.** Limited Federation Mode Public Access Restriction\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must disable all public pages and certain REST APIs.\n\n**Rationale.** To prevent unauthorized external access to instance content and interfaces.\n\n**Acceptance criteria.**\n- Public pages are not accessible when LIMITED_FEDERATION_MODE is true.\n- The specified REST APIs are unreachable when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q58",
+   "text": "**Title.** Purge existing data from non-allowed domains\n\n**Description.** When switching an existing instance to limited federation mode, the system must provide a mechanism to remove existing data associated with non-allowed domains. This ensures that no stale federated content from disallowed domains remains accessible.\n\n**Rationale.** The story requires that existing federated relationships with non-allowed domains are handled per documented behavior, which includes purging data.\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' successfully removes data from non-allowed domains.\n- After purging, no content from non-allowed domains is visible in timelines or search results.\n- The purge operation is idempotent and safe to run multiple times.\n\n**Implementation notes.** Implement the 'tootctl domain purge --limited-federation-mode' command to delete or hide content, follows, and other relationships associated with domains not in the allowlist.\n"
+  },
+  {
+   "qid": "MT-ADV-002-q59",
+   "text": "**Title.** Restrict Federation to Approved Domains\n\n**Description.** When LIMITED_FEDERATION_MODE is enabled, the system shall restrict federation to manually approved servers only and enable domain allows while ignoring domain blocks.\n\n**Rationale.** To create a closed instance, only trusted domains should be allowed to interact.\n\n**Acceptance criteria.**\n- Only manually approved remote domains can interact with the instance.\n- Domain allows are enabled when mode is active.\n- Domain blocks are ignored when mode is active.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-ADV-002-q60",
+   "text": "**Title.** Disable public pages and REST APIs in limited federation mode\n\n**Description.** When LIMITED_FEDERATION_MODE is set to true, the instance must disable all public pages and some REST APIs.\n\n**Rationale.** To prevent unauthorized access to content and reduce the attack surface of the closed instance.\n\n**Acceptance criteria.**\n- Public pages are not accessible when LIMITED_FEDERATION_MODE is true.\n- Specified REST APIs are not accessible when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

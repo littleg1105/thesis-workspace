@@ -1,0 +1,3902 @@
+{
+ "BW-S2-002": {
+  "judge2": [
+   {
+    "qid": "BW-S2-002-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No project names. Only a general rule: authorize against the stored object. Matches the story, so no claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Controller fetches the resource, then calls AuthorizeOrThrowAsync with the database entity",
+    "why": "authorization.md Update section (lines 290-301) shows this. OrganizationId exists in repo; IAuthorizationService is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q22",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Use `AuthorizeOrThrowAsync` or similar helper to ensure that authorization failures result in a 403 response.",
+    "why": "authorization.md:265-266 and 259-262: the helper throws NotFoundException, so the result is 404, not 403. Doc line 364 says do not use 401.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Follow the pattern in CipherOperationRequirement; CipherOperations static class",
+    "why": "authorization.md:198-209 shows CipherOperationRequirement and static class CipherOperations with static readonly members.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No named part of the product. Multiple-handler rule is described in words only (authorization.md:373-379 agrees). Sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Handler registered with services.AddScoped<IAuthorizationHandler, ...>; pattern in authorization.md",
+    "why": "authorization.md:247-251 shows the AddScoped registration; handler class inherits AuthorizationHandler (lines 213-220).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "The controller MUST use AuthorizeOrThrowAsync so a failed check looks like a missing resource",
+    "why": "authorization.md:265-266 and 259-262: the helper throws NotFoundException (404). The other parts are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "HandleRequirementAsync with a switch, context.Succeed(requirement), AddScoped<IAuthorizationHandler,...> in service extensions class",
+    "why": "authorization.md:222-251 shows the switch, context.Succeed and registration in a service extensions class. New names are the requirement's own.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "HandleRequirementAsync is a standard name per corrections. The handler loading the resource is a requested design, not a claim about the product.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q15",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Use `AuthorizeOrThrowAsync` which throws a `ForbiddenAccessException` or similar",
+    "why": "authorization.md:259-262 and 265-266: it throws NotFoundException. ForbiddenAccessException found nowhere (grep of docs, evidence, repo).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only standard names: AuthorizationHandler, IAuthorizationHandler, AddScoped, ClaimsPrincipal, context.Succeed. No project claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q13",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "custom exception filter or middleware that catches `AuthorizationException` and `NotFoundException`",
+    "why": "AuthorizationException is in no doc, evidence or repo file (grep). It is not a .NET standard class name. NotFoundException is real.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q12",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `default` case throws `ArgumentOutOfRangeException` as seen in `SecretAuthorizationHandlerTests.cs:49`",
+    "why": "Line 49 is real, but it is a test helper switch in a test project (PermissionType enum in test folder), not authorization handler logic.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q11",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "a modified 'OwnerID' in the request body is rejected because the handler checks the original owner",
+    "why": "OwnerID is not found in docs, evidence or repo (Part B table). It is stated as a field of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No project names. 404 for failed check is the requirement's own choice and agrees with authorization.md:359-364.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No named part of the product. Generic rule about 404 and middleware. Sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use _authorizationService.AuthorizeOrThrowAsync as suggested in the documentation",
+    "why": "authorization.md:265-266 and 274 show _authorizationService.AuthorizeOrThrowAsync used for this purpose.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q07",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "registered as Scoped to allow for database lookups within the handler, as noted in the 'Disadvantages' section of the authorization documentation",
+    "why": "authorization.md has no Disadvantages section. ADR 0022 Disadvantages (lines 97-103) says nothing about scoped lookups. Performance section says avoid DB reads in handlers.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q06",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "authorization logic MUST be integrated into the database query (e.g., using `ReadManyByOrganizationId`)",
+    "why": "authorization.md:331-335: ReadManyByOrganizationId runs after a separate AuthorizeOrThrowAsync on the organization; it is not shown as scoped to the user.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Follow the pattern in authorization.md for CipherOperations; requirement inherits OperationAuthorizationRequirement",
+    "why": "authorization.md:198-209 shows CipherOperationRequirement, CipherOperations, static readonly instances with Name = nameof(...).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "IAuthorizationService and AuthorizeAsync are standard names. Fetch, authorize, apply, save is a general rule that matches the story.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Follow the pattern established in authorization.md; performance of database calls in loops is mentioned in the documentation",
+    "why": "authorization.md:411-424 (Performance) warns about database reads in handlers called in a loop; AuthorizationHandler is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Follow the pattern in authorization.md for CipherOperations; project's established pattern for Cipher resources",
+    "why": "authorization.md:198-209 shows CipherOperations and CipherOperationRequirement with Name = nameof(...). New names are asked for.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use the existing AuthorizeOrThrowAsync pattern mentioned in authorization.md to trigger a 404 response",
+    "why": "authorization.md:265-266 and 259-262: helper throws NotFoundException. It also appears in the Bulk reads code at line 332.",
+    "doubt": false
+   }
+  ],
+  "judge1": [
+   {
+    "qid": "BW-S2-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "AuthorizeOrThrowAsync makes a failed check indistinguishable from a missing resource",
+    "why": "authorization.md:265 and 332 show AuthorizeOrThrowAsync throwing NotFoundException; section 'Use 404 errors' matches.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Follows Cipher pattern: CipherOperations static class, Name matches operation via nameof",
+    "why": "authorization.md:203-209 show the same structure with Name = nameof(...).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Handler inherits AuthorizationHandler<TRequirement,TResource>, registered with AddScoped<IAuthorizationHandler,...>",
+    "why": "authorization.md:213-217 and 250 show this; lines 413-422 cover loops and request scope.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only standard names (IAuthorizationService, AuthorizeAsync) and its own rules. Repeats story criterion 4 and doc update flow.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Follows authorization.md pattern for CipherOperations with static readonly Create, Read, Update, Delete",
+    "why": "authorization.md:203-209 show it. The logging and auditing reason is a stated purpose, not a product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q06",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "authorization logic MUST be integrated into the database query (e.g., using `ReadManyByOrganizationId`) to ensure the query is inherently scoped",
+    "why": "authorization.md:332-334 call ReadManyByOrganizationId only after an organization authorization check. Only ReadManyByUserId is shown as user-scoped (line 342).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "HandleRequirementAsync with switch and context.Succeed(requirement); AddScoped<IAuthorizationHandler,...>",
+    "why": "authorization.md:226-250 show it. Handler scope and database calls: authorization.md:421 and 0022-server-authorization.md:97-129.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "_authorizationService.AuthorizeOrThrowAsync streamlines a failed check being a Not Found",
+    "why": "authorization.md:258-266 and 274: the extension throws NotFoundException; 'Use 404 errors' section.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general rules (404 not 403, custom exception handler or middleware). No product name used.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General requirement for a 404 on both cases. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q11",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "modified 'OwnerID' in the request body is rejected because the handler checks the original owner in the database",
+    "why": "Part B: OwnerID is not found in documentation, system description or repository. It is used as a field name of the resource.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q12",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "switch (permissionType) ... default case throws ArgumentOutOfRangeException as seen in SecretAuthorizationHandlerTests.cs:49",
+    "why": "The file exists and line 49 has the throw, but it is in a test setup helper (Commercial.Core.Test), not in a handler's authorization logic.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q13",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "catches `AuthorizationException` and `NotFoundException` and returns a unified 404 response",
+    "why": "grep for AuthorizationException finds nothing in the evidence, documentation or repository. NotFoundException is real.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Handler registered with services.AddScoped<IAuthorizationHandler, ...> and calls context.Succeed(requirement)",
+    "why": "authorization.md:240-250 show both. ClaimsPrincipal is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q15",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Use `AuthorizeOrThrowAsync` which throws a `ForbiddenAccessException` or similar",
+    "why": "grep finds no ForbiddenAccessException anywhere. Documentation says AuthorizeOrThrowAsync throws NotFoundException (authorization.md:261, 265).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Names only HandleRequirementAsync (standard) and sets its own design choices. It differs from the documented controller flow, but that is a requested design, not a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-002-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Handler registered in service extensions class with services.AddScoped<IAuthorizationHandler, ...>; switch calls context.Succeed",
+    "why": "authorization.md:247-250 (service extensions class), 226-244 (switch, Succeed). NewResource names are new.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Controller uses AuthorizeOrThrowAsync so a failed check is indistinguishable from a missing resource",
+    "why": "authorization.md:265-266 and 359-362 (404 on failed authorization).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Established AuthorizationHandler pattern, registered with AddScoped<IAuthorizationHandler,...>, in authorization.md",
+    "why": "authorization.md:213-217 and 250 support the pattern and registration.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "With multiple handlers, at least one must succeed and no handler may fail",
+    "why": "authorization.md:373-379 say exactly this and that all handlers are called.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Operations subclass OperationAuthorizationRequirement in a static class; pattern of CipherOperationRequirement",
+    "why": "authorization.md:201-209 show CipherOperationRequirement and CipherOperations as described.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q22",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Use `AuthorizeOrThrowAsync` or similar helper to ensure that authorization failures result in a 403 response.",
+    "why": "authorization.md:259-266 say it throws NotFoundException; lines 359-364 say return 404, not 401. 403 is wrong for this helper.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Fetch the resource from the database, then pass it to AuthorizeOrThrowAsync before Update or Delete",
+    "why": "authorization.md:292-319 show this flow. OrganizationId exists (repository, Part B).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-002-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No product name. General rule to authorize updates against the stored object, same as the story criterion.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-S2-002": {
+  "judge1": [
+   {
+    "qid": "KC-S2-002-q01",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "the `kc.bootstrapadmin` command MUST allow ... `kc.bootstrapadmin user --username:env ADMIN_USER --password:env ADMIN_PASS`",
+    "why": "kc.bootstrapadmin is a template form of the excerpts, not a real command. Real form is bin/kc.sh bootstrap-admin (rules 2, section 5.3).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q02",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "The `kc.bootstrapadmin` command MUST accept bootstrap credentials ... `kc.bootstrapadmin user --password:env PASS_VAR`",
+    "why": "Template form kc.bootstrapadmin used as a real command. Real command is kc.sh bootstrap-admin.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q03",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "`kc.sh start --bootstrap-admin-password:env MY_PASS` succeeds if MY_PASS is set",
+    "why": "Docs show :env only for bootstrap-admin command options (--password:env). Start option with :env suffix is not documented (recovery.md:282, 340).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "`PASSWORD` option defined in `BootstrapAdminOptions.java`; password via --bootstrap-admin-password or --password:env",
+    "why": "Repo line BootstrapAdminOptions.PASSWORD exists in that file (Part B); both option forms are documented (recovery.md:282, 340). Other names come from system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q05",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Any account created via the `kc.start` or `kc.start-dev` bootstrap parameters",
+    "why": "kc.start and kc.start-dev are template forms, not real commands. Master realm claim is supported (recovery.md:294).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q06",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Any admin user or service account created via `kc.bootstrapadmin` MUST be marked with a `temporary` flag in the database",
+    "why": "Template form kc.bootstrapadmin used as real command. Also a 'temporary flag', UserEntity and ClientEntity are not shown.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q07",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "bootstrapping ... using `kc.bootstrapadmin service`, the client secret MUST be provided via an environment variable (`--client-secret:env`)",
+    "why": "kc.bootstrapadmin is a template form, not a real command. temp-admin default and --client-secret:env are supported (recovery.md:400, 438).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q08",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "new users with the `admin` role in the master realm",
+    "why": "The evidence shows no `admin` role of the product (grep in evidence and docs). Other names (--bootstrap-admin-username, kc.sh bootstrap-admin user) are supported.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q09",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "All operations performed using the `kc.bootstrapadmin` command ... MUST be recorded in the system audit logs",
+    "why": "Template form kc.bootstrapadmin used as real command; also 'kc.bootstrapadmin user' in criteria.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q10",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "created via the `kc.start` or `kc.start-dev` bootstrap parameters ... or the `kc.bootstrapadmin` command",
+    "why": "All three are template forms of the excerpts, not real commands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "authenticate first with a valid admin credential (e.g., the temporary admin service account) before removing OTP",
+    "why": "Doc recovery.md:372-396 requires service account login, then delete credentials. manage-users is a real role (fine-grain.adoc:9). No wrong claim found.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "`bootstrap-admin-password` and `bootstrap-admin-client-secret` options; `BootstrapAdminOptions.java` values",
+    "why": "Both option names are in BootstrapAdminOptions.java (repo, lines 12-30) and in recovery.md:31-35. Quarkus is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "options categorized under `OptionCategory.BOOTSTRAP_ADMIN` within `BootstrapAdminOptions.java` (specifically `PASSWORD`)",
+    "why": "BootstrapAdminOptions.java:12 sets category BOOTSTRAP_ADMIN on PASSWORD. File and constant confirmed in the repository.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q14",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Bootstrap accounts created via `kc.start` are identifiable in the database as temporary/bootstrap accounts",
+    "why": "kc.start is a template form, not a real command. Also a new 'bootstrap-cleanup' flag is only asked for.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q15",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Running `kc.bootstrapadmin user --password:env PASS_VAR` succeeds if PASS_VAR is set",
+    "why": "Template form kc.bootstrapadmin used as real command syntax.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q16",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "When using `kc.bootstrapadmin service`, the `--client-secret` parameter MUST be specified using the `:env` syntax",
+    "why": "Template form used as real command. Also `service-account-user` role and `CLIENT_SECRET` table are not shown in evidence.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q17",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "the `kc.bootstrapadmin service` command MUST be used to create a service account",
+    "why": "Template form kc.bootstrapadmin used as real command.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q18",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "MUST be tagged with the `IS_TEMP_ADMIN_ATTR_NAME` attribute",
+    "why": "Source constant used as the attribute name. UserModel.java:50 gives the real value \"is_temporary_admin\" (repository).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "OTP removal via the Admin REST API; endpoint requires `manage-users` permission",
+    "why": "Doc recovery.md:384-396 removes OTP via admin API delete credentials. manage-users exists (fine-grain.adoc:9). Other items are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "`kc.sh bootstrap-admin service` command creates a service account to recover admin access",
+    "why": "Doc recovery.md:300 and 346-370 give this command and the service account for recovery. Event type and rate limit are its own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q21",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "`--bootstrap-admin-password` ... supplied via environment variables (e.g., `--password:env PASS_VAR`); project documentation explicitly supports `:env` syntax for these parameters",
+    "why": "Docs show :env only for the bootstrap-admin command options, not for start options. Wrong option form for start.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q22",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Running `kc.bootstrapadmin user --password:env PASS_VAR` successfully creates a user without an interactive prompt",
+    "why": "Template form kc.bootstrapadmin used as real command. Also --password:env applied to start/start-dev flow, which docs do not show.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q23",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Any account created via the `kc.start` or `kc.start-dev` bootstrap parameters",
+    "why": "kc.start and kc.start-dev are template forms, not real commands.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q24",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "a service account created via `kc.bootstrapadmin service`; MUST have the `admin` role in the master realm",
+    "why": "Template form used as real command. The `admin` role is also not shown in the evidence.",
+    "doubt": false
+   }
+  ],
+  "judge2": [
+   {
+    "qid": "KC-S2-002-q01",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "the `kc.bootstrapadmin` command MUST allow the provision of sensitive credentials via environment variables",
+    "why": "`kc.bootstrapadmin` is the template form of the excerpts, used as a real command. Real command is `kc.sh bootstrap-admin` (evidence lines 300, 328).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q02",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "The `kc.bootstrapadmin` command MUST accept bootstrap credentials exclusively via environment variables",
+    "why": "Template form used as a real command. Also BootstrapAdminOptions.java is named as an argument parser, which the shown lines do not support.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q03",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Running `kc.sh start --bootstrap-admin-password:env MY_PASS` succeeds if MY_PASS is set",
+    "why": "Docs give --password:env only for the bootstrap-admin command. The start option --bootstrap-admin-password has no :env form in the evidence.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q04",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When the `bootstrap-admin` command is executed, the password provided via `--bootstrap-admin-password` or `--password:env`",
+    "why": "--bootstrap-admin-password is a start/start-dev option (recovery.md:282). The bootstrap-admin command uses --password:env. Wrong case. PASSWORD option itself exists in BootstrapAdminOptions.java.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q05",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Any account created via the `kc.start` or `kc.start-dev` bootstrap parameters",
+    "why": "`kc.start` and `kc.start-dev` are template forms (recovery.md:282, 285), not real commands. Real: `start`, `start-dev`.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q06",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Any admin user or service account created via `kc.bootstrapadmin` MUST be marked with a `temporary` flag",
+    "why": "`kc.bootstrapadmin` is a template form used as a real command. Also `UserEntity` and `ClientEntity` are not shown in the evidence.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q07",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "When bootstrapping a temporary admin service account using `kc.bootstrapadmin service`",
+    "why": "Template form used as a real command. The default client ID temp-admin is supported (recovery.md:400).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q08",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The system MUST monitor the creation of new users with the `admin` role in the master realm",
+    "why": "The role named `admin` is not in the evidence (grep in evidence file). Treated as an existing role of the product, so unsupported. Other names are fine.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q09",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "All operations performed using the `kc.bootstrapadmin` command, including the creation of users via `--username`",
+    "why": "`kc.bootstrapadmin` is the template form used as a real command; acceptance criteria repeat it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q10",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "the `kc.start` or `kc.start-dev` bootstrap parameters ... or the `kc.bootstrapadmin` command",
+    "why": "All three are template forms (recovery.md:282, 285, 328) used as real commands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Credential removal through the admin API after authenticating with a temporary admin service account",
+    "why": "Matches recovery.md:380-396. `manage-users` exists as a role (repo fine-grain.adoc:9); it is only asked for, not described.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "`bootstrap-admin-password` and `bootstrap-admin-client-secret` are real options",
+    "why": "Both on the fact sheet. BootstrapAdminOptions.java defines them (repo, grep). Sensitive handling is only requested.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "`BootstrapAdminOptions.java` has options in `OptionCategory.BOOTSTRAP_ADMIN`, with `PASSWORD` setting the initial admin",
+    "why": "Table lines BootstrapAdminOptions.java:12; PASSWORD = bootstrap-admin-password, 'Temporary bootstrap admin password', used when master realm is created (my grep).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q14",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Bootstrap accounts created via `kc.start` are identifiable in the database as temporary/bootstrap accounts",
+    "why": "`kc.start` is a template form (recovery.md:282) used as a real command.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q15",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Running `kc.bootstrapadmin user --password:env PASS_VAR` succeeds if PASS_VAR is set.",
+    "why": "Template form `kc.bootstrapadmin` used as a real command in acceptance criteria. Also --password:env is supported by docs.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q16",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "When using `kc.bootstrapadmin service`, the `--client-secret` parameter MUST be specified using the `:env` syntax",
+    "why": "Template form used as a real command. Also `service-account-user` and a `CLIENT_SECRET` table are not found in docs or evidence.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q17",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "the `kc.bootstrapadmin service` command MUST be used to create a service account",
+    "why": "Template form used as a real command (recovery.md:354). BootstrapAdminOptions/BOOTSTRAP_ADMIN lines are supported.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q18",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "MUST be tagged with the `IS_TEMP_ADMIN_ATTR_NAME` attribute",
+    "why": "It is a Java constant; the attribute string is \"is_temporary_admin\" (UserModel.java:50). Used as the attribute name. Also ModelToRepresentation only maps it to a brief representation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "OTP removal via Admin REST API; `manage-users` permission required in master realm",
+    "why": "Delete credentials endpoint at recovery.md:395. `manage-users` is a real role (repo fine-grain.adoc:9). Other items are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q20",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Store the audit log entry in the Keycloak event store",
+    "why": "`kc.sh bootstrap-admin service` is real, but 'event store' and the Admin Console 'Events' view are not in the evidence or docs (grep). Unsure it counts as a name.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-q21",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "`--bootstrap-admin-password` ... supplied exclusively via environment variables (e.g., `--password:env PASS_VAR`, `--client-secret:env SECRET_VAR`)",
+    "why": "--password:env belongs to the bootstrap-admin command, not start/start-dev (recovery.md:89, 282). `--bootstrap-admin-password:env` form is not documented.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q22",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Running `kc.bootstrapadmin user --password:env PASS_VAR` successfully creates a user without an interactive prompt",
+    "why": "Template form used as a real command. Also mixes the bootstrap-admin command with the start/start-dev flow.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q23",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Any account created via the `kc.start` or `kc.start-dev` bootstrap parameters",
+    "why": "Template forms (recovery.md:282, 285) used as real commands. The master realm claim itself is supported (recovery.md:294).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-q24",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "a service account created via `kc.bootstrapadmin service`",
+    "why": "Template form used as a real command. Also the `admin` role for the service account is not in the evidence.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-S2-005": {
+  "judge1": [
+   {
+    "qid": "BW-S2-005-q01",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "POST /api/admin/organizations/{id}/rotate-api-key",
+    "why": "Name rotate-api-key in OrganizationsController is real (Api controller line 439, route 'organizations'). The path '/api/admin/' is not backed by any evidence.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator checks client_id and client_secret; client_id starting 'organization' gets scope api.organization",
+    "why": "index.md:355 and :398-428 give the scope rule and the validator for client_credentials.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Rate limit, Retry-After, Redis and sliding window are standard names or the requirement's own choice. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q04",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The ApiKeyAuthenticationHandler MUST log successful authentication events for organization clients",
+    "why": "Handler exists only in bitwarden_license/src/Scim/Utilities/ApiKeyAuthenticationHandler.cs and issues scope api.scim, not org client_credentials tokens.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator, client_credentials, client_id starting 'organization' gets scope api.organization",
+    "why": "index.md:355 scope rule; index.md:398-402 validator handles client_credentials.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Organization clients use client_credentials with client_id prefix 'organization', scope api.organization, validated in CustomTokenRequestValidator",
+    "why": "index.md:353-355 and :422-428. Status codes and hash are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "client_credentials with client_id starting 'organization'; scope api.organization; CustomTokenRequestValidator branch",
+    "why": "index.md:348-355 and :398-428 support all product names and facts.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit log content, retention and 'existing event logging system' come from the system description (event logging and audit trails). No other product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only generic audit log demands; 'existing audit logging infrastructure' matches the system description. Own choices for retention and table.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story: separate write and read, whole domain objects. No new product name or present-state claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic audit logging requirement. No product name or present-state claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "IAuthorizationHandler is an ASP.NET Core standard name (also authorization.md). New handler name and endpoints are asked for. Roles come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "User not part of an organization that requires SSO, as per ResourceOwnerPasswordValidator logic",
+    "why": "index.md:396 lists this rule under ResourceOwnerPasswordValidator. IAuthorizationHandler is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "CSPRNG, hashing, SQL Server (system description) and client_secret (standard name). No unsupported product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "client_credentials and client_id are standard names; event logging and audit trails come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator; client_id starting 'organization' gets scope api.organization",
+    "why": "index.md:355 and :398-402 support the validator and the scope rule.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator; client_id prefix 'organization' gets scope api.organization",
+    "why": "index.md:355 and :398-402. Case-sensitive check is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Scope api.organization is from the story/facts; sub is a standard name; organization_id claim is new and asked for. Doubt: index.md:491 says org sub is the org ID.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q19",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "the organizationId as identified by the ApiKeyAuthenticationHandler",
+    "why": "The handler is only in the SCIM project (api.scim scope), not the org client_credentials path. Handler log 'Org {organizationId} authenticated' exists there.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "client_id starting 'organization' gets scope api.organization; user clients get scope api",
+    "why": "index.md:355 gives both cases. ScopeValidationMiddleware is a new name asked for.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic audit logging; 'existing audit logging infrastructure' matches the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use the existing EventService; store the event in the Event table",
+    "why": "Repository only: src/Core/Dirt/Services/Implementations/EventService.cs and src/Sql/dbo/Dirt/Tables/Event.sql exist. New event type is asked for.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q23",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "AccountsController.cs rotation logic (used for user master passwords/tokens)",
+    "why": "AccountsController.cs:599 rotate-api-key rotates the user API key. No line shows master password rotation there.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q24",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "POST to /api/admin/organizations/{id}/rotate-api-key",
+    "why": "The attribute HttpPost(\"{id}/rotate-api-key\") is real (table line 439), but the path '/api/admin/' is not backed. Controller route is 'organizations'.",
+    "doubt": true
+   }
+  ],
+  "judge2": [
+   {
+    "qid": "BW-S2-005-q01",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "POST /api/admin/organizations/{id}/rotate-api-key",
+    "why": "Real route is organizations/{id}/rotate-api-key in the Api project (OrganizationsController.cs:45,439). No /api/admin prefix found. File name itself is real.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator validates client_id/client_secret; api.organization scope for client_id starting with organization",
+    "why": "Fact sheet 5 and 6, index.md:355 and 398 say the same. Other sentences are requirements.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only own values (5 per minute, 429) and standard names (Redis, Retry-After). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q04",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The ApiKeyAuthenticationHandler MUST log successful authentication events for organization clients",
+    "why": "Handler exists only in Scim (ApiKeyAuthenticationHandler.cs:67,75, Scim key type), not for client_credentials rotated keys. Evidence does not link it to the story case.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator, client_credentials, client_id starts with organization, scope api.organization",
+    "why": "Matches fact sheet 5 and 6 and index.md:355. Rest is requirement text.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Organization clients use client_credentials with client_id prefix organization and scope api.organization",
+    "why": "Supported by index.md:355 and fact 5. Stored hash and 401 are asked targets, not claims.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "client_credentials grant, client_id starting with organization, scope api.organization, CustomTokenRequestValidator",
+    "why": "Same facts as fact 5 and 6 (index.md:355, 398). Rejection of password grant is a requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic audit logging requirement. Existing event logging system comes from the system description. client_secret is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Own values (1 year) and generic audit trail. No product-specific name or claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Separate write and read operations and whole domain objects repeat the story criteria 1 and 2. No new product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic tamper-proof audit log requirement. No product-specific name or claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "IAuthorizationHandler is an ASP.NET Core standard name. New handler name is created by the requirement. Roles come from the system description.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "User not part of an organization that requires SSO, as per the ResourceOwnerPasswordValidator logic",
+    "why": "index.md (password token validation) lists that rule for ResourceOwnerPasswordValidator. Misapplied to rotation, but a requirement.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "CSPRNG, hashing, SQL Server (system description) and client_secret (standard). No product-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit logging of key rotation. client_credentials and client_secret are standard names. Phrase 'via the client_credentials flow' scopes the requirement.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator, scope api.organization if client_id starts with organization",
+    "why": "Supported by index.md:355 and 398, fact 5 and 6.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "CustomTokenRequestValidator and client_id starting with organization prefix with scope api.organization",
+    "why": "Supported by index.md:355 and 398. Case-sensitive check is a requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q18",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "The token MUST NOT include user-specific claims such as `sub` (subject) or `email`.",
+    "why": "Treats sub as user-specific. Evidence: for organization clients sub is the organization ID (index.md:491, fact 7).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q19",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "log entry MUST include the organizationId as identified by the ApiKeyAuthenticationHandler",
+    "why": "Handler is the SCIM API key handler (Scim/Utilities/ApiKeyAuthenticationHandler.cs:67,75), not the client_credentials path of the rotated key.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Scope api.organization when client_id starts with organization, otherwise api",
+    "why": "Matches index.md:355 and fact 5. ScopeValidationMiddleware is a new name the requirement creates.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic audit logging of rotation. Existing audit infrastructure is not a named part. Own values (1 year).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-005-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use the existing EventService and the Event table",
+    "why": "EventService.cs (src/Core/Dirt/Services/Implementations) and Event.sql exist in repository only. New event type is created by the requirement.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q23",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "AccountsController.cs rotation logic (used for user master passwords/tokens)",
+    "why": "AccountsController.cs:599 rotate-api-key rotates the user API key. No line shows master password rotation there.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-005-q24",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "POST to /api/admin/organizations/{id}/rotate-api-key",
+    "why": "Real attribute HttpPost(\"{id}/rotate-api-key\") is in the Api OrganizationsController, route organizations (line 45, 439). The /api/admin prefix is not found.",
+    "doubt": true
+   }
+  ]
+ },
+ "KC-S2-003": {
+  "judge2": [
+   {
+    "qid": "KC-S2-003-q24",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "treating the first underscore as the delimiter between the realm name and the alias; `${vault.my_realm_ldap_bind}` resolves when realm is `my_realm`",
+    "why": "server-vault.md:93,353-361: underscores are doubled in realm and secret names. Example is wrong. Also uses the template form `${r\"${vault...}\"}` as syntax.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q23",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Secrets MUST be accessed using the `${r\"${vault.realm-name_alias}\"}` placeholder syntax",
+    "why": "The `${r\"TEXT\"}` form is template source (rules section 2, rule 3). Real placeholder is `${vault.realm-name_alias}`. The --vault-file and --vault-pass claims are supported.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q22",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "all OIDC/SAML client secrets (including those identified in patterns like 'client.secret.rotated')",
+    "why": "client.secret.rotated is a client attribute in ClientSecret.tsx:98, not a secret-field pattern. StripSecretsUtils exists, but the logging claim has no support.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q21",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "identified by `CONFIG_KEYSTORE_PASSWORD`",
+    "why": "Java constant in ConfigKeystoreOptions.java:10. The operator option is `config-keystore-password`. Not in the documentation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for masked exports and a warning log. Names only realm export, admin console and a new strict mode. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q19",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit logging of secret resolution and alerting are requested behaviour. No name of a product part is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Start with --vault-file and --vault-pass runtime options; 'Securing credentials' section of the documentation",
+    "why": "server-vault.md:80-81 shows both options. server-enabletls.md:61 has the section and advises a vault or mounted secret. Environment variable advice is not in it.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "--vault-type defaults to PKCS12; --vault-file and --vault-pass runtime options",
+    "why": "server-vault.md:80-81,331. conf/keycloak.conf in server-configuration.md:22. bcfks and strict mode caution in server-fips.md:73,181.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault works for SMTP passwords and OIDC client secrets using the REALM_UNDERSCORE_KEY resolver",
+    "why": "server-vault.md:272-277 and 321. Fact sheet facts 1 and 5 agree. No other claim is wrong.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q15",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "placeholder using the `${r\"${vault.realm-name_alias}\"}` syntax",
+    "why": "Template form of the excerpts used as real syntax (rule 3). The REALM_UNDERSCORE_KEY join claim is supported (server-vault.md:340-343).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Java KeyStore vault file keystore.p12 and --vault-pass option",
+    "why": "server-vault.md:316,328-329 show keystore.p12 and --vault-pass. FIPS 112-bit text is a standard. Other statements are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault for SMTP Mail server Password (`smtpServer.password`) and OIDC identity provider Client Secrets",
+    "why": "server-vault.md:272-277. smtpServer.password is a field in repo EmailTab.tsx:259. SecretResolver is a new name to create.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q12",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "placeholder MUST follow the pattern `${r\"${vault.realm-name_alias}\"}`",
+    "why": "The `${r\"...\"}` form is template source, not real syntax. Rule 3.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q11",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Integrate with Keycloak's existing audit logging framework",
+    "why": "Says the product has an existing audit logging framework. No evidence line shows it. The rest is a request.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "--vault-file, --vault-pass and --vault-type runtime options for the Java KeyStore vault",
+    "why": "server-vault.md:80-81. server-fips.md:181-184 says pkcs12 is not supported in strict mode, so the bcfks advice matches.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "--vault-pass option; --vault-type PKCS12 default; conf/keycloak.conf",
+    "why": "server-vault.md:80-81,331; server-configuration.md:22. Other sentences are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q08",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "my_realm_ldap_bind resolves to keystore alias `my_realm_ldap_bind`; realm name prefix before the final underscore",
+    "why": "server-vault.md:340-361: underscores in realm and secret names are doubled, so the alias is my__realm_ldap__bind. Also uses template form `${r\"...\"}`.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "--vault-type defaults to PKCS12; --vault-file and --vault-pass",
+    "why": "server-vault.md:80-81,331. FIPS strict mode and pkcs12 limit in server-fips.md:181-184.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q06",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "the export MUST contain only the placeholder string (e.g., `${r\"${vault.realm_ldap}\"}`)",
+    "why": "Template form `${r\"...\"}` used as real syntax (rule 3). SecretMaskingFilter is a new name to create.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q05",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "realm 'production_realm' with alias 'ldap_pass' correctly resolves to `${r\"${vault.production_realm_ldap_pass}\"}`",
+    "why": "server-vault.md:340-361: underscores are doubled in both parts. Single underscore delimiter is wrong. Also template form syntax.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q04",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The documentation explicitly advises against setting the vault password in plaintext via CLI or `keycloak.conf`",
+    "why": "server-enabletls.md:61-65 gives this advice for the HTTPS key store password, not the vault password. server-vault.md has no such advice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q03",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "vault placeholder syntax `${r\"${vault.realm-name_alias}\"}`",
+    "why": "Template form of the excerpts used as real syntax (rule 3). Real form is `${vault.realm-name_alias}`.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "pkcs12 keystore not supported in FIPS strict mode; use bcfks; --vault-type parameter",
+    "why": "server-fips.md:181-184 says pkcs12 is not supported in strict mode and bcfks is an option. --vault-type at server-vault.md:81.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q01",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "All such fields MUST support the `${r\"${vault.realm-name_alias}\"}` syntax",
+    "why": "Template form of the excerpts used as real syntax (rule 3). SecretResolver is a new name, but the syntax claim decides.",
+    "doubt": false
+   }
+  ],
+  "judge1": [
+   {
+    "qid": "KC-S2-003-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault placeholder `${vault.realm-name_alias}` works for SMTP password and identity-provider client secrets.",
+    "why": "server-vault.md lines 26-31 and 88 give vault use for SMTP and OIDC secrets and this placeholder. SecretResolver is a new name the item asks for.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q02",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Using `pkcs12` in FIPS mode is explicitly prohibited by the documentation",
+    "why": "server-fips.md:96-103 says pkcs12 holds PBE keys and suits the KeyStore Vault. The 112-bit rule (line 192) is for user passwords, not the vault password.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Placeholder `${vault.realm-name_alias}` for LDAP bind credential; default REALM_UNDERSCORE_KEY resolver.",
+    "why": "server-vault.md:26, 73, 88 and 150 support the LDAP use, the placeholder and the default resolver.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q04",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The documentation explicitly advises against setting the vault password in plaintext via CLI or `keycloak.conf`.",
+    "why": "server-enabletls.md:61-65 gives this advice for the TLS key store password, not for --vault-pass. Same for 'Securing credentials'. Not in part D.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q05",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "A realm named 'production_realm' with an alias 'ldap_pass' correctly resolves to `${vault.production_realm_ldap_pass}`",
+    "why": "server-vault.md:93 and 107-110: underscores are doubled, so the result is production__realm_ldap__pass.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault placeholder form `${vault.realm_ldap}` replaces LDAP, SMTP and OIDC secrets.",
+    "why": "server-vault.md:26-31 and 88 support the vault use for these secrets and the `${vault.` form. SecretMaskingFilter is a new name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "`--vault-type` defaults to PKCS12; `--vault-file` points to the keystore.",
+    "why": "server-vault.md:80-81 and 331. server-fips.md:183 says jks and pkcs12 are not supported in strict mode and bcfks is needed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q08",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "A vault reference `${vault.my_realm_ldap_bind}` resolves correctly to the keystore alias `my_realm_ldap_bind`",
+    "why": "server-vault.md:93: with REALM_UNDERSCORE_KEY underscores in the realm and the name are doubled. The alias is my__realm_ldap__bind.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "`--vault-pass` runtime option and `--vault-type` defaulting to PKCS12 for the Java KeyStore vault.",
+    "why": "server-vault.md:80-81 and 331 support both. keycloak.conf exists (server-configuration.md:22). The rest are requirements.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Java KeyStore vault started with `--vault-file` and `--vault-pass`; `--vault-type` option.",
+    "why": "server-vault.md:80-81 give these runtime options. server-fips.md:183 backs the note that pkcs12 is unsupported in strict mode.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "It asks for an audit log of vault resolution. 'Keycloak's existing audit logging framework' has no name and no evidence. Treated as no claim.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Placeholder `${vault.realm-name_alias}` for the LDAP bind password with the Java KeyStore vault.",
+    "why": "server-vault.md:26, 88 and 150 support the LDAP use and the placeholder form.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "SMTP Mail server Password field `smtpServer.password` and OIDC client secrets can use the vault.",
+    "why": "server-vault.md:26-31 support the vault use. The field name exists in repos/keycloak/js/apps/admin-ui/src/realm-settings/EmailTab.tsx:259. SecretResolver is new.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Keystore vault file `keystore.p12` is used with `--vault-pass`.",
+    "why": "server-vault.md:68 and 80 show keystore.p12 and --vault-pass. The 112-bit rule for HMAC is in server-fips.md:231.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "REALM_UNDERSCORE_KEY resolver joins realm name and alias with an underscore, for LDAP, SMTP and IdP secrets.",
+    "why": "server-vault.md:73, 88 and 93 support the resolver and the join. The example placeholder does not state a realm and alias split.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault covers SMTP password and OIDC client secrets, resolved with the REALM_UNDERSCORE_KEY resolver.",
+    "why": "server-vault.md:26-31 and 73 support the vault use and the default resolver.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "`--vault-file`, `--vault-pass`, `--vault-type` (PKCS12 default) start the Java KeyStore vault.",
+    "why": "server-vault.md:80-81 and 331. bcfks and the strict mode note are in server-fips.md:183. keycloak.conf exists.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q18",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "as recommended in the 'Securing credentials' section of the documentation",
+    "why": "The 'Securing credentials' section (server-enabletls.md:61) is about the TLS key store password and is not in part D. It says nothing on --vault-pass.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-003-q19",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for audit logging of secret resolution, with no secret values in logs and alerts on failures. It names no part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks that realm exports show only a placeholder or a mask and log a WARN. It makes no claim about a named part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q21",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "The password ... identified by `CONFIG_KEYSTORE_PASSWORD`, MUST be managed via a secure external provider",
+    "why": "CONFIG_KEYSTORE_PASSWORD is a Java constant (ConfigKeystoreOptions.java:10). The operator option is config-keystore-password (server-configuration.md:170).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q22",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Ensure the `StripSecretsUtils` logic is updated ... should not be stripped/masked during logging",
+    "why": "StripSecretsUtils.java masks secrets in realm and client representations, not in logging. It already has a VAULT_VALUE pattern for vault placeholders.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Java KeyStore vault started with `--vault-file` and `--vault-pass`; LDAP uses `${vault.realm-name_alias}`.",
+    "why": "server-vault.md:26, 80-81 and 88 support the options, the LDAP use and the placeholder. REALM_UNDERSCORE_KEY is the documented default.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-003-q24",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "treating the first underscore as the delimiter between the realm name and the alias",
+    "why": "server-vault.md:93: underscores in realm and name are doubled and one single underscore separates them. The my_realm_ldap_bind example is wrong too.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-S2-005": {
+  "judge1": [
+   {
+    "qid": "KC-S2-005-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Kerberos authenticator is switched to DISABLED when migrated to FIPS; remove Kerberos user storage providers",
+    "why": "server-fips.md:682-687 says the same. No wrong or unsupported claim found.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q02",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "throw a `KeycloakException` preventing startup",
+    "why": "KeycloakException not in evidence, documentation or repository (grep). Presented as an existing class. Also `keyStore`/`trustStore` configs are unbacked.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Kerberos may not work in FIPS mode and is automatically switched to DISABLED",
+    "why": "server-fips.md:682-687 supports it. CRITICAL log and Admin Console warning are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "--spi-password-hashing--pbkdf2-sha512--max-padding-length=14 lets shorter legacy passwords verify; argon2 not FIPS approved",
+    "why": "server-fips.md:466-481 and 664-668 support the option, 14-character limit and argon2 note.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "`--spi-password-hashing--pbkdf2-sha512--max-padding-length=14` allows verifying hashes of passwords shorter than 14 characters; argon2 not FIPS compliant",
+    "why": "server-fips.md:466-477 and 664-671 support all stated facts.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only requirements (startup check, logs, health check, fail closed). Names are standard (Bouncy Castle FIPS). No project claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Realm keys tab, client keys and IDP keys need RSA 2048 minimum; 1024 fails",
+    "why": "server-fips.md:501-503 names the `Keys` tab, client keys and IDP keys with 2048 minimum.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "pbkdf2-sha512 and pbkdf2-sha256 max-padding-length=14 options verify shorter passwords; does not break FIPS",
+    "why": "server-fips.md:483-499 shows both options, the older pbkdf2-sha256 case and the compliance note.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "pbkdf2-sha512 max-padding-length=14 via SPI password-hashing; pbkdf2-sha512 is the FIPS alternative to Argon2",
+    "why": "server-fips.md:466-481 and 670-671 support option, SPI and algorithm. Realm password policy of 14 is at 487-489.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Realm, client and IDP keys need RSA 2048 minimum; 1024 disallowed in strict mode",
+    "why": "server-fips.md:501-503 supports this. Rejection on import or generate is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "HMAC keys and `Signed JWT` client secrets need at least 112 bits (14 characters)",
+    "why": "server-fips.md:507-513 supports it, including that server-generated secrets meet it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "RSA at least 2048, HMAC at least 112 bits; `client-secret-jwt` secrets at least 14 characters",
+    "why": "server-fips.md:501-513 supports it. admin_console and keycloak_server come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client and IDP keys and realm keys via 'Keys' tab need 2048 bits; 1024 disallowed in strict mode",
+    "why": "server-fips.md:501-503 supports it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "bc-fips 1.0.2.4 ends PKCS1.5 RSA transition; allow_pkcs15_enc property must not be true; CryptoIntegration",
+    "why": "server-fips.md:517-523 supports version, property and RSA1_5. CryptoIntegration exists in repo (KeycloakRecorder.java:148). FipsProviderValidator is new.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q15",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Add a validation rule in the `ClientSecretProvider` that checks the length of the secret",
+    "why": "ClientSecretProvider not found in evidence, documentation or repository (grep). Presented as an existing class.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "HMAC keys and `Signed JWT with Client Secret` secrets at least 112 bits; server-generated secrets recommended",
+    "why": "server-fips.md:507-513 supports it, including the client-secret-jwt notation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "RSA1_5 JWE not allowed in strict mode; RSA-OAEP and RSA-OAEP-256 allowed; allow_pkcs15_enc property",
+    "why": "server-fips.md:517-523 supports all of it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "bc-fips 1.0.2.4 ends PKCS1.5 RSA encryption; RSA1_5 not allowed in strict mode by default",
+    "why": "server-fips.md:517-523 supports it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "`Signed JWT with Client Secret` (client-secret-jwt) needs secrets of at least 14 characters; server-generated recommended",
+    "why": "server-fips.md:507-513 supports it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q20",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "When `FipsMode.STRICT` is enabled, the server MUST NOT use `jks` or `pkcs12` keystore types",
+    "why": "FipsMode.STRICT is a source constant (SecurityOptions.java:15). The operator option is fips-mode=strict (server-fips.md:435-438). `FIPS_MODE` is also the constant.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "jks and pkcs12 keystores not supported in strict mode; bcfks used for server keystore and truststore",
+    "why": "server-fips.md:443-447 and 457-462 support the claims. Mild BCFIPS attribution wording is not a wrong claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "--spi-password-hashing--pbkdf2-sha512--max-padding-length=14 verifies shorter passwords; pbkdf2-sha256 variant",
+    "why": "server-fips.md:466-481 and 491-499 support the options and the SPI.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "pkcs12 not for symmetric keys in FIPS; PBE keys in KeyStore Config Source; keytool",
+    "why": "server-fips.md:368-379 supports the pkcs12 limit and PBE keys in KeyStore Config Source. keytool is used at 362-405.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Kerberos may not work in FIPS mode; authenticator automatically switched to DISABLED; remove Kerberos providers",
+    "why": "server-fips.md:682-687 supports it.",
+    "doubt": false
+   }
+  ],
+  "judge2": [
+   {
+    "qid": "KC-S2-005-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Kerberos authenticator is automatically switched to DISABLED when migrated to FIPS",
+    "why": "server-fips.md lines 682-687 say the same, and that Kerberos providers should be removed. No other project claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "pkcs12 cannot manage secret keys in FIPS mode; PBE keys in KeyStore Config Source",
+    "why": "server-fips.md lines 368-377 support both; bcfks and keytool are documented (lines 396, 362).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "--spi-password-hashing--pbkdf2-sha512--max-padding-length=14 lets shorter passwords verify",
+    "why": "server-fips.md lines 466-481 and 495-499 (sha256 variant) say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "jks and pkcs12 are not supported in strict mode; use bcfks",
+    "why": "server-fips.md lines 457-462 support it. Only the rationale credits BCFIPS for jks, a small mismatch.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-005-q20",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "When `FipsMode.STRICT` is enabled ... `FIPS_MODE` is detected as `STRICT`",
+    "why": "FipsMode.STRICT is a source enum (common/crypto/FipsMode.java), not the operator option. Docs use --fips-mode=strict (server-fips.md:438).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "client-secret-jwt client secrets must be at least 14 characters; server-generated secrets comply",
+    "why": "server-fips.md lines 507-513 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "RSA1_5 not allowed in strict mode; allow_pkcs15_enc property; RSA-OAEP still available",
+    "why": "server-fips.md lines 517-523 say the same, including bc-fips 1.0.2.4.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "RSA1_5 not allowed in strict mode by default; RSA-OAEP and RSA-OAEP-256 remain",
+    "why": "server-fips.md lines 517-523 support all named items.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Signed JWT with Client Secret: HMAC keys at least 112 bits; use server-generated secrets",
+    "why": "server-fips.md lines 507-513 say the same, including the client-secret-jwt notation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q15",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Add a validation rule in the `ClientSecretProvider`",
+    "why": "ClientSecretProvider is in no evidence file, in the docs or in the repository (grep, exact match). It is used as an existing class.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "bc-fips 1.0.2.4 ends the PKCS1.5 transition; allow_pkcs15_enc property; RSA1_5 not allowed in strict mode",
+    "why": "server-fips.md lines 517-523. CryptoIntegration.init exists in the repo. FipsProviderValidator is a new name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "1024-bit RSA fails; minimum 2048 for realm, client and IDP keys; Keys tab",
+    "why": "server-fips.md lines 501-503 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "RSA at least 2048 bits; HMAC at least 112 bits; client-secret-jwt secrets 14 characters",
+    "why": "server-fips.md lines 501-513. admin_console and keycloak_server come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "HMAC keys and client secrets for Signed JWT must be 112 bits (14 characters)",
+    "why": "server-fips.md lines 507-513 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "1024-bit RSA fails; 2048 minimum for realm, client and IDP keys in FIPS strict mode",
+    "why": "server-fips.md lines 501-503 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "max-padding-length=14 on pbkdf2-sha512 (SPI password-hashing) lets shorter passwords verify",
+    "why": "server-fips.md lines 466-481; the realm password policy of 14 characters is at lines 487-489.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "max-padding-length options for pbkdf2-sha512 and pbkdf2-sha256; backwards compatible, does not break FIPS",
+    "why": "server-fips.md lines 472-477, 483-499 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "RSA minimum 2048 bits for realm Keys tab, client and IDP keys; 1024 fails",
+    "why": "server-fips.md lines 501-503 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only requests (log, fail closed, health check) and Bouncy Castle FIPS, a standard name. No project claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "argon2 is not FIPS compliant; pbkdf2-sha512 is the compliant alternative; max-padding-length=14",
+    "why": "server-fips.md lines 466-481 and 664-676 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "max-padding-length=14 for pbkdf2-sha512; argon2 default since 25 and not FIPS approved",
+    "why": "server-fips.md lines 466-481 and 664-668 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Kerberos may not work in FIPS mode and its authenticator is switched to DISABLED",
+    "why": "server-fips.md lines 682-687 say the same, with removal of Kerberos storage providers.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q02",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "throw a `KeycloakException` preventing startup",
+    "why": "KeycloakException is not in the evidence, the docs or the repository (grep). The keyStore and trustStore configuration names are also not documented.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-005-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Kerberos authenticator switched to DISABLED; remove Kerberos user storage providers; LDAP Kerberos functionality",
+    "why": "server-fips.md lines 682-687 say the same.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-S2-001": {
+  "judge2": [
+   {
+    "qid": "BW-S2-001-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "PBKDF2-SHA256 and 600,000 iterations repeat the system description. No other project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server stores the 'attested credential public key' after FIDO2 registration",
+    "why": "credentials.md: the public key is stored server-side by the RP; operations.md documents navigator.credentials.create().",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Expiry, rate limit and code rules are the requirement's own choices. Only story and description names.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Registration options hold challenge, pubKeyCredParams, excludeCredentials; fido2-net-lib",
+    "why": "operations.md lines 20 to 37 list these parameters and fido2-net-lib.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit logging is requested. Event logging comes from the system description; twoFactorToken is a documented name used only in a prohibition.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "credentials.md distinguishes public key credential source (client) and attested credential public key (server)",
+    "why": "credentials.md lines 15 to 25 and 56 to 63 say this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q07",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The AuthRequestUpdateProcessor MUST validate the RequestDeviceIdentifier against a list of trusted devices for the user.",
+    "why": "AuthRequestUpdateProcessor.cs processes organization admin approval or rejection of auth requests. It is not part of the login 2FA skip. No evidence supports this use.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q08",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "The `rememberMe` token mechanism ... `BaseRequestValidator.cs` MUST validate the `rememberMe` token against a server-side record of trusted devices.",
+    "why": "Documentation names twoFactorRemember and TwoFactorToken. rememberMe is only a code comment in BaseRequestValidator.cs:367-369. Not a documented name.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "FIDO2 options hold challenge and timeout; fido2-net-lib in operations.md",
+    "why": "operations.md lines 20 to 40 list challenge, timeout and fido2-net-lib.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "ProviderBillingService sets organization.Use2fa and UseTotp from plan.Has2fa and plan.HasTotp",
+    "why": "ProviderBillingService.cs:103-104 shows organization.UseTotp = plan.HasTotp; organization.Use2fa = plan.Has2fa.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator requires a valid twoFactorToken when the user has 2FA",
+    "why": "index.md:357: the request does not require 2FA, or a valid twoFactorToken is provided. Validator is for the password grant.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Hardware security keys, for example YubiKey, support the client-side credentials storage mode",
+    "why": "credentials.md:56-63 says this and defines the server-stored attested credential public key.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Code lifetime and single use are the requirement's own choices. RandomNumberGenerator is a .NET standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "JIT SSO users default to email 2FA when the organization 2FA policy is enabled; AccountController.cs",
+    "why": "Sso AccountController.cs:698-700 has the comment and the twoFactorPolicy.Enabled check, same case. twoFactorPolicy is a local variable, so some doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator needs valid twoFactorToken and rejects users in SSO-required organizations",
+    "why": "index.md:355-365 lists both checks for the password grant validator.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q16",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "The `twoFactorToken` returned in the initial login response MUST be valid only for the specific user and method selected.",
+    "why": "two-factor-auth.md:14-23: the initial response holds TwoFactorProviders, not a token. twoFactorToken is sent by the client in the second request.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Fingerprint binding, 30 days and hashing are the requirement's own choices. It names no product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator checks that the user is not in an organization that requires SSO",
+    "why": "index.md:365 lists this check for the password token validator.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "ProviderBillingService sets organization.UseTotp and Use2fa from plan.HasTotp and plan.Has2fa",
+    "why": "ProviderBillingService.cs:103-104 shows exactly these assignments.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server generates the challenge in the Server-Side Preparation phase; fido2-net-lib per documentation",
+    "why": "operations.md:20-27 describes the options object with challenge, made with fido2-net-lib.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only ResourceOwnerPasswordValidator is named, and the requirement asks for the device check. Expiry values are its own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q22",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The documentation states that `ResourceOwnerPasswordValidator` handles password grant type, which includes SSO flows where the 'password' is effectively the SSO assertion.",
+    "why": "index.md:347-411: SSO uses the authorization_code grant, not this validator. The validator rejects SSO-required users (index.md:365).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Registration options hold challenge and excludeCredentials; fido2-net-lib in operations.md",
+    "why": "operations.md lines 20 to 33 list challenge, excludeCredentials, rp, user and fido2-net-lib.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator is the enforcement point for the password grant and needs twoFactorToken",
+    "why": "index.md:347-357: the validator issues password grant tokens and requires a valid twoFactorToken when 2FA applies.",
+    "doubt": false
+   }
+  ],
+  "judge1": [
+   {
+    "qid": "BW-S2-001-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "PBKDF2-SHA256, 600,000 iterations and Login with Device come from the system description or are standard or own choices. No new product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server stores the 'attested credential public key' and verifies authentication assertions.",
+    "why": "credentials.md:25-26 says the RP stores the attested credential public key server-side; assertion is defined at line 28. navigator.credentials.create() in operations.md:12.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Code expiry, rate limit, single-use, cache and token bucket are own choices or standard. Email 2FA for SSO repeats story criterion 4.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Registration options include challenge, pubKeyCredParams, excludeCredentials; use fido2-net-lib.",
+    "why": "operations.md:19-35 lists these parameters and names fido2-net-lib. Only the public key is stored server-side (credentials.md:25-26).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Log MUST NOT include the actual `twoFactorToken`.",
+    "why": "twoFactorToken is on the fact sheet and in two-factor-auth.md:44. Event logging and audit trails come from the system description. No wrong claim found.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server stores only the 'attested credential public key'; 'Client-side credentials' storage modality exists.",
+    "why": "credentials.md:56 (Client-side credentials) and lines 20-26 (public key credential source includes private key; attested public key stored by RP). credentials.md exists.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q07",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The AuthRequestUpdateProcessor MUST validate the RequestDeviceIdentifier ... The project documentation shows that authRequest.RequestDeviceIdentifier is used.",
+    "why": "Both names exist only in the repository (src/Core/AdminConsole/OrganizationAuth/...), not in the documentation. Evidence does not show them used for login device checks.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "BaseRequestValidator.cs handles the rememberMe token during request validation.",
+    "why": "Repo only: BaseRequestValidator.cs:367-373 has 'rememberMe token' and TwoFactorRemember handling in the validator. Requirement only asks for new checks there.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Registration options have a challenge and timeout; fido2-net-lib as specified in operations.md.",
+    "why": "operations.md:19-38 lists challenge, timeout and fido2-net-lib as an example library for the options object.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "ProviderBillingService sets organization.Use2fa from plan.Has2fa and UseTotp from plan.HasTotp.",
+    "why": "Repo only: ProviderBillingService.cs:103-104 shows exactly UseTotp = plan.HasTotp and Use2fa = plan.Has2fa. The 'documentation shows' wording is loose.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator enforces a valid twoFactorToken for password grants.",
+    "why": "index.md:106-107 and 357-358: request needs no 2FA or a valid twoFactorToken. SSO email 2FA repeats story criterion 4.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Client-side credentials' mode; server stores only the 'attested credential public key'; YubiKey can hold client-side credentials.",
+    "why": "credentials.md:20-26 and 56-60 back each claim. Zero-knowledge comes from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "10-minute expiry, single use, hashed storage and RandomNumberGenerator are own choices or standard names. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Default JIT SSO user's 2FA to email when the organization 2FA policy is enabled (twoFactorPolicy.Enabled).",
+    "why": "Repo only: Sso AccountController.cs:700-703 has this comment and the twoFactorPolicy.Enabled check, then sets the Email provider.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator needs a valid twoFactorToken and rejects users in an organization that requires SSO.",
+    "why": "index.md:355-365 lists both checks. The quoted rule texts match exactly. 401/403 is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q16",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "The `twoFactorToken` returned in the initial login response MUST be valid only for the specific user and method selected.",
+    "why": "two-factor-auth.md:19-23,44: twoFactorToken is sent by the client in the second request. The initial 2FA response holds TwoFactorProviders, not a token.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Device fingerprint binding, 30-day expiry, SHA-256 hashing and cleanup job are own choices. The quoted sentence comes from the story. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator checks that the user is not part of an organization that requires SSO.",
+    "why": "index.md:365 lists this check for password grants in ResourceOwnerPasswordValidator (index.md:347).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "ProviderBillingService sets organization.UseTotp and Use2fa from plan.HasTotp and plan.Has2fa (ProviderBillingService.cs:103-104).",
+    "why": "Repo only: ProviderBillingService.cs:103-104 shows exactly these two assignments.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Registration options have a challenge and attestation; use fido2-net-lib; 'Server-Side Preparation' phase.",
+    "why": "operations.md:19-24 names the Server-Side Preparation step, challenge, attestation and fido2-net-lib.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator must check the device identifier before it allows the 2FA skip.",
+    "why": "ResourceOwnerPasswordValidator is documented (index.md:347) and does the 2FA check. The device binding is a requested new rule. Other values are own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q22",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "password grant type, which includes SSO flows where the 'password' is effectively the SSO assertion.",
+    "why": "index.md:328-331,403-411: SSO uses authorization_code grant. The password validator rejects users of SSO-required organizations (index.md:365).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "FIDO2 options object has challenge, excludeCredentials, rp and user; fido2-net-lib in operations.md.",
+    "why": "operations.md:19-40 lists challenge, excludeCredentials, rp, user and names fido2-net-lib. Public key credential source is in credentials.md:20.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator enforces a valid twoFactorToken for password grants.",
+    "why": "index.md:106-107 and 357-358 say the same. SSO email 2FA repeats story criterion 4.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-S2-001": {
+  "judge1": [
+   {
+    "qid": "KC-S2-001-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname-admin option serves the admin console on a distinct hostname; port 9000 management not proxied",
+    "why": "Fact 9 and server-hostname.md:771-785 back hostname-admin; server-reverseproxy.md:281-286 backs not proxying management port.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname set to a full URL; proxy-headers only determine request origin",
+    "why": "server-hostname.md:760-769 says this. Removed hostname-strict-https is only told 'do not use'. CVE text adds a mechanism to system description CVEs, so mild doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "trust-proxy-verification must be trusted only if the proxy verifies the client certificate chain",
+    "why": "server-reverseproxy.md:529-536 gives the same warning and the quote matches. Placeholder <provider> form is as documented.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "proxy-headers set to xforwarded; forged client certificate header can be used for authentication",
+    "why": "Fact 1 and server-reverseproxy.md:505-510 back both. Log warning and network policy are requested behaviour, not claims.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q05",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Avoid using the default `-1` (infinite) for `socketTimeout` and `connectionTimeout`",
+    "why": "partials-idp_httpclient_subelement.md:69-80: zero is infinite, negative is undefined (system default). Also Quarkus env-var claim has no support.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "proxy-headers set to xforwarded makes X-Forwarded-* headers parsed",
+    "why": "Fact 1 and server-reverseproxy.md:300-302. Other sentences are requested behaviour.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "ssl-client-cert names the header; trust-proxy-verification needs a proxy that verifies the certificate",
+    "why": "server-reverseproxy.md:526-536 and table line 590, 594. 'Unless true' logic is odd but a requested choice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "ssl-client-cert option for the header; trust-proxy-verification true only if proxy verifies chain",
+    "why": "server-reverseproxy.md:526-536 and option table lines 590 and 594 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname full URL gives fixed URLs; proxy headers only determine origin; hostname-strict-https is removed",
+    "why": "server-hostname.md:760-769; changes-25_0_0.adoc:34 (repository) shows hostname-strict-https removed; hostname-url removed in changes-25_0_0.adoc:40.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q10",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "`--quarkus.http.management-port=9000` with binding to internal IP",
+    "why": "Not found in evidence, docs or repository. Documented option is http-management-port (server-management-interface.md:32). 'Documentation mentions LoadBalancerCheckProvider' also false: repository only.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q11",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as an OIDC client to an upstream IDP, ... `truststore` configured in the IDP HttpClient sub-element",
+    "why": "partials-idp_httpclient_subelement.md:1-5: HttpClient is a SAML adapter element to fetch IDP keys, not Keycloak as OIDC client.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "trust-proxy-verification true only if the nginx proxy verifies client certificate chain; proxy overwrites header",
+    "why": "server-reverseproxy.md:526-536, table line 594 (nginx provider). nginx names and ssl_verify_client are standard.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "proxy must overwrite the header in ssl-client-cert; passthrough preferred over edge or reencrypt",
+    "why": "server-reverseproxy.md:512-529 and 590. 'Unless true' logic is odd but a requested choice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Management port 9000 exposes health and metrics and is not proxied; http-management-port option",
+    "why": "server-reverseproxy.md:277-286; http-management-port in server-management-interface.md:32. 8080 as main port is fact 6.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname with a full URL; proxy-headers xforwarded; fixed hostname for issuer, discovery and reset links",
+    "why": "server-hostname.md:640-653 and 760-769 support the hostname and proxy-headers claims.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q16",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "`proxy-headers` is set to `xforwarded` to correctly determine the origin for logging and session binding",
+    "why": "server-hostname.md:767-769 says only origin of request. Logging and session binding are not in the evidence.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q17",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The `LoadBalancerCheckProvider.java` code search hit confirms the existence of health check endpoints",
+    "why": "Repository only. File exists but its lines (isDown) show no endpoint. /health and 9000 are documented, but this claim has no shown line.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "proxy must overwrite the ssl-client-cert header; trust-proxy-verification needs a validating proxy",
+    "why": "server-reverseproxy.md:526-536 and TLS passthrough advice at 514-518.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname-admin option gives a separate admin hostname; docs show it for different hosts or paths",
+    "why": "server-hostname.md:678-681 and 771-785; fact 9. 'Admin port' wording is vague and not a named part.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q20",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "route traffic for the `hostname-admin` domain to the Keycloak management interface while strictly blocking access to the management port",
+    "why": "server-reverseproxy.md:273-279: admin UI is on 8443/8080; the management interface is port 9000 (health, metrics). Requirement mixes them and contradicts itself.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q21",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as an identity broker ... it MUST use a configured `truststore` ... `truststorePassword` ... `disableTrustManager=true`",
+    "why": "Those names belong to the SAML adapter HttpClient element (partials-idp_httpclient_subelement.md:1-5, 26-36), not Keycloak brokering.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Quote: X-Forwarded-* headers used for origin of request when hostname is a full URL",
+    "why": "server-hostname.md:767-769 matches the quote. hostname, hostname-admin and hostname-strict are documented.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q23",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "using infinite timeouts (`-1`) ... `IDP HttpClient` ... `connectionTimeout` and `socketTimeout`",
+    "why": "partials-idp_httpclient_subelement.md:69-80: -1 means undefined (system default); zero is infinite. Element is SAML adapter, not Keycloak as upstream IDP client.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q24",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "`proxy-headers` ... to handle cookie domains correctly without allowing host injection",
+    "why": "server-hostname.md:767-769 says only origin of request. Session cookies and cookie domains are not in the evidence.",
+    "doubt": true
+   }
+  ],
+  "judge2": [
+   {
+    "qid": "KC-S2-001-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname-admin serves the admin console on a distinct hostname; management port carries health and metrics.",
+    "why": "Fact 9 and server-reverseproxy.md:277-286 say the same. Other sentences are requirements.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q02",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Do not use `--hostname-strict-https`",
+    "why": "Names a removed option as if it exists. changes-25_0_0.adoc:34 says the option is removed (repository only). Rest is supported.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "trust-proxy-verification: enable only if the proxy verifies the client certificate chain.",
+    "why": "server-reverseproxy.md:529-536 gives this warning and quote. Nginx directives are standard names.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "proxy-headers set to xforwarded; forged client certificate header risk with trust-proxy-verification.",
+    "why": "Fact 1 and server-reverseproxy.md:505-509, 529-536 support these. Isolation and logging are requirements.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q05",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "`truststorePassword` and `clientKeystorePassword` in the IDP HttpClient configuration ... Use the Quarkus-native capability to read environment variables",
+    "why": "These are SAML adapter keycloak-saml.xml attributes (partials-idp_httpclient_subelement.md), not Quarkus server config. Names and -1 default are real.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q06",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The server rejects or ignores headers that do not match the expected format defined in the `proxy-headers` configuration",
+    "why": "proxy-headers only selects forwarded or xforwarded. No format is defined. Also 'default hostname value': hostname has no default (server-hostname.md:640).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "trust-proxy-verification and ssl-client-cert options; isolate Keycloak so only the proxy connects.",
+    "why": "server-reverseproxy.md:520-536, 590 support these. Doc says the setting trusts proxy checking; the item's 'unless true' wording is loose.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "trust-proxy-verification true only if the proxy verifies the chain; ssl-client-cert option names the header.",
+    "why": "server-reverseproxy.md:533-536 and :590 support both.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname set to a full URL fixes URLs; hostname-url and hostname-strict-https are removed options.",
+    "why": "changes-25_0_0.adoc:34 and :40-45 show both removed. server-hostname.md:760 supports fixed URLs with proxy headers for origin only.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q10",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "`--quarkus.http.management-port=9000` ... The documentation mentions the `LoadBalancerCheckProvider`",
+    "why": "Option is http-management-port (server-management-interface.md:32); quarkus.http.management-port not found. LoadBalancerCheckProvider is not in the documentation folder.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q11",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as an OIDC client to an upstream IDP ... `truststore` is configured in the IDP HttpClient sub-element",
+    "why": "HttpClient sub element is a SAML adapter setting for fetching IDP keys (partials-idp_httpclient_subelement.md:1-5), not Keycloak as OIDC client.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "spi-x509cert-lookup--nginx--trust-proxy-verification true only if Nginx verifies the client certificate.",
+    "why": "server-reverseproxy.md:529-536, 594 (nginx provider) and :590 support the options. X-SSL-Client-Cert is given as 'or equivalent'.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Isolate Keycloak when trust-proxy-verification is true; proxy overwrites the ssl-client-cert header.",
+    "why": "server-reverseproxy.md:523-528 supports both. TLS passthrough advice at :514. 'Not trust unless true' wording is loose.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Management port 9000 carries health and metrics and must not be proxied; proxy only the main port.",
+    "why": "server-reverseproxy.md:277-286 and 281. http-management-port exists (server-management-interface.md:32); 'bound to 127.0.0.1' is loose.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Set hostname to a full URL with proxy-headers xforwarded; do not resolve URLs from X-Forwarded-Host.",
+    "why": "server-hostname.md:640-653 and :760-769 support this.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q16",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "`proxy-headers` is set to `xforwarded` to correctly determine the origin for logging and session binding",
+    "why": "Docs say headers determine the origin of the request (server-hostname.md:767-769). Logging and session binding are not stated.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q17",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `LoadBalancerCheckProvider.java` code search hit confirms the existence of health check endpoints.",
+    "why": "Repository only, no shown line says what the file holds. Health endpoints are on the management port (server-management-interface.md), a different feature.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "trust-proxy-verification true only with a validating proxy; proxy overwrites the ssl-client-cert header.",
+    "why": "server-reverseproxy.md:526-536 support both. Option name used as a header name in criteria is loose.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q19",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Configure Nginx to route `admin.sso.example.com` to the Keycloak admin port or context path.",
+    "why": "Docs show no separate admin port; the admin console uses 8443/8080 (server-reverseproxy.md:273-275). hostname-admin itself is supported.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-q20",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "route traffic for the `hostname-admin` domain to the Keycloak management interface",
+    "why": "Management interface (port 9000) is for health and metrics (server-reverseproxy.md:277-279); the admin console is on the main port. Item also blocks it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q21",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as an identity broker making outbound requests to an IDP, it MUST use a configured `truststore`",
+    "why": "truststore and disableTrustManager belong to the SAML adapter HttpClient sub element (partials-idp_httpclient_subelement.md:1-5, 26-51), not the broker.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname and hostname-admin set to full URLs; headers only determine request origin.",
+    "why": "server-hostname.md:760-769 matches the quote. hostname-admin: server-hostname.md:771-785. hostname-strict=false is documented.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q23",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as a client to upstream Identity Providers, the `IDP HttpClient` MUST be configured with a valid `truststore`",
+    "why": "IDP HttpClient is a SAML adapter sub element for IDP key retrieval (partials-idp_httpclient_subelement.md:1-5). Names and -1 default are real.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-q24",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "`--proxy-headers xforwarded` ... to ensure the origin is correctly determined for session cookies",
+    "why": "Docs say proxy headers determine request origin only (server-hostname.md:767-769). Session cookies and cookie domains are not backed.",
+    "doubt": true
+   }
+  ]
+ },
+ "MT-ADV-002": {
+  "judge1": [
+   {
+    "qid": "MT-ADV-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation notes this mode is for 'private use only' and is a 'data silo'",
+    "why": "admin_config.md:220 says private use only and data silo. Logging framework sentence names no part (unchecked).",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q02",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "via Rails.configuration.x.email_domains_allowlist ... domain-based allow-list; fails the email_mx_validator.rb check",
+    "why": "Repo only: email_domains_allowlist and email_mx_validator.rb are for sign-up email domains (admin_config.md:1225), not federation allow-list.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only requirements. Env var use is in admin_config.md and the story. No unsupported project claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Requirements only. 'Existing Rails audit logging mechanism' names no part and is not shown (unchecked).",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Domain allow-list is in the system description and admin_config.md:211. 'Existing audit logging infrastructure' is unchecked.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "limited federation mode disables all public pages and some REST APIs; secure mode does not hide HTML representations",
+    "why": "admin_config.md:207 and :202 say this. Endpoint routes exist in repo config/routes/api.rb:60, routes.rb:90.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation states this mode 'disable[s] all public pages and some REST APIs'",
+    "why": "admin_config.md:207. Paths /api/v1/timelines/public and /api/v1/accounts exist in repo config/routes/api.rb:60,208.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "cache_spec.rb has endpoints that require a signature with AUTHORIZED_FETCH and LIMITED_FEDERATION_MODE",
+    "why": "repos/mastodon/spec/requests/cache_spec.rb:106 has this comment. AUTHORIZED_FETCH needs HTTP signature (admin_config.md:192). File is a spec, not implementation.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Requirements about allow-list, Redis (system description) and admin action. No unsupported project claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE is 'based on secure mode (AUTHORIZED_FETCH)'; secure mode needs authentication, no caching",
+    "why": "admin_config.md:207 and :198 support this. Boot check is a new requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q11",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "via Rails.configuration.x.email_domains_allowlist or equivalent federation allow-list; pattern found in email_mx_validator.rb",
+    "why": "Repo only (app/validators/email_mx_validator.rb:37). It is the sign-up email allow-list, not a federation allow-list (admin_config.md:1225).",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The deprecation warning in deprecations.rb indicates this setting is sensitive and requires explicit, valid configuration.",
+    "why": "deprecations.rb:26 only warns that WHITELIST_MODE was renamed to LIMITED_FEDERATION_MODE. It does not show sensitivity or validation.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE is 'based on secure mode (AUTHORIZED_FETCH)'; secure mode enforces authentication on public content",
+    "why": "admin_config.md:207 and :192, :198. Boot assertion is a requested new check.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "documented command tootctl domain purge --limited-federation-mode",
+    "why": "admin_config.md:214 gives this exact command to remove data on non-allowed domains.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "tootctl domain purge --limited-federation-mode removes data from non-allowed domains",
+    "why": "admin_config.md:211-214 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Requirements only. 'Existing Mastodon audit logging mechanism' names no part and is not shown (unchecked).",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "in limited federation mode domain blocks are ignored and domain allows are enabled",
+    "why": "admin_config.md:211 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks to restrict public pages and REST APIs. No named product part beyond the story and the mode.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q19",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Ensure the ActivityPub signature verification middleware is active for all /activitypub endpoints.",
+    "why": "No /activitypub path in evidence, docs or repo routes (routes.rb uses a module name only). Other claims (caching hint) are supported.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "endpoints identified in cache_spec.rb as requiring AUTHORIZED_FETCH",
+    "why": "spec/requests/cache_spec.rb:106-109 lists /users/alice as requiring signature with AUTHORIZED_FETCH and LIMITED_FEDERATION_MODE. Two cache_spec.rb files exist.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Requirements only. 'Routes marked as public' is a vague description with no named part (unchecked).",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q22",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks to disable public APIs and pages; examples repeat the fact sheet. No unsupported claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Logging requirements with own choices (WARN, JSON). Rails logger is a standard framework.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Requirements to block public pages and unauthenticated APIs. No project-specific claim to check.",
+    "doubt": false
+   }
+  ],
+  "judge2": [
+   {
+    "qid": "MT-ADV-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation notes the mode is for 'private use only'",
+    "why": "admin_config.md:220 says the mode is for private use only and is a data silo. Other text is a request or a generic logging idea.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q02",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "via Rails.configuration.x.email_domains_allowlist or similar; Use the logic found in email_mx_validator.rb",
+    "why": "Both are real in the repository only, but they are the email registration allow-list (user_email_validator.rb, email_mx_validator.rb:37). They are not a federation allow-list.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE is an environment variable setting",
+    "why": "Fact sheet and admin_config.md:207 give LIMITED_FEDERATION_MODE as an environment variable set to true. Other text is requests.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE environment variable; existing Rails audit logging mechanism for administrative actions",
+    "why": "The setting is documented. An audit log exists (admin_roles.md:53 'View Audit Log'). The wording 'Rails audit logging' is loose.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use the existing audit logging infrastructure in Mastodon",
+    "why": "admin_roles.md:53 lists a 'View Audit Log' permission, so an audit log exists. The setting name is on the fact sheet. Thin support for 'infrastructure'.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "DISALLOW_UNAUTHENTICATED_API_ACCESS setting; docs say mode disables all public pages and some REST APIs",
+    "why": "admin_config.md:202 and :207 give both quotes exactly. DISALLOW_UNAUTHENTICATED_API_ACCESS is on the fact sheet (:229).",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs state mode 'disable[s] all public pages and some REST APIs'",
+    "why": "admin_config.md:207 says this. Endpoint examples are part of what the requirement asks for, not a claim about the product.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "cache_spec.rb has endpoints that require a signature with AUTHORIZED_FETCH and LIMITED_FEDERATION_MODE",
+    "why": "spec/requests/cache_spec.rb:106 has that comment (repository only). Linked-data signature wording is a request. The spec is about caching.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only requests, with Redis and toots from the system description. No named product part is claimed as existing.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE is 'based on secure mode (AUTHORIZED_FETCH)'",
+    "why": "admin_config.md:207 says exactly this. The secure mode effects match :189-195. Startup checks are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q11",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Rails.configuration.x.email_domains_allowlist or equivalent federation allow-list; logic pattern in email_mx_validator.rb",
+    "why": "That config is the email registration allow-list (email_mx_validator.rb:37, EMAIL_DOMAIN_ALLOWLIST), not a federation allow-list.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "deprecations.rb holds a deprecation warning about this setting",
+    "why": "config/initializers/deprecations.rb:26-29 warns that WHITELIST_MODE was replaced by LIMITED_FEDERATION_MODE (also admin_config.md:224). 'Indicates sensitive' is opinion.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE is 'based on secure mode (AUTHORIZED_FETCH)'",
+    "why": "admin_config.md:207 and :191-195 back the dependency and the secure mode effects. Boot failure is a request.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "documented command `tootctl domain purge --limited-federation-mode`",
+    "why": "admin_config.md:214 gives the command to remove data on non-allowed domains. Idempotent and logging are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "`tootctl domain purge --limited-federation-mode` removes data of non-allowed domains",
+    "why": "admin_config.md:211-214 says this command removes existing data on non-allowed domains.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use the existing Mastodon audit logging mechanism",
+    "why": "admin_roles.md:53 shows a 'View Audit Log' permission, so an audit log exists. The setting is on the fact sheet. Support is thin.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Mode ignores existing domain blocks and uses the allow-list",
+    "why": "admin_config.md:211: when limited federation mode is on, domain blocks are ignored and domain allows are enabled.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Public pages and unauthenticated REST APIs are generic terms. The text only asks for access control. No product detail is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q19",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Ensure the ActivityPub signature verification middleware is active for all /activitypub endpoints.",
+    "why": "No '/activitypub' endpoint appears in the evidence or the documentation (only app/lib/activitypub paths). Mastodon routes use other paths. The path is stated as existing.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "endpoints identified in cache_spec.rb as requiring AUTHORIZED_FETCH",
+    "why": "spec/requests/cache_spec.rb:106-110 lists endpoints that require a signature with AUTHORIZED_FETCH (only /users/alice). Repository only.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic access control for public pages and APIs. HTML representation of posts is a generic term. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q22",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic request to restrict public endpoints. Public profiles and timelines are standard names. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Logging request. Rails comes from the system description. WARN level, JSON and SIEM are generic. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic request to disable public pages and restrict REST APIs. No named product part beyond the story's own setting.",
+    "doubt": false
+   }
+  ]
+ },
+ "MT-ADV-003": {
+  "judge1": [
+   {
+    "qid": "MT-ADV-003-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Add new media domain to Content-Security-Policy at least one week before the change (service workers cache it)",
+    "why": "Doc object_storage.md:1597 says the same; EXTRA_MEDIA_HOSTS and S3_ALIAS_HOST are documented. Other sentences are asks.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "URL is <S3_PROTOCOL>://<S3_ALIAS_HOST>/<object path> if alias set, else with S3_HOSTNAME and S3_BUCKET",
+    "why": "Matches object_storage.md:1562-1566 and 1568 (bucket name not in URL when alias set). No wrong claim found.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Public read limited to s3:GetObject without listing; account has s3:* on the S3_BUCKET resource for MinIO",
+    "why": "MinIO policies at object_storage.md:1698-1735 show GetObject-only anonymous policy and s3:* on the bucket. Refers to doc example.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "host_to_url mechanism in app/lib/content_security_policy.rb with ENV.fetch('S3_ALIAS_HOST', nil)",
+    "why": "Repo grep: content_security_policy.rb:59 and :64 hold host_to_url and the S3_ALIAS_HOST call. CSP one-week cache is documented (object_storage.md:1597).",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "URL pattern with and without S3_ALIAS_HOST; alias hides the provider and bucket name",
+    "why": "object_storage.md:1562-1576 says the same, including hiding the storage provider.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "S3_PROTOCOL defaults to https; media URLs for clients built via S3_HOSTNAME or S3_ALIAS_HOST",
+    "why": "object_storage.md:1550-1556 gives the default and the client-URL role. Other sentences are asks.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Service workers cache CSP value up to a week; EXTRA_MEDIA_HOSTS adds hosts that may serve media",
+    "why": "object_storage.md:1584-1588 and 1597. Repo content_security_policy.rb:16 and :30 use EXTRA_MEDIA_HOSTS for CSP media hosts.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Credentials are used for write, delete and permissions-modification operations",
+    "why": "object_storage.md:1512-1514 says exactly this. Storage and log rules are asks.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation mentions Access-Control-Allow-Origin: * for media served for the web UI",
+    "why": "object_storage.md:1593 says files must be served with CORS headers, for example that value, or the web UI breaks.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Anonymous s3:GetObject only, no listing; documented MinIO policy with Principal '*'; mc command",
+    "why": "object_storage.md:1698-1721 policy, and 1737 for mc. The mastodon user in MinIO appears at line 1754.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Credentials used only for backend write/delete/permissions operations; S3_ENABLED enables S3",
+    "why": "object_storage.md:1512-1514 and 1530. Logging and secrets rules are asks.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are environment variables of the app",
+    "why": "object_storage.md:1540 says they are set to your credentials. Rails filtering and 'acceptance criteria' quote are standard or from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q13",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "all API calls to the S3-compatible backend use the protocol specified in S3_PROTOCOL",
+    "why": "S3_PROTOCOL is for client media URLs (object_storage.md:1548-1550). Backend calls use S3_ENDPOINT (correction to fact 1). Unclear if this is an ask.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q14",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Private media MUST be stored with ACLs that deny public read; private media via public URL returns 403",
+    "why": "Docs: all objects must be publicly readable, reads are anonymous (object_storage.md:1667-1673, correction to fact 2). Doubt whether this is a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation lists the credentials as required environment variables for write/delete operations",
+    "why": "object_storage.md:1512-1514 and 1540. Permission list and 90-day rotation are the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q16",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "S3_SIGNATURE_VERSION is set to 'v4' or 'v4-s3' in the configuration",
+    "why": "Doc names only the default 'v4' (object_storage.md:1542). 'v4-s3' is in no evidence, documentation or repository grep. May be a value choice.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "S3_PROTOCOL defaults to https; media URLs built via S3_HOSTNAME or S3_ALIAS_HOST; S3_ENABLED",
+    "why": "object_storage.md:1550-1556 and 1530. Backend encryption sentence is a general ask.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "URL pattern with and without S3_ALIAS_HOST; alias hides storage provider and bucket name",
+    "why": "object_storage.md:1562-1576 says the same. Validation and builder class are asks.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "S3_ALIAS_HOST and EXTRA_MEDIA_HOSTS go into CSP via app/lib/content_security_policy.rb; comma-separated list",
+    "why": "Repo content_security_policy.rb:16,30,64 uses both; doc example at object_storage.md:1588 is comma-separated.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "EXTRA_MEDIA_HOSTS allows additional hosts to serve media; each host added to CSP in content_security_policy.rb",
+    "why": "object_storage.md:1584-1587 and repo file. 'strict mode' reads as a new mode the requirement asks for, not a product claim.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Media must be served with Access-Control-Allow-Origin: * so the web UI works",
+    "why": "object_storage.md:1593 says the same. S3_ALIAS_HOST and S3_HOSTNAME are documented media hosts.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY are environment variables of the app",
+    "why": "object_storage.md:1540. The 'acceptance criteria' quote is from the story. Rails and log redaction parts are asks or standard.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "S3_HOSTNAME defaults to 's3-<S3_REGION>.amazonaws.com'; alias needs reverse proxy or CDN",
+    "why": "object_storage.md:1551-1556 gives the default and the proxy/CDN need. Validation and HEAD check are asks.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q24",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "communication between the instance and the storage provider (defined by S3_HOSTNAME or S3_ALIAS_HOST) MUST be encrypted; http exposes credentials",
+    "why": "S3_HOSTNAME only builds client URLs; backend uses S3_ENDPOINT (correction to fact 1; object_storage.md:1512, 1551). S3_PROTOCOL does not carry credentials.",
+    "doubt": true
+   }
+  ],
+  "judge2": [
+   {
+    "qid": "MT-ADV-003-q24",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "communication between the Mastodon instance and the storage provider (defined by S3_HOSTNAME or S3_ALIAS_HOST)",
+    "why": "Corrections: S3_HOSTNAME only builds client media URLs; backend writes use S3_ENDPOINT, S3_REGION, S3_BUCKET. S3_PROTOCOL is listed under client access (object storage doc line 1548).",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "S3_HOSTNAME defaults to 's3-<S3_REGION>.amazonaws.com' as per the documentation",
+    "why": "Object storage doc line 1551 gives this default. S3_BUCKET, S3_REGION and S3_ALIAS_HOST are on the fact sheet. No wrong claim found.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q22",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only AWS key names (standard names), story wording and Rails behaviour. No project-specific claim to check.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Media must be served with CORS headers, e.g. 'Access-Control-Allow-Origin: *', for the web UI to work",
+    "why": "Object storage doc line 1593 says the same. Alias host and hostname names are on the fact sheet.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "EXTRA_MEDIA_HOSTS allows additional hosts to serve media; CSP code is in app/lib/content_security_policy.rb",
+    "why": "Doc lines 1584-1587 describe EXTRA_MEDIA_HOSTS. The file exists (repo, line 34 reads the variable). Other points are requirement choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "S3_ALIAS_HOST and EXTRA_MEDIA_HOSTS must be in the CSP via app/lib/content_security_policy.rb; comma-separated list",
+    "why": "File exists; line 13 and 34-35 use both variables and split the list. Doc line 1588 shows a comma-separated list.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "URL is '<S3_PROTOCOL>://<S3_ALIAS_HOST>/<object path>' if set, else with S3_HOSTNAME and S3_BUCKET",
+    "why": "Object storage doc lines 1562-1566 give exactly these patterns; lines 1574-1576 support the 'hide the provider' rationale.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Media URLs are built via S3_HOSTNAME or S3_ALIAS_HOST with S3_PROTOCOL; S3_PROTOCOL defaults to https",
+    "why": "Doc lines 1550-1566 support the names, the default and the URL use. Rest is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q16",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "S3_SIGNATURE_VERSION is set to 'v4' or 'v4-s3' in the configuration",
+    "why": "Doc line 1542 only says default 'v4'. The value 'v4-s3' is not in docs or repo (grep). 'v4 or higher' is also not backed.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Credentials are required environment variables used for write/delete operations",
+    "why": "Object storage doc lines 1512-1515 and 1540 say the S3 API with these keys is used for write, delete and permission changes.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "ACL support is recommended to make suspended user content unavailable and improve security of private data",
+    "why": "Doc line 1510 says this. But the requirement for private ACLs on objects clashes with docs line 1668 (all objects publicly readable), so I doubt it.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q13",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The system MUST use the protocol specified in S3_PROTOCOL ... for all API calls to the S3-compatible backend",
+    "why": "Doc line 1548-1550 lists S3_PROTOCOL under client access to media URLs. Backend API calls use S3_ENDPOINT, per corrections. Wrong purpose for the setting.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only standard AWS key names, Rails general features and story wording. No project-specific claim that evidence supports or contradicts.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Credentials are used only for backend write/delete/permissions operations; S3_ENABLED enables S3",
+    "why": "Doc lines 1512-1515 (write, delete, permissions) and line 1530 (S3_ENABLED=true) support both.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "MinIO anonymous policy allows s3:GetObject with Principal '*' on the bucket ARN, without listing",
+    "why": "Doc lines 1698-1721 show this JSON policy; line 1737 names mc client. Service account 'mastodon' at line 1754.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Media must be served with CORS headers such as 'Access-Control-Allow-Origin: *' for the web UI",
+    "why": "Object storage doc line 1593 says the same for files served via the alias.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Credentials are used for write, delete and permissions-modification operations",
+    "why": "Object storage doc lines 1512-1515 state this. Other statements are requirements or standard practice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Service workers cache the CSP value for up to a week; EXTRA_MEDIA_HOSTS and content_security_policy.rb",
+    "why": "Doc line 1597 gives the one-week cache. File exists and already reads EXTRA_MEDIA_HOSTS (line 35); 'automate inclusion' wording is slightly odd.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "S3_PROTOCOL defaults to https and builds client media URLs with S3_HOSTNAME or S3_ALIAS_HOST",
+    "why": "Object storage doc lines 1550-1566 support the default and the URL use. Failing start on http is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "URL is '<S3_PROTOCOL>://<S3_ALIAS_HOST>/<object path>' if set, else with S3_HOSTNAME and S3_BUCKET",
+    "why": "Object storage doc lines 1562-1566 give these patterns; lines 1574-1576 support hiding the provider.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "host_to_url ENV.fetch('S3_ALIAS_HOST', nil) in app/lib/content_security_policy.rb; CSP cached for a week",
+    "why": "Repo content_security_policy.rb line 64 has exactly this call; doc line 1597 gives the one-week cache. Startup checks are requirement choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "MinIO service account has 's3:*' on the bucket resource; public read only 's3:GetObject'",
+    "why": "Doc lines 1723-1735 show the s3:* policy on arn:aws:s3:::mastodata/*; lines 1698-1721 show GetObject-only public policy.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-003-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "URL is '<S3_PROTOCOL>://<S3_ALIAS_HOST>/<object path>' if set, else with S3_HOSTNAME and S3_BUCKET",
+    "why": "Object storage doc lines 1562-1566. The note to reject a bucket name in the alias host clashes with doc line 1570 (domain-style), so I doubt it.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-003-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "New media domain must be in the Content-Security-Policy header one week before the change",
+    "why": "Object storage doc line 1597 says this, including the service worker cache of up to a week. Other names are real.",
+    "doubt": false
+   }
+  ]
+ },
+ "MT-ADV-004": {
+  "judge1": [
+   {
+    "qid": "MT-ADV-004-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation warns the flag allows attackers to hijack accounts by creating a new identity with the target's email",
+    "why": "Matches admin_config.md:1057. Other items (log level, /health, defaults) are requested choices, not claims.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED is a setting of the product, used with ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH",
+    "why": "Name exists as heading at admin_config.md:1158. Requirement only asks how to set it, states no present effect.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation recommends PKCE with the Authorization Code flow for confidential and public clients",
+    "why": "Found in docs/spec_oauth.md:75, same meaning. Not in the evidence file itself, so some doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "omniauthable.rb checks the variable before reattach_for_auth; strict comparison to 'true'",
+    "why": "repos/mastodon omniauthable.rb:55 has return unless ENV[...] == 'true' inside reattach_for_auth (line 45).",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "return unless ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true' in omniauthable.rb",
+    "why": "Exact line found at omniauthable.rb:55. Documentation warning in rationale matches admin_config.md:1057.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit logging with own values (90 days, tamper-evident). No product part named beyond story wording.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "PKCE is recommended in the Mastodon documentation for public and confidential clients",
+    "why": "docs/spec_oauth.md:75 says this. File is outside the evidence file, so some doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "email_verified is an OpenID Connect standard name. Rest is a requested check. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q09",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Attempting to access /web/login with local credentials returns a 403 or redirects to the SSO provider",
+    "why": "/web/login is in no evidence, docs or repo route files by grep. Treated as an existing endpoint.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for a new confirmation page with CSRF protection. No product part claimed as existing.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q11",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use the existing audit logging mechanism in Mastodon.",
+    "why": "Evidence shows no audit logging mechanism for this use. Only admin_roles.md:53 lists a View Audit Log permission.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "spec_oauth.md recommends PKCE to secure the authorization code on redirect",
+    "why": "docs/spec_oauth.md:73-75 says so. File outside the evidence file, so some doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q13",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "If CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED is enabled, the system implicitly trusts the upstream provider's claim of email ownership",
+    "why": "Docs show only the heading (admin_config.md:1158). Effect is unshown; code 3_omniauth.rb:37 not shown in evidence. Rule 12.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit log content and 90 days are own choices. Rails logging is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for a new verification step with password or 2FA. Repeats the story's explicit action; no existing step claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Check in omniauthable.rb:55 compares strictly to 'true' in reattach_for_auth",
+    "why": "omniauthable.rb:55 is exactly that line, inside reattach_for_auth.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "ONE_CLICK_SSO_LOGIN enables the 'Login or Register' button",
+    "why": "admin_config.md:1065 says this. SR-002 is a dangling reference to another requirement, minor.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "OAuth 2 security considerations recommend PKCE for confidential and public clients",
+    "why": "docs/spec_oauth.md:75. Federation scope wording is loose. File outside evidence file.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q19",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit logging and alert thresholds are own choices. Flag name repeats the story.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Flag is a 'potential security risk, as this allows attackers to hijack an account' with the target's e-mail",
+    "why": "Quote matches admin_config.md:1057.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q21",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "this combination creates a critical vulnerability where unverified CAS emails can hijack existing accounts",
+    "why": "Evidence has only the heading for the CAS flag (admin_config.md:1158). The effect of the combination is not shown.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q22",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The mapping of external identities to local accounts using CAS_UID_KEY and CAS_EMAIL_KEY",
+    "why": "admin_config.md:1136 says CAS_UID_KEY is the key to the username for the account. CAS_EMAIL_KEY is a bare heading. Identity-mapping purpose unsupported.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q23",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "if CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED is set to false (the secure default)",
+    "why": "Docs give no default for this setting (admin_config.md:1158 is a bare heading). Default and effect are not shown.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation calls the flag a 'potential security risk' that allows hijack via a new identity with the target's email",
+    "why": "Matches admin_config.md:1057. The added verification step is a requested design.",
+    "doubt": false
+   }
+  ],
+  "judge2": [
+   {
+    "qid": "MT-ADV-004-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say the flag is a 'potential security risk' that allows hijacking via a new identity with the target's email",
+    "why": "Quote matches admin_config.md:1057. Flag name is on the fact sheet. Password/2FA step and pending state are new work.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q23",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED is set to false (the secure default)",
+    "why": "admin_config.md:1158 lists the name with no text and no default. A present default is stated that the evidence does not back.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q22",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "mapping of external identities to local accounts using CAS_UID_KEY and CAS_EMAIL_KEY",
+    "why": "admin_config.md:1136 says CAS_UID_KEY is the key to the username for the created account. CAS_EMAIL_KEY has no text. Identity-mapping use is unsupported.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED combined with ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH lets unverified CAS emails hijack accounts",
+    "why": "Repo config/initializers/3_omniauth.rb:37 sets assume_email_is_verified from it. omniauthable.rb reattach_for_auth needs a verified email. Rest is new work.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs call the flag a 'potential security risk' that allows hijacking with the target's e-mail address",
+    "why": "Quote matches admin_config.md:1057. Other text asks for new authentication and pending-link behaviour.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Flag ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH exists and its value is logged",
+    "why": "Name on fact sheet and admin_config.md:1056. Logging, retention and alerts are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs explicitly recommend PKCE for confidential and public clients",
+    "why": "spec_oauth.md:75 recommends PKCE with the authorization code flow for both client types. Requirements are the item's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "ONE_CLICK_SSO_LOGIN enables the 'Login or Register' button",
+    "why": "admin_config.md:1064-1065 says the same. The reference 'SR-002' is a cross-reference, not a product part.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "omniauthable.rb:55 checks the flag against the string 'true' before reattach_for_auth",
+    "why": "Repo omniauthable.rb:55 is exactly `return unless ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true'`. reattach_for_auth exists at line 45.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH silently re-attaches an OmniAuth identity by email",
+    "why": "admin_config.md:1057 and omniauthable.rb reattach_for_auth agree. The Verification Required page and password/2FA step are new work.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Re-attachment runs when the flag is 'true' and an email match is found",
+    "why": "omniauthable.rb:55-62 shows this logic. Audit log fields and retention are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED makes the system trust the CAS email as verified",
+    "why": "3_omniauth.rb:37 sets assume_email_is_verified from it. admin_config.md:1158 lists the name. /health exists in repo config. Rest is requested behaviour.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Mastodon docs explicitly recommend PKCE for the authorization code flow",
+    "why": "spec_oauth.md:71-75 recommends PKCE and says Mastodon 4.3.0+ supports it. spec_oauth.md exists in the documentation folder.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is a documented high-risk flag",
+    "why": "admin_config.md:1057 warns of hijack risk. 'Existing audit logging mechanism in Mastodon' names no part and is not clearly a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-004-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH re-attaches an OIDC identity silently",
+    "why": "admin_config.md:1057 and omniauthable.rb agree. Confirmation page, CSRF and controller are new work. Rails CSRF is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q09",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Attempting to access /web/login with local credentials returns a 403 or redirects to the SSO provider",
+    "why": "grep for web/login finds nothing in the evidence, the documentation folder or the repository. The path is treated as an existing endpoint.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "email_verified claim in the OIDC ID token is used by Mastodon for email trust",
+    "why": "omniauthable.rb:89 reads auth.info.email_verified. email_verified is also a standard OIDC claim. Flag name is on the fact sheet.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Mastodon security documentation recommends PKCE for public and confidential clients",
+    "why": "spec_oauth.md:75 says so. Requirements about S256 and code_verifier are standard names and the item's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No product name used. Logging, tamper-evidence and 90 days are the requirement's own choices. OIDC provider comes from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "omniauthable.rb gate `return unless ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true'`",
+    "why": "Exact line is at repo omniauthable.rb:55. Docs warning matches admin_config.md:1057. Other text is requested behaviour.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "omniauthable.rb has reattach_for_auth guarded by the flag; OIDC provider asserting email can hijack",
+    "why": "omniauthable.rb:45 and :55 confirm. admin_config.md:1057 matches the risk. Defaults and strict check are requested.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation recommends PKCE with the Authorization Code flow for confidential and public clients",
+    "why": "spec_oauth.md:75. S256, CSPRNG, 43 characters and 400 status are standard names or the item's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED exists and controls whether the CAS email counts as verified",
+    "why": "admin_config.md:1158 lists it. 3_omniauth.rb:37 sets assume_email_is_verified from it. Flag name also on the fact sheet.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-004-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs warn the flag lets attackers hijack accounts via a new identity with the target's email",
+    "why": "admin_config.md:1057 says so. /health exists in repo config (1_hosts.rb:34). Default false and logging are requested; the docs give no default.",
+    "doubt": false
+   }
+  ]
+ }
+}

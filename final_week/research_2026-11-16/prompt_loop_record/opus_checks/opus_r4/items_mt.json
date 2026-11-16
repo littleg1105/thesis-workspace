@@ -1,0 +1,150 @@
+{
+ "group": "mt",
+ "n_items": 24,
+ "items": [
+  {
+   "id": "mt-r077",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_039.txt",
+   "text": "**Title.** Explicit user consent for account re-attachment\n\n**Description.** If an existing account is to be re-attached to a new external authentication provider via email matching, the system must require the user to perform an explicit action after providing documentation of the process.\n\n**Rationale.** To mitigate the risk of account hijacking described in the documentation where an attacker creates a new identity with a target's email address (passage 1).\n\n**Acceptance criteria.**\n- Re-attachment is not performed automatically upon email match.\n- The user is presented with documentation regarding the re-attachment process.\n- The user must provide explicit consent/action before the account is re-attached.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r071",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_036.txt",
+   "text": "**Title.** S3-compatible storage configuration via environment variables\n\n**Description.** The system must use S3-compatible object storage for media uploads, deletions, and permission modifications using the S3 API and specific environment variables.\n\n**Rationale.** Mastodon uses the S3 API for all write, delete, and permissions-modification operations, including media uploads, media deletion, and blocking access to media (passage 1).\n\n**Acceptance criteria.**\n- Media uploads are performed via S3 API using configured credentials.\n- Media deletion is performed via S3 API.\n- Access blocking for suspended accounts is performed via S3 API.\n\n**Implementation notes.** Use S3_REGION, S3_ENDPOINT, S3_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, S3_SIGNATURE_VERSION, and S3_OVERRIDE_PATH_STYLE.\n"
+  },
+  {
+   "id": "mt-r057",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_029.txt",
+   "text": "**Title.** Purge existing data from non-allowed domains on mode activation\n\n**Description.** When an existing instance switches to limited federation mode, the administrator must be able to remove already existent data on non-allowed domains using the documented command. The system must support this cleanup operation to ensure no residual federated content from non-approved domains remains.\n\n**Rationale.** The documentation states that when switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove any already existent data on non-allowed domains (passage 1).\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' executes successfully\n- After execution, federated content from non-allow-listed domains is removed from the database\n- Content from allow-listed domains remains intact\n\n**Implementation notes.** Ensure the purge command correctly identifies and deletes statuses, follows, and other federated objects associated with domains not in the allowlist.\n"
+  },
+  {
+   "id": "mt-r075",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_038.txt",
+   "text": "**Title.** Default denial for unsafe auth provider reattachment\n\n**Description.** The system must default the ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH configuration to a disabled state. When this flag is not explicitly set to 'true', the system must prevent existing users from logging in using external authentication providers they have not previously used, even if the email address matches.\n\n**Rationale.** The documentation states that ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH allows existing users to log in using external providers they have not previously used if they use the same email address, but notes this is a potential security risk allowing account hijacking (passage 1). The source code shows that the reattachment logic returns early unless ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true' (passage 2).\n\n**Acceptance criteria.**\n- When ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is unset or set to any value other than 'true', an attempt to reattach an existing account to a new OIDC provider via email match is rejected.\n- The default configuration of the application does not enable ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH.\n\n**Implementation notes.** Ensure the environment variable check in app/models/concerns/user/omniauthable.rb strictly requires the string 'true' to proceed with reattachment logic.\n"
+  },
+  {
+   "id": "mt-r060",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_030.txt",
+   "text": "**Title.** Warn on Deprecated WHITELIST_MODE Variable\n\n**Description.** If the deprecated environment variable WHITELIST_MODE is set, the system must emit a warning message indicating that it has been replaced by LIMITED_FEDERATION_MODE and that the configuration should be updated.\n\n**Rationale.** The source code in config/initializers/deprecations.rb shows that if ENV.key?('WHITELIST_MODE') is true, a warning is emitted stating that WHITELIST_MODE has been replaced with LIMITED_FEDERATION_MODE (passage 2).\n\n**Acceptance criteria.**\n- Setting WHITELIST_MODE=true in the environment produces a warning log message\n- The warning message explicitly mentions LIMITED_FEDERATION_MODE as the replacement\n- The system continues to function using LIMITED_FEDERATION_MODE logic if both variables are set\n\n**Implementation notes.** Retain the deprecation check in config/initializers/deprecations.rb. Ensure the warning is logged at a visible level (e.g., WARN).\n"
+  },
+  {
+   "id": "mt-r066",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_033.txt",
+   "text": "**Title.** Content-Security-Policy Update for Media Domain Changes\n\n**Description.** When changing the domain name where media files are hosted (e.g., switching to a new S3_ALIAS_HOST), the new domain must be added to the Content-Security-Policy header at least one week before the change to prevent broken images due to service worker caching.\n\n**Rationale.** The documentation warns that service workers cache the CSP value for up to a week, so changing the media domain without updating the CSP in advance will result in broken images for users (passage 2).\n\n**Acceptance criteria.**\n- The Content-Security-Policy header must include the new media domain at least 7 days before the S3_ALIAS_HOST or S3_HOSTNAME is changed.\n- Users should not experience broken media images after a domain change if the CSP was updated in advance.\n\n**Implementation notes.** Document the CSP update procedure in the admin runbook for storage configuration changes.\n"
+  },
+  {
+   "id": "mt-r073",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_037.txt",
+   "text": "**Title.** Explicit user action required for OIDC provider re-attachment\n\n**Description.** The system must require an explicit, documented user action to re-attach an existing Mastodon account to a new OIDC identity, rather than performing the re-attachment automatically based on email address matching.\n\n**Rationale.** The user story requires that the user must take an explicit action documented by Mastodon before re-attachment is allowed, and the documentation warns that automatic re-attachment based on email match allows attackers to hijack accounts (passage 1).\n\n**Acceptance criteria.**\n- A user cannot re-attach their account to a new OIDC provider without performing a specific, documented action (e.g., verifying ownership of the new provider identity).\n- The system does not silently re-attach an account when an OIDC login is attempted with a matching email but a different provider identity.\n- The user interface or API response clearly indicates that re-attachment requires additional verification steps.\n\n**Implementation notes.** Implement a verification flow that requires the user to prove ownership of the new OIDC identity (e.g., via a one-time code sent to the email or a challenge from the OIDC provider) before allowing the re-attachment. Document this process in the user-facing help pages.\n"
+  },
+  {
+   "id": "mt-r064",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_032.txt",
+   "text": "**Title.** Disable Public Pages and REST APIs in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system must disable all public pages and certain REST APIs.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is true, the system will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Publicly accessible web pages are not reachable when mode is enabled.\n- Restricted REST APIs return appropriate error responses when accessed in this mode.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r079",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_040.txt",
+   "text": "**Title.** Secure account re-attachment process\n\n**Description.** When ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is enabled, the system must not perform account re-attachment based solely on a matching email address without additional verification or explicit user action.\n\n**Rationale.** Allowing re-attachment based only on email address allows attackers to hijack accounts if they create a new identity with the target's email on a configured provider (passage 1).\n\n**Acceptance criteria.**\n- Re-attachment is not triggered automatically by email match alone.\n- The user is required to perform an explicit action to authorize the link between the existing account and the new provider.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r076",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_038.txt",
+   "text": "**Title.** Email verification requirement for reattachment\n\n**Description.** If the ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH flag is explicitly enabled, the system must verify that the email address provided by the external authentication provider is verified before allowing the reattachment of an existing account.\n\n**Rationale.** The source code indicates that even when the unsafe reattachment flag is enabled, the system extracts the email and its verification status, and returns unless the email is verified (passage 2). This prevents unverified email addresses from being used to hijack accounts.\n\n**Acceptance criteria.**\n- When ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is 'true', reattachment is blocked if the email address from the OIDC provider is not marked as verified.\n- The email_from_auth method correctly identifies the verification status of the email.\n\n**Implementation notes.** Ensure the email_from_auth method in app/models/concerns/user/omniauthable.rb correctly parses the verification status from the OIDC provider's response.\n"
+  },
+  {
+   "id": "mt-r062",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_031.txt",
+   "text": "**Title.** Disable Public Pages and REST APIs in Limited Federation Mode\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system shall disable all public pages and certain REST APIs.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Publicly accessible web pages are not reachable when the mode is enabled.\n- The specified REST APIs are inaccessible when the mode is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r074",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_037.txt",
+   "text": "**Title.** Preserve default secure behavior for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH\n\n**Description.** The system must maintain the default configuration for the ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH setting such that it does not permit existing users to log in using external authentication providers they have not previously used, even if the email address matches.\n\n**Rationale.** The documentation states that ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH allows existing users to log in using external authentication providers they have not previously used if they use the same e-mail address, but notes this is a potential security risk as it allows attackers to hijack an account if they manage to create a new identity with their target's e-mail address on any configured providers (passage 1).\n\n**Acceptance criteria.**\n- The configuration value for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is not set to true by default.\n- When the setting is at its default value, a user cannot log in to an existing account using a new external provider solely based on email match.\n\n**Implementation notes.** Ensure the default value in the configuration schema or codebase for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is false or equivalent to disabled.\n"
+  },
+  {
+   "id": "mt-r065",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_033.txt",
+   "text": "**Title.** Content-Security-Policy must include media hosts to prevent service worker cache issues\n\n**Description.** The Content-Security-Policy (CSP) header of the Mastodon instance must include the media host (S3_ALIAS_HOST or S3_HOSTNAME) in the img-src or media-src directives. If the media domain changes, the CSP must be updated at least one week before the change to account for service worker caching.\n\n**Rationale.** Passage 2 states that if the domain name where files are hosted is changed, the new domain name must be added to the Content-Security-Policy header at least one week before the change because service workers cache the value for up to a week. Failure to do so results in broken images.\n\n**Acceptance criteria.**\n- Verify that the CSP header includes the S3_ALIAS_HOST or S3_HOSTNAME in the appropriate directives.\n- Verify that the deployment process includes a step to update CSP headers before changing media storage domains.\n- Verify that the service worker does not block media requests from the configured host.\n\n**Implementation notes.** Update the CSP configuration in the Rails application or reverse proxy to include the media host. Document the 1-week lead time requirement for domain changes in the runbook.\n"
+  },
+  {
+   "id": "mt-r078",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_039.txt",
+   "text": "**Title.** Default configuration for unsafe authentication provider re-attachment\n\n**Description.** The configuration setting ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH must be set to its default value to prevent automatic account hijacking via email matching.\n\n**Rationale.** The documentation states that ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH allows existing users to log in using external authentication providers they have not previously used if they use the same e-mail address, which is a potential security risk allowing attackers to hijack accounts (passage 1).\n\n**Acceptance criteria.**\n- The default value of ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is preserved.\n- An existing account is not automatically re-attached to a new identity based solely on a matching email address when the flag is at its default value.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r068",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_034.txt",
+   "text": "**Title.** Media storage must enforce least privilege for S3 access\n\n**Description.** The S3 bucket policy must allow anonymous read-only access (s3:GetObject) to objects but deny listing (s3:ListBucket). The Mastodon application account must have write access but should not use the admin account.\n\n**Rationale.** Passage 7 states that for MinIO (S3-compatible), a policy is needed for anonymous read-only access without listing, and a separate policy for Mastodon to write. It recommends using a specific account for Mastodon rather than the admin account.\n\n**Acceptance criteria.**\n- Verify that anonymous users can retrieve media objects via GET.\n- Verify that anonymous users cannot list the contents of the S3 bucket.\n- Verify that the Mastodon application uses a dedicated IAM/user account with write permissions, not the root/admin account.\n\n**Implementation notes.** Configure the S3 bucket policy to allow 's3:GetObject' for principal '*' and deny 's3:ListBucket'. Create a dedicated IAM user for Mastodon with 's3:PutObject' and 's3:DeleteObject' permissions.\n"
+  },
+  {
+   "id": "mt-r072",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_036.txt",
+   "text": "**Title.** Media URL generation with S3_ALIAS_HOST\n\n**Description.** When S3_ALIAS_HOST is configured, the system must generate media URLs using the format '<S3_PROTOCOL>://<S3_ALIAS_HOST>/<object path>' and exclude the S3_BUCKET from the URL.\n\n**Rationale.** If S3_ALIAS_HOST is set, the URL will be '<S3_PROTOCOL>://<S3_ALIAS_HOST>/<object path>' and the bucket name is not included in the generated URL (passage 5).\n\n**Acceptance criteria.**\n- Media URLs do not contain the S3_BUCKET when S3_ALIAS_HOST is set\n- Media URLs follow the protocol, alias host, and object path structure\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r063",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_032.txt",
+   "text": "**Title.** Data Purging for Non-Allowed Domains\n\n**Description.** The system shall provide a mechanism to remove existing data on non-allowed domains when switching to limited federation mode.\n\n**Rationale.** The documentation states that when switching an existing instance to limited federation mode, the command 'tootctl domain purge --limited-federation-mode' should be used to remove any already existent data on non-allowed domains (passage 1).\n\n**Acceptance criteria.**\n- The command 'tootctl domain purge --limited-federation-mode' successfully removes data associated with domains not in the allow-list.\n\n**Implementation notes.** This is implemented via a CLI command.\n"
+  },
+  {
+   "id": "mt-r059",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_030.txt",
+   "text": "**Title.** Enforce domain allowlist in limited federation mode\n\n**Description.** When limited federation mode is enabled, the system must ignore domain blocks and enforce domain allows. Only remote domains explicitly added to the allowlist may interact with the instance.\n\n**Rationale.** The documentation states that when limited federation mode is enabled, domain blocks are ignored and domain allows are enabled (passage 1).\n\n**Acceptance criteria.**\n- Remote domains not in the allowlist cannot federate with the instance\n- Domain blocklist entries do not override the allowlist in this mode\n- Only allowlisted domains can send or receive federated activities\n\n**Implementation notes.** Implement logic to check domain allowlist before processing any federated activity when LIMITED_FEDERATION_MODE is true.\n"
+  },
+  {
+   "id": "mt-r070",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_035.txt",
+   "text": "**Title.** Media Host Content Security Policy Compliance\n\n**Description.** When changing the domain name for media hosting (e.g., moving to an S3 alias or CDN), the new domain must be added to the Content-Security-Policy header at least one week before the change.\n\n**Rationale.** The documentation states that if the domain name where files are hosted is changed, the new domain name must be added to the Content-Security-Policy header at least one week before the change because service workers cache the value for up to a week (passage 2).\n\n**Acceptance criteria.**\n- The Content-Security-Policy header includes the S3_ALIAS_HOST domain.\n- The CSP update is performed at least seven days prior to the actual domain switch.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r080",
+   "story_id": "MT-ADV-004",
+   "block_file": "blk_040.txt",
+   "text": "**Title.** Restrict unsafe external authentication provider re-attachment\n\n**Description.** The system must not allow existing users to log in using external authentication providers they have not previously used based solely on matching email addresses, unless the ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH environment variable is explicitly set to 'true'.\n\n**Rationale.** The documentation states that allowing existing users to log in using previously unused external authentication providers via email match is a potential security risk that allows attackers to hijack accounts if they create a new identity with a target's email address on a configured provider (passage 1). The code in app/models/concerns/user/omniauthable.rb shows that re-attachment is only permitted if ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true' and the email is verified (passage 2).\n\n**Acceptance criteria.**\n- By default, an existing user cannot be re-attached to a new external provider via email match.\n- Account hijacking via email matching on external providers is prevented when ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is not 'true'.\n- Re-attachment only occurs if the environment variable is explicitly set to 'true' and the email is verified.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r067",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_034.txt",
+   "text": "**Title.** S3 Credentials Must Not Be Exposed in Client-Side Artifacts\n\n**Description.** The system must ensure that S3 access keys (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) and other storage credentials are never included in HTML responses, JavaScript bundles, or client-side logs. These credentials must only be used server-side for write, delete, and permission-modification operations.\n\n**Rationale.** Passage 1 states that Mastodon uses S3 API credentials for write, delete, and permissions-modification operations, while read operations are anonymous via URLs. Exposing these credentials would allow attackers to modify or delete media and potentially access private data.\n\n**Acceptance criteria.**\n- HTML source code of any page does not contain AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY values.\n- JavaScript files served to clients do not contain S3 credentials.\n- Server logs do not contain S3 credentials in plaintext.\n\n**Implementation notes.** Ensure environment variables containing S3 credentials are not passed to the frontend. Use server-side rendering or API calls for any operations requiring authentication.\n"
+  },
+  {
+   "id": "mt-r058",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_029.txt",
+   "text": "**Title.** Disable public pages and specific REST APIs\n\n**Description.** When limited federation mode is enabled, the system must disable all public pages and the specific REST APIs documented to be disabled in this mode. These endpoints must not be reachable by unauthenticated users or external clients.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is set to true, Mastodon will disable all public pages and some REST APIs (passage 1).\n\n**Acceptance criteria.**\n- Public web pages (e.g., /, /about, /timeline/public) return 403 or 404 when mode is enabled\n- Documented public REST API endpoints return 403 or 404 when mode is enabled\n- Authenticated local users can still access their private data if applicable\n- No public content is exposed via HTML or API in this mode\n\n**Implementation notes.** Apply middleware or route-level guards that check the LIMITED_FEDERATION_MODE flag and block access to public-facing routes. Ensure that the blocklist of disabled endpoints is maintained and tested.\n"
+  },
+  {
+   "id": "mt-r069",
+   "story_id": "MT-ADV-003",
+   "block_file": "blk_035.txt",
+   "text": "**Title.** Media Host Content-Security-Policy Compliance\n\n**Description.** When changing the domain name for media hosting, the new domain must be added to the Content-Security-Policy header at least one week before the change.\n\n**Rationale.** The documentation states that if the domain name where files are hosted is changed, the new domain name must be added to the Content-Security-Policy header at least one week before the change because service workers cache the value for up to a week (passage 2).\n\n**Acceptance criteria.**\n- The Content-Security-Policy header includes the new media domain before the transition occurs.\n- The transition to a new media domain is planned at least seven days in advance.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "mt-r061",
+   "story_id": "MT-ADV-002",
+   "block_file": "blk_031.txt",
+   "text": "**Title.** Restrict Federation to Approved Domains\n\n**Description.** When LIMITED_FEDERATION_MODE is true, the system shall restrict federation to manually approved servers only and enable domain allows while ignoring domain blocks.\n\n**Rationale.** The documentation states that when LIMITED_FEDERATION_MODE is true, Mastodon will restrict federation to servers you have manually approved only, domain blocks are ignored, and domain allows are enabled (passage 1).\n\n**Acceptance criteria.**\n- Only remote domains on the manual allow-list can interact with the instance.\n- Domain blocklists are ignored when LIMITED_FEDERATION_MODE is true.\n- Domain allowlists are enforced when LIMITED_FEDERATION_MODE is true.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] server-bootstrap-admin-recovery.md > Bootstrapping a temporary admin account at Keycloak startup (Relevance: 0.45)
+Section: Bootstrapping a temporary admin account at Keycloak startup
+
+Keycloak `start` and `start-dev` commands support options for
+bootstrapping both temporary admin users and admin service accounts.
+These options are standard configuration options, so they can be
+specified in any of the [configuration
+sources](https://www.keycloak.org/server/configuration#_configuring_sources_for_keycloak)
+such as environment variables or CLI parameters. For instance, the
+following examples demonstrate how to use the `start` and `start-dev`
+commands with CLI parameters to bootstrap a temporary admin user and an
+admin service account, respectively:
+
+bin/kc.sh start --bootstrap-admin-username tmpadm --bootstrap-admin-password pass
+
+bin/kc.sh start-dev --bootstrap-admin-client-id tmpadm --bootstrap-admin-client-secret secret
+
+The username or client ID values can be omitted; see the
+<a href="#Default values" class="cross-reference">Default values</a>
+section below for more information.
+
+The purpose of these options is solely for bootstrapping temporary admin
+accounts. These accounts will be created only during the initial start
+of the Keycloak server when the master realm doesn’t exist yet.
+The accounts are always created in the master realm. For recovering lost
+admin access, use the dedicated command described in the sections below.
+
+---
+
+### [2] server-bootstrap-admin-recovery.md > Bootstrapping an admin user or service account using the dedicated command > Create a service account (Relevance: 0.52)
+Section: Bootstrapping an admin user or service account using the dedicated command > Create a service account
+
+In automated scenarios, a temporary admin service account can be a more
+suitable alternative to a temporary admin user.
+
+To create a temporary admin service account, execute the following
+command:
+
+bin/kc.sh bootstrap-admin service
+
+Similarly, if no corresponding environment variables or additional
+parameters are set, the user will be prompted to enter the required
+information. The client ID value can be omitted to use the default
+values. For more information, see the
+<a href="#Default values" class="cross-reference">Default values</a> and
+<a href="#Environment variables" class="cross-reference">Environment
+variables</a> sections below.
+
+Alternatively, the parameters can be directly specified in the command:
+
+bin/kc.sh bootstrap-admin service --client-id tmpclient --client-secret:env=SECRET_VAR
+
+This command creates a temporary admin service account with the client
+ID `tmpclient` and the secret retrieved from the environment variable.
+
+---
+
+### [3] server-bootstrap-admin-recovery.md > Bootstrapping an admin user or service account using the dedicated command > Create an admin user (Relevance: 0.46)
+Section: Bootstrapping an admin user or service account using the dedicated command > Create an admin user
+
+To create a temporary admin user, execute the following command:
+
+bin/kc.sh bootstrap-admin user
+
+If no other parameters are specified and/or no corresponding environment
+variables are set, the user is prompted to enter the required
+information. The username value can be omitted to use the default
+values. For more information, see the
+<a href="#Default values" class="cross-reference">Default values</a> and
+<a href="#Environment variables" class="cross-reference">Environment
+variables</a> sections below.
+
+Alternatively, the parameters can be directly specified in the command:
+
+bin/kc.sh bootstrap-admin user --username tmpadm --password:env PASS_VAR
+
+This command creates a temporary admin user with the username `tmpadm`
+and the password retrieved from the environment variable.
+
+---
+
+### [4] server-bootstrap-admin-recovery.md > Environment variables (Relevance: 0.40)
+Section: Environment variables
+
+For the `bootstrap-admin` `user` command, both username and password can
+be optionally set as environment variables:
+
+bin/kc.sh bootstrap-admin user --username:env <YourUsernameEnv> --password:env <YourPassEnv>
+
+For the `bootstrap-admin` `service` command, the client ID is optional
+and defaults to `temp-admin`, while the client secret is required to be
+set as an environment variable:
+
+bin/kc.sh bootstrap-admin service --client-id:env <YourClientIdEnv> --client-secret:env <YourSecretEnv>
+
+
+---
+
+## User Story
+**ID:** KC-S2-002
+**Title:** Bootstrap and recover the initial admin account non-interactively
+
+**Story:** As an operator, I want our CI pipeline to create the first administrator of a new Keycloak deployment without interactive prompts, and I want a documented way to regain admin access later if the admin account is lost or locked behind an OTP we can no longer complete.
+
+**Acceptance Criteria:**
+- Bootstrap credentials are supplied through environment variables, never as plain command-line text
+- The bootstrap account is marked as temporary and is removed once a permanent administrator exists
+- The pipeline can run fully unattended
+- Lost admin access can be recovered with a service account rather than a human user
+- An OTP credential blocking an admin can be removed through the documented admin API steps

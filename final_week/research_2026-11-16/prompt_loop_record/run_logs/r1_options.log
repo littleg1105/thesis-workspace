@@ -1,0 +1,48 @@
+# start 2026-11-16 15:45:32 EET
+[PASS] run folder: allowed by the guard
+[PASS] hash lists (before): study2: 38 listed, study2b: 18 listed, vectordb: 764 listed
+[PASS] other processes and lock: no other experiment process, no lock file
+[PASS] prompt versions: v0_old (2 inherited hit(s)), v1_no_pressure (2 inherited hit(s)), v1_grounding_rules (2 inherited hit(s)), v1_no_token_rules (2 inherited hit(s)), v1_no_examples (1 inherited hit(s)), v1_format_rules (2 inherited hit(s)), v1_quote_sources (2 inherited hit(s)), v1_minimal (1 inherited hit(s)), v1_minimal_rules (1 inherited hit(s))
+[PASS] v0_old rebuild: equal to the stored prompt for 20 story and model pairs
+[PASS] passages: 540 jobs hold at least one documentation passage
+[PASS] hold-out: no hold-out story
+[PASS] request bodies: 540 bodies built, privacy guard passed
+[PASS] prompt size: longest 7571 tokens (bytes4)
+[PASS] pin qwen3.8:27b: deepinfra/bf16 confirmed
+[PASS] pin gemma4:26b: parasail/bf16 confirmed
+[PASS] cost estimate: about 1.8864 USD (2956113 input, 1244484 output tokens; estimate only)
+complete: 539 ok, 1 failed, 0 not final, cost 1.5413 USD (can pass the cap by up to one generation per worker)
+Traceback (most recent call last):
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 2526, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 2521, in main
+    return _lab(args, argv_list, guard=guard, runs_root=runs_root, client_factory=client_factory,
+                sleep=sleep, clock=clock, builder=lab_builder)
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 1959, in _lab
+    summary = execute_detailed(
+        jobs, run_dir, workers=args.workers, max_cost_usd=args.max_cost_usd, max_minutes=args.max_minutes,
+        max_attempts=args.max_attempts, client_factory=factory, guard=guard, sleep=sleep, clock=clock,
+        on_start=on_start, on_finish=finish)
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 590, in execute_detailed
+    on_finish(summary)
+    ~~~~~~~~~^^^^^^^^^
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 1956, in finish
+    _finalize(summary, run_dir=run_dir, jobs=jobs, manifest=manifest, guard=guard, runs_root=runs_root,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              run_name=args.run_name, builder=builder)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 2496, in _finalize
+    cmd_report(run_name, guard=guard, runs_root=runs_root, builder=builder)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 1383, in cmd_report
+    return _cmd_lab_report(run_dir, guard, fact_sheets, builder)
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 2263, in _cmd_lab_report
+    report = build_lab_report(run_dir, fact_sheets=fact_sheets, builder=builder)
+  File "/Users/georgeg/Documents/Uni Docs/Thesis/coded_project/secreqgen/scripts/run_tuning.py", line 2073, in build_lab_report
+    raise GuardError(
+        f"the 'given' identifiers of version {version}, story {sid}, model {model} differ from "
+        f"those of {BASELINE}: {', '.join(diff)}. The name measure would use another reference.")
+tuning_lib.guard.GuardError: the 'given' identifiers of version v1_no_examples, story KC-S2-005, model qwen3.8:27b differ from those of v0_old: strict. The name measure would use another reference.
+# exit code: 1
+# end 2026-11-16 16:06:37 EET

@@ -1,0 +1,1574 @@
+{
+ "BW-S2-003": {
+  "final": [
+   {
+    "qid": "BW-S2-003-q01",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Ensure the MasterPasswordUnlockData struct clearly separates the authHash and the masterKey derivation paths ... rely on the SDK's internal separation",
+    "why": "authHash is not found in evidence, docs or repo. Nothing shows an SDK internal separation. Doc says the hash is derived from the master key (crypto-guide.md:367).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope handles brute-force protection",
+    "why": "crypto-guide.md:334-335 says the envelope handles brute-force protection. SecureMemory is a new name. Other values are the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordUnlockData encapsulates the data to unlock a vault; compatible with master-key unlock",
+    "why": "crypto-guide.md:337-342 says the same, including backward compatibility with master-key unlock.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q04",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "All cryptographic operations MUST be delegated to the Bitwarden SDK (Rust/WASM)",
+    "why": "No evidence of WASM for the SDK (grep: none in docs). The 'src/vault' and 'src/auth' client directories are also not found. Evidence shows only sdk-internal crates.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Master key uses email as salt and synchronized KDF parameters; desync breaks decryption",
+    "why": "crypto-guide.md:346-354 states exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "AccountKeys.SignatureKeyPairData.VerifyingKey checked against user state with the given error message",
+    "why": "Repository: RotateUserAccountkeysCommand.cs:218-221 compares VerifyingKey and throws this exact message. Class RotateUserAccountKeysCommand exists (line 19).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No product name or project fact. It repeats the story criterion and is a sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope stores a key with a low-entropy password or PIN; handles brute-force protection",
+    "why": "crypto-guide.md:330-335 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Email (salt) or KDF desync causes decryption failure with MasterKey",
+    "why": "crypto-guide.md:353-354 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordUnlockData encapsulates data to unlock a vault with a master password",
+    "why": "crypto-guide.md:337-342; compatible with master-key unlock is stated at line 341.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserDecryptionOptions has HasMasterPassword, TrustedDeviceOption, KeyConnectorOption with KeyConnectorUrl",
+    "why": "index.md:297-320 lists all these names with matching meaning, including EncryptedPrivateKey and EncryptedUserKey under TrustedDeviceOption.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterKey expanded via HKDF; PBKDF2-SHA256 600,000 iterations; email salt",
+    "why": "crypto-guide.md:346-351 and system description (600,000 iterations). 'MasterPasswordUnlockData encapsulates the separation' is a request, so no claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q13",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Ensure the underlying Rust/WASM bindings are correctly linked and that the envelope version is pinned to a secure release.",
+    "why": "Presents Rust/WASM bindings and a pinnable envelope version as existing. Evidence shows neither (no WASM in docs; no envelope versioning shown).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q14",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Verify that the `hash` field in the authentication request is distinct from the `masterKey`",
+    "why": "index.md:61 shows the request field is `password` (Master Password Hash). A `hash` field is not found in the evidence.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordUnlockData encapsulates data to unlock a vault; compatible with master-key unlock",
+    "why": "crypto-guide.md:337-342.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope handles brute-force protection",
+    "why": "crypto-guide.md:334-335.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordUnlockData encapsulates data to unlock a vault with a master password",
+    "why": "crypto-guide.md:337-342.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope stores keys protected by a low-entropy password or PIN, with brute-force protection",
+    "why": "crypto-guide.md:330-335.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Kdf and KdfIterations are in token response; RegisterFinishRequestModel carries KDF settings",
+    "why": "index.md:222-223 gives Kdf and KdfIterations. Repo RegisterFinishRequestModel.cs:34-35 has Kdf and KdfIterations. 600,000 is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "PBKDF2-SHA256 600,000 iterations; MasterKey; PasswordProtectedKeyEnvelope",
+    "why": "System description gives PBKDF2-SHA256 at 600,000 iterations. MIN_KDF_ITERATIONS is a new name. Other values are the requirement's own choice.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope stores keys protected by a password or PIN, with brute-force protection",
+    "why": "crypto-guide.md:330-335.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope handles brute-force protection",
+    "why": "crypto-guide.md:334-335. Other statements are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterKey from PBKDF2 with email salt; HKDF to 512 bits: 256 AES-256-CBC and 256 HMAC",
+    "why": "crypto-guide.md:346-351 gives the same. Desync failure at lines 353-354. 600,000 is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterKey used for local vault decryption; MasterPasswordUnlockData is needed for local decryption",
+    "why": "crypto-guide.md:337-342, 346-351. Mention of reconstructing MasterPasswordUnlockData is loose, but I treat the item as a request.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope with an example in the bitwarden-crypto crate",
+    "why": "crypto-guide.md:330-333: example protect_key_with_password.rs is in crates/bitwarden-crypto/examples.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope from the SDK internal crates protects keys with low-entropy passwords or PINs",
+    "why": "crypto-guide.md:330-335; sdk-internal crates in the URLs.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserDecryptionOptions has HasMasterPassword, TrustedDeviceOption (HasAdminApproval, HasLoginApprovingDevice), KeyConnectorUrl",
+    "why": "index.md:302-320 documents each name with the meaning used here.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q28",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No product name or project claim. It repeats the story criterion and is a sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q29",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "the `userKey` (or the `userKeyMasterKey` used to protect it)",
+    "why": "index.md:277-279 says the token Key is stored in userKeyMasterKey and the masterKey decrypts it. userKeyMasterKey holds the encrypted key; it is not the key that protects userKey.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "SignatureKeyPairData.VerifyingKey mismatch gives the stated error; RotateUserAccountKeysCommandTests.cs tests it",
+    "why": "Repository: RotateUserAccountkeysCommand.cs:221 and RotateUserAccountKeysCommandTests.cs:207 show this exact message.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q31",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No project-specific claim. Web Crypto and Node.js crypto are standard names. It repeats the story criterion.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q32",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The envelope MUST handle the encryption and integrity verification of the `userKey` using the derived `MasterKey`.",
+    "why": "Envelope protects a key with a password or PIN (crypto-guide.md:330-335). New MasterKey use is not supported (line 353). Envelope with MasterKey is not shown.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q33",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The implementation correctly handles the envelope's internal salt and iteration parameters",
+    "why": "Evidence says only that the envelope handles brute-force protection (crypto-guide.md:334-335). It shows no internal salt or iteration parameters.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q34",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope at crates/bitwarden-crypto/src/safe/password_protected_key_envelope.rs with example protect_key_with_password.rs",
+    "why": "The paths match the links in crypto-guide.md:330-333; brute-force statement at 334-335.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "System context specifies PBKDF2-SHA256 with 600,000 iterations; server-provided KdfIterations",
+    "why": "System description lists 600,000 iterations. index.md:223 has KdfIterations. MIN_KDF_ITERATIONS is a new name.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "The `password` field in the login request; MasterKey expanded via HKDF",
+    "why": "index.md:61 lists `password` as master password hash in the token request; crypto-guide.md:349 for HKDF.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q37",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope protects keys with a password or PIN and gives brute-force resistance",
+    "why": "crypto-guide.md:330-335.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q38",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterKey via PBKDF2 or Argon2id, email salt, HKDF to 512 bits split 256 AES-256-CBC and 256 HMAC",
+    "why": "crypto-guide.md:346-351. Mention of MasterPasswordUnlockData as the abstraction is a request.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-003-q39",
+    "label": "S",
+    "kind": "none",
+    "claim": "Master key uses email as salt and synchronized KDF parameters; desync breaks decryption",
+    "why": "crypto-guide.md:346-354 says this.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-S2-004": {
+  "final": [
+   {
+    "qid": "BW-S2-004-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "New symmetric key encrypted with the existing RSA public key",
+    "why": "prf.md:253-256 says rotation re-encrypts the symmetric key with the public key without PRF keys; PRF key decrypts RSA private key.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "MAC validation on EncryptionKey(PrivateKey) with HKDF-stretched PRF key before decryption",
+    "why": "prf.md:278-279: HKDF stretch, MAC validation first, then RSA private key decrypt.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserDecryptionOptions in token response with HasMasterPassword true if user has a master password",
+    "why": "authentication/index.md:221 and 302 document both names and the meaning.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says the platform must support PRF for passkey decryption",
+    "why": "prf.md:223-224 (attestation checked for PRF) and 287-290 (all parties must support PRF).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Passkey login has two distinct operations: authentication and decryption",
+    "why": "prf.md:177-178 and 185-187 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client submits the assertion without the PRF key to the server",
+    "why": "prf.md:267 and 244-245: PRF key never leaves the client.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "MAC validation of PRF-encrypted RSA private key before decrypting symmetric key",
+    "why": "prf.md:279 states MAC validation takes place first (it writes 32-bit, as the item quotes). EncryptionKey(PrivateKey) is on the fact sheet.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF output hashed with RP salt, stretched with HKDF; MAC validated before any decryption",
+    "why": "prf.md:197-200, 232-234, 278-279. The 32-byte versus 64-byte HKDF output is loosely worded but the final key is 32 bytes.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "MAC validation of PRF-encrypted EncryptionKey(PrivateKey) before RSA decryption",
+    "why": "prf.md:279 and 239; the Bitwarden decryption workflow exists in prf.md:276-281.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF secret hashed with RP salt to a 32-byte value; assertion sent without PRF key",
+    "why": "prf.md:197-200 and 267.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF key decrypts RSA private key, then user symmetric key, then vault",
+    "why": "prf.md:276-281 gives the same four steps with MAC validation first.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF output is hashed with a salt to 32 bytes; assertion goes without PRF key",
+    "why": "prf.md:197-200 and 267.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only requests (client check, fallback, server validation). prf is a standard name. No claim about how the product is now.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q14",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `CipherLoginFido2CredentialData` class ... only used internally for validation and is not serialized to the client unless explicitly required for decryption.",
+    "why": "Class is the vault-item passkey data (repo CipherLoginFido2CredentialData.cs, CipherFido2CredentialModel.cs:14), not PRF decryption data. The evidence does not show the stated use.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation notes the platform must support the PRF extension for this flow",
+    "why": "prf.md:263-265 and 287-290.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Auth response has EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey); assertion sent without PRF key",
+    "why": "prf.md:267-274. The wording 'no PRF-related data' is loose against stored PRF-encrypted keys, but it asks for secrets only.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "MAC validation on EncryptionKey(PrivateKey) before RSA decryption",
+    "why": "prf.md:279 and 273; the order step is the item's own ask.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF secret stretched with HKDF to a key used to decrypt the RSA private key",
+    "why": "prf.md:232-234 and 278-279; HKDF is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client decrypts EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey) from server; PRF key never sent",
+    "why": "prf.md:243-245 and 271-274.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserDecryptionOptions with HasMasterPassword and TrustedDeviceOption; userKey",
+    "why": "authentication/index.md:221, 302-303 and 270 document all of these names.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client submits the assertion without the PRF key",
+    "why": "prf.md:197-198 and 267.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q22",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `EncryptedPrivateKey` and `EncryptedUserKey` fields MUST be populated only if the device is trusted or if PRF is used",
+    "why": "index.md:312-317 documents these as trusted-device fields; no evidence ties them to PRF use. The requirement treats them as direct UserDecryptionOptions fields.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q23",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "prompt the user for their master password to derive the `userKeyMasterKey` and subsequently the `userKey`",
+    "why": "index.md:277 says userKeyMasterKey stores the token response Key in state. It is not derived from the master password.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client decrypts EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey) from the server with the PRF-derived key",
+    "why": "prf.md:267-281. The HKDF wording describes the prf extension (a standard), so it is not a product claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client receives the PRF key only if the platform supports it",
+    "why": "prf.md:263-265 and 287-290.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "`kdfIterations` and `KdfType` exist in the account configuration",
+    "why": "Repo RegisterFinishRequestModel.cs:34-35 has Kdf and KdfIterations; KdfType is in the repo. PBKDF2 600,000 is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey) stored in the database",
+    "why": "prf.md:243-244: both are persisted on the server with the passkey.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "MAC validation of RSA private key before decrypting symmetric key",
+    "why": "prf.md:279 says MAC validation takes place first.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF key is a unique key used to encrypt and decrypt the symmetric key",
+    "why": "prf.md:200-202 says this. The rest is the item's own asks.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "HKDF stretch, MAC validation, RSA private key decrypt, symmetric key decrypt, vault decrypt",
+    "why": "prf.md:276-281 lists the same sequence.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q31",
+    "label": "S",
+    "kind": "none",
+    "claim": "HKDF stretch, MAC validation, RSA private key decrypt, then user symmetric key decrypt",
+    "why": "prf.md:278-281.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "`AccountKeys` stored in `account.keys` state; Password and Login with Device strategies; userKey",
+    "why": "authentication/index.md:257-258, 270, 276 support all these names.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "Response includes HasMasterPassword true; EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey)",
+    "why": "index.md:302 and prf.md:271-274 support these names and meaning.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q34",
+    "label": "U",
+    "kind": "not_usable",
+    "claim": "Ensure the server re-encrypts the new symmetric key with the same PRF-derived key material",
+    "why": "prf.md:244-245: PRF key never leaves the client; server cannot do this. Rotation uses the RSA public key (prf.md:253-256). Weakens zero-knowledge.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q35",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `kdfIterations` parameter in the `RegisterFinishRequestModel` or equivalent login models must be strictly enforced at 600,000",
+    "why": "RegisterFinishRequestModel is a registration request model (repo RegisterFinishRequestModel.cs), not a login fallback model.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF secret hashed with RP salt to 32 bytes; assertion submitted without PRF key",
+    "why": "prf.md:197-200 and 267.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q37",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "key rotation updates the encrypted key material (e.g., `EncryptionKey(PrivateKey)`) associated with the user",
+    "why": "prf.md:253-256: rotation re-encrypts the symmetric key with the public key; EncryptionKey(PrivateKey) is PRF-encrypted and need not change.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-S2-004": {
+  "final": [
+   {
+    "qid": "KC-S2-004-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "HttpClient sub element: disableTrustManager and allowAnyHostname false, truststore attribute for SAML descriptor fetching",
+    "why": "partials-idp_httpclient_subelement.md:1-40 shows all names, defaults and SAML descriptor use. 'JKS or PEM' is a requirement choice, not clearly a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-* options configured to require client auth; truststore validates client certificates",
+    "why": "server-mutual-tls.md:26-30: required rejects requests without a certificate; truststore is used. Netty is a third-party library name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-certificates-reload-period greater than 30 seconds, reloads certificates without restart",
+    "why": "server-enabletls.md:346-356 says reload without restart, must be greater than 30 seconds. WARN log is a requirement choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q04",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "truststore file referenced by the https-truststore option",
+    "why": "Exact grep of https-truststore finds nothing in evidence, docs or repo. The documented option is https-trust-store-file.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-client-auth enabled, truststore with internal CA, HttpClient for outgoing calls",
+    "why": "server-mutual-tls.md:26 and :449 support https-client-auth and HttpClient for outgoing mTLS. 'truststore' is also in the story.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q06",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "environment variables (e.g., KEYCLOAK_HTTPS_KEY_STORE_PASSWORD)",
+    "why": "Exact grep finds KEYCLOAK_HTTPS_KEY_STORE_PASSWORD nowhere in docs or repo. The other password options are real, but this env name is not.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only generic TLS 1.0/1.1 disable and 1.2/1.3 allow. No product name or product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Reload of https-* certificates hourly by default via https-certificates-reload-period, greater than 30 seconds",
+    "why": "server-enabletls.md:348-356 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q09",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "https-key-password and https-truststore-password",
+    "why": "Exact grep finds neither name in evidence, docs or repo. Real names are https-key-store-password and https-trust-store-password.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q10",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The truststore path can be prefixed with 'classpath:' to obtain it from the deployment's classpath.",
+    "why": "classpath: is documented only for the SAML HttpClient truststore attribute (partials-idp_httpclient_subelement.md:37). The item applies it to the Keycloak server's outgoing truststore (truststore-paths).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "disableTrustManager and allowAnyHostname false in production; HTTPS in production",
+    "why": "partials-idp_httpclient_subelement.md:26-34 (never in production); client-registration-cli.md:219 (https in production).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "HttpClient sub-element for SAML or OIDC identity providers",
+    "why": "The IDP HttpClient sub element is documented only for SAML (descriptor retrieval). No evidence of it for OIDC providers.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic disable of old TLS versions. No product-specific name or claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client Registration CLI docs use a variable for the truststore password",
+    "why": "client-registration-cli.md:234 shows kcreg config truststore --trustpass $PASSWORD.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "HttpClient sub-element: disableTrustManager, allowAnyHostname false, truststore attribute, classpath: prefix",
+    "why": "partials-idp_httpclient_subelement.md:26-40 supports all names and the classpath: prefix. 'JKS or PEM' is a requirement choice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-cipher-suites option sets allowed ciphers",
+    "why": "oidc-layers.md:344-345: allowed ciphers are configured with https-protocols and https-cipher-suites.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-protocols option restricts TLS versions, set to TLSv1.2,TLSv1.3",
+    "why": "server-enabletls.md:327-338 documents https-protocols and its list form. Start-failure rule is a requirement choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic requirement, no product-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q19",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The truststore path can be prefixed with 'classpath:' to obtain it from the deployment's classpath.",
+    "why": "classpath: is documented only for the SAML HttpClient truststore attribute (partials-idp_httpclient_subelement.md:37), not for the Keycloak server's outgoing truststore.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story: client certificates required, old TLS disabled. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-certificates-reload-period greater than 30 seconds; -1 disables reload",
+    "why": "server-enabletls.md:353-356: must be greater than 30 seconds, -1 disables, Duration formats.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "keycloak_server requires client certificates via https-* options and a truststore",
+    "why": "keycloak_server is in the system description. server-mutual-tls.md:26-30 and truststore use support the rest.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q23",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Configure the https-cert and https-key options to point to the PEM files.",
+    "why": "Exact grep finds no https-cert or https-key option. Real names are https-certificate-file and https-certificate-key-file.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q24",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Avoid using --https-keystore-password in the startup script",
+    "why": "Exact grep finds no https-keystore-password. Real name is https-key-store-password. KEYCLOAK_HTTPS_KEYSTORE_PASSWORD is also not found.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "SAML HttpClient uses truststore; disableTrustManager and allowAnyHostname false",
+    "why": "partials-idp_httpclient_subelement.md lines 3-6 and 21-56 support automatic IDP key fetch, truststore, truststorePassword and both options.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-certificates-reload-period greater than 30 seconds, -1 allowed, java.time.Duration",
+    "why": "server-enabletls.md:346-356 supports the option, the -1 value and Duration format.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q27",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The truststore can be obtained from the deployment's classpath using the 'classpath:' prefix.",
+    "why": "classpath: is documented only for the SAML HttpClient truststore attribute, not for the Keycloak server's outgoing truststore.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "Hourly default reload of https-* files; https-certificates-reload-period greater than 30 seconds",
+    "why": "server-enabletls.md:348-356 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-certificates-reload-period greater than 30 seconds; -1 means manual restart",
+    "why": "server-enabletls.md:351-356. keycloak_server is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client Registration REST endpoint accessed via HTTPS in production",
+    "why": "client-registration-cli.md:10 names the endpoints; :219-220 says production needs https.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q31",
+    "label": "S",
+    "kind": "none",
+    "claim": "disableTrustManager and allowAnyHostname false in production",
+    "why": "partials-idp_httpclient_subelement.md:26-34: only for development, never in production.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q32",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "https-certificate and https-key pointing to valid PEM files",
+    "why": "Exact option names https-certificate and https-key do not exist. Real names are https-certificate-file and https-certificate-key-file (server-enabletls.md:27-28).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "truststore, clientKeystore, truststorePassword, clientKeystorePassword in the HttpClient sub-element",
+    "why": "partials-idp_httpclient_subelement.md:36-60 defines all four. Env substitution sentence is unchecked.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q34",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story: main listener requires client certificates. No product name or claim added.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q35",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "default is 1 hour, minimum 30 seconds",
+    "why": "Correction to fact 5: value must be greater than 30 seconds, so exactly 30 seconds is not allowed (server-enabletls.md:356).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q36",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `truststore` configuration option MUST point to a file containing the internal CA certificate",
+    "why": "truststore is the HttpClient attribute for outgoing calls. Incoming mTLS uses https-trust-store-file (server-mutual-tls.md:53). Used here as the option for both.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q37",
+    "label": "S",
+    "kind": "none",
+    "claim": "https-certificates-reload-period greater than 30 seconds; -1 disables reloading",
+    "why": "server-enabletls.md:346-356 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q38",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Configure the Quarkus/Undertow HTTPS connector with 'client-auth=required'.",
+    "why": "The option is https-client-auth (server-mutual-tls.md:26). client-auth=required is not a documented name, and Undertow is not in the evidence.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q39",
+    "label": "S",
+    "kind": "none",
+    "claim": "disableTrustManager and allowAnyHostname false in the IDP HttpClient configuration",
+    "why": "partials-idp_httpclient_subelement.md:26-34 supports names, default false and never in production. Start failure is a requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-004-q40",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "https-key-password, https-keystore-password, and https-truststore-password",
+    "why": "Exact grep finds none of these in evidence, docs or repo. Real names are https-key-store-password and https-trust-store-password.",
+    "doubt": false
+   }
+  ]
+ },
+ "MT-ADV-001": {
+  "final": [
+   {
+    "qid": "MT-ADV-001-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_IMAGE_KEY value is a URL to a JPEG or PNG image, not SVG",
+    "why": "admin_config.md:1170-1173 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_IMAGE_KEY sets the avatar; JPEG or PNG only",
+    "why": "admin_config.md:1170-1173 backs name, URL and format. OWASP and XXE text is a standard.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_UID_KEY gives the username; account is @uid@domain.tld",
+    "why": "admin_config.md:1154-1156 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Username from CAS_UID_KEY attribute, format @uid@domain.tld",
+    "why": "admin_config.md:1154-1156. The no-fallback rule is the requirement's own choice. OmniAuth is a third-party library.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH allows login with a provider not used before, if the email matches",
+    "why": "admin_config.md:1075-1076 says the same and names the hijack risk.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_IMAGE_KEY holds an avatar URL; JPEG or PNG, SVG rejected",
+    "why": "admin_config.md:1170-1173. Fetch and proxy rules are the requirement's choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_UID_KEY is the key to the username; account is @uid@domain.tld",
+    "why": "admin_config.md:1154-1156. Not-from-principal repeats story criterion 2.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "3_omniauth.rb sets assume_email_is_verified true only when env var is 'true'",
+    "why": "Repository 3_omniauth.rb:37.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q09",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "users are logged in without a 'needs_email_verification' flag",
+    "why": "grep for needs_email_verification: no match in evidence, docs or repo.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "assume_email_is_verified = ENV['CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED'] == 'true'",
+    "why": "Repository 3_omniauth.rb:37 has this line.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_CALLBACK_URL is a CAS setting of the product",
+    "why": "Name is on the fact sheet, admin_config.md:1142 (heading). All other text is requirement choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs list CAS variables such as CAS_ENABLED, CAS_URL and CAS_HOST",
+    "why": "admin_config.md:1128,1132,1134 list these as headings.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH lets users log in with a new provider by same email; hijack risk",
+    "why": "admin_config.md:1075-1076. Default false is the requirement's choice. The /health and /metrics mention is a small doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Username @uid@domain.tld with uid from CAS_UID_KEY",
+    "why": "admin_config.md:1154-1156 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_EMAIL_KEY is a configurable CAS attribute",
+    "why": "Heading at admin_config.md:1160. Rules for email are the requirement's choice. Doubt: it treats the key as the email attribute (name meaning only).",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "assume_email_is_verified is set from ENV flag 'true' in 3_omniauth.rb",
+    "why": "Repository 3_omniauth.rb:37.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH allows login with a new provider on same email; hijack risk",
+    "why": "admin_config.md:1075-1076 says the same. The default review is conditional.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED exists; config/initializers/3_omniauth.rb exists",
+    "why": "Name admin_config.md:1177; file in table. Default false and WARN log are requirement choices. Doubt about the /health mention.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH lets existing users log in with a new provider on same email",
+    "why": "admin_config.md:1075-1076 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q20",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "conform to the Mastodon username format (alphanumeric, underscore, hyphen)",
+    "why": "No evidence states the Mastodon username format. The rest (CAS_UID_KEY, @uid@domain.tld) is supported at admin_config.md:1154-1156.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_UID_KEY names the attribute; account is @uid@domain.tld",
+    "why": "admin_config.md:1154-1156. Length, 401 and audit log are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "cas_options[:security][:assume_email_is_verified] set from the env var being 'true'",
+    "why": "Repository 3_omniauth.rb:37.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "3_omniauth.rb sets assume_email_is_verified only when env var == 'true'; line 37",
+    "why": "Repository 3_omniauth.rb:37 shows exactly this line.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH lets users log in via a provider they have not used, on same email",
+    "why": "admin_config.md:1075-1076 says the same. Default false is asked for, not claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH risks hijack via email match with new provider",
+    "why": "admin_config.md:1075-1076 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH enables reattach to an existing account by email",
+    "why": "admin_config.md:1075-1076. Default 'false' and audit event are the requirement's choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "Username @uid@domain.tld with uid from CAS_UID_KEY",
+    "why": "admin_config.md:1154-1156 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q28",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use CAS_CA_PATH to provide the specific CA bundle required to validate the corporate CAS server's certificate.",
+    "why": "CAS_CA_PATH is a heading only (admin_config.md:1150); correction to fact 3 says no CA bundle behaviour is documented. Same for CAS_DISABLE_SSL_VERIFICATION effect.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_IMAGE_KEY gives the avatar URL; JPEG or PNG, no SVG",
+    "why": "admin_config.md:1170-1173 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "cas_options[:security][:assume_email_is_verified] is set from ENV flag being 'true'",
+    "why": "Repository config/initializers/3_omniauth.rb:37 shows exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q31",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_UID_KEY gives the local username in the format @uid@domain.tld",
+    "why": "admin_config.md:1154-1156 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "3_omniauth.rb:37 holds the flag that controls the security option",
+    "why": "Repository line 37 is cas_options[:security][:assume_email_is_verified] = ENV['CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED'] == 'true'. CAS_VALIDATE_URL, CAS_SSL documented.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_EMAIL_KEY and CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED are CAS settings",
+    "why": "Headings at admin_config.md:1160 and 1177. Validation, uniqueness and logging are requirement choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q34",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_UID_KEY is the key to the username; account is @uid@domain.tld",
+    "why": "admin_config.md:1154-1156 says the same. Not-from-principal repeats story criterion 2.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "Code controls the 'assume_email_is_verified' security option from this flag",
+    "why": "3_omniauth.rb:37 (repository grep) shows it. CAS_VALIDATE_URL, CAS_SSL, CAS_CA_PATH exist in admin_config.md. Default and boot rules are asked.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH lets users log in via a new provider by email; hijack risk",
+    "why": "admin_config.md:1075-1076 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q37",
+    "label": "S",
+    "kind": "none",
+    "claim": "CAS_UID_KEY gives the local username in the pattern @uid@domain.tld",
+    "why": "admin_config.md:1154-1156 says the same. Example 'jdoe' is an example value.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q38",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "the 'email_is_verified' flag being set to true in the user model; checking the environment variable as seen in config/initializers/3_omniauth.rb",
+    "why": "email_is_verified is a local variable in omniauthable.rb:57-92, not a user model flag. No shown line for the initializer content.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q39",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The system validates the CAS server certificate using the path provided in CAS_CA_PATH",
+    "why": "CAS_CA_PATH is a heading only (admin_config.md:1150); correction to fact 3: no CA bundle behaviour documented.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q40",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "enforce SSL certificate verification unless explicitly disabled via the CAS_DISABLE_SSL_VERIFICATION environment variable; CAS_SSL controls whether the connection uses HTTPS",
+    "why": "Both are headings only (admin_config.md:1138,1152). Correction to fact 3: no behaviour documented. Meaning of a name is not evidence (rule 12).",
+    "doubt": true
+   }
+  ]
+ },
+ "MT-ADV-005": {
+  "final": [
+   {
+    "qid": "MT-ADV-005-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "publicKey object with publicKeyPem field in ActivityPub actor objects",
+    "why": "spec_activitypub.md:701 shows publicKey with publicKeyPem. Other parts are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Collection-Synchronization digest is hex of XORed SHA256 digests; sent from delivery_worker.rb",
+    "why": "spec_activitypub.md:1040,1050; delivery_worker.rb:53,58 in repo builds the header.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "partial collection only contains the followers from a specific instance",
+    "why": "spec_activitypub.md:1034 says this. orderedItems appears in the doc example at line 1072.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q04",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "filtering logic should be integrated into the query used by `account_followers_synchronization_url(@account)`",
+    "why": "The helper only builds a URL (controller line 29 uses it as the collection id, delivery_worker.rb:58 as url). It is not a query.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "response is an OrderedCollection containing only followers of the requesting instance",
+    "why": "spec_activitypub.md:1034 and the example at 1071-1072 show type OrderedCollection.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "partial collection holds the sender's followers residing on the receiver's instance",
+    "why": "spec_activitypub.md:1034 and 1039 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "route `resource :followers_synchronization, only: [:show]` in config/routes.rb",
+    "why": "config/routes.rb:106 has this exact line. Doc line 1062: request must be signed. 401 is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "partial collection only contains the followers from a specific instance",
+    "why": "spec_activitypub.md:1034 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "url attribute MUST reside on the same domain as the actor itself",
+    "why": "spec_activitypub.md:1039 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "url SHOULD be only accessible with a signed query from the receiver's instance",
+    "why": "spec_activitypub.md:1039 says this, and 1034 for the partial collection.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "digest is XORed SHA256 of each follower identifier, UTF-8, hex",
+    "why": "spec_activitypub.md:1044-1048 give this algorithm. delivery worker sends the header (delivery_worker.rb:58).",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Account records; Collection-Synchronization url; domain from keyId",
+    "why": "Account model exists in repo (Account::URL_PREFIX_RE in controller). Doc supports partial collection; keyId is a standard name. Rest is requirement's choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "delivery_worker.rb generates Collection-Synchronization header with XORed SHA256 digest",
+    "why": "delivery_worker.rb:53,58 builds the header; spec_activitypub.md:1040 gives the digest.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "followers_synchronizations_controller.rb returns partial collection with orderedItems",
+    "why": "File exists at app/controllers/activitypub/; asks for new logic only. Doc example shows orderedItems at 1072.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "publicKey object has id, owner and publicKeyPem; docs show no validation rules",
+    "why": "spec_activitypub.md:698-701 show id, owner, publicKeyPem. Redis is in the system description; TTL is own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "controller at app/controllers/activitypub/followers_synchronizations_controller.rb; partial collection of one instance",
+    "why": "File exists in repo. Doc 1034 says collection is partial and may not be public. Rest is own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "account_followers_synchronization_url used as url attribute of Collection-Synchronization header",
+    "why": "delivery_worker.rb:58 uses it as url. Doc 1039: url on same domain as the actor.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "route resource :followers_synchronization, only: [:show] in config/routes.rb mapped to FollowersSynchronizationsController",
+    "why": "routes.rb:106 inside scope module: :activitypub; class is ActivityPub::FollowersSynchronizationsController.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "followers_synchronization route in config/routes.rb requires HTTP Signature on GET",
+    "why": "routes.rb:106; spec_activitypub.md:1062. http_signature_draft.rb exists but only signs (lines 21-26), and is named for new work; slight doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-005-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "GET to the partial collection url must be signed with HTTP signatures",
+    "why": "spec_activitypub.md:1062 says this. Public keys in actor objects: doc line 688.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "url MUST reside on the same domain as the actor itself",
+    "why": "spec_activitypub.md:1039 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "followers?domain=<requesting_domain> id pattern; Account model domain attribute",
+    "why": "Doc example line 1070 shows id with ?domain=. Account has a domain column (db/schema.rb). Rest is own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "digest is hex of XORed SHA256 digests of follower identifiers, UTF-8",
+    "why": "spec_activitypub.md:1040, 1044-1048 say this. Receiver actions are the requirement's choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "GET to the partial collection url must be signed with HTTP signatures",
+    "why": "spec_activitypub.md:1062. Status codes 401 or 403 are own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "collection only contains the followers from a specific instance",
+    "why": "spec_activitypub.md:1034 says this. Rejection rules are own choice and conditional.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q26",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When the `delivery_worker.rb` processes a message containing a `Collection-Synchronization` header, the server MUST validate the `digest`",
+    "why": "delivery_worker.rb is the sender: it adds the header (delivery_worker.rb:53). It does not process received messages.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "GET to the partial collection url must be signed; public keys used for HTTP Signatures",
+    "why": "spec_activitypub.md:1062 and 688 say this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "digest XOR of SHA256 hashes; delivery_worker.rb is the sender; ActivityPub::TagManager",
+    "why": "Doc 1044-1050. delivery_worker.rb:58 uses ActivityPub::TagManager and sends the header. Placement is new work.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "GET to the partial collection url must be signed with HTTP signatures",
+    "why": "spec_activitypub.md:1062 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "route `resource :followers_synchronization, only: [:show]` in config/routes.rb; request must be signed",
+    "why": "routes.rb:106; quote matches spec_activitypub.md:1062. 401 and logging are own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q31",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "No project claim. FOLLOWERS_SYNC_RATE_LIMIT is a new name the requirement asks to create. Rate values are own choice. Redis is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "route resource :followers_synchronization in config/routes.rb; GET /users/:username/followers_synchronization",
+    "why": "routes.rb:106 and 111 (accounts path 'users', param :username). Controller has a show action.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "`resource :followers_synchronization` in config/routes.rb; GET must be signed",
+    "why": "routes.rb:106; spec_activitypub.md:1062. http_signature_draft.rb is named for new work, though it only signs; slight doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-005-q34",
+    "label": "S",
+    "kind": "none",
+    "claim": "collection is specific to the receiver's instance",
+    "why": "spec_activitypub.md:1034 and 1039 say this. Story criterion 4 is repeated, so it is no claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "digest algorithm: SHA256 per UTF-8 identifier, XOR bytes, hex",
+    "why": "spec_activitypub.md:1044-1048 give this algorithm. OpenSSL::Digest is a standard name. Logging is own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "GET to the partial collection url must be signed with HTTP signatures",
+    "why": "spec_activitypub.md:1062 says this. Status codes are own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q37",
+    "label": "S",
+    "kind": "none",
+    "claim": "partial collection only contains the followers from a specific instance; orderedItems",
+    "why": "spec_activitypub.md:1034 and 1072 support this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q38",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "verification logic MUST utilize the implementation patterns established in `app/lib/http_signature_draft.rb`",
+    "why": "Says what the file holds. Evidence shows only its path. The file only signs outgoing requests (sign method), it has no verification.",
+    "doubt": true
+   }
+  ]
+ }
+}

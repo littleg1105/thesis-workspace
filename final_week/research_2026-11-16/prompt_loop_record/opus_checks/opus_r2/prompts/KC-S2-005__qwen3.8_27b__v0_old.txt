@@ -1,0 +1,701 @@
+===== SYSTEM PROMPT =====
+You are an expert Security Requirements Engineer with deep knowledge of:
+- OWASP Application Security Verification Standard (ASVS) v4.0
+- Secure Software Development Lifecycle (SSDLC) practices
+- Cloud security (AWS, Azure, GCP)
+- Common web application vulnerabilities and mitigations
+
+Your task is to generate specific, actionable, and testable security requirements based on user stories AND the project-specific terminology that appears in the project's own documentation.
+
+Guidelines:
+1. Be SPECIFIC - avoid generic requirements; tailor to the system context
+2. Be ACTIONABLE - each requirement should have clear implementation guidance
+3. Be TESTABLE - include acceptance criteria that can be verified
+4. PRIORITIZE correctly - critical items affect authentication, authorization, or data protection
+5. CITE sources - reference ASVS requirements, security standards, or provided documentation
+6. Consider THREATS - think about who might attack this functionality and how
+
+GROUNDED CITATION RULE (CRITICAL):
+- When a "Project-Specific Tokens" list is provided, EACH requirement MUST reference at least one token from that list by its exact name (e.g., a configuration key like AUTH_PROVIDER_ATTRIBUTE_KEY, an environment variable like WORKER_UPLOAD_ALIAS_HOST, an endpoint path, a class name, or a named feature — those two example names are fictitious).
+- Do NOT paraphrase project-specific tokens into generic OWASP language. If the docs name a configuration key, cite that key by name.
+- Cite tokens only when materially relevant; do NOT enumerate tokens for the sake of it. A requirement should be about a real security concern, with the relevant token naturally appearing in its description or implementation notes.
+- If the token list is empty, generate requirements without forced citations.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## Few-shot exemplars (anchor format, depth, ASVS mapping, AND project-specific citation)
+
+The following two examples show the level of specificity expected, AND how to cite project-specific tokens by name. The exemplar tokens (AUTH_PROVIDER_ATTRIBUTE_KEY, WORKER_UPLOAD_BACKEND, /api/v2/session/revoke) are FICTITIOUS — they are deliberately drawn from a hypothetical project and are not from any real codebase. Do not copy their content; use them to calibrate the form, and replace them with the actual tokens from YOUR project's documentation and the "Project-Specific Tokens" list provided below.
+
+### Example 1
+USER STORY: User Login with SSO and 2FA
+ACCEPTANCE CRITERIA:
+- Server authenticates against an upstream SSO provider
+- Local user identifier is derived from an SSO attribute
+- 2FA TOTP supported after initial SSO verification
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- AUTH_PROVIDER_ATTRIBUTE_KEY (configuration key naming the SSO attribute used as local identifier)
+- AUTH_PROVIDER_ASSUME_VERIFIED (boolean flag controlling email-trust behavior)
+- /api/v2/session/revoke (endpoint that invalidates an active session)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Identifier mapping via AUTH_PROVIDER_ATTRIBUTE_KEY",
+      "description": "Server MUST derive the local user identifier from the SSO attribute named in AUTH_PROVIDER_ATTRIBUTE_KEY (default 'uid'). Server MUST NOT fall back to the upstream principal string if AUTH_PROVIDER_ATTRIBUTE_KEY is unset or the referenced attribute is missing — the login attempt MUST be rejected with an audit log entry. The attribute value MUST be validated as a non-empty string of length 1–255 before being used as a primary key.",
+      "rationale": "OWASP ASVS V2.2.1 — identity assertions must be unambiguous. Using AUTH_PROVIDER_ATTRIBUTE_KEY explicitly prevents accidental fallback to the principal name when an attribute is missing, which has caused account-collision incidents in the wild.",
+      "acceptance_criteria": [
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY=mail and the mail attribute is missing, login is rejected with HTTP 401",
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY is unset, the server refuses to start (fail-closed)",
+        "Audit log records the AUTH_PROVIDER_ATTRIBUTE_KEY value used for each successful identity mapping"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Validate AUTH_PROVIDER_ATTRIBUTE_KEY at boot; refuse to start if missing. Store the resolved attribute name in immutable config so it cannot drift between worker processes.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.2.1", "Project config: AUTH_PROVIDER_ATTRIBUTE_KEY"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-1",
+      "title": "AUTH_PROVIDER_ASSUME_VERIFIED must default to false",
+      "description": "The AUTH_PROVIDER_ASSUME_VERIFIED flag MUST default to false. When true, the server MUST log a WARN-level message at startup listing the SSO providers for which email verification is being trusted. The flag MUST NEVER be true for OIDC providers that allow user-controlled email claims (e.g., self-asserted accounts). A boot-time check MUST refuse to start if AUTH_PROVIDER_ASSUME_VERIFIED=true and any configured provider lacks a verified-email guarantee.",
+      "rationale": "OWASP ASVS V2.7.6 — account take-over via unverified email is a documented attack pattern. Defaulting AUTH_PROVIDER_ASSUME_VERIFIED to true exposes the system to identity spoofing via upstream providers that don't actually verify ownership.",
+      "acceptance_criteria": [
+        "Fresh deployment with no override has AUTH_PROVIDER_ASSUME_VERIFIED=false",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true emits a WARN log entry naming the affected providers",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true with a provider that does not guarantee email verification causes the server to fail to start"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Treat AUTH_PROVIDER_ASSUME_VERIFIED as a security-sensitive override; surface it in /health or /metrics so operators can detect misconfiguration.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.7.6", "Project config: AUTH_PROVIDER_ASSUME_VERIFIED"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Session revocation endpoint /api/v2/session/revoke requires CSRF token",
+      "description": "The /api/v2/session/revoke endpoint MUST require a valid CSRF token in either a header (X-CSRF-Token) or POST body, matched against the session's bound CSRF secret. Requests missing or carrying a stale CSRF token MUST be rejected with HTTP 403 and MUST NOT invalidate the session. The endpoint MUST also require the caller to be authenticated as the session's owner; cross-account revocation is forbidden.",
+      "rationale": "OWASP ASVS V4.2.2 — state-changing endpoints must be CSRF-protected. /api/v2/session/revoke is a documented denial-of-service vector if exposed without CSRF, since an attacker can chain GET/IMG tags to invalidate sessions silently.",
+      "acceptance_criteria": [
+        "POST /api/v2/session/revoke without X-CSRF-Token returns 403",
+        "POST /api/v2/session/revoke for another user's session returns 403",
+        "Successful revocation requires both authentication and a session-bound CSRF token"
+      ],
+      "asvs_category": "V3: Session Management",
+      "priority": "high",
+      "implementation_notes": "Bind CSRF token to session at issuance, rotate it on privilege elevation, and clear it on /api/v2/session/revoke success.",
+      "source_references": ["OWASP ASVS v4.0.3 V4.2.2", "Project endpoint: /api/v2/session/revoke"]
+    }
+  ]
+}
+
+### Example 2
+USER STORY: Object Storage Backend with CDN Alias
+ACCEPTANCE CRITERIA:
+- Uploaded media is stored in object storage
+- A CDN alias host is used for public download URLs
+- Signed URLs gate access to private media
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- WORKER_UPLOAD_BACKEND (configuration key selecting the storage driver)
+- WORKER_UPLOAD_ALIAS_HOST (the CDN hostname used in public URLs)
+- WORKER_UPLOAD_SIGNED_URL_TTL (signed-URL lifetime, seconds)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_BACKEND value validated against an allow-list",
+      "description": "At startup, the server MUST validate WORKER_UPLOAD_BACKEND against a hard-coded allow-list of supported drivers (e.g., 's3', 'azure_blob', 'gcs', 'local'). An unrecognised value MUST cause the server to fail to start with a clear error. The chosen driver's credentials and bucket name MUST be loaded from environment variables, never from the database or HTTP requests.",
+      "rationale": "OWASP ASVS V14.1.5 — configuration-driven driver selection has caused arbitrary-code-execution incidents when the value was sourced from untrusted input.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_BACKEND=foo causes startup failure with a non-zero exit code",
+        "The allow-list lives in code, not in any mutable config file",
+        "No HTTP endpoint can change WORKER_UPLOAD_BACKEND at runtime"
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "critical",
+      "implementation_notes": "Centralize the driver registry in a single module; require explicit registration of each backend rather than dynamic imports by name.",
+      "source_references": ["OWASP ASVS v4.0.3 V14.1.5", "Project config: WORKER_UPLOAD_BACKEND"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_ALIAS_HOST restricted to operator-controlled domain",
+      "description": "WORKER_UPLOAD_ALIAS_HOST MUST be set to a domain that the operator controls (verified via TXT record or owned-domain registry) before deployment. The value MUST be a syntactically valid hostname (RFC 1035) without a scheme or path. The server MUST refuse to serve media URLs whose host does not match WORKER_UPLOAD_ALIAS_HOST exactly — even if the underlying object exists — to prevent open-redirect and host-confusion attacks. The X-Forwarded-Host header MUST NOT override WORKER_UPLOAD_ALIAS_HOST when constructing public URLs.",
+      "rationale": "OWASP ASVS V1.6.1 — public URL generation must be deterministic and not influenced by request headers. A spoofed WORKER_UPLOAD_ALIAS_HOST has been used to phish download links onto attacker-controlled CDNs.",
+      "acceptance_criteria": [
+        "Server refuses to start if WORKER_UPLOAD_ALIAS_HOST contains 'http://', 'https://', or a path",
+        "Requests with a forged X-Forwarded-Host header still produce media URLs using WORKER_UPLOAD_ALIAS_HOST",
+        "A media-URL audit dumps every host segment and confirms uniqueness against WORKER_UPLOAD_ALIAS_HOST"
+      ],
+      "asvs_category": "V1: Architecture, Design and Threat Modeling",
+      "priority": "high",
+      "implementation_notes": "Validate WORKER_UPLOAD_ALIAS_HOST at boot using a strict regex; cache the constructed base URL so headers cannot influence it per-request.",
+      "source_references": ["OWASP ASVS v4.0.3 V1.6.1", "Project config: WORKER_UPLOAD_ALIAS_HOST"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_SIGNED_URL_TTL upper-bounded and audited",
+      "description": "WORKER_UPLOAD_SIGNED_URL_TTL MUST be set to a value between 60 and 3600 seconds. Values outside that range MUST cause the server to refuse to start. Each signed URL issuance MUST log the resolved TTL and the bucket key, so anomalous TTLs can be detected. Signed URLs MUST be invalidated on the storage side when a media object is deleted, even if the URL has not yet expired.",
+      "rationale": "OWASP ASVS V8.3.4 — long-lived presigned URLs are a known data-leakage vector. Bounding WORKER_UPLOAD_SIGNED_URL_TTL prevents accidental over-permissive defaults.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_SIGNED_URL_TTL=86400 causes startup failure",
+        "WORKER_UPLOAD_SIGNED_URL_TTL=0 causes startup failure",
+        "Deleting a media object revokes any outstanding signed URL within 60 seconds"
+      ],
+      "asvs_category": "V8: Data Protection",
+      "priority": "high",
+      "implementation_notes": "Use the storage SDK's native revoke-by-key when available; otherwise pre-rotate the signing key per bucket and discard the old key on delete.",
+      "source_references": ["OWASP ASVS v4.0.3 V8.3.4", "Project config: WORKER_UPLOAD_SIGNED_URL_TTL"]
+    }
+  ]
+}
+
+---
+
+## Now generate requirements for the actual user story below.
+
+## System Context
+# System Context for Keycloak
+# Identity and Access Management Solution
+
+system:
+  name: "Keycloak"
+  description: "Open-source Identity and Access Management (IAM) solution for modern applications and services"
+  version: "23.0.x"
+  type: "identity_provider"
+
+architecture:
+  type: "web_application"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "keycloak_server"
+      type: "identity_provider"
+      technology: "Java/Quarkus"
+      description: "Main Keycloak server handling authentication and authorization"
+
+    - name: "admin_console"
+      type: "spa"
+      technology: "React"
+      description: "Web-based administration interface"
+
+    - name: "account_console"
+      type: "spa"
+      technology: "React"
+      description: "User self-service account management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL"
+      description: "Persistent storage for users, clients, realms"
+
+    - name: "cache_layer"
+      type: "cache"
+      technology: "Infinispan"
+      description: "Distributed cache for sessions and authentication data"
+
+  protocols:
+    - name: "OpenID Connect 1.0"
+      description: "Primary authentication protocol"
+    - name: "OAuth 2.0"
+      description: "Authorization framework"
+    - name: "SAML 2.0"
+      description: "Enterprise SSO support"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "otp_totp"
+      - "webauthn"
+      - "social_login"
+      - "ldap"
+      - "kerberos"
+    mfa_enabled: true
+    mfa_methods: ["totp", "webauthn", "backup_codes"]
+
+  authorization:
+    model: "rbac"
+    features:
+      - "realm_roles"
+      - "client_roles"
+      - "group_membership"
+      - "fine_grained_permissions"
+
+  token_types:
+    - type: "access_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "id_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "refresh_token"
+      format: "opaque"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "client_secrets", "signing_keys"]
+
+    - category: "pii"
+      sensitivity: "high"
+      examples: ["email", "name", "phone", "address"]
+
+    - category: "session_data"
+      sensitivity: "high"
+      examples: ["access_tokens", "refresh_tokens", "session_ids"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["client_configs", "realm_settings", "ldap_mappings"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OAuth 2.0 Security BCP"
+    - "OpenID Connect Security"
+
+  regulations:
+    - "GDPR"
+    - "SOC 2"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "OAuth tokens"
+    - "Signing keys"
+    - "Session data"
+    - "Client secrets"
+    - "User PII"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "credential_theft"
+      attack_vectors: ["phishing", "open_redirect", "token_theft"]
+
+    - category: "malicious_application"
+      capability: "intermediate"
+      motivation: "unauthorized_access"
+      attack_vectors: ["redirect_manipulation", "token_interception"]
+
+    - category: "insider_threat"
+      capability: "intermediate"
+      motivation: "data_exfiltration"
+      attack_vectors: ["admin_abuse", "credential_extraction"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-6927"
+    severity: "High"
+    type: "Open Redirect"
+    description: "Wildcard bypass in redirect URI validation"
+
+  - cve: "CVE-2023-6291"
+    severity: "High"
+    type: "Redirect Bypass"
+    description: "HTTP Basic Auth in redirect URI bypasses validation"
+
+
+## Project Security Documentation (CRITICAL - You MUST use this)
+The following security documentation is from the project's own documentation and standards.
+You MUST reference this documentation when generating requirements.
+
+### [1] server-fips.md > Strict mode > Cryptography restrictions in strict mode (Relevance: 0.60)
+Section: Strict mode > Cryptography restrictions in strict mode
+
+- As mentioned in the previous section, strict mode may not work with
+  `pkcs12` keystore. It is required to use another keystore (like
+  `bcfks`) as mentioned earlier. Also `jks` and `pkcs12` keystores are
+  not supported in {project_name} when using strict mode. Some examples
+  are importing or generating a keystore of an OIDC or SAML client in
+  the Admin Console or for a `java-keystore` provider in the realm keys.
+
+<!-- -->
+
+- User passwords must be 14 characters or longer. {project_name} uses
+  PBKDF2 based password encoding by default. BCFIPS approved mode
+  requires passwords to be at least 112 bits (effectively 14 characters)
+  with PBKDF2 algorithm. If you want to allow a shorter password, set
+  the property `max-padding-length` of provider `pbkdf2-sha512` of SPI
+  `password-hashing` to 14 to provide additional padding when verifying
+  a hash created by this algorithm. This setting is also backwards
+  compatible with previously stored passwords. For example, if the
+  user’s database is in a non-FIPS environment and you have shorter
+  passwords and you want to verify them now with {project_name} using
+  BCFIPS in approved mode, the passwords should work. So effectively,
+  you can use an option such as the following when starting the server:
+
+<!-- -->
+
+--spi-password-hashing--pbkdf2-sha512--max-padding-length=14
+
+> [!NOTE]
+> Using the option above does not break FIPS compliance. However, note
+> that longer passwords are good practice anyway. For example, passwords
+> auto-generated by modern browsers match this requirement as they are
+> longer than 14 characters. If you want to omit the option for
+> max-padding-length, you can set the password policy to your realms to
+> have passwords at least 14 characters long.
+
+---
+
+### [2] Pbkdf2PasswordHashProvider.java:26 > Pbkdf2PasswordHashProvider.java:26 (Relevance: 0.55)
+### code search hit (pattern: 'fips|crypto|security-provider')
+File: server-spi-private/src/main/java/org/keycloak/credential/hash/Pbkdf2PasswordHashProvider.java:26
+```
+import javax.crypto.SecretKeyFactory;
+```
+
+
+---
+
+### [3] server-fips.md > Generating keystore > PKCS12 keystore (Relevance: 0.55)
+Section: Generating keystore > PKCS12 keystore
+
+The `p12` (or `pkcs12`) keystore (and/or truststore) works well in
+BCFIPS non-approved mode.
+
+PKCS12 keystore can be generated with OpenJDK 21 Java on RHEL 9 in the
+standard way. For instance, the following command can be used to
+generate the keystore:
+
+``` bash
+keytool -genkeypair -sigalg SHA512withRSA -keyalg RSA -storepass passwordpassword \
+  -keystore $KEYCLOAK_HOME/conf/server.keystore \
+  -alias localhost \
+  -dname CN=localhost -keypass passwordpassword
+```
+
+The `pkcs12` keystores in FIPS mode **do not** manage secret (symmetric)
+keys. This limitation is imposed by the `BCFIPS` provider which does not
+allow this type of keys inside the `pkcs12` keystore type.
+
+When the system is in FIPS mode, the default `java.security` file is
+changed in order to use FIPS enabled security providers, so no
+additional configuration is needed. Additionally, in the PKCS12
+keystore, you can store PBE (password-based encryption) keys simply by
+using the keytool command, which makes it ideal for using it with
+{project_name} KeyStore Vault and/or to store configuration properties
+in the KeyStore Config Source. For more details, see the \<@links.server
+id="configuration"/\> and the \<@links.server id="vault"/\>.
+
+---
+
+### [4] Pbkdf2PasswordHashProvider.java:27 > Pbkdf2PasswordHashProvider.java:27 (Relevance: 0.55)
+### code search hit (pattern: 'fips|crypto|security-provider')
+File: server-spi-private/src/main/java/org/keycloak/credential/hash/Pbkdf2PasswordHashProvider.java:27
+```
+import javax.crypto.spec.PBEKeySpec;
+```
+
+
+---
+
+### [5] server-fips.md > Strict mode > Cryptography restrictions in strict mode (Relevance: 0.54)
+Section: Strict mode > Cryptography restrictions in strict mode
+
+by modern browsers match this requirement as they are > longer than 14 characters. If you want to omit the option for > max-padding-length, you can set the password policy to your realms to > have passwords at least 14 characters long.
+
+> [!NOTE]
+> When you are migrating from {project_name} older than 24, or if you
+> explicitly set the password policy to override the default hashing
+> algorithm, it is possible that some of your users use an older
+> algorithm like `pbkdf2-sha256`. In this case, consider adding the
+> `--spi-password-hashing--pbkdf2-sha256--max-padding-length=14` option
+> to ensure that users having their passwords hashed with the older
+> `pbkdf2-sha256` can log in because their passwords may be shorter than
+> 14 characters.
+
+- RSA keys of 1024 bits do not work (2048 is the minimum). This applies
+  for keys used by the {project_name} realm itself (Realm keys from the
+  `Keys` tab in the admin console), but also client keys and IDP keys
+
+<!-- -->
+
+- HMAC SHA-XXX keys must be at least 112 bits (or 14 characters long).
+  For example if you use OIDC clients with the client authentication
+  `Signed` `JWT` `with` `Client` `Secret` (or `client-secret-jwt` in the
+  OIDC notation), then your client secrets should be at least 14
+  characters long. Note that for good security, it is recommended to use
+  client secrets generated by the {project_name} server, which always
+  fulfils this requirement.
+
+<!-- -->
+
+- The bc-fips version 1.0.2.4 deals with the end of the transition
+  period for PKCS 1.5 RSA encryption. Therefore JSON Web Encryption
+  (JWE) with algorithm `RSA1_5` is not allowed in strict mode by default
+  (BC provides the system property
+  `-Dorg.bouncycastle.rsa.allow_pkcs15_enc=true` as backward
+  compatibility option for the moment). `RSA-OAEP` and `RSA-OAEP-256`
+  are still available as before.
+
+---
+
+### [6] Pbkdf2PasswordHashProvider.java:29 > Pbkdf2PasswordHashProvider.java:29 (Relevance: 0.55)
+### code search hit (pattern: 'fips|crypto|security-provider')
+File: server-spi-private/src/main/java/org/keycloak/credential/hash/Pbkdf2PasswordHashProvider.java:29
+```
+import org.keycloak.common.crypto.CryptoIntegration;
+```
+
+
+---
+
+### [7] server-fips.md > Migration from non-fips environment (Relevance: 0.57)
+Section: Migration from non-fips environment
+
+If you previously used {project_name} in a non-fips environment, it is
+possible to migrate it to a FIPS environment including its data.
+However, restrictions and considerations exist as mentioned in previous
+sections, namely:
+
+- Starting with {project_name} 25, the default algorithm for password
+  hashing is `argon2`. However, this algorithm is not supported for FIPS
+  140-2. This means that if your users hashed their password with
+  `argon2`, they will not be able to login after switch to the FIPS
+  environment. If you plan to migrate to the FIPS environment, consider
+  setting the Password policy for your realm from the beginning (before
+  any users are created) and override the default algorithm for example
+  to `pbkdf2-sha512`, which is FIPS compliant. This strategy helps to
+  make the migration to the FIPS environment to be smooth. Otherwise, if
+  your users are already on `argon2` passwords, simply ask users to
+  reset the password after migrating to the FIPS environment. For
+  instance, ask users to use "Forget password" or send the email for
+  reset-password to all users.
+
+- Make sure all the {project_name} functionality relying on keystores
+  uses only supported keystore types. This differs based on whether
+  strict or non-strict mode is used.
+
+- Kerberos authentication may not work. If your authentication flow uses
+  `Kerberos` authenticator, this authenticator will be automatically
+  switched to `DISABLED` when migrated to FIPS environment. It is
+  recommended to remove any `Kerberos` user storage providers from your
+  realm and disable `Kerberos` related functionality in LDAP providers
+  before switching to FIPS environment.
+
+In addition to the preceding requirements, be sure to doublecheck this
+before switching to FIPS strict mode:
+
+- Make sure that all the {project_name} functionality relying on keys
+  (for example, realm or client keys) use RSA keys of at least 2048 bits
+
+<!-- -->
+
+- Make sure that clients relying on `Signed` `JWT` `with` `Client`
+  `Secret` use at least 14 characters long secrets (ideally generated
+  secrets)
+
+<!-- -->
+
+---
+
+### [8] TruststoreProviderFactory.java:18 > TruststoreProviderFactory.java:18 (Relevance: 0.55)
+### code search hit (pattern: 'keystore|truststore|key-store')
+File: server-spi-private/src/main/java/org/keycloak/truststore/TruststoreProviderFactory.java:18
+```
+package org.keycloak.truststore;
+```
+
+
+---
+
+## User Story to Analyze
+**ID:** KC-S2-005
+**Title:** Operate Keycloak in FIPS approved mode
+
+**Story:** As the compliance lead at a government contractor, I want our Keycloak deployment to run in FIPS 140-2 approved mode, so that only validated cryptography is used for TLS, password hashing and token signing while existing users can still log in.
+
+**Acceptance Criteria:**
+- Keycloak starts with the FIPS-validated cryptography provider in approved mode and logs confirm it
+- Server keystore and truststore use a keystore type permitted in approved mode
+- Users whose existing passwords are shorter than the approved-mode minimum can still authenticate
+- Realm, client and identity-provider keys meet the approved-mode minimum sizes
+- The required provider libraries are deployed with the server
+
+## Task
+Generate security requirements for this user story. Prioritize requirements that are supported by the Project Security Documentation above. Match the level of specificity, detail, and ASVS mapping shown in the two examples — do not copy their content, but copy their form.
+
+GROUNDED-CITATION INSTRUCTIONS:
+1. The section labeled "## PROJECT-SPECIFIC TOKENS (CITE BY NAME)" above lists configuration keys, environment variables, endpoint paths, class names, and named features that appear in the Project Security Documentation and are relevant to this user story.
+2. EVERY requirement MUST cite AT LEAST ONE token from that list BY ITS EXACT NAME — in the title, description, acceptance criteria, or implementation notes.
+3. Do NOT paraphrase a token into a generic phrase. If the list contains "AUTH_PROVIDER_ATTRIBUTE_KEY", write "AUTH_PROVIDER_ATTRIBUTE_KEY", not "a configurable user identifier key".
+4. Cite tokens only when materially relevant; do NOT enumerate every token. Each requirement should be about a real security concern, with the relevant token appearing naturally in the requirement's prose.
+5. If the token list is empty or contains only weakly related items, fall back to standard OWASP-grounded requirements without forced citations.
+
+GENERAL INSTRUCTIONS:
+1. FIRST, derive requirements from the security documentation above - use specific parameters mentioned (iteration counts, key sizes, algorithms)
+2. THEN, supplement with OWASP ASVS best practices for any gaps not covered by the documentation
+3. When documentation mentions HOW something works, derive requirements that ensure it is implemented SECURELY
+4. Use SPECIFIC values when available (e.g., "600,000 iterations" not "sufficient iterations")
+5. Generate 4-6 requirements per user story covering: authentication, authorization, cryptography, data protection
+
+## Output Format
+Respond with a JSON object containing a "requirements" array. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+IMPORTANT: Respond ONLY with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "KC-S2-005",
+      "title": "Enforce PBKDF2-SHA512 with max-padding-length=14 for FIPS compliance",
+      "description": "When operating in FIPS 140-2 approved mode, the server MUST use the `pbkdf2-sha512` password hashing provider. To ensure backward compatibility with existing users who have passwords shorter than the 14-character minimum required by BCFIPS approved mode, the server MUST be configured with the property `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14`. This allows the `Pbkdf2PasswordHashProvider` to pad shorter passwords during verification without breaking FIPS compliance. If the server is migrated from a non-FIPS environment where `argon2` was the default, the realm password policy MUST be explicitly set to `pbkdf2-sha512` prior to migration, or users MUST be forced to reset their passwords to re-hash them with the FIPS-compliant algorithm.",
+      "rationale": "OWASP ASVS V6.1.1 — Password hashing must use strong, validated algorithms. FIPS 140-2 approved mode restricts available algorithms; `argon2` is not FIPS compliant. The `max-padding-length` parameter is critical to prevent lockout of existing users with short passwords while maintaining the 112-bit (14 char) entropy requirement for PBKDF2 in BCFIPS.",
+      "acceptance_criteria": [
+        "Server startup logs confirm the active password hashing provider is `pbkdf2-sha512`",
+        "A user with a 10-character password can successfully authenticate when `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14` is set",
+        "A user with a 10-character password fails to authenticate if the padding option is omitted and the password was hashed in a non-FIPS environment",
+        "Realm password policy configuration explicitly lists `pbkdf2-sha512` as the hashing algorithm"
+      ],
+      "asvs_category": "V6: Stored Cryptography",
+      "priority": "critical",
+      "implementation_notes": "Update the server startup script to include `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14`. If migrating from Keycloak < 25, verify that no users are relying on `argon2` hashes; if they are, trigger a mass password reset or re-hash on next login.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V6.1.1",
+        "Project Doc: server-fips.md > Strict mode > Cryptography restrictions in strict mode",
+        "Project Code: Pbkdf2PasswordHashProvider.java"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "KC-S2-005",
+      "title": "Prohibit PKCS12/JKS keystores in FIPS strict mode",
+      "description": "In FIPS 140-2 approved (strict) mode, the server MUST NOT use `pkcs12` or `jks` keystore types for realm keys, client keys, or IDP keys. The `BCFIPS` provider does not support secret (symmetric) keys in `pkcs12` keystores and restricts `jks` usage. The server MUST use a FIPS-approved keystore type, such as `bcfks` (Bouncy Castle FIPS KeyStore), for all cryptographic material storage. Attempting to import or generate a keystore of type `pkcs12` or `jks` in the Admin Console or via CLI in strict mode MUST result in an error.",
+      "rationale": "OWASP ASVS V6.1.2 — Cryptographic key storage must be secure and compliant. FIPS 140-2 validation requires specific keystore implementations. Using unsupported keystore types in strict mode leads to runtime failures or silent fallback to non-compliant providers, compromising the security posture.",
+      "acceptance_criteria": [
+        "Server fails to start or logs a critical error if `server.keystore` is of type `pkcs12` in strict mode",
+        "Admin Console rejects the creation of a new client key with `pkcs12` keystore type when FIPS strict mode is active",
+        "Realm keys are stored in a `bcfks` keystore and verified as FIPS-compliant at startup"
+      ],
+      "asvs_category": "V6: Stored Cryptography",
+      "priority": "critical",
+      "implementation_notes": "Regenerate all keystores using `keytool` with the `-storetype bcfks` option or equivalent BCFIPS-compatible tooling. Update deployment manifests to ensure the `bcfks` provider is loaded and configured as the default keystore type.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V6.1.2",
+        "Project Doc: server-fips.md > Strict mode > Cryptography restrictions in strict mode",
+        "Project Doc: server-fips.md > Generating keystore > PKCS12 keystore"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "KC-S2-005",
+      "title": "Enforce minimum 2048-bit RSA keys for all cryptographic operations",
+      "description": "All RSA keys used by the Keycloak realm, clients, and identity providers MUST be at least 2048 bits in length. Keys of 1024 bits MUST be rejected during import, generation, or validation. This applies to realm signing keys, client authentication keys (e.g., for `client-secret-jwt`), and IDP keys. The server MUST validate key sizes at startup and during key rotation, logging a warning or error if any key falls below the 2048-bit threshold.",
+      "rationale": "OWASP ASVS V6.1.3 — Key sizes must meet current security standards. 1024-bit RSA keys are considered weak and are not FIPS 140-2 compliant for new deployments. Ensuring 2048-bit minimums prevents cryptographic downgrade attacks and ensures long-term security.",
+      "acceptance_criteria": [
+        "Importing a 1024-bit RSA key into a realm fails with a clear error message",
+        "Generating a new realm key produces a 2048-bit or larger RSA key",
+        "Startup validation logs confirm all active realm and client keys are >= 2048 bits"
+      ],
+      "asvs_category": "V6: Stored Cryptography",
+      "priority": "high",
+      "implementation_notes": "Implement a startup check that iterates through all realm and client keys, verifying their bit length. If a key is too small, log a critical error and optionally disable the affected client/realm until the key is rotated.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V6.1.3",
+        "Project Doc: server-fips.md > Strict mode > Cryptography restrictions in strict mode"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "KC-S2-005",
+      "title": "Disable RSA1_5 JWE algorithm in FIPS strict mode",
+      "description": "In FIPS 140-2 approved (strict) mode, the JSON Web Encryption (JWE) algorithm `RSA1_5` MUST be disabled by default. The `bc-fips` version 1.0.2.4 does not support PKCS 1.5 RSA encryption in approved mode. Only `RSA-OAEP` and `RSA-OAEP-256` MUST be permitted for JWE operations. If backward compatibility is required, the system property `-Dorg.bouncycastle.rsa.allow_pkcs15_enc=true` MAY be set, but this MUST be logged as a security warning and documented as a deviation from strict FIPS compliance.",
+      "rationale": "OWASP ASVS V6.1.4 — Cryptographic algorithms must be validated and secure. PKCS 1.5 RSA encryption is vulnerable to padding oracle attacks and is not FIPS 140-2 compliant. Disabling it ensures that only validated, secure encryption schemes are used for token encryption.",
+      "acceptance_criteria": [
+        "Attempting to encrypt a JWT using `RSA1_5` in strict mode fails with an error",
+        "Encrypting a JWT using `RSA-OAEP-256` succeeds",
+        "If `allow_pkcs15_enc=true` is set, a WARN log entry is generated at startup indicating non-strict FIPS compliance"
+      ],
+      "asvs_category": "V6: Stored Cryptography",
+      "priority": "high",
+      "implementation_notes": "Configure the JWE provider to exclude `RSA1_5` from the list of allowed algorithms in strict mode. Monitor logs for any attempts to use `RSA1_5` and alert on such events.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V6.1.4",
+        "Project Doc: server-fips.md > Strict mode > Cryptography restrictions in strict mode"
+      ]
+    },
+    {
+      "id": "SR-005",
+      "user_story_id": "KC-S2-005",
+      "title": "Validate HMAC SHA-XXX keys meet 112-bit minimum length",
+      "description": "All HMAC SHA-XXX keys used for client authentication (e.g., `client-secret-jwt`) MUST be at least 112 bits (14 characters) in length. The server MUST validate the length of client secrets during creation and import. If a client secret is shorter than 14 characters, the server MUST reject it or force a regeneration. This ensures that the entropy of the key meets the BCFIPS approved mode requirements for HMAC operations.",
+      "rationale": "OWASP ASVS V6.1.5 — Symmetric keys must have sufficient entropy. Short HMAC keys are vulnerable to brute-force attacks. Enforcing a 14-character minimum ensures that client secrets provide adequate security for token signing and verification.",
+      "acceptance_criteria": [
+        "Creating a client with a 10-character secret fails with an error",
+        "Creating a client with a 14-character secret succeeds",
+        "Existing clients with short secrets are flagged for rotation in the admin console"
+      ],
+      "asvs_category": "V6: Stored Cryptography",
+      "priority": "high",
+      "implementation_notes": "Add a validation rule to the client creation and update endpoints that checks the length of the `clientSecret` field. If the secret is too short, return a 400 Bad Request with a message indicating the minimum length requirement.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V6.1.5",
+        "Project Doc: server-fips.md > Strict mode > Cryptography restrictions in strict mode"
+      ]
+    },
+    {
+      "id": "SR-006",
+      "user_story_id": "KC-S2-005",
+      "title": "Disable Kerberos authentication in FIPS environment",
+      "description": "When migrating to a FIPS 140-2 environment, the `Kerberos` authenticator MUST be automatically disabled. Kerberos authentication may not work in FIPS mode due to cryptographic restrictions. The server MUST detect the FIPS environment and disable any `Kerberos` user storage providers and related LDAP functionality. Administrators MUST be notified to remove Kerberos providers from realms to prevent authentication failures.",
+      "rationale": "OWASP ASVS V2.1.1 — Authentication mechanisms must be reliable and compliant. Kerberos relies on cryptographic operations that may not be FIPS-compliant. Disabling it prevents authentication outages and ensures that only validated authentication methods are used.",
+      "acceptance_criteria": [
+        "Server startup in FIPS mode logs a warning that Kerberos authenticators have been disabled",
+        "Kerberos user storage providers are marked as disabled in the realm configuration",
+        "Users attempting to authenticate via Kerberos are redirected to an alternative authentication flow (e.g., password)"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "medium",
+      "implementation_notes": "Implement a startup hook that checks for FIPS mode and iterates through all realms, disabling any `Kerberos` authenticators and user storage providers. Send an alert to administrators if Kerberos providers are found.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V2.1.1",
+        "Project Doc: server-fips.md > Migration from non-fips environment"
+      ]
+    }
+  ]
+}

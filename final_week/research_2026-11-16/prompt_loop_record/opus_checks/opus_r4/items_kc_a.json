@@ -1,0 +1,102 @@
+{
+ "group": "kc_a",
+ "n_items": 16,
+ "items": [
+  {
+   "id": "kc_a-r038",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_019.txt",
+   "text": "**Title.** Non-interactive bootstrap of admin credentials via environment variables\n\n**Description.** The system must allow the creation of temporary admin users and service accounts without interactive prompts by using environment variables for sensitive credentials.\n\n**Rationale.** The documentation states that for the bootstrap-admin user command, username and password can be set as environment variables (passage 4), and for the bootstrap-admin service command, the client secret is required to be set as an environment variable (passage 4).\n\n**Acceptance criteria.**\n- Admin user can be created using --username:env and --password:env\n- Admin service account can be created using --client-id:env and --client-secret:env\n- The bootstrap process completes without requiring manual user input when environment variables are provided\n\n**Implementation notes.** Ensure that the :env suffix is supported for the specified parameters to pull values from the environment.\n"
+  },
+  {
+   "id": "kc_a-r027",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_014.txt",
+   "text": "**Title.** Serve admin console on separate administrative hostname\n\n**Description.** The Keycloak admin console must be served on a separate administrative hostname (e.g., `admin.sso.example.com`) distinct from the user-facing SSO hostname (`sso.example.com`). This is achieved by configuring the `hostname-admin` option in Keycloak.\n\n**Rationale.** The user story requires the admin console to be on a separate administrative hostname. The documentation mentions that it is possible to configure Keycloak to reflect a different context path or hostname via the `hostname` and `hostname-admin` options (passage 3). Separating the admin console helps in applying stricter access controls and monitoring for administrative actions.\n\n**Acceptance criteria.**\n- Keycloak is configured with `--hostname-admin https://admin.sso.example.com` (or similar distinct hostname).\n- Accessing `https://sso.example.com/admin` redirects to or serves the admin console only if configured, but the primary admin URL is the separate hostname.\n- The admin console is accessible at the separate administrative hostname.\n\n**Implementation notes.** Start Keycloak with `--hostname https://sso.example.com --hostname-admin https://admin.sso.example.com`. Configure Nginx to route `admin.sso.example.com` to the Keycloak service.\n"
+  },
+  {
+   "id": "kc_a-r032",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_016.txt",
+   "text": "**Title.** Secure Client Certificate Lookup via Proxy\n\n**Description.** When using a proxy for X.509 authentication, the system must ensure that client certificate information is trusted and protected from forgery.\n\n**Rationale.** The documentation states that client certificate lookup via a proxy header for X.509 authentication is security-sensitive and can be used for authentication if misconfigured (passage 1).\n\n**Acceptance criteria.**\n- The network is configured so Keycloak is isolated and accepts connections only from the proxy.\n- The proxy overwrites the header configured in the spi-x509cert-lookup--<provider>--ssl-client-cert option.\n- The spi-x509cert-lookup--<provider>--trust-proxy-verification setting is enabled only if the proxy is trusted to verify the client certificate chain.\n\n**Implementation notes.** Consider TLS passthrough as a more secure option if X.509 authentication is desired.\n"
+  },
+  {
+   "id": "kc_a-r031",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_016.txt",
+   "text": "**Title.** Secure Client Certificate Lookup via Proxy\n\n**Description.** If client certificate lookup is enabled via proxy headers, the system must ensure that the certificate information is trusted and protected from forgery.\n\n**Rationale.** The documentation states that client certificate lookup via a proxy header for X.509 authentication is security-sensitive and can be used for authentication if misconfigured (passage 1).\n\n**Acceptance criteria.**\n- The network is configured so Keycloak is isolated and accepts connections only from the proxy.\n- The proxy overwrites the header configured in the spi-x509cert-lookup--<provider>--ssl-client-cert option.\n- The spi-x509cert-lookup--<provider>--trust-proxy-verification setting is used only if the proxy is trusted to verify the client certificate chain.\n\n**Implementation notes.** Consider TLS passthrough as a more secure option if X.509 authentication is desired.\n"
+  },
+  {
+   "id": "kc_a-r028",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_014.txt",
+   "text": "**Title.** Restrict proxy header trust to specific proxy addresses\n\n**Description.** Keycloak must be configured to accept forwarding headers (such as X-Forwarded-For, X-Forwarded-Host, X-Forwarded-Proto) only from the IP addresses of the authorized Nginx reverse proxy. Headers originating from any other source must be ignored to prevent spoofing of client IP, scheme, or host.\n\n**Rationale.** The documentation states that proxy headers are used to determine the origin of the request (passage 2). If these headers are trusted from untrusted sources, an attacker could spoof the client IP or host, leading to security bypasses or incorrect session handling. The user story explicitly requires that only the proxy's addresses are allowed to supply these headers.\n\n**Acceptance criteria.**\n- Requests with valid forwarding headers from the authorized proxy IP are processed correctly.\n- Requests with forwarding headers from unauthorized IPs are processed as if the headers were not present.\n- The configuration explicitly lists the proxy IP addresses or CIDR ranges.\n\n**Implementation notes.** Configure the `--proxy-headers` option to `xforwarded` and ensure the `--proxy-headers-fallback` is disabled or set appropriately. More importantly, configure the `--proxy-trusted-addresses` (or equivalent mechanism in Keycloak 23.0.x, often via `--hostname-strict` or specific proxy trust settings) to restrict which IPs are trusted to send these headers. In Keycloak, this is typically handled by ensuring the proxy is the only entry point and using `--proxy-headers=xforwarded` combined with network-level isolation or specific trusted address configurations if available in the version.\n"
+  },
+  {
+   "id": "kc_a-r033",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_017.txt",
+   "text": "**Title.** Bootstrap credentials must be supplied via environment variables\n\n**Description.** The system shall require that bootstrap admin credentials (username, password, client ID, client secret) be supplied through environment variables when using the `bootstrap-admin` command or startup options, and shall not accept them as plain command-line arguments in a way that exposes them in process lists or shell history.\n\n**Rationale.** The documentation states that for the `bootstrap-admin` `user` command, both username and password can be optionally set as environment variables, and for the `bootstrap-admin` `service` command, the client secret is required to be set as an environment variable (passage 4). The user story explicitly requires that bootstrap credentials are supplied through environment variables, never as plain command-line text.\n\n**Acceptance criteria.**\n- The `bootstrap-admin user` command accepts `--password:env <VAR>` and does not accept `--password <PLAINTEXT>`.\n- The `bootstrap-admin service` command accepts `--client-secret:env <VAR>` and does not accept `--client-secret <PLAINTEXT>`.\n- Startup options `--bootstrap-admin-password` and `--bootstrap-admin-client-secret` support environment variable substitution or are deprecated in favor of env-var-only methods.\n\n**Implementation notes.** Ensure CLI argument parsing rejects or warns against plain-text secrets. Document that `--password:env` and `--client-secret:env` are the only supported methods for secret input in automated pipelines.\n"
+  },
+  {
+   "id": "kc_a-r039",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_020.txt",
+   "text": "**Title.** Non-interactive bootstrapping of admin credentials via environment variables\n\n**Description.** The system must allow the bootstrapping of temporary admin users and service accounts using environment variables to avoid plain text credentials in command-line arguments.\n\n**Rationale.** The documentation states that the bootstrap-admin user command can use environment variables for username and password, and the bootstrap-admin service command can use an environment variable for the client secret (passages 3, 4).\n\n**Acceptance criteria.**\n- Admin user bootstrapping can be completed using --username:env and --password:env.\n- Admin service account bootstrapping can be completed using --client-secret:env.\n- No sensitive credentials are required to be passed as plain text CLI parameters for non-interactive execution.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_a-r037",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_019.txt",
+   "text": "**Title.** Admin access recovery via service account\n\n**Description.** The system must provide a mechanism to recover lost admin access using a temporary admin service account.\n\n**Rationale.** The documentation states that a temporary admin service account can be created using the bin/kc.sh bootstrap-admin service command (passage 2).\n\n**Acceptance criteria.**\n- An operator can execute a command to create a temporary admin service account to regain access.\n- The service account can be used to perform administrative tasks for recovery.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_a-r026",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_013.txt",
+   "text": "**Title.** Restrict proxy header trust to specific proxy addresses\n\n**Description.** The Keycloak server must be configured to accept forwarding headers (such as X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host) only from the IP addresses of the trusted Nginx reverse proxy. Headers originating from any other source must be ignored to prevent spoofing of client IP, scheme, or host.\n\n**Rationale.** The documentation states that proxy headers are used to determine the origin of the request (passage 2). If these headers are trusted from untrusted sources, an attacker could spoof the client IP or scheme, potentially bypassing security controls or logging incorrect data. The user story explicitly requires that only the proxy's addresses are allowed to supply these headers.\n\n**Acceptance criteria.**\n- Requests with valid forwarding headers from the Nginx proxy IP are processed correctly.\n- Requests with forwarding headers from any IP other than the Nginx proxy IP are processed as if the headers were not present.\n- The configuration explicitly lists the trusted proxy IP addresses.\n\n**Implementation notes.** Configure the `proxy-headers` option to `xforwarded` and ensure the `proxy-headers-allowed` or equivalent network-level restriction limits the source of these headers to the Nginx proxy's internal IP address(es).\n"
+  },
+  {
+   "id": "kc_a-r040",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_020.txt",
+   "text": "**Title.** Recovery of admin access via service account\n\n**Description.** The system must provide a mechanism to create a temporary admin service account to recover lost administrative access.\n\n**Rationale.** The documentation states that a temporary admin service account can be created using the bin/kc.sh bootstrap-admin service command (passage 2).\n\n**Acceptance criteria.**\n- An operator can execute the bootstrap-admin service command to create a temporary admin service account.\n- The service account can be used to regain access when a human user account is unavailable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_a-r035",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_018.txt",
+   "text": "**Title.** Bootstrap credentials must be supplied via environment variables\n\n**Description.** The system shall accept bootstrap credentials (username, password, client ID, client secret) exclusively through environment variables or configuration sources that do not expose values in process command-line arguments. Plain text credentials in CLI parameters must not be used for production bootstrap operations.\n\n**Rationale.** The documentation states that for the `bootstrap-admin` `user` command, both username and password can be optionally set as environment variables, and for the `bootstrap-admin` `service` command, the client secret is required to be set as an environment variable (passage 4). This supports the acceptance criterion that credentials are supplied through environment variables, never as plain command-line text.\n\n**Acceptance criteria.**\n- Bootstrap commands in CI pipelines use `--password:env` and `--client-secret:env` syntax\n- No bootstrap credentials appear in process command-line arguments visible via `ps` or similar tools\n- Documentation and scripts demonstrate environment variable usage for all bootstrap parameters\n\n**Implementation notes.** Use the `:env` suffix syntax for sensitive parameters in `bin/kc.sh bootstrap-admin` commands. Ensure CI pipeline secrets are injected as environment variables, not command-line arguments.\n"
+  },
+  {
+   "id": "kc_a-r030",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_015.txt",
+   "text": "**Title.** Separate Administrative Hostname\n\n**Description.** The administration interface must be served on a separate administrative hostname from the main application hostname.\n\n**Rationale.** The documentation states that the hostname-admin option can be used to configure a different context path for the admin interface (passage 3).\n\n**Acceptance criteria.**\n- The admin console is accessible via the hostname configured in the hostname-admin option.\n\n**Implementation notes.** Utilize the hostname-admin option for this configuration.\n"
+  },
+  {
+   "id": "kc_a-r034",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_017.txt",
+   "text": "**Title.** Bootstrap accounts must be marked as temporary and auto-removed\n\n**Description.** The system shall mark bootstrap-created admin accounts as temporary and ensure they are removed or disabled once a permanent administrator account exists in the master realm. The bootstrap account shall not persist indefinitely in the system.\n\n**Rationale.** The documentation states that the purpose of bootstrap options is solely for bootstrapping temporary admin accounts, and these accounts will be created only during the initial start of the Keycloak server when the master realm doesn't exist yet (passage 1). The user story requires that the bootstrap account is marked as temporary and is removed once a permanent administrator exists.\n\n**Acceptance criteria.**\n- Bootstrap admin accounts are flagged as temporary in the system\n- A mechanism exists to detect when a permanent administrator has been created\n- The temporary bootstrap account is automatically removed or disabled after permanent admin creation\n- The bootstrap account cannot be used for authentication after removal\n\n**Implementation notes.** Implement a post-bootstrap hook or scheduled task that checks for the existence of non-temporary admin users in the master realm and removes the temporary bootstrap account upon detection.\n"
+  },
+  {
+   "id": "kc_a-r036",
+   "story_id": "KC-S2-002",
+   "block_file": "blk_018.txt",
+   "text": "**Title.** Lost admin access must be recoverable via service account\n\n**Description.** The system shall provide a documented method to recover admin access using a temporary admin service account when the primary admin user is locked or inaccessible. The service account shall be created in the master realm and granted admin privileges.\n\n**Rationale.** The documentation states that in automated scenarios, a temporary admin service account can be a more suitable alternative to a temporary admin user, and the `bootstrap-admin service` command creates such an account (passage 2). This supports the acceptance criterion that lost admin access can be recovered with a service account rather than a human user.\n\n**Acceptance criteria.**\n- The `bootstrap-admin service` command successfully creates a service account with admin privileges.\n- The service account can be used to authenticate and perform admin operations.\n- Documentation describes the recovery workflow using service accounts.\n\n**Implementation notes.** Ensure the service account is configured with the appropriate client roles for admin access. Document the steps for using the service account to reset or unlock the primary admin user.\n"
+  },
+  {
+   "id": "kc_a-r029",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_015.txt",
+   "text": "**Title.** Proxy Header Source Validation\n\n**Description.** The system must only accept forwarding headers from authorized proxy addresses; headers from any other source must be ignored.\n\n**Rationale.** The user story requires that only the proxy's addresses are allowed to supply forwarding headers (User Story).\n\n**Acceptance criteria.**\n- Forwarding headers from non-proxy IP addresses are ignored by the server.\n\n**Implementation notes.** Configure network isolation so Keycloak accepts connections only from the proxy (passage 1).\n"
+  },
+  {
+   "id": "kc_a-r025",
+   "story_id": "KC-S2-001",
+   "block_file": "blk_013.txt",
+   "text": "**Title.** Restrict proxy header trust to specific proxy addresses\n\n**Description.** The Keycloak server must be configured to accept forwarding headers (such as X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host) only from the specific IP addresses or network ranges of the authorized Nginx reverse proxy. Headers originating from any other source must be ignored to prevent spoofing of client IP, scheme, or host.\n\n**Rationale.** The documentation states that proxy headers are used to determine the origin of the request (passage 2). If these headers are trusted from untrusted sources, an attacker could spoof the client IP or scheme, potentially bypassing security controls or logging. The user story explicitly requires that only the proxy's addresses are allowed to supply these headers.\n\n**Acceptance criteria.**\n- Keycloak configuration explicitly lists the Nginx proxy IP addresses as trusted sources for proxy headers.\n- Requests with valid proxy headers from an IP address not in the trusted list are processed as if the headers were not present.\n- The server logs a warning or error if proxy headers are received from an untrusted source.\n\n**Implementation notes.** Use the `--proxy-headers` option in combination with network-level restrictions (firewall rules) to ensure only the Nginx proxy can reach the Keycloak HTTP port. In Keycloak, this is often handled by the `proxy-headers` setting which implies trusting the immediate upstream, but network isolation is the primary control.\n"
+  }
+ ]
+}

@@ -1,0 +1,464 @@
+===== SYSTEM PROMPT =====
+You are a security requirements engineer. You write security requirements for one user story of a software product.
+
+The documentation, the system context and the user story in the prompt are your only sources of facts about this product. Do not use what you remember about the product: your memory can be wrong, or it can describe a different version. Where the documentation is silent, a general requirement is correct. A wrong statement about the product is worse than a general requirement, because developers lose time when they follow it.
+
+Two rules for the documentation:
+- A name that a passage shows with no description (a heading, a list entry, a line of source code) proves only that the name exists. Do not say what it does or what its default is.
+- Template markup (for example text in braces or in tags) is not a command and not a setting for the operator. Do not copy it into a requirement.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## System Context
+# System Context for Keycloak
+# Identity and Access Management Solution
+
+system:
+  name: "Keycloak"
+  description: "Open-source Identity and Access Management (IAM) solution for modern applications and services"
+  version: "23.0.x"
+  type: "identity_provider"
+
+architecture:
+  type: "web_application"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "keycloak_server"
+      type: "identity_provider"
+      technology: "Java/Quarkus"
+      description: "Main Keycloak server handling authentication and authorization"
+
+    - name: "admin_console"
+      type: "spa"
+      technology: "React"
+      description: "Web-based administration interface"
+
+    - name: "account_console"
+      type: "spa"
+      technology: "React"
+      description: "User self-service account management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL"
+      description: "Persistent storage for users, clients, realms"
+
+    - name: "cache_layer"
+      type: "cache"
+      technology: "Infinispan"
+      description: "Distributed cache for sessions and authentication data"
+
+  protocols:
+    - name: "OpenID Connect 1.0"
+      description: "Primary authentication protocol"
+    - name: "OAuth 2.0"
+      description: "Authorization framework"
+    - name: "SAML 2.0"
+      description: "Enterprise SSO support"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "otp_totp"
+      - "webauthn"
+      - "social_login"
+      - "ldap"
+      - "kerberos"
+    mfa_enabled: true
+    mfa_methods: ["totp", "webauthn", "backup_codes"]
+
+  authorization:
+    model: "rbac"
+    features:
+      - "realm_roles"
+      - "client_roles"
+      - "group_membership"
+      - "fine_grained_permissions"
+
+  token_types:
+    - type: "access_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "id_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "refresh_token"
+      format: "opaque"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "client_secrets", "signing_keys"]
+
+    - category: "pii"
+      sensitivity: "high"
+      examples: ["email", "name", "phone", "address"]
+
+    - category: "session_data"
+      sensitivity: "high"
+      examples: ["access_tokens", "refresh_tokens", "session_ids"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["client_configs", "realm_settings", "ldap_mappings"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OAuth 2.0 Security BCP"
+    - "OpenID Connect Security"
+
+  regulations:
+    - "GDPR"
+    - "SOC 2"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "OAuth tokens"
+    - "Signing keys"
+    - "Session data"
+    - "Client secrets"
+    - "User PII"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "credential_theft"
+      attack_vectors: ["phishing", "open_redirect", "token_theft"]
+
+    - category: "malicious_application"
+      capability: "intermediate"
+      motivation: "unauthorized_access"
+      attack_vectors: ["redirect_manipulation", "token_interception"]
+
+    - category: "insider_threat"
+      capability: "intermediate"
+      motivation: "data_exfiltration"
+      attack_vectors: ["admin_abuse", "credential_extraction"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-6927"
+    severity: "High"
+    type: "Open Redirect"
+    description: "Wildcard bypass in redirect URI validation"
+
+  - cve: "CVE-2023-6291"
+    severity: "High"
+    type: "Redirect Bypass"
+    description: "HTTP Basic Auth in redirect URI bypasses validation"
+
+
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] server-bootstrap-admin-recovery.md > Bootstrapping a temporary admin account at {project_name} startup (Relevance: 0.45)
+Section: Bootstrapping a temporary admin account at {project_name} startup
+
+{project_name} `start` and `start-dev` commands support options for
+bootstrapping both temporary admin users and admin service accounts.
+These options are standard configuration options, so they can be
+specified in any of the [configuration
+sources](https://www.keycloak.org/server/configuration#_configuring_sources_for_keycloak)
+such as environment variables or CLI parameters. For instance, the
+following examples demonstrate how to use the `start` and `start-dev`
+commands with CLI parameters to bootstrap a temporary admin user and an
+admin service account, respectively:
+
+\<@kc.start parameters="--bootstrap-admin-username tmpadm
+--bootstrap-admin-password pass"/\>
+
+\<@kc.startdev parameters="--bootstrap-admin-client-id tmpadm
+--bootstrap-admin-client-secret secret"/\>
+
+The username or client ID values can be omitted; see the
+<a href="#Default values" class="cross-reference">Default values</a>
+section below for more information.
+
+The purpose of these options is solely for bootstrapping temporary admin
+accounts. These accounts will be created only during the initial start
+of the {project_name} server when the master realm doesn’t exist yet.
+The accounts are always created in the master realm. For recovering lost
+admin access, use the dedicated command described in the sections below.
+
+---
+
+### [2] server-bootstrap-admin-recovery.md > Bootstrapping an admin user or service account using the dedicated command > Create a service account (Relevance: 0.52)
+Section: Bootstrapping an admin user or service account using the dedicated command > Create a service account
+
+In automated scenarios, a temporary admin service account can be a more
+suitable alternative to a temporary admin user.
+
+To create a temporary admin service account, execute the following
+command:
+
+\<@kc.bootstrapadmin parameters="service"/\>
+
+Similarly, if no corresponding environment variables or additional
+parameters are set, the user will be prompted to enter the required
+information. The client ID value can be omitted to use the default
+values. For more information, see the
+<a href="#Default values" class="cross-reference">Default values</a> and
+<a href="#Environment variables" class="cross-reference">Environment
+variables</a> sections below.
+
+Alternatively, the parameters can be directly specified in the command:
+
+\<@kc.bootstrapadmin parameters="service --client-id tmpclient
+--client-secret:env=SECRET_VAR"/\>
+
+This command creates a temporary admin service account with the client
+ID `tmpclient` and the secret retrieved from the environment variable.
+
+---
+
+### [3] server-bootstrap-admin-recovery.md > Bootstrapping an admin user or service account using the dedicated command > Create an admin user (Relevance: 0.46)
+Section: Bootstrapping an admin user or service account using the dedicated command > Create an admin user
+
+To create a temporary admin user, execute the following command:
+
+\<@kc.bootstrapadmin parameters="user"/\>
+
+If no other parameters are specified and/or no corresponding environment
+variables are set, the user is prompted to enter the required
+information. The username value can be omitted to use the default
+values. For more information, see the
+<a href="#Default values" class="cross-reference">Default values</a> and
+<a href="#Environment variables" class="cross-reference">Environment
+variables</a> sections below.
+
+Alternatively, the parameters can be directly specified in the command:
+
+\<@kc.bootstrapadmin parameters="user --username tmpadm --password:env
+PASS_VAR"/\>
+
+This command creates a temporary admin user with the username `tmpadm`
+and the password retrieved from the environment variable.
+
+---
+
+### [4] server-bootstrap-admin-recovery.md > Environment variables (Relevance: 0.40)
+Section: Environment variables
+
+For the `bootstrap-admin` `user` command, both username and password can
+be optionally set as environment variables:
+
+\<@kc.bootstrapadmin parameters="user --username:env \<YourUsernameEnv\>
+--password:env \<YourPassEnv\>"/\>
+
+For the `bootstrap-admin` `service` command, the client ID is optional
+and defaults to `temp-admin`, while the client secret is required to be
+set as an environment variable:
+
+\<@kc.bootstrapadmin parameters="service --client-id:env
+\<YourClientIdEnv\> --client-secret:env \<YourSecretEnv\>"/\>
+
+\</@tmpl.guide\>
+
+---
+
+### [5] server-vault.md > Available integrations (Relevance: 0.45)
+Section: Available integrations
+
+Secrets stored in the vaults can be used at the following places of the
+Administration Console:
+
+- Obtain the SMTP Mail server Password
+
+- Obtain the LDAP Bind Credential when using LDAP-based User Federation
+
+- Obtain the OIDC identity providers Client Secret when integrating
+  external identity providers
+
+---
+
+## User Story
+**ID:** KC-S2-002
+**Title:** Bootstrap and recover the initial admin account non-interactively
+
+**Story:** As an operator, I want our CI pipeline to create the first administrator of a new Keycloak deployment without interactive prompts, and I want a documented way to regain admin access later if the admin account is lost or locked behind an OTP we can no longer complete.
+
+**Acceptance Criteria:**
+- Bootstrap credentials are supplied through environment variables, never as plain command-line text
+- The bootstrap account is marked as temporary and is removed once a permanent administrator exists
+- The pipeline can run fully unattended
+- Lost admin access can be recovered with a service account rather than a human user
+- An OTP credential blocking an admin can be removed through the documented admin API steps
+
+## Task
+Step 1. Read each passage and write one short note about it: which feature or part of the product it is about, and whether it fits this user story: "yes", "partly" or "no".
+
+Step 2. Write the security requirements that this user story needs.
+- Use only the passages with "yes" or "partly". From a passage with "partly", use only the part that is about this user story.
+- State only what a passage says, and only about the names that it describes.
+- Where no passage fits a point, write the requirement in general words. That is a correct answer.
+
+Write as many requirements as the story needs, and not more.
+
+## Output Format
+Respond with a JSON object with two keys, in this order: "passage_notes" and then "requirements".
+- passage_notes: array of objects, one for each passage, each with "passage" (its number), "about" (12 words at most) and "fits_story" ("yes", "partly" or "no")
+- requirements: array of objects. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+The rules above also hold for implementation_notes and source_references.
+
+Respond only with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "passage_notes": [
+    {
+      "passage": 1,
+      "about": "Bootstrapping temporary admin accounts via startup CLI options.",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 2,
+      "about": "Creating temporary admin service accounts via dedicated command.",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 3,
+      "about": "Creating temporary admin users via dedicated command.",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 4,
+      "about": "Using environment variables for bootstrap credentials.",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 5,
+      "about": "Vault integrations for storing secrets in Admin Console.",
+      "fits_story": "no"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "KC-S2-002",
+      "title": "Bootstrap credentials must be supplied via environment variables",
+      "description": "The system must allow bootstrap credentials (username, password, client ID, client secret) to be supplied exclusively through environment variables or configuration sources that do not expose values in process command-line arguments. Plain text credentials in CLI parameters must not be the only supported method for unattended bootstrapping.",
+      "rationale": "Command-line arguments are visible in process listings and shell history, creating a risk of credential leakage. Environment variables provide a more secure channel for sensitive data in CI/CD pipelines.",
+      "acceptance_criteria": [
+        "The bootstrap-admin command accepts credentials via environment variables (e.g., --password:env VAR_NAME).",
+        "Documentation explicitly recommends environment variables over plain CLI text for automated scenarios.",
+        "No default behavior exposes credentials in the process command line when using env-based configuration."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": "Use the --parameter:env=ENV_VAR syntax for sensitive bootstrap parameters. Ensure CI/CD secrets are injected as environment variables, not CLI flags.",
+      "source_references": [
+        "Passage 4: Environment variables section",
+        "Passage 3: Create an admin user section"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "KC-S2-002",
+      "title": "Bootstrap accounts must be temporary and auto-removed",
+      "description": "Accounts created via the bootstrap mechanism must be explicitly marked as temporary. The system must ensure these accounts are only created during the initial server start when the master realm does not exist. Once a permanent administrator is established, the temporary bootstrap account must be removed or disabled to prevent persistent privileged access.",
+      "rationale": "Temporary admin accounts are a high-value target if left active. Limiting their lifespan to the initial setup phase reduces the attack surface and prevents accidental long-term privileged access.",
+      "acceptance_criteria": [
+        "Bootstrap accounts are created only if the master realm does not already exist.",
+        "The system provides a mechanism or documented procedure to remove/disable the temporary admin account after initial setup.",
+        "The account is flagged or documented as temporary in the system's user metadata or logs."
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "critical",
+      "implementation_notes": "Implement a post-bootstrap hook or administrative procedure to delete the temporary user/service account. Ensure the 'temporary' nature is clearly communicated in logs and admin console.",
+      "source_references": [
+        "Passage 1: Bootstrapping a temporary admin account section"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "KC-S2-002",
+      "title": "Support non-interactive bootstrap for CI/CD pipelines",
+      "description": "The bootstrap commands (both user and service account) must support fully non-interactive execution. When required parameters are provided via environment variables or configuration files, the system must not prompt for user input, allowing the process to run unattended in automated pipelines.",
+      "rationale": "CI/CD pipelines require deterministic, unattended execution. Interactive prompts will cause pipeline failures or require manual intervention, which is not scalable or secure for automated deployments.",
+      "acceptance_criteria": [
+        "Running the bootstrap command with all required parameters set via environment variables completes without any interactive prompts.",
+        "The command exits with a success code if credentials are valid and the account is created.",
+        "The command fails with a clear error if required parameters are missing, rather than hanging on a prompt."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": "Ensure the CLI logic checks for the presence of env vars or config values before attempting to prompt. If all required values are present, skip the interactive input loop.",
+      "source_references": [
+        "Passage 2: Create a service account section",
+        "Passage 3: Create an admin user section"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "KC-S2-002",
+      "title": "Allow recovery of admin access via service account",
+      "description": "The system must provide a dedicated command or mechanism to create a temporary admin service account for recovery purposes. This service account must be capable of performing administrative actions to regain control of the realm, such as resetting user credentials or removing MFA factors, without requiring an existing valid admin session.",
+      "rationale": "If the primary admin account is locked out (e.g., due to lost OTP), a service account provides a non-human, credential-based method to restore access. This is more secure and auditable than creating a new human user.",
+      "acceptance_criteria": [
+        "The 'bootstrap-admin service' command can be executed to create a service account with admin privileges.",
+        "The created service account can authenticate via client credentials grant.",
+        "The service account can access the Admin API to modify user credentials or MFA settings."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": "Ensure the service account is granted the 'admin' role in the master realm. Document the steps to use this account to reset the locked admin user's credentials.",
+      "source_references": [
+        "Passage 2: Create a service account section"
+      ]
+    },
+    {
+      "id": "SR-005",
+      "user_story_id": "KC-S2-002",
+      "title": "Documented procedure for removing blocking OTP credentials",
+      "description": "The system must provide a documented, secure procedure for an administrator (or a recovery service account) to remove or reset OTP credentials (TOTP/WebAuthn) from a user account. This procedure must be accessible via the Admin API or Console and must require appropriate administrative privileges.",
+      "rationale": "Lost or compromised OTP devices can lock out administrators. A documented, privileged procedure to reset these credentials is essential for business continuity and security recovery.",
+      "acceptance_criteria": [
+        "An admin with sufficient privileges can delete a user's OTP credential via the Admin API.",
+        "The action is logged with the administrator's identity and the target user's ID.",
+        "The procedure is documented in the official recovery guides."
+      ],
+      "asvs_category": "V7: Error Handling and Logging",
+      "priority": "medium",
+      "implementation_notes": "Use the Admin REST API endpoint for user credentials to remove the OTP credential. Ensure audit logging captures this sensitive action.",
+      "source_references": [
+        "General requirement based on user story acceptance criteria"
+      ]
+    }
+  ]
+}

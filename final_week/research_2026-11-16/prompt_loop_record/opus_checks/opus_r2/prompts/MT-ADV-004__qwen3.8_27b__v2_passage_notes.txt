@@ -1,0 +1,372 @@
+===== SYSTEM PROMPT =====
+You are a security requirements engineer. You write security requirements for one user story of a software product.
+
+The documentation, the system context and the user story in the prompt are your only sources of facts about this product. Do not use what you remember about the product: your memory can be wrong, or it can describe a different version. Where the documentation is silent, a general requirement is correct. A wrong statement about the product is worse than a general requirement, because developers lose time when they follow it.
+
+Two rules for the documentation:
+- A name that a passage shows with no description (a heading, a list entry, a line of source code) proves only that the name exists. Do not say what it does or what its default is.
+- Template markup (for example text in braces or in tags) is not a command and not a setting for the operator. Do not copy it into a requirement.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## System Context
+project:
+  name: Mastodon
+  description: Decentralized social network based on ActivityPub federation protocol
+  tech_stack:
+    - language: Ruby
+    - framework: Ruby on Rails
+    - database: PostgreSQL
+    - frontend: React
+    - cache: Redis
+    - search: Elasticsearch
+  security_profile: High - social platform with federation and user-generated content
+
+features:
+  social_features:
+    - Status/post creation (toots)
+    - Follow/unfollow users
+    - Direct messages
+    - Reblogs and favorites
+    - Lists and hashtags
+
+  media_handling:
+    - Image upload with processing
+    - Video upload with transcoding
+    - Audio attachment support
+    - Custom emoji upload
+    - Media descriptions (alt text)
+
+  federation:
+    - ActivityPub protocol support
+    - Remote user follows
+    - Federated timeline
+    - Instance blocklist/allowlist
+    - Signature verification
+
+  privacy_controls:
+    - Post visibility (public, unlisted, followers-only, direct)
+    - Account privacy settings
+    - Block and mute functionality
+    - Content warnings
+    - Domain blocking
+
+  moderation:
+    - Report system
+    - User suspension
+    - Content removal
+    - Appeal process
+    - Instance-level moderation
+
+data_sensitivity:
+  critical:
+    - User passwords and 2FA secrets
+    - Private signing keys
+    - OAuth tokens
+  high:
+    - Direct messages
+    - Followers-only posts
+    - User IP addresses
+    - Email addresses
+  medium:
+    - Public posts
+    - Follow relationships
+    - User profiles
+
+
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] admin_config.md > External authentication {#external-authentication} > OmniAuth (Relevance: 0.55)
+Section: External authentication {#external-authentication} > OmniAuth
+
+#### `ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH`
+Allow existing users to log in using external authentication providers they have not previously used, provided they use the same e-mail address. This can be useful if you want to offer users the ability to migrate from one external provider to another, but this is a potential security risk, as this allows attackers to hijack an account if they manage to create a new identity with their target's e-mail address on any of your configured providers.
+
+**Version history:**\
+4.2.6 - added
+
+#### `OMNIAUTH_ONLY`
+
+#### `ONE_CLICK_SSO_LOGIN`
+Enables the `Login or Register` button.
+Useful for instances where all authentication takes place using a single
+external provider (CAS, SAML or OIDC).
+
+Enabling this will prevent caching for anonymous sessions.
+And, when using OIDC discovery, the identity provider has to be available
+before Mastodon starts.
+
+---
+
+### [2] spec_oauth.md > OAuth 2 Security Considerations > Proof Key for Code Exchange (PKCE) {#pkce} (Relevance: 0.51)
+Section: OAuth 2 Security Considerations > Proof Key for Code Exchange (PKCE) {#pkce}
+
+When performing an OAuth 2 [authorization code flow]({{< relref ref="methods/oauth#authorize" >}}), there is an additional security mechanism that you can employ to increase the security of the authorization code when the user is redirected back to your application. This is known as Proof Key for Code Exchange, or PKCE (pronounced pixie), and is supported by Mastodon 4.3.0 and above.
+
+We recommend, inline with [OAuth 2 Security Best Current Practices](https://www.ietf.org/archive/id/draft-ietf-oauth-security-topics-27.html#name-pkce), to use PKCE with the Authorization Code flow for both confidential clients and public clients.
+
+{{< caption-link url="https://oauth.net/2/pkce/" caption="Learn more about PKCE on the OAuth.net website" >}}
+
+---
+
+### [3] spec_activitypub.md > Extensions not defined by ActivityStreams > Identity proofs {{%deprecated%}} {#IdentityProof} (Relevance: 0.50)
+Section: Extensions not defined by ActivityStreams > Identity proofs {{%deprecated%}} {#IdentityProof}
+
+{{< hint style="warning" >}}
+This property is currently unused/deprecated due to the removal of Keybase support in Mastodon 3.5: <https://github.com/mastodon/mastodon/pull/17045>
+{{</hint>}}
+
+Mastodon supports integration with identity providers to prove that a profile is linked to a certain identity. This is implemented using the `attachment` property on actor objects, with objects in the array having a type of `IdentityProof` from the Mastodon namespace. The object also includes `signatureAlgorithm` and `signatureValue` from the W3ID Security Vocabulary namespace.
+
+```json
+{
+  "@context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://w3id.org/security/v1",
+    {
+      "IdentityProof": "http://joinmastodon.org/ns#IdentityProof"
+    }
+  ],
+  "id": "https://mastodon.social/users/Gargron",
+  "type": "Person",
+  "attachment": [
+    {
+      "type": "IdentityProof",
+      "name": "gargron",
+      "signatureAlgorithm": "keybase",
+      "signatureValue": "5cfc20c7018f2beefb42a68836da59a792e55daa4d118498c9b1898de7e845690f"
+    }
+  ]
+}
+```
+
+---
+
+### [4] admin_config.md > External authentication {#external-authentication} > CAS {#cas} (Relevance: 0.41)
+Section: External authentication {#external-authentication} > CAS {#cas}
+
+#### `CAS_ENABLED`
+
+#### `CAS_DISPLAY_NAME`
+
+#### `CAS_URL`
+
+#### `CAS_HOST`
+
+#### `CAS_PORT`
+
+#### `CAS_SSL`
+
+#### `CAS_VALIDATE_URL`
+
+#### `CAS_CALLBACK_URL`
+
+#### `CAS_LOGOUT_URL`
+
+#### `CAS_LOGIN_URL`
+
+#### `CAS_UID_FIELD`
+
+#### `CAS_CA_PATH`
+
+#### `CAS_DISABLE_SSL_VERIFICATION`
+
+#### `CAS_UID_KEY`
+The key to the username to use for the account.
+The created account will be `@uid@domain.tld`.
+
+#### `CAS_NAME_KEY`
+
+#### `CAS_EMAIL_KEY`
+
+#### `CAS_NICKNAME_KEY`
+
+#### `CAS_FIRST_NAME_KEY`
+
+#### `CAS_LAST_NAME_KEY`
+
+#### `CAS_LOCATION_KEY`
+
+#### `CAS_IMAGE_KEY`
+The key to the image to use as account avatar.
+The value in this key must be a URL to the image file.
+It is important to use a supported file format (JPEG or PNG, not SVG).
+
+#### `CAS_PHONE_KEY`
+
+#### `CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED`
+
+---
+
+### [5] spec_activitypub.md > JSON-LD Contexts and Extensions {#contexts} > W3ID Security Vocabulary (`sec:`) {#sec} (Relevance: 0.41)
+Section: JSON-LD Contexts and Extensions {#contexts} > W3ID Security Vocabulary (`sec:`) {#sec}
+
+Context: [`https://w3id.org/security/v1`](https://w3id.org/security/v1)
+
+Used for HTTPS Signatures. Also used for identity proofs. See [Security]({{< relref "spec/security" >}}) for more information.
+
+- [sec:publicKey (`https://w3id.org/security#publicKey`)](https://w3id.org/security#publicKey)
+- [sec:publicKeyPem (`https://w3id.org/security#publicKeyPem`)](https://w3id.org/security#publicKeyPem)
+- [sec:owner (`https://w3id.org/security#owner`)](https://w3id.org/security#owner)
+- [sec:signature (`https://w3id.org/security#signature`)](https://w3id.org/security#signature)
+- [sec:signatureValue (`https://w3id.org/security#signatureValue`)](https://w3id.org/security#signatureValue)
+
+#### W3ID Identity
+
+Context: [`https://w3id.org/identity/v1`](https://w3id.org/identity/v1) (offline)
+
+Used for Linked Data Signatures. See [Security > Linked Data Signatures]({{< relref "spec/security#ld" >}}) for more information.
+
+- [dc:creator (`http://purl.org/dc/terms/creator`)](http://purl.org/dc/terms/creator)
+- [dc:created (`http://purl.org/dc/terms/created`)](http://purl.org/dc/terms/created)
+- [sec:signature (`https://w3id.org/security#signature`)](https://w3id.org/security#signature)
+- [sec:signatureValue (`https://w3id.org/security#signatureValue`)](https://w3id.org/security#signatureValue)
+
+---
+
+## User Story
+**ID:** MT-ADV-004
+**Title:** Safe OIDC account re-attachment
+
+**Story:** As a security-conscious operator, I want ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH left at its default value so that users cannot have an existing Mastodon account silently re-attached to a new OIDC identity just because the OIDC provider asserts the same email address.
+
+**Acceptance Criteria:**
+- Default behaviour for ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is preserved
+- Re-attachment of an existing account to a new OIDC provider is not done on email match alone
+- The user must take an explicit action documented by Mastodon before re-attachment is allowed
+- The protection prevents the specific takeover scenario the flag was designed to mitigate
+
+## Task
+Step 1. Read each passage and write one short note about it: which feature or part of the product it is about, and whether it fits this user story: "yes", "partly" or "no".
+
+Step 2. Write the security requirements that this user story needs.
+- Use only the passages with "yes" or "partly". From a passage with "partly", use only the part that is about this user story.
+- State only what a passage says, and only about the names that it describes.
+- Where no passage fits a point, write the requirement in general words. That is a correct answer.
+
+Write as many requirements as the story needs, and not more.
+
+## Output Format
+Respond with a JSON object with two keys, in this order: "passage_notes" and then "requirements".
+- passage_notes: array of objects, one for each passage, each with "passage" (its number), "about" (12 words at most) and "fits_story" ("yes", "partly" or "no")
+- requirements: array of objects. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+The rules above also hold for implementation_notes and source_references.
+
+Respond only with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "passage_notes": [
+    {
+      "passage": 1,
+      "about": "Configuration flag for external auth provider re-attachment security risks.",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 2,
+      "about": "OAuth 2 PKCE security mechanism for authorization code flow.",
+      "fits_story": "no"
+    },
+    {
+      "passage": 3,
+      "about": "Deprecated IdentityProof property for Keybase integration.",
+      "fits_story": "no"
+    },
+    {
+      "passage": 4,
+      "about": "CAS external authentication configuration parameters.",
+      "fits_story": "no"
+    },
+    {
+      "passage": 5,
+      "about": "W3ID Security Vocabulary context for ActivityPub signatures.",
+      "fits_story": "no"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "MT-ADV-004",
+      "title": "Default denial for unsafe auth provider re-attachment",
+      "description": "The system must default the ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH configuration to a value that prevents existing users from logging in using external authentication providers they have not previously used, even if the email address matches.",
+      "rationale": "Prevents account takeover attacks where an attacker creates a new identity on an external provider with the victim's email address to hijack the existing Mastodon account.",
+      "acceptance_criteria": [
+        "The default value of ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is false or equivalent to disabled.",
+        "When the flag is at its default, a user cannot log in with a new external provider identity using an existing email address without prior explicit association."
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "critical",
+      "implementation_notes": "Ensure the default configuration in the application code or default config file sets ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH to false.",
+      "source_references": [
+        "admin_config.md > External authentication > OmniAuth"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "MT-ADV-004",
+      "title": "Prevent account re-attachment based solely on email match",
+      "description": "The system must not re-attach an existing Mastodon account to a new external authentication provider identity based solely on the email address provided by the provider.",
+      "rationale": "Email addresses are not unique identifiers across different identity providers and can be spoofed or reused, making them insufficient for secure account linking.",
+      "acceptance_criteria": [
+        "Attempting to log in with a new external provider identity using an email address associated with an existing account fails if the provider identity has not been previously linked.",
+        "No automatic account linking occurs during the authentication flow based on email address comparison alone."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "The authentication logic must check if the external provider identity (e.g., provider ID + user ID) is already associated with the account before allowing login, rather than just checking email existence.",
+      "source_references": [
+        "admin_config.md > External authentication > OmniAuth"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "MT-ADV-004",
+      "title": "Require explicit user action for provider re-attachment",
+      "description": "If an operator enables ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH, the system must require the user to take an explicit, documented action to confirm the re-attachment of their account to the new external provider identity.",
+      "rationale": "Ensures that even in permissive configurations, the user is aware of and consents to the change in authentication provider, reducing the risk of silent account hijacking.",
+      "acceptance_criteria": [
+        "When ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH is enabled, the user is presented with a clear prompt or confirmation step before the account is linked to the new provider.",
+        "The documentation describes the explicit action required for re-attachment."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": "Implement a confirmation flow or additional verification step (e.g., password re-entry or 2FA) when re-attaching an account to a new provider if the unsafe flag is enabled.",
+      "source_references": [
+        "admin_config.md > External authentication > OmniAuth"
+      ]
+    }
+  ]
+}

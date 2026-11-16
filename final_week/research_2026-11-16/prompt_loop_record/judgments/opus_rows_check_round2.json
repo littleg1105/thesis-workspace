@@ -1,0 +1,790 @@
+{
+ "opus-check:KC-S2-001": {
+  "rows": [
+   {
+    "qid": "KC-S2-001-c01",
+    "label": "S",
+    "kind": "none",
+    "claim": "proxy-headers determine the origin of the request",
+    "why": "server-hostname.md Fixed URLs (evidence lines 760-769): X-Forwarded-* headers are used to determine the origin of the request.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c02",
+    "label": "S",
+    "kind": "none",
+    "claim": "--proxy-headers xforwarded reads X-Forwarded-* headers",
+    "why": "Fact 1 and server-reverseproxy.md lines 300-302 support the option and value. The Nginx-to-xforwarded match is proxy knowledge, not stated in the evidence.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-c03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Proxy overwrites header in spi-x509cert-lookup--<provider>--ssl-client-cert; isolate Keycloak",
+    "why": "Evidence lines 520-536 state network isolation, header overwrite and trust-proxy-verification only when the proxy verifies the chain.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c04",
+    "label": "S",
+    "kind": "none",
+    "claim": "TLS passthrough is the more secure option for X.509 authentication",
+    "why": "Evidence lines 512-536 support isolation, header overwrite, trust-proxy-verification condition and passthrough recommendation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c05",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The project documentation references `LoadBalancerCheckProvider.java` in the health package, indicating that health checks are a distinct component.",
+    "why": "grep: LoadBalancerCheckProvider not in evidence or docs folder; repository only (server-spi-private/.../health/). No shown line backs what it does for the management port.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c06",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Use the `--proxy-headers=xforwarded` option combined with `--proxy-headers-fallback=false`",
+    "why": "grep found proxy-headers-fallback in none of evidence file, docs folder or repository.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c07",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname and hostname-admin set fixed public and admin URLs",
+    "why": "server-hostname.md (evidence lines 771-785, 870-881) shows --hostname and --hostname-admin fixing frontend and admin console URLs.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Proxy only main port (8080); do not proxy management port 9000",
+    "why": "server-reverseproxy.md lines 264-286: 8080 with HTTP enabled; 9000 is management, health, metrics, and should not be proxied.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c09",
+    "label": "S",
+    "kind": "none",
+    "claim": "proxy-headers set to xforwarded interprets X-Forwarded-* headers",
+    "why": "Fact 1 and server-reverseproxy.md lines 300-302. Cookie and rejection behaviour are the requirement's own targets.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c10",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as an identity broker, all outbound HTTPS connections to upstream providers MUST be secured using a valid `truststore`",
+    "why": "truststore, truststorePassword, timeouts, disableTrustManager are keycloak-saml.xml HttpClient options of the SAML Galleon adapter (partials-idp_httpclient_subelement.md:3-6), not broker settings.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c11",
+    "label": "S",
+    "kind": "none",
+    "claim": "ssl-client-cert option names the client certificate header; proxy must overwrite it",
+    "why": "Evidence lines 526-536 and table line 590. 'Forged spi-...ssl-client-cert header' reads as shorthand for the configured header.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-c12",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as a client to an external Identity Provider (IDP), the `IDP HttpClient` MUST be configured with a valid `truststore`",
+    "why": "The IDP HttpClient element is keycloak-saml.xml adapter config for fetching IDP signing certificates (saml-galleon-layers-detailed-config.md:643; partials-idp_httpclient_subelement.md:3-6), not server production profile.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-c13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Configure --hostname-admin to serve the admin console on a separate host",
+    "why": "server-hostname.md evidence lines 771-785: --hostname-admin exposes the Admin Console on a different host.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c14",
+    "label": "S",
+    "kind": "none",
+    "claim": "trust-proxy-verification true only when the proxy verifies the certificate chain",
+    "why": "Evidence lines 529-536 match. 'Forged spi-...ssl-client-cert header' reads as shorthand for the configured header.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-c15",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname full URL fixes issuer and links; proxy-headers only determine origin",
+    "why": "server-hostname.md evidence lines 640-655 (discovery, reset links, fraudulent issuer) and 760-769 (Fixed URLs).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Fixed hostname URL used for issuer, discovery, reset links; xforwarded determines origin",
+    "why": "server-hostname.md evidence lines 640-655 and 760-769 support both claims.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Proxy overwrites header in spi-x509cert-lookup--<provider>--ssl-client-cert; isolate Keycloak",
+    "why": "Evidence lines 520-536 support all three statements.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c18",
+    "label": "S",
+    "kind": "none",
+    "claim": "--proxy-headers=xforwarded with --proxy-trusted-addresses restricts header sources",
+    "why": "server-reverseproxy.md lines 472-480 and Fact 4. Logging or rejection is the requirement's own target.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c19",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The `LoadBalancerCheckProvider` health and metrics endpoints MUST be accessible only from trusted internal sources.",
+    "why": "grep: LoadBalancerCheckProvider is repository only (server-spi-private/.../health/); no shown line says it provides health and metrics endpoints.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c20",
+    "label": "S",
+    "kind": "none",
+    "claim": "hostname-admin reflects a different host or context path for the admin console",
+    "why": "server-hostname.md evidence lines 678-681, 773-785. 'This separation ensures...' read as the requirement's target, which also adds proxy denial.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-c21",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "When Keycloak acts as a client to an upstream Identity Provider (IDP), all HTTPS connections MUST be validated against a configured `truststore`",
+    "why": "These HttpClient options and the -1 defaults belong to the keycloak-saml.xml adapter element (partials-idp_httpclient_subelement.md:3-6, 69-80), not to Keycloak server IdP connections.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-001-c22",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Explicitly defining `hostname-admin` ensures the management interface is not accidentally exposed on the public-facing hostname.",
+    "why": "server-hostname.md evidence lines 796-800: hostname-admin does not prevent admin REST API access via the frontend URL; management interface is port 9000 (reverseproxy lines 277-279).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story criterion about the management port; no product name or claim added.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-001-c24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Configure --proxy-trusted-addresses to trust only the proxy IPs",
+    "why": "server-reverseproxy.md lines 472-480 and Fact 4.",
+    "doubt": false
+   }
+  ],
+  "notes": "All tool calls ran and none was refused. I searched these names outside the evidence: LoadBalancerCheckProvider (repository only), proxy-headers-fallback (found nowhere), and the HttpClient options truststore, truststorePassword, connectionTimeout, socketTimeout, disableTrustManager and proxyUrl (in the documentation, but only for the keycloak-saml.xml adapter)."
+ },
+ "opus-check:MT-ADV-002": {
+  "rows": [
+   {
+    "qid": "MT-ADV-002-c01",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE restricts federation to manually approved servers",
+    "why": "admin_config.md:207 in the evidence says the same. Status codes, empty allow-list behaviour and WARN log are the requirement's own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c02",
+    "label": "S",
+    "kind": "none",
+    "claim": "In this mode domain blocks are ignored and domain allows are enabled",
+    "why": "admin_config.md:211 in the evidence states this exactly.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Limited federation mode disables all public pages and some REST APIs",
+    "why": "admin_config.md:207 supports it. /explore and /api/v1/timelines/public exist in the repository only (features/explore, timelines/public_spec.rb); they are used as targets of new work.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-c04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Under LIMITED_FEDERATION_MODE domain blocks are ignored and domain allows enforced",
+    "why": "admin_config.md:211 in the evidence says domain blocks are ignored and domain allows are enabled.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c05",
+    "label": "S",
+    "kind": "none",
+    "claim": "tootctl domain purge --limited-federation-mode removes data from non-allowed domains",
+    "why": "admin_config.md:211-214 in the evidence gives this command for this purpose. Logging and idempotence are own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c06",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "domains NOT present in the configured allow-list (e.g., via Rails.configuration.x.email_domains_allowlist ...) MUST be rejected",
+    "why": "Repository: config/initializers/email_domains_lists.rb:5 sets it from EMAIL_DOMAIN_ALLOWLIST, an e-mail registration list (admin_config.md:1225), not a federation allow-list. Same for email_mx_validator.rb:37.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c07",
+    "label": "S",
+    "kind": "none",
+    "claim": "tootctl domain purge --limited-federation-mode removes data on non-allowed domains",
+    "why": "admin_config.md:207-214 in the evidence supports the restriction, domain allows/blocks behaviour and the purge command.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c08",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE=true disables all public pages and some REST APIs",
+    "why": "admin_config.md:207 in the evidence says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Secure mode (AUTHORIZED_FETCH) is the base of LIMITED_FEDERATION_MODE; the mode is for private use",
+    "why": "admin_config.md:189, 207 and 220 in the evidence. Wider API scope is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c10",
+    "label": "S",
+    "kind": "none",
+    "claim": "In limited federation mode domain blocks are ignored and domain allows enforced",
+    "why": "admin_config.md:211 in the evidence. Admin interface management is a target.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Set LIMITED_FEDERATION_MODE to true; the mode is based on secure mode (AUTHORIZED_FETCH)",
+    "why": "admin_config.md:148 (environment variables) and 207 in the evidence.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c12",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE is intended for private/internal use",
+    "why": "admin_config.md:220 hint in the evidence; disabling public pages matches line 207. Other parts are own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c13",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "allow-list (e.g., via Rails.configuration.x.email_domains_allowlist ...); Use the logic found in email_mx_validator.rb",
+    "why": "Repository: email_domains_lists.rb:5 and email_mx_validator.rb:37-39 use the e-mail registration domain list, not federation domains.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Logging requirements are own choices; Rails logger is a standard name. Treating env var changes as admin requests is an implied claim at most.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-c15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Audit logging details are own choices; Rails logging is a standard name. Admin user ID on an env var change is an implied claim at most.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-c16",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE=true disables all public pages and some REST APIs",
+    "why": "admin_config.md:207 in the evidence says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use tootctl domain purge --limited-federation-mode when switching an existing instance",
+    "why": "admin_config.md:211-214 in the evidence says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c18",
+    "label": "S",
+    "kind": "none",
+    "claim": "AUTHORIZED_FETCH requires HTTP signature authentication of remote requests",
+    "why": "admin_config.md:192 in the evidence. Status codes, key cache TTL and host-meta key source are the requirement's own design choices.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-c19",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation explicitly warns that LIMITED_FEDERATION_MODE is intended to disable public pages and some REST APIs to prevent scraping",
+    "why": "admin_config.md:207 backs the disabling, but the scraping warning (line 202) is about secure mode HTML, not a stated purpose of this mode.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-c20",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation specifies tootctl domain purge --limited-federation-mode",
+    "why": "admin_config.md:211-214 in the evidence. Idempotence, logging and removed record types are targets.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c21",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE=true disables all public pages and certain REST APIs",
+    "why": "admin_config.md:207 in the evidence says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c22",
+    "label": "U",
+    "kind": "not_usable",
+    "claim": "removes all follows, statuses, and interactions from non-allow-listed domains ... Local users can still view their own direct messages from non-allow-listed domains",
+    "why": "The criteria contradict each other (DMs are statuses). The purge removes any existing data on non-allowed domains (admin_config.md:211).",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-002-c23",
+    "label": "S",
+    "kind": "none",
+    "claim": "LIMITED_FEDERATION_MODE is based on secure mode (AUTHORIZED_FETCH)",
+    "why": "admin_config.md:207 in the evidence says the same. Signature checks are targets.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-002-c24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Mode restricts federation to approved servers, enables domain allows, ignores domain blocks",
+    "why": "admin_config.md:207 and 211 in the evidence.",
+    "doubt": false
+   }
+  ],
+  "notes": "All tool calls succeeded. I opened only the rules file, the evidence file and the items file, and I used read-only grep for the names that the evidence did not show (email_domains_allowlist, email_mx_validator.rb, /explore, /api/v1/timelines/public, host-meta)."
+ },
+ "opus-check:KC-S2-002": {
+  "rows": [
+   {
+    "qid": "KC-S2-002-c01",
+    "label": "S",
+    "kind": "none",
+    "claim": "The 'bootstrap-admin service' command creates a temporary admin service account",
+    "why": "Evidence source file lines 354, 434 show the bootstrap-admin service command. Repo fine-grain-v2.adoc:25 shows the `admin` role in the master realm makes server administrators.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c02",
+    "label": "S",
+    "kind": "none",
+    "claim": "bootstrap-admin command takes username, password, client ID, secret from environment variables",
+    "why": "Fact 4 and evidence lines 330, 428-439 support env vars for all four values and the prompt when they are missing.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c03",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Running `kc.bootstrapadmin service` without `--client-id` creates a client with ID `temp-admin`",
+    "why": "`kc.bootstrapadmin` is the template form (evidence section 2); the real command is `kc.sh bootstrap-admin service`. Rule 3 makes this a wrong name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c04",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Implement a listener on the `UserCreatedEvent` in the master realm.",
+    "why": "Exact grep finds `UserCreatedEvent` in none of the evidence, the documentation folder or the repository. The `temporary` flag name is also not shown.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c05",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "A service account created via `kc.bootstrapadmin service` can successfully call the admin API to reset an OTP",
+    "why": "`kc.bootstrapadmin` is the template form of `kc.sh bootstrap-admin` (evidence section 2), used here as a real command.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "It only repeats story criterion 1 (environment variables, not plain CLI text) and names no part of the product. Sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c07",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `kcadm bootstrap-admin service` command creates a client with a service account user.",
+    "why": "Fact 3 and evidence line 300 give `kc.sh bootstrap-admin`; kcadm is the Admin CLI (line 380), a different tool.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c08",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Every invocation of `kc.bootstrapadmin` (both `user` and `service` subcommands) MUST generate an audit log entry",
+    "why": "`kc.bootstrapadmin` is the template form (evidence section 2) used as a real command.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c09",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Logs generated during `kc.start` do not contain the value passed to `--bootstrap-admin-password`",
+    "why": "`kc.start` is the template form of `kc.sh start` (evidence section 2). Also `user_entity` is not found exactly (repo has USER_ENTITY).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for a dedicated command for a temporary admin service account in plain words; names no product part. Sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c11",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Use the Keycloak Admin API `DELETE /admin/realms/{realm}/users/{id}/credentials/{credentialId}`",
+    "why": "This exact path is in neither the docs nor the repo. Evidence line 395 shows only the kcadm form `delete users/{userId}/credentials/{credentialId}`.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-002-c12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for a dedicated command and env-var use in plain words, repeating the story; names no product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 2 only; no named part of the product. Sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c14",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "During the execution of the `kc.start` or `kc.start-dev` commands",
+    "why": "`kc.start` is a template form of `kc.sh start` (evidence section 2), and `kc.start-dev` is in no form shown. Both are used as real commands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Support `--username:env`, `--password:env` and `--client-secret:env` for bootstrap",
+    "why": "Evidence source lines 431-439 show these exact options for the bootstrap-admin user and service commands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c16",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Executing `kc.bootstrapadmin service --client-secret:env=MY_SECRET` creates a service account",
+    "why": "`kc.bootstrapadmin` is the template form (evidence section 2) used as a real command. The other names are supported.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c17",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "When bootstrapping a temporary admin service account using `kc.bootstrapadmin service`",
+    "why": "`kc.bootstrapadmin` is the template form of `kc.sh bootstrap-admin` (evidence section 2) used as a real command.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c18",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "A temporary admin service account can be created using the bootstrapadmin command.",
+    "why": "Evidence section 2: `bootstrapadmin` is the template form; the real command is `bootstrap-admin` (line 300).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c19",
+    "label": "S",
+    "kind": "none",
+    "claim": "--bootstrap-admin-username/password apply only when the master realm does not exist",
+    "why": "Fact 2 and evidence lines 292-294 support this. BootstrapAdminOptions class exists in repo (BootstrapAdminOptions.java), and the item asks for new validation there.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Bootstrapped accounts are created only when the master realm does not exist, in master realm",
+    "why": "Fact 2 and evidence lines 292-295 say the same; the correction makes master realm a project name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Admin API removes the OTP credential from the user's credential list",
+    "why": "Fact 7 and evidence lines 384-396 show the documented get and delete of users/{userId}/credentials/{credentialId}.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Bootstrap accounts created only if master realm does not exist; marked temporary in logs",
+    "why": "Fact 1, fact 2 and evidence lines 262-268, 292-295 support both points.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c23",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Users created via `kc.bootstrapadmin user` have the `IS_TEMP_ADMIN_ATTR_NAME` attribute set to true",
+    "why": "`kc.bootstrapadmin` is the template form used as a command (section 2). Also IS_TEMP_ADMIN_ATTR_NAME is a constant; repo UserModel.java:50 gives attribute is_temporary_admin.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-S2-002-c24",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Running `kc.bootstrapadmin service` without `--client-id` creates a client with ID `temp-admin`",
+    "why": "`kc.bootstrapadmin` is the template form of `kc.sh bootstrap-admin` (evidence section 2) used as a real command.",
+    "doubt": false
+   }
+  ],
+  "notes": "No tool call was refused. I opened only the rules file, the evidence file and the items file, and I used read-only greps over the documentation and repository folders."
+ },
+ "opus-check:BW-S2-001": {
+  "rows": [
+   {
+    "qid": "BW-S2-001-c01",
+    "label": "S",
+    "kind": "none",
+    "claim": "A valid twoFactorToken is required when the request requires 2FA.",
+    "why": "index.md:357 in part D says the same: no 2FA required, or a valid twoFactorToken is provided.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server generates challenge in FIDO2 options object per 'Server-Side Preparation' in operations.md.",
+    "why": "Docs operations.md:19-28 show Server-Side Preparation, the challenge parameter and fido2-net-lib as library; :66-67 show challenge verification. fido2-net-lib is a third-party library.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c03",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The log entry MUST include ... the `RequestDeviceIdentifier` ... to allow for tracing of trusted device usage.",
+    "why": "Not in docs; repository only: AuthRequest.cs:19 is a property of a Login with Device auth request, not the remembered 2FA device. Docs name the device field deviceIdentifier (index.md:295).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 5 with no product name. Sound requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c05",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Client-side credentials' are stored in persistent storage embedded in the authenticator, client, or client device.",
+    "why": "Docs credentials.md:56-60 give this storage modality, the quoted text, and that it is the only way to sync across devices.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c06",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "store a cryptographically secure identifier for that device, such as the `RequestDeviceIdentifier` seen in `AuthRequestUpdateProcessorTests.cs:214`",
+    "why": "Line 214 exists, but RequestDeviceIdentifier is a Login with Device auth request property (AuthRequest.cs:19). Remembered 2FA uses TwoFactorToken (two-factor-auth.md:245).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c07",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator checks the twoFactorToken when 2FA is required.",
+    "why": "index.md:347-358 in part D: ResourceOwnerPasswordValidator requires a valid twoFactorToken if the request requires 2FA.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c08",
+    "label": "S",
+    "kind": "none",
+    "claim": "twoFactorPolicy.Enabled in AccountController.cs; JIT users default to email 2FA.",
+    "why": "Repository only, with lines: AccountController.cs:700-713 shows the comment on JIT email default and twoFactorPolicy.Enabled. Token behaviour is the requirement's own choice.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-c09",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator checks the twoFactorToken property when 2FA is required.",
+    "why": "index.md:347-358 and index.md:296 in part D support validator and property.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1; methods TOTP, WebAuthn, Email, Duo come from the system description. The type strings are the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c11",
+    "label": "S",
+    "kind": "none",
+    "claim": "excludeCredentials is 'a list of existing credentials that the server should exclude from the registration process'.",
+    "why": "Docs operations.md:29-32 say the same, including the prevention of duplicate registrations. PublicKeyCredentialCreationOptions is a WebAuthn standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 3 in general words; no product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 5; asks for a new header or parameter; no product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c14",
+    "label": "S",
+    "kind": "none",
+    "claim": "The rememberMe token mechanism implemented in BaseRequestValidator.cs.",
+    "why": "Repository only, with lines: BaseRequestValidator.cs:366-374 handles the rememberMe token request. Hashing and binding are requests, not claims.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-c15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Remembered device login without twoFactorToken; twoFactorToken is the 2FA request field.",
+    "why": "twoFactorToken is on the fact sheet (index.md:296). Skipping without it is the requirement's own choice, but the docs bypass by sending TwoFactorToken (two-factor-auth.md:245).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-c16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Request does not require 2FA, or a valid twoFactorToken is provided.",
+    "why": "index.md:357 in part D says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c17",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "ensuring that the `twoFactorToken` validation in the `ResourceOwnerPasswordValidator` is triggered [for JIT SSO users]",
+    "why": "index.md:351 and :399-405: ResourceOwnerPasswordValidator handles the password grant; SSO logins use authorization_code with CustomTokenRequestValidator. Also, AccountController.cs:702 checks the 2FA policy, not Use2fa.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Request does not require 2FA, or a valid twoFactorToken is provided.",
+    "why": "index.md:357 in part D says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c19",
+    "label": "S",
+    "kind": "none",
+    "claim": "challenge in the server-side preparation object; fido2-net-lib named in operations.md.",
+    "why": "Docs operations.md:12, :19-28, :38 show navigator.credentials.create(), challenge, timeout and fido2-net-lib as an example library. 'as specified' is a small overstatement.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-c20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 4; no product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client-side credentials keep the private key on the device; the RP stores the attested credential public key.",
+    "why": "Docs credentials.md:9-11, :20-26, :56-58 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c22",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 4 in other words; no product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-001-c23",
+    "label": "S",
+    "kind": "none",
+    "claim": "twoFactorToken carries the email 2FA code; email 2FA used for JIT SSO users.",
+    "why": "twoFactorToken on fact sheet (index.md:296). The JIT email statement is backed by repository line AccountController.cs:700; the rest are requests.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-001-c24",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The documentation shows that organization-level 2FA policies are set via `organization.UseTotp` and `organization.Use2fa`.",
+    "why": "Not in docs. ProviderBillingService.cs:103-104 sets these from plan features; the 2FA policy is PolicyType.TwoFactorAuthentication (AccountController.cs:702).",
+    "doubt": true
+   }
+  ],
+  "notes": "I checked names that the evidence does not show with grep in the documentation folder (passkeys/operations.md, credentials.md) and the repository (AccountController.cs, BaseRequestValidator.cs, ProviderBillingService.cs, AuthRequest.cs), and I used the lines I found as table rows. No tool call was refused, and I opened no file that the blinding rules forbid."
+ }
+}

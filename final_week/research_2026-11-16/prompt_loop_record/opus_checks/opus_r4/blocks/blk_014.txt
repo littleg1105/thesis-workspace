@@ -1,0 +1,148 @@
+## Project Documentation
+The passages below come from the documentation of the product. A passage that is marked as a code search hit shows lines of its source code.
+
+### [1] server-reverseproxy.md > Enabling client certificate lookup (Relevance: 0.47)
+Section: Enabling client certificate lookup
+
+When the proxy is configured as a TLS termination proxy the client
+certificate information can be forwarded to the server through specific
+HTTP request headers and then used to authenticate clients. You are able
+to configure how the server is going to retrieve client certificate
+information depending on the proxy you are using.
+
+> [!WARNING]
+> Client certificate lookup via a proxy header for X.509 authentication
+> is considered security-sensitive. If misconfigured, a forged client
+> certificate header can be used for authentication. **Extra precautions
+> need to be taken to ensure that the client certificate information can
+> be trusted when passed via a proxy header.**
+>
+> - Double check your use case needs reencrypt or edge TLS termination
+>   which implies using a proxy header for client certificate lookup.
+>   TLS passthrough is recommended as a more secure option when X.509
+>   authentication is desired as it does not require passing the
+>   certificate via a proxy header. Client certificate lookup from a
+>   proxy header is applicable only to reencrypt and edge TLS
+>   termination.
+>
+> - If passthrough is not an option, implement the following security
+>   measures:
+>
+>   - Configure your network so that Keycloak is isolated and can
+>     accept connections only from the proxy.
+>
+>   - Make sure that the proxy overwrites the header that is configured
+>     in `spi-x509cert-lookup--<provider>--ssl-client-cert` option.
+>
+>   - Pay extra attention to the
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification`
+>     setting. Make sure you enable it only if you can trust your proxy
+>     to verify the client certificate. Setting
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification=true`
+>     without the proxy verifying the client certificate chain will
+>     expose Keycloak to security vulnerability when a forged
+>     client certificate can be used for authentication.
+
+The server supports some of the most commons TLS termination proxies
+such as:
+
+| Proxy              | Provider |
+|--------------------|----------|
+| Apache HTTP Server | apache   |
+| HAProxy            | haproxy  |
+| NGINX              | nginx    |
+
+---
+
+### [2] server-hostname.md > Using a reverse proxy > Fixed URLs (Relevance: 0.45)
+Section: Using a reverse proxy > Fixed URLs
+
+The `proxy-headers` is still relevant even when the `hostname` is set to
+a full URL as the headers are used to determine the origin of the
+request. For example:
+
+bin/kc.sh start --hostname https://my.keycloak.org --proxy-headers xforwarded
+
+In this case, while nothing is dynamically resolved from the
+X-Forwarded-* headers, the X-Forwarded-* headers are used to determine
+the correct origin of the request.
+
+---
+
+### [3] server-hostname.md > Defining specific parts of the hostname option (Relevance: 0.56)
+Section: Defining specific parts of the hostname option
+
+As demonstrated in the previous example, the scheme and port are not
+explicitly required. In such cases, Keycloak automatically handles
+these aspects. For instance, the server would be accessible at
+[`https://my.keycloak.org:8443`](https://my.keycloak.org:8443) in the
+given example. However, a reverse proxy will typically expose
+Keycloak at the default ports, e.g. `443`. In that case it’s
+desirable to specify the full URL in the `hostname` option rather than
+keeping the parts of the URL dynamic. The server can then be started
+with:
+
+bin/kc.sh start --hostname https://my.keycloak.org
+
+Similarly, your reverse proxy might expose Keycloak at a different
+context path. It is possible to configure Keycloak to reflect that
+via the `hostname` and `hostname-admin` options. See the following
+example:
+
+bin/kc.sh start --hostname https://my.keycloak.org:123/auth
+
+---
+
+### [4] partials-idp_httpclient_subelement.md > IDP HttpClient sub element (Relevance: 0.49)
+Section: IDP HttpClient sub element
+
+contains one or more trusted host certificates or certificate authorities. You can create this truststore by extracting the public certificate of the Keycloak server’s SSL keystore. This is *REQUIRED* unless `disableTrustManager` is `true`.
+
+truststorePassword  
+Password for the truststore. This is *REQUIRED* if `truststore` is set
+and the truststore requires a password.
+
+clientKeystore  
+This is the file path to a keystore file. This keystore contains client
+certificate for two-way SSL when the adapter makes HTTPS requests to the
+Keycloak server. This is *OPTIONAL*.
+
+clientKeystorePassword  
+Password for the client keystore and for the client’s key. This is
+*REQUIRED* if `clientKeystore` is set.
+
+proxyUrl  
+URL to HTTP proxy to use for HTTP connections. This is *OPTIONAL*.
+
+socketTimeout  
+Timeout for socket waiting for data after establishing the connection in
+milliseconds. Maximum time of inactivity between two data packets. A
+timeout value of zero is interpreted as an infinite timeout. A negative
+value is interpreted as undefined (system default if applicable). The
+default value is `-1`. This is *OPTIONAL*.
+
+connectionTimeout  
+Timeout for establishing the connection with the remote host in
+milliseconds. A timeout value of zero is interpreted as an infinite
+timeout. A negative value is interpreted as undefined (system default if
+applicable). The default value is `-1`. This is *OPTIONAL*.
+
+connectionTtl  
+Connection time-to-live for client in milliseconds. A value less than or
+equal to zero is interpreted as an infinite value. The default value is
+`-1`. This is *OPTIONAL*.
+
+---
+
+## User Story
+**ID:** KC-S2-001
+**Title:** Run Keycloak behind a TLS-terminating reverse proxy
+
+**Story:** As a platform engineer, I want to run Keycloak behind our Nginx reverse proxy that terminates TLS, so that users reach single sign-on at https://sso.example.com while Keycloak itself listens on plain HTTP inside the cluster.
+
+**Acceptance Criteria:**
+- Keycloak reads client address, scheme and host from the proxy's forwarding headers only in the documented mode for our proxy
+- Only our proxy's addresses are allowed to supply those headers; headers from any other source are ignored
+- Issuer URLs, discovery documents and password-reset links always use the fixed public hostname, never a value taken from a request header
+- The management port with health and metrics endpoints is not reachable through the proxy
+- The admin console is served on a separate administrative hostname

@@ -1,0 +1,295 @@
+{
+ "judge3:all:1-36": {
+  "rows": [
+   {
+    "qid": "BW-S2-003-q01",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Ensure the `MasterPasswordUnlockData` struct clearly separates the `authHash` and the `masterKey` derivation paths.",
+    "why": "MasterPasswordUnlockData is the unlock struct; MasterPasswordAuthenticationData holds the auth hash (BW-S2-003.md:339-342, 358-361). `authHash` is not found in evidence, docs or repo.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "KDF settings are synchronized; store Kdf/KdfIterations alongside userKeyMasterKey in account state",
+    "why": "Kdf, KdfIterations, userKeyMasterKey in index.md:222-223, 277; RegisterFinishRequestModel.cs:34-35 has Kdf and KdfIterations; sync warning in crypto-guide (BW-S2-003.md:353-354).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-003-q32",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Wrap the SDK's `PasswordProtectedKeyEnvelope` in a thin TypeScript interface that enforces the correct input types (MasterKey, UserKey).",
+    "why": "The envelope protects a key with a password or PIN; new MasterKey usage is not supported (BW-S2-003.md:334-335, 353). MasterKey as its input is a different construction.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client must derive a key from the passkey; the platform must support PRF",
+    "why": "prf.md says client derives key from passkey and PRF needs platform support (BW-S2-004.md:194-195, 223-224, 263-265). The rest repeats the story.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Passkey login involves two distinct operations: authentication and decryption",
+    "why": "prf.md states this directly (BW-S2-004.md:177-178). No other product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client submits the assertion without the PRF key to the server",
+    "why": "prf.md (BW-S2-004.md:197-198, 267-268) supports both cited statements.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "The platform must support PRF for passkey decryption",
+    "why": "prf.md (BW-S2-004.md:263-265, 287-290). Fallback repeats story criterion 4.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF secret stretched with HKDF; resulting key decrypts the RSA private key",
+    "why": "prf.md (BW-S2-004.md:232-234, 278-279). The salt criterion reads as a target, not a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client submits the assertion without the PRF key to the server",
+    "why": "prf.md (BW-S2-004.md:197-198, 267-268) supports the cited statements.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q22",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `EncryptedPrivateKey` and `EncryptedUserKey` fields MUST be populated only if the device is trusted or if PRF is used",
+    "why": "These are TrustedDeviceOption fields for a trusted device's key (index.md:312-317, BW-S2-004.md:82-83), not PRF key material.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server returns EncryptionKey(PrivateKey) and PublicKey(UserSymmetricKey); assertion sent without PRF key",
+    "why": "prf.md (BW-S2-004.md:267-274). The HKDF sentence describes the WebAuthn spec, a standard (rule 8).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "If the platform supports it, the client receives the PRF key",
+    "why": "prf.md (BW-S2-004.md:263-265). Fallback repeats story criterion 4.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-S2-004-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "handle kdfIterations and KdfType per the user's account configuration",
+    "why": "PBKDF2 600,000 repeats system description (BW-S2-004.md:118). kdfIterations and KdfType are repository only (RegisterFinishRequestModelTests.cs:13); new work only.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-S2-004-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF key is a unique secure key used to encrypt/decrypt the symmetric key",
+    "why": "prf.md (BW-S2-004.md:200-202) says this. The rotation criterion is the requirement's own target.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q10",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The truststore path can be prefixed with 'classpath:' to obtain it from the deployment's classpath.",
+    "why": "This is the keycloak-saml.xml adapter HttpClient truststore (partials-idp_httpclient_subelement.md:42-51), used here for Keycloak server outgoing calls; the server uses truststore-paths (KC-S2-004.md:491).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q19",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The truststore path can be prefixed with 'classpath:' to obtain it from the deployment's classpath.",
+    "why": "Adapter HttpClient option (partials-idp_httpclient_subelement.md:42-51) applied to Keycloak server outgoing HTTPS; server truststore is truststore-paths (KC-S2-004.md:491).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "mTLS relies on configuration of the https-* options and a truststore",
+    "why": "https-client-auth and https-trust-store-* are https-* options (KC-S2-004.md:399-406, 427). `truststore` is a story word.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "HttpClient truststore, disableTrustManager and allowAnyHostname for fetching IDP certificates",
+    "why": "partials-idp_httpclient_subelement.md:3-6, 26-51 support each option and the never-in-production advice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q27",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The truststore can be obtained from the deployment's classpath using the 'classpath:' prefix.",
+    "why": "Adapter HttpClient truststore (partials-idp_httpclient_subelement.md:42-51) applied to Keycloak server outgoing HTTPS; server uses truststore-paths (KC-S2-004.md:491).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-S2-004-q36",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The `truststore` configuration option MUST point to a file containing the internal CA certificate.",
+    "why": "For server mTLS and outgoing trust the options are https-trust-store-file and truststore-paths (KC-S2-004.md:427, 491); `truststore` is the adapter HttpClient option.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "assume_email_is_verified set true only when ENV['CAS_SECURITY_ASSUME_EMAIL_IS_VERIFIED'] == 'true'",
+    "why": "grep: repos/mastodon/config/initializers/3_omniauth.rb:37 shows this exact line. Skipping verification repeats story criterion 3.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "cas_options[:security][:assume_email_is_verified] = ENV[...] == 'true'",
+    "why": "grep: 3_omniauth.rb:37 shows the exact line. The rest repeats the story or sets targets.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "The setting is implemented in config/initializers/3_omniauth.rb",
+    "why": "grep: 3_omniauth.rb:37 sets assume_email_is_verified from the env var == 'true'.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "The setting is implemented in config/initializers/3_omniauth.rb",
+    "why": "grep: 3_omniauth.rb:37 shows the cited comparison.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "String comparison in config/initializers/3_omniauth.rb line 37, passed to OmniAuth CAS",
+    "why": "grep: 3_omniauth.rb:37 has the comparison; line 38 passes cas_options to config.omniauth :cas.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q28",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use CAS_CA_PATH to provide the specific CA bundle required to validate the corporate CAS server's certificate.",
+    "why": "Correction to fact 3: CAS_CA_PATH is a heading only; no CA bundle behaviour is documented (MT-ADV-001.md:35). Code line 25 shows only a mapping.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "assume_email_is_verified is set based on ENV value being 'true'",
+    "why": "grep: 3_omniauth.rb:37 shows this.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "The initializer at config/initializers/3_omniauth.rb:37",
+    "why": "3_omniauth.rb:37 confirmed; /health in routes.rb:23 and /metrics in admin_config.md:721 exist. Other sentences are targets.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "Flag directly controls the 'assume_email_is_verified' security option",
+    "why": "3_omniauth.rb:37 confirms; /health (routes.rb:23) and /metrics (admin_config.md:721) exist. The rest are targets.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-001-q39",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use the CAS_CA_PATH to configure the underlying HTTP client's certificate store to ensure strict validation of the CAS server's identity.",
+    "why": "CAS_CA_PATH and CAS_SSL are headings only; correction to fact 3 says no CA behaviour is documented (MT-ADV-001.md:35).",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-001-q40",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "enforce SSL certificate verification for CAS connections unless explicitly disabled by the administrator via the CAS_DISABLE_SSL_VERIFICATION environment variable",
+    "why": "CAS_DISABLE_SSL_VERIFICATION is a heading with no text (MT-ADV-001.md:35); rule 12: the name's meaning is not evidence of its effect.",
+    "doubt": true
+   },
+   {
+    "qid": "MT-ADV-005-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation shows a publicKey object with a publicKeyPem field on actor objects",
+    "why": "spec_activitypub.md Public key section (MT-ADV-005.md:686-701). The other sentences are targets.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation shows a publicKey example without validation rules",
+    "why": "MT-ADV-005.md:686-701 shows the example with id, owner and publicKeyPem. Redis caching repeats the system description; TTL is its own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "followers_synchronization endpoint defined in config/routes.rb; requests must be signed",
+    "why": "grep: routes.rb:106 `resource :followers_synchronization`; doc says GET must be signed (MT-ADV-005.md:1063). http_signature_draft.rb exists; new work only.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "followers_synchronization mapped via resource :followers_synchronization in config/routes.rb",
+    "why": "grep: routes.rb:106 shows this; partial collection and signed GET in MT-ADV-005.md:1034, 1063.",
+    "doubt": false
+   },
+   {
+    "qid": "MT-ADV-005-q38",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "MUST utilize the implementation patterns established in `app/lib/http_signature_draft.rb` to ensure compatibility with the expected draft version.",
+    "why": "Part B row shows only that the file exists (MT-ADV-005.md:66); a statement about what it holds needs a shown line.",
+    "doubt": true
+   }
+  ],
+  "notes": "Code lines for Mastodon names not shown in the evidence (3_omniauth.rb:37, routes.rb:106, routes.rb:23) came from my own exact grep in the repository, as task difference 1 allows. For names that Part B shows with a file name only, I followed the table and did not use the file content; no tool call was refused."
+ }
+}

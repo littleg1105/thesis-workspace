@@ -1,0 +1,589 @@
+===== SYSTEM PROMPT =====
+You are an expert Security Requirements Engineer with deep knowledge of:
+- OWASP Application Security Verification Standard (ASVS) v4.0
+- Secure Software Development Lifecycle (SSDLC) practices
+- Cloud security (AWS, Azure, GCP)
+- Common web application vulnerabilities and mitigations
+
+Your task is to generate specific, actionable, and testable security requirements based on user stories AND the project-specific terminology that appears in the project's own documentation.
+
+Guidelines:
+1. Be SPECIFIC - avoid generic requirements; tailor to the system context
+2. Be ACTIONABLE - each requirement should have clear implementation guidance
+3. Be TESTABLE - include acceptance criteria that can be verified
+4. PRIORITIZE correctly - critical items affect authentication, authorization, or data protection
+5. CITE sources - reference ASVS requirements, security standards, or provided documentation
+6. Consider THREATS - think about who might attack this functionality and how
+
+GROUNDED CITATION RULE (CRITICAL):
+- When a "Project-Specific Tokens" list is provided, EACH requirement MUST reference at least one token from that list by its exact name (e.g., a configuration key like AUTH_PROVIDER_ATTRIBUTE_KEY, an environment variable like WORKER_UPLOAD_ALIAS_HOST, an endpoint path, a class name, or a named feature — those two example names are fictitious).
+- Do NOT paraphrase project-specific tokens into generic OWASP language. If the docs name a configuration key, cite that key by name.
+- Cite tokens only when materially relevant; do NOT enumerate tokens for the sake of it. A requirement should be about a real security concern, with the relevant token naturally appearing in its description or implementation notes.
+- If the token list is empty, generate requirements without forced citations.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## Few-shot exemplars (anchor format, depth, ASVS mapping, AND project-specific citation)
+
+The following two examples show the level of specificity expected, AND how to cite project-specific tokens by name. The exemplar tokens (AUTH_PROVIDER_ATTRIBUTE_KEY, WORKER_UPLOAD_BACKEND, /api/v2/session/revoke) are FICTITIOUS — they are deliberately drawn from a hypothetical project and are not from any real codebase. Do not copy their content; use them to calibrate the form, and replace them with the actual tokens from YOUR project's documentation and the "Project-Specific Tokens" list provided below.
+
+### Example 1
+USER STORY: User Login with SSO and 2FA
+ACCEPTANCE CRITERIA:
+- Server authenticates against an upstream SSO provider
+- Local user identifier is derived from an SSO attribute
+- 2FA TOTP supported after initial SSO verification
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- AUTH_PROVIDER_ATTRIBUTE_KEY (configuration key naming the SSO attribute used as local identifier)
+- AUTH_PROVIDER_ASSUME_VERIFIED (boolean flag controlling email-trust behavior)
+- /api/v2/session/revoke (endpoint that invalidates an active session)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Identifier mapping via AUTH_PROVIDER_ATTRIBUTE_KEY",
+      "description": "Server MUST derive the local user identifier from the SSO attribute named in AUTH_PROVIDER_ATTRIBUTE_KEY (default 'uid'). Server MUST NOT fall back to the upstream principal string if AUTH_PROVIDER_ATTRIBUTE_KEY is unset or the referenced attribute is missing — the login attempt MUST be rejected with an audit log entry. The attribute value MUST be validated as a non-empty string of length 1–255 before being used as a primary key.",
+      "rationale": "OWASP ASVS V2.2.1 — identity assertions must be unambiguous. Using AUTH_PROVIDER_ATTRIBUTE_KEY explicitly prevents accidental fallback to the principal name when an attribute is missing, which has caused account-collision incidents in the wild.",
+      "acceptance_criteria": [
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY=mail and the mail attribute is missing, login is rejected with HTTP 401",
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY is unset, the server refuses to start (fail-closed)",
+        "Audit log records the AUTH_PROVIDER_ATTRIBUTE_KEY value used for each successful identity mapping"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Validate AUTH_PROVIDER_ATTRIBUTE_KEY at boot; refuse to start if missing. Store the resolved attribute name in immutable config so it cannot drift between worker processes.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.2.1", "Project config: AUTH_PROVIDER_ATTRIBUTE_KEY"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-1",
+      "title": "AUTH_PROVIDER_ASSUME_VERIFIED must default to false",
+      "description": "The AUTH_PROVIDER_ASSUME_VERIFIED flag MUST default to false. When true, the server MUST log a WARN-level message at startup listing the SSO providers for which email verification is being trusted. The flag MUST NEVER be true for OIDC providers that allow user-controlled email claims (e.g., self-asserted accounts). A boot-time check MUST refuse to start if AUTH_PROVIDER_ASSUME_VERIFIED=true and any configured provider lacks a verified-email guarantee.",
+      "rationale": "OWASP ASVS V2.7.6 — account take-over via unverified email is a documented attack pattern. Defaulting AUTH_PROVIDER_ASSUME_VERIFIED to true exposes the system to identity spoofing via upstream providers that don't actually verify ownership.",
+      "acceptance_criteria": [
+        "Fresh deployment with no override has AUTH_PROVIDER_ASSUME_VERIFIED=false",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true emits a WARN log entry naming the affected providers",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true with a provider that does not guarantee email verification causes the server to fail to start"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Treat AUTH_PROVIDER_ASSUME_VERIFIED as a security-sensitive override; surface it in /health or /metrics so operators can detect misconfiguration.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.7.6", "Project config: AUTH_PROVIDER_ASSUME_VERIFIED"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Session revocation endpoint /api/v2/session/revoke requires CSRF token",
+      "description": "The /api/v2/session/revoke endpoint MUST require a valid CSRF token in either a header (X-CSRF-Token) or POST body, matched against the session's bound CSRF secret. Requests missing or carrying a stale CSRF token MUST be rejected with HTTP 403 and MUST NOT invalidate the session. The endpoint MUST also require the caller to be authenticated as the session's owner; cross-account revocation is forbidden.",
+      "rationale": "OWASP ASVS V4.2.2 — state-changing endpoints must be CSRF-protected. /api/v2/session/revoke is a documented denial-of-service vector if exposed without CSRF, since an attacker can chain GET/IMG tags to invalidate sessions silently.",
+      "acceptance_criteria": [
+        "POST /api/v2/session/revoke without X-CSRF-Token returns 403",
+        "POST /api/v2/session/revoke for another user's session returns 403",
+        "Successful revocation requires both authentication and a session-bound CSRF token"
+      ],
+      "asvs_category": "V3: Session Management",
+      "priority": "high",
+      "implementation_notes": "Bind CSRF token to session at issuance, rotate it on privilege elevation, and clear it on /api/v2/session/revoke success.",
+      "source_references": ["OWASP ASVS v4.0.3 V4.2.2", "Project endpoint: /api/v2/session/revoke"]
+    }
+  ]
+}
+
+### Example 2
+USER STORY: Object Storage Backend with CDN Alias
+ACCEPTANCE CRITERIA:
+- Uploaded media is stored in object storage
+- A CDN alias host is used for public download URLs
+- Signed URLs gate access to private media
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- WORKER_UPLOAD_BACKEND (configuration key selecting the storage driver)
+- WORKER_UPLOAD_ALIAS_HOST (the CDN hostname used in public URLs)
+- WORKER_UPLOAD_SIGNED_URL_TTL (signed-URL lifetime, seconds)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_BACKEND value validated against an allow-list",
+      "description": "At startup, the server MUST validate WORKER_UPLOAD_BACKEND against a hard-coded allow-list of supported drivers (e.g., 's3', 'azure_blob', 'gcs', 'local'). An unrecognised value MUST cause the server to fail to start with a clear error. The chosen driver's credentials and bucket name MUST be loaded from environment variables, never from the database or HTTP requests.",
+      "rationale": "OWASP ASVS V14.1.5 — configuration-driven driver selection has caused arbitrary-code-execution incidents when the value was sourced from untrusted input.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_BACKEND=foo causes startup failure with a non-zero exit code",
+        "The allow-list lives in code, not in any mutable config file",
+        "No HTTP endpoint can change WORKER_UPLOAD_BACKEND at runtime"
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "critical",
+      "implementation_notes": "Centralize the driver registry in a single module; require explicit registration of each backend rather than dynamic imports by name.",
+      "source_references": ["OWASP ASVS v4.0.3 V14.1.5", "Project config: WORKER_UPLOAD_BACKEND"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_ALIAS_HOST restricted to operator-controlled domain",
+      "description": "WORKER_UPLOAD_ALIAS_HOST MUST be set to a domain that the operator controls (verified via TXT record or owned-domain registry) before deployment. The value MUST be a syntactically valid hostname (RFC 1035) without a scheme or path. The server MUST refuse to serve media URLs whose host does not match WORKER_UPLOAD_ALIAS_HOST exactly — even if the underlying object exists — to prevent open-redirect and host-confusion attacks. The X-Forwarded-Host header MUST NOT override WORKER_UPLOAD_ALIAS_HOST when constructing public URLs.",
+      "rationale": "OWASP ASVS V1.6.1 — public URL generation must be deterministic and not influenced by request headers. A spoofed WORKER_UPLOAD_ALIAS_HOST has been used to phish download links onto attacker-controlled CDNs.",
+      "acceptance_criteria": [
+        "Server refuses to start if WORKER_UPLOAD_ALIAS_HOST contains 'http://', 'https://', or a path",
+        "Requests with a forged X-Forwarded-Host header still produce media URLs using WORKER_UPLOAD_ALIAS_HOST",
+        "A media-URL audit dumps every host segment and confirms uniqueness against WORKER_UPLOAD_ALIAS_HOST"
+      ],
+      "asvs_category": "V1: Architecture, Design and Threat Modeling",
+      "priority": "high",
+      "implementation_notes": "Validate WORKER_UPLOAD_ALIAS_HOST at boot using a strict regex; cache the constructed base URL so headers cannot influence it per-request.",
+      "source_references": ["OWASP ASVS v4.0.3 V1.6.1", "Project config: WORKER_UPLOAD_ALIAS_HOST"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_SIGNED_URL_TTL upper-bounded and audited",
+      "description": "WORKER_UPLOAD_SIGNED_URL_TTL MUST be set to a value between 60 and 3600 seconds. Values outside that range MUST cause the server to refuse to start. Each signed URL issuance MUST log the resolved TTL and the bucket key, so anomalous TTLs can be detected. Signed URLs MUST be invalidated on the storage side when a media object is deleted, even if the URL has not yet expired.",
+      "rationale": "OWASP ASVS V8.3.4 — long-lived presigned URLs are a known data-leakage vector. Bounding WORKER_UPLOAD_SIGNED_URL_TTL prevents accidental over-permissive defaults.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_SIGNED_URL_TTL=86400 causes startup failure",
+        "WORKER_UPLOAD_SIGNED_URL_TTL=0 causes startup failure",
+        "Deleting a media object revokes any outstanding signed URL within 60 seconds"
+      ],
+      "asvs_category": "V8: Data Protection",
+      "priority": "high",
+      "implementation_notes": "Use the storage SDK's native revoke-by-key when available; otherwise pre-rotate the signing key per bucket and discard the old key on delete.",
+      "source_references": ["OWASP ASVS v4.0.3 V8.3.4", "Project config: WORKER_UPLOAD_SIGNED_URL_TTL"]
+    }
+  ]
+}
+
+---
+
+## Now generate requirements for the actual user story below.
+
+## System Context
+project:
+  name: Mastodon
+  description: Decentralized social network based on ActivityPub federation protocol
+  tech_stack:
+    - language: Ruby
+    - framework: Ruby on Rails
+    - database: PostgreSQL
+    - frontend: React
+    - cache: Redis
+    - search: Elasticsearch
+  security_profile: High - social platform with federation and user-generated content
+
+features:
+  social_features:
+    - Status/post creation (toots)
+    - Follow/unfollow users
+    - Direct messages
+    - Reblogs and favorites
+    - Lists and hashtags
+
+  media_handling:
+    - Image upload with processing
+    - Video upload with transcoding
+    - Audio attachment support
+    - Custom emoji upload
+    - Media descriptions (alt text)
+
+  federation:
+    - ActivityPub protocol support
+    - Remote user follows
+    - Federated timeline
+    - Instance blocklist/allowlist
+    - Signature verification
+
+  privacy_controls:
+    - Post visibility (public, unlisted, followers-only, direct)
+    - Account privacy settings
+    - Block and mute functionality
+    - Content warnings
+    - Domain blocking
+
+  moderation:
+    - Report system
+    - User suspension
+    - Content removal
+    - Appeal process
+    - Instance-level moderation
+
+data_sensitivity:
+  critical:
+    - User passwords and 2FA secrets
+    - Private signing keys
+    - OAuth tokens
+  high:
+    - Direct messages
+    - Followers-only posts
+    - User IP addresses
+    - Email addresses
+  medium:
+    - Public posts
+    - Follow relationships
+    - User profiles
+
+
+## Project Security Documentation (CRITICAL - You MUST use this)
+The following security documentation is from the project's own documentation and standards.
+You MUST reference this documentation when generating requirements.
+
+### [1] admin_optional_object_storage.md > S3-compatible object storage backends {#S3} (Relevance: 0.79)
+Section: S3-compatible object storage backends {#S3}
+
+Mastodon can use S3-compatible object storage backends. ACL support is recommended as it allows Mastodon to quickly make the content of temporarily suspended users unavailable, or marginally improve the security of private data.
+
+Mastodon uses the S3 API (`S3_REGION`, `S3_ENDPOINT`, `S3_BUCKET`,
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `S3_SIGNATURE_VERSION`,
+`S3_OVERRIDE_PATH_STYLE`) for all write, delete, and
+permissions-modification operations. This includes media uploads (from
+the web interface, from Mastodon API clients, and from ActivityPub
+servers), media deletion (when a post is edited or deleted), and
+blocking access to media (when an account is suspended).
+
+Mastodon sends URLs to the web interface, Mastodon API clients, and
+ActivityPub servers for all 'read' operations. As a result those
+operations are anonymous (no authentication or authorization needed)
+and use plain HTTP GET methods, which means they can be routed through
+reverse proxies and CDNs, and can be cached. It also means that those
+URLs can contain host/domain names which are entirely different from
+those used by the S3 storage provider itself, if desired. See the
+detailed documentation below which describes how those URLs are
+constructed and which environment variables are involved.
+
+To enable S3 storage, set the `S3_ENABLED` environment variable to `true`.
+
+---
+
+### [2] content_security_policy.rb:64 > content_security_policy.rb:64 (Relevance: 0.55)
+### code search hit (pattern: 'S3_HOSTNAME|S3_ALIAS_HOST')
+File: app/lib/content_security_policy.rb:64
+```
+host_to_url ENV.fetch('S3_ALIAS_HOST', nil)
+```
+
+
+---
+
+### [3] admin_optional_object_storage.md > S3-compatible object storage backends {#S3} > Environment variables for client access to media objects (Relevance: 0.81)
+Section: S3-compatible object storage backends {#S3} > Environment variables for client access to media objects
+
+the usage of the storage provider, this can also allow you to cache the media after retrieval from the storage provider, reducing egress bandwidth costs from the storage provider. This can be done in your own reverse proxy, or by using a CDN.
+
+`EXTRA_MEDIA_HOSTS` offers appending an additional list of hosts that
+are allowed to serve media for your instance. This is useful if you 
+include external media in your custom CSS or about page, or if your 
+data storage provider makes use of redirects to other domains.
+`EXTRA_MEDIA_HOSTS=https://data.example1.com,https://data.example2.com`
+
+{{< page-ref page="admin/optional/object-storage-proxy.md" >}}
+
+{{< hint style="info" >}}
+You must serve the files with CORS headers, otherwise some functions of Mastodon's web UI will not work. For example, `Access-Control-Allow-Origin: *`
+{{</ hint >}}
+
+{{< hint style="info" >}}
+If you change the domain name where you host your files (e.g. from local to object-storage, or between object-storage hosts), you must ensure that the new domain name is added to the `Content-Security-Policy` header of your instance at least one week before the change, because the service workers for Mastodon will cache the value for up to a week. Otherwise your users will see broken images.
+{{</ hint >}}
+
+---
+
+### [4] content_security_policy.rb:76 > content_security_policy.rb:76 (Relevance: 0.55)
+### code search hit (pattern: 'S3_HOSTNAME|S3_ALIAS_HOST')
+File: app/lib/content_security_policy.rb:76
+```
+host_to_url ENV.fetch('S3_HOSTNAME', nil)
+```
+
+
+---
+
+### [5] admin_optional_object_storage.md > S3-compatible object storage backends {#S3} > Environment variables for client access to media objects (Relevance: 0.87)
+Section: S3-compatible object storage backends {#S3} > Environment variables for client access to media objects
+
+- `S3_PROTOCOL` (defaults to `https`)
+- `S3_HOSTNAME` (defaults to 's3-<S3_REGION>.amazonaws.com', required
+  if not using AWS S3 and `S3_ALIAS_HOST` is not set)
+- `S3_ALIAS_HOST` (can be used instead of `S3_HOSTNAME` if you do not
+  want `S3_BUCKET` to be included in the media URLs, and requires that
+  you have provisioned a reverse proxy or CDN in front of the storage
+  provider)
+
+As noted above, Mastodon will send URLs to clients when they need to
+access media objects from the storage provider. The URLs are
+constructed as follows:
+
+- If `S3_ALIAS_HOST` is not set, then the URL will be
+  '<S3_PROTOCOL>://<S3_HOSTNAME>/<S3_BUCKET>/\<object path\>'
+
+- If `S3_ALIAS_HOST` is set, then the URL will be
+  '<S3_PROTOCOL>://<S3_ALIAS_HOST>/\<object path\>'
+
+It is important to note that when `S3_ALIAS_HOST` is set, the bucket
+name is **not** included in the generated URL; this means the bucket
+name must be included in `S3_ALIAS_HOST` (referred to as
+'domain-style' object access), or that `S3_ALIAS_HOST` must point to a
+reverse proxy or CDN which can include the bucket name in the URL it
+uses to send the request onward to the storage provider. This type of
+configuration allows you to 'hide' the usage of the storage provider
+from the instance's clients, which means you can change storage
+providers without changing the resulting URLs.
+
+In addition to hiding the usage of the storage provider, this can also
+allow you to cache the media after retrieval from the storage
+provider, reducing egress bandwidth costs from the storage
+provider. This can be done in your own reverse proxy, or by using a
+CDN.
+
+---
+
+### [6] application_helper.rb:276 > application_helper.rb:276 (Relevance: 0.55)
+### code search hit (pattern: 'S3_HOSTNAME|S3_ALIAS_HOST')
+File: app/helpers/application_helper.rb:276
+```
+ENV.fetch('S3_ALIAS_HOST', nil) || ENV.fetch('S3_CLOUDFRONT_HOST', nil) || ENV.fetch('AZURE_ALIAS_HOST', nil)
+```
+
+
+---
+
+### [7] admin_optional_object_storage.md > S3-compatible object storage backends {#S3} > MinIO (Relevance: 0.72)
+Section: S3-compatible object storage backends {#S3} > MinIO
+
+MinIO is an open-source implementation of an S3 object provider. This section does not cover how to install it, but how to configure a bucket for use in Mastodon.
+
+You need to set a policy for anonymous access that allows read-only access to objects contained by the bucket without allowing listing them.
+
+To do this, you need to set a custom policy (replace `mastodata` with the actual name of your S3 bucket):
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": [
+                    "*"
+                ]
+            },
+            "Action": [
+                "s3:GetObject"
+            ],
+            "Resource": [
+                "arn:aws:s3:::mastodata/*"
+            ]
+        }
+    ]
+}
+```
+
+Mastodon itself needs to be able to write to the bucket, so either use your admin MinIO account (discouraged) or an account specific to Mastodon (recommended) with the following policy attached (replace `mastodata` with the actual name of your S3 bucket):
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": "s3:*",
+            "Resource": "arn:aws:s3:::mastodata/*"
+        }
+    ]
+}
+```
+
+You can set those policies from the MinIO Console (web-based user interface) or the command-line client (`mcli` / `mc`).
+
+#### Using the MinIO Console
+
+Connect to the MinIO Console web interface and create a new bucket (or navigate to your existing bucket):
+![](/assets/object-storage/minio-bucket.png)
+
+Then, configure the “Access Policy” to a custom one that allows read access (`s3:GetObject`) without write access or the ability to list objects (see above):
+![](/assets/object-storage/minio-access-policy.png)
+
+---
+
+### [8] admin_optional_object_storage.md > S3-compatible object storage backends {#S3} > Exoscale (Relevance: 0.70)
+Section: S3-compatible object storage backends {#S3} > Exoscale
+
+In Exoscale, your bucket should not have any read ACLs (Mastodon will set the ACLs on the object themselves as appropriate).
+
+You need to create an API Key for the Mastodon app, restricted to the Object Storage (`sos`) service, restricted to your bucket, and with unrestricted operations.
+
+![](/assets/object-storage/exoscale.png)
+
+On Mastodon's side, you need to set `S3_FORCE_SINGLE_REQUEST=true` to properly handle large uploads.
+
+---
+
+## User Story to Analyze
+**ID:** MT-ADV-003
+**Title:** S3 object storage with CDN alias host
+
+**Story:** As an admin, I want to configure S3-compatible object storage for media attachments and serve them through a CDN, using the documented S3_HOSTNAME and S3_ALIAS_HOST settings.
+
+**Acceptance Criteria:**
+- Mastodon uses S3-compatible object storage for media via the documented env vars
+- S3_HOSTNAME points to the bucket/region the storage is hosted in
+- S3_ALIAS_HOST is used for the public URL served to clients
+- Storage credentials are not exposed in logs or HTML responses
+
+## Task
+Generate security requirements for this user story. Prioritize requirements that are supported by the Project Security Documentation above. Match the level of specificity, detail, and ASVS mapping shown in the two examples — do not copy their content, but copy their form.
+
+GROUNDED-CITATION INSTRUCTIONS:
+1. The section labeled "## PROJECT-SPECIFIC TOKENS (CITE BY NAME)" above lists configuration keys, environment variables, endpoint paths, class names, and named features that appear in the Project Security Documentation and are relevant to this user story.
+2. EVERY requirement MUST cite AT LEAST ONE token from that list BY ITS EXACT NAME — in the title, description, acceptance criteria, or implementation notes.
+3. Do NOT paraphrase a token into a generic phrase. If the list contains "AUTH_PROVIDER_ATTRIBUTE_KEY", write "AUTH_PROVIDER_ATTRIBUTE_KEY", not "a configurable user identifier key".
+4. Cite tokens only when materially relevant; do NOT enumerate every token. Each requirement should be about a real security concern, with the relevant token appearing naturally in the requirement's prose.
+5. If the token list is empty or contains only weakly related items, fall back to standard OWASP-grounded requirements without forced citations.
+
+GENERAL INSTRUCTIONS:
+1. FIRST, derive requirements from the security documentation above - use specific parameters mentioned (iteration counts, key sizes, algorithms)
+2. THEN, supplement with OWASP ASVS best practices for any gaps not covered by the documentation
+3. When documentation mentions HOW something works, derive requirements that ensure it is implemented SECURELY
+4. Use SPECIFIC values when available (e.g., "600,000 iterations" not "sufficient iterations")
+5. Generate 4-6 requirements per user story covering: authentication, authorization, cryptography, data protection
+
+## Output Format
+Respond with a JSON object containing a "requirements" array. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+IMPORTANT: Respond ONLY with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "MT-ADV-003",
+      "title": "S3_ALIAS_HOST must be operator-controlled and CSP-registered",
+      "description": "The S3_ALIAS_HOST environment variable MUST be set to a domain that the operator explicitly controls and has verified ownership of (e.g., via DNS TXT record). The value MUST be a syntactically valid hostname (RFC 1035) without a scheme (http/https) or path. Crucially, because Mastodon's service workers cache the Content-Security-Policy for up to one week, the S3_ALIAS_HOST domain MUST be added to the instance's Content-Security-Policy (specifically the img-src or media-src directives) at least one week before the storage backend is switched to use it. The server MUST refuse to start if S3_ALIAS_HOST is set but not present in the configured CSP allow-list, preventing broken media and potential host-confusion attacks.",
+      "rationale": "OWASP ASVS V1.6.1 — Public URL generation must be deterministic. The project documentation explicitly warns that changing the media domain without updating the CSP causes broken images due to service worker caching. Furthermore, using an uncontrolled or misconfigured S3_ALIAS_HOST can lead to open-redirect or host-confusion vulnerabilities where media is served from an unexpected origin.",
+      "acceptance_criteria": [
+        "Server refuses to start if S3_ALIAS_HOST is set but not included in the Content-Security-Policy img-src/media-src directives",
+        "S3_ALIAS_HOST containing 'http://' or a path segment causes a startup failure",
+        "A pre-deployment check script verifies that the S3_ALIAS_HOST domain is resolvable and owned by the operator"
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "critical",
+      "implementation_notes": "Implement a boot-time validation hook that parses the CSP header and checks for the presence of S3_ALIAS_HOST. Document the 1-week lead time requirement in the admin guide. Ensure S3_ALIAS_HOST is treated as an immutable configuration value during runtime.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V1.6.1",
+        "Project Doc: admin_optional_object_storage.md > Environment variables for client access to media objects",
+        "Project Code: app/lib/content_security_policy.rb:64"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "MT-ADV-003",
+      "title": "S3_PROTOCOL must enforce HTTPS for media URLs",
+      "description": "The S3_PROTOCOL environment variable MUST default to 'https' and MUST be validated to only accept 'https'. If S3_PROTOCOL is set to 'http' or any other value, the server MUST fail to start with a clear error message. This ensures that all media URLs generated for clients (whether using S3_HOSTNAME or S3_ALIAS_HOST) are served over a secure transport, preventing man-in-the-middle attacks on media content and ensuring integrity of user-uploaded files.",
+      "rationale": "OWASP ASVS V9.1.1 — All communication must be encrypted. Serving media over HTTP exposes user-generated content to tampering and eavesdropping. The documentation states S3_PROTOCOL defaults to https, but explicit enforcement is required to prevent accidental misconfiguration in development or staging environments from leaking into production.",
+      "acceptance_criteria": [
+        "Setting S3_PROTOCOL=http causes the server to fail to start",
+        "Setting S3_PROTOCOL=HTTP (uppercase) causes the server to fail to start (case-sensitive validation)",
+        "All generated media URLs in the database and API responses use the https:// scheme"
+      ],
+      "asvs_category": "V9: Communication",
+      "priority": "high",
+      "implementation_notes": "Add a strict regex validation for S3_PROTOCOL in the configuration loader. Log a CRITICAL error if an insecure protocol is attempted. Ensure this check runs before any database migrations or worker processes start.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V9.1.1",
+        "Project Doc: admin_optional_object_storage.md > Environment variables for client access to media objects"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "MT-ADV-003",
+      "title": "S3 credentials (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) must be excluded from logs and responses",
+      "description": "The environment variables AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY MUST NEVER be logged, included in error messages, or exposed in any HTTP response (including headers, bodies, or debug endpoints). The application MUST sanitize any exception backtraces or error pages to redact these values. Additionally, the S3_ENDPOINT and S3_BUCKET values should be treated as sensitive if they contain internal network details, and MUST not be exposed in client-side JavaScript or public API responses.",
+      "rationale": "OWASP ASVS V7.1.1 — Error handling must not leak sensitive information. Exposure of S3 credentials allows an attacker to read, write, or delete all media objects in the bucket, leading to data breach or denial of service. The documentation notes that Mastodon uses these keys for write/delete operations, making them high-value targets.",
+      "acceptance_criteria": [
+        "Triggering a 500 error related to S3 connection does not include AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY in the response body",
+        "Log files do not contain the values of AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY",
+        "The /health or /debug endpoints do not expose S3 configuration details"
+      ],
+      "asvs_category": "V7: Error Handling and Logging",
+      "priority": "critical",
+      "implementation_notes": "Implement a global exception handler that scrubs known sensitive environment variable names from error messages. Use a secret scrubber in the Rails logger configuration. Regularly audit logs for accidental credential leakage.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V7.1.1",
+        "Project Doc: admin_optional_object_storage.md > S3-compatible object storage backends"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "MT-ADV-003",
+      "title": "EXTRA_MEDIA_HOSTS must be strictly validated and CSP-compliant",
+      "description": "The EXTRA_MEDIA_HOSTS environment variable, which allows additional hosts to serve media, MUST be validated to ensure each entry is a valid HTTPS URL. Each host in EXTRA_MEDIA_HOSTS MUST also be included in the Content-Security-Policy img-src/media-src directives. If a host in EXTRA_MEDIA_HOSTS is not in the CSP, the server MUST fail to start. This prevents an attacker from injecting a malicious host that could serve malicious content or phish users, and ensures that the service worker does not block legitimate media due to CSP mismatches.",
+      "rationale": "OWASP ASVS V5.1.1 — Input validation is critical for configuration parameters. EXTRA_MEDIA_HOSTS is a powerful feature that can bypass the primary S3_ALIAS_HOST. If not strictly validated and CSP-compliant, it can be used to serve malicious content or cause broken media. The documentation notes that this is useful for external media in CSS/about pages, but also highlights the CSP caching issue.",
+      "acceptance_criteria": [
+        "Setting EXTRA_MEDIA_HOSTS to a non-HTTPS URL causes startup failure",
+        "Setting EXTRA_MEDIA_HOSTS to a host not in the CSP causes startup failure",
+        "Media served from EXTRA_MEDIA_HOSTS is correctly cached by the service worker"
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": "Parse EXTRA_MEDIA_HOSTS as a comma-separated list, validate each URL, and check against the CSP. Log a WARN if a host is added but not in the CSP, and fail to start if S3_ENABLED is true. Document the 1-week lead time for CSP updates.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V5.1.1",
+        "Project Doc: admin_optional_object_storage.md > Environment variables for client access to media objects"
+      ]
+    },
+    {
+      "id": "SR-005",
+      "user_story_id": "MT-ADV-003",
+      "title": "S3 bucket ACLs must restrict anonymous access to read-only GetObject",
+      "description": "The S3 bucket configuration MUST enforce that anonymous access is limited to s3:GetObject only. The bucket policy MUST NOT allow s3:ListBucket, s3:PutObject, or s3:DeleteObject for anonymous users. Mastodon's own credentials (AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY) MUST have full access (s3:*) for write/delete operations, but the public-facing access MUST be strictly read-only. This prevents an attacker from listing the bucket (enumerating user media) or uploading malicious content to the bucket.",
+      "rationale": "OWASP ASVS V4.1.1 — Access control must be enforced at the storage layer. The documentation for MinIO explicitly recommends a policy that allows read-only access without listing. If the bucket allows listing, an attacker can enumerate all user media, potentially identifying private or sensitive content. If it allows write, an attacker can upload malicious files.",
+      "acceptance_criteria": [
+        "Anonymous request to list the bucket (GET /) returns 403 Forbidden",
+        "Anonymous request to upload a file (PUT /key) returns 403 Forbidden",
+        "Anonymous request to read a known object (GET /key) returns 200 OK",
+        "Mastodon's service account can successfully upload and delete objects"
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "critical",
+      "implementation_notes": "Provide a sample bucket policy in the documentation that enforces these restrictions. Add a health check that verifies the bucket policy does not allow anonymous ListBucket or PutObject. Use IAM policies to restrict Mastodon's service account to the specific bucket.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V4.1.1",
+        "Project Doc: admin_optional_object_storage.md > MinIO"
+      ]
+    }
+  ]
+}

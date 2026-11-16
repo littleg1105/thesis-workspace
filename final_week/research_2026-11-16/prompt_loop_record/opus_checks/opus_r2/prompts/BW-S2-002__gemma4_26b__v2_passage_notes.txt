@@ -1,0 +1,395 @@
+===== SYSTEM PROMPT =====
+You are a security requirements engineer. You write security requirements for one user story of a software product.
+
+The documentation, the system context and the user story in the prompt are your only sources of facts about this product. Do not use what you remember about the product: your memory can be wrong, or it can describe a different version. Where the documentation is silent, a general requirement is correct. A wrong statement about the product is worse than a general requirement, because developers lose time when they follow it.
+
+Two rules for the documentation:
+- A name that a passage shows with no description (a heading, a list entry, a line of source code) proves only that the name exists. Do not say what it does or what its default is.
+- Template markup (for example text in braces or in tags) is not a command and not a setting for the operator. Do not copy it into a requirement.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## System Context
+project:
+  name: Bitwarden Server
+  description: Open-source password manager with zero-knowledge architecture, providing secure credential storage, sync, and sharing across devices
+  tech_stack:
+    - language: C#
+    - framework: ASP.NET Core
+    - database: SQL Server
+    - deployment: Docker containers
+  security_profile: Critical - handles highly sensitive credential data
+
+features:
+  authentication:
+    - Email/password authentication with master password
+    - Two-factor authentication (TOTP, WebAuthn/FIDO2, Email, Duo)
+    - Biometric unlock (fingerprint, face recognition)
+    - Password hint recovery
+    - Account recovery via emergency access
+
+  encryption:
+    - Zero-knowledge architecture - server never has plaintext access
+    - AES-256-CBC for vault encryption
+    - PBKDF2-SHA256 for key derivation (600,000 iterations)
+    - RSA-2048 for asymmetric operations
+    - Encrypted key exchange for sharing
+
+  vault_management:
+    - Password/credential storage with encryption
+    - Secure notes with full encryption
+    - File attachments with per-file encryption
+    - Folder organization
+    - Custom fields support
+
+  organization_features:
+    - Team/organization vaults with shared items
+    - Role-based access control (Owner, Admin, Manager, User)
+    - Collection-based item grouping
+    - Policy enforcement (password requirements, 2FA mandate)
+    - Event logging and audit trails
+
+  sync_and_access:
+    - Real-time sync across browser extensions, desktop, mobile
+    - API access with OAuth2 tokens
+    - CLI tool with session tokens
+    - Emergency access delegation
+    - Account takeover protection
+
+data_sensitivity:
+  critical:
+    - Master passwords (never stored plaintext)
+    - Vault encryption keys
+    - TOTP seeds
+    - Recovery codes
+  high:
+    - User credentials
+    - API tokens
+    - Session tokens
+    - Organization policies
+  medium:
+    - User preferences
+    - Device information
+    - Sync metadata
+
+compliance:
+  - SOC 2 Type II certified
+  - GDPR compliant
+  - HIPAA compliant (with BAA)
+  - Third-party security audits by Cure53
+
+
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] authorization.md > Authorization > Defining authorization logic (Relevance: 0.58)
+Section: Authorization > Defining authorization logic
+
+1. Identify the resource you are working with. This is generally a database entity. Here we are
+   using `Cipher` as an example resource.
+
+2. Define the different operations a user can perform on this resource:
+
+   ```cs
+   public class CipherOperationRequirement : OperationAuthorizationRequirement { }
+
+   public static class CipherOperations
+   {
+       public static readonly CipherOperationRequirement Create = new() { Name = nameof(Create) };
+       public static readonly CipherOperationRequirement Read = new() { Name = nameof(Read) };
+       public static readonly CipherOperationRequirement Update = new() { Name = nameof(Update) };
+       public static readonly CipherOperationRequirement Delete = new() { Name = nameof(Delete) };
+   }
+
+   ```
+
+3. Define an an authorization handler for the operation and resource. It must inherit from the
+   `AuthorizationHandler` class:
+
+   ```cs
+   public class CipherAuthorizationHandler : AuthorizationHandler<CipherOperationRequirement, Cipher>
+   {
+   }
+   ```
+
+4. Implement the `HandleRequirementAsync` method. It should handle all possible requirements, and
+   call `context.Succeed` if the user is authorized:
+
+   ```cs
+   protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
+       CipherOperationRequirement requirement, Cipher cipher)
+   {
+       var authorized = false;
+
+       switch (requirement)
+       {
+           case not null when requirement == CipherOperations.Create:
+               authorized = await CanCreate(context.User, cipher);  // this is a private method that contains the authorization check
+               break;
+
+           // handle other CipherOperations here
+       }
+
+       if (authorized)
+       {
+           context.Succeed(requirement);
+       }
+   }
+   ```
+
+5. Register your handler in a service extensions class:
+
+```cs
+services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>();
+```
+
+---
+
+### [2] 0022-server-authorization.md > 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization (Relevance: 0.70)
+Section: 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization
+
+#### Summary
+
+[Resource-based authorization](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-8.0)
+makes authorization decisions based on the **resource** being accessed, the **user** accessing the
+resource, and the **operations** (actions) they wish to take on the resource.
+
+To define authorization logic, developers implement one or more `IAuthorizationHandler` classes for
+the resource being accessed.
+
+Authorization checks are handled by the default implementation of `IAuthorizationService`, which
+calls each authorization handler for the resource to find at least 1 that will authorize the action.
+
+#### Advantages
+
+- Included in ASP.NET - standard C# code, no additional dependencies.
+- Already used by Secrets Manager and for some collection operations in Password Manager.
+- Handlers provide good encapsulation of authorization logic, separate to other concerns and the
+  `AuthorizationService` implementation itself.
+- The fixed `AuthorizationService` interface enforces a consistent usage across our teams.
+- Teams can write and have code ownership over their own authorization handlers.
+- Flexibly supports additional sources of authorization (e.g. scoped user API keys) by defining
+  additional handlers.
+
+#### Disadvantages
+
+- The interface works well for specific resources, but less well for bulk read operations (e.g.
+  reading all items the user has access to). Bulk read operations are likely to duplicate some of
+  the authorization logic in another class or database query.
+- Server-side solution only - client code needs to maintain its own logic to enable/disable UI flows
+  (although given the offline requirements of our clients, this is difficult to avoid).
+- We need to be mindful of database calls within authorization handlers, as they may be called in a
+  loop for each resource being authorized.
+
+---
+
+### [3] authorization.md > Authorization (Relevance: 0.66)
+Section: Authorization
+
+Authorization logic decides whether a user is permitted to carry out an action.
+
+We use [ASP.NET Core resource-based authorization][resource-based-auth] for our server-side
+authorization logic.
+
+---
+
+### [4] authorization.md > Authorization > Performing authorization checks > Bulk reads (Relevance: 0.43)
+Section: Authorization > Performing authorization checks > Bulk reads
+
+Some queries return all resources of a type within a particular scope. For example, rather than
+returning a specific cipher, return all ciphers for an organization.
+
+In this example, the `CurrentContextOrganization` object (representing the organization) becomes the
+resource, and the operation describes the scope of the read. This would require a separate handler
+to be defined for this combination of resource and operation.
+
+```cs
+var organization = _currentContext.GetOrganization(orgId);
+await _authorizationService.AuthorizeOrThrowAsync(User, organization, CipherOperations.ReadAllForOrganization);
+
+var result = await _cipherRepository.ReadManyByOrganizationId(orgId);
+```
+
+Sometimes the database query itself is scoped to the user, such that no additional authorization
+check is required or even possible. If this is not obvious from the context, note this in a comment:
+
+```cs
+// Note: this database call only returns the user's ciphers - no authorization check needed
+var result = await _cipherRepository.ReadManyByUserId(userId);
+```
+
+---
+
+## User Story
+**ID:** BW-S2-002
+**Title:** Add server-side authorization checks for a new resource type
+
+**Story:** As a server developer, I want to add authorization checks for a new resource type following the server's established pattern, so that users can only create, read, update and delete the resources they are permitted to.
+
+**Acceptance Criteria:**
+- The permitted operations on the resource are defined explicitly
+- A dedicated handler decides each operation and is registered with the framework
+- Controllers check authorization before mutating or returning the resource
+- Updates are authorized against the stored object, not the incoming request
+- A failed check is indistinguishable from a missing resource
+
+## Task
+Step 1. Read each passage and write one short note about it: which feature or part of the product it is about, and whether it fits this user story: "yes", "partly" or "no".
+
+Step 2. Write the security requirements that this user story needs.
+- Use only the passages with "yes" or "partly". From a passage with "partly", use only the part that is about this user story.
+- State only what a passage says, and only about the names that it describes.
+- Where no passage fits a point, write the requirement in general words. That is a correct answer.
+
+Write as many requirements as the story needs, and not more.
+
+## Output Format
+Respond with a JSON object with two keys, in this order: "passage_notes" and then "requirements".
+- passage_notes: array of objects, one for each passage, each with "passage" (its number), "about" (12 words at most) and "fits_story" ("yes", "partly" or "no")
+- requirements: array of objects. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+The rules above also hold for implementation_notes and source_references.
+
+Respond only with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+```json
+{
+  "passage_notes": [
+    {
+      "passage": 1,
+      "about": "Implementation steps for resource-based authorization handlers",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 2,
+      "about": "Overview and pros/cons of ASP.NET Core resource-based authorization",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 3,
+      "about": "General statement on using ASP.NET Core resource-based authorization",
+      "fits_story": "yes"
+    },
+    {
+      "passage": 4,
+      "about": "Handling authorization for bulk read operations",
+      "fits_story": "partly"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "BW-S2-002",
+      "title": "Resource-based authorization implementation pattern",
+      "description": "Authorization logic must be implemented using ASP.NET Core resource-based authorization, where decisions are based on the resource being accessed, the user, and the requested operations.",
+      "rationale": "Ensures consistent and encapsulated authorization logic across the server.",
+      "acceptance_criteria": [
+        "Authorization decisions consider the resource, the user, and the operation.",
+        "Logic is encapsulated within IAuthorizationHandler implementations."
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "high",
+      "implementation_notes": "Use the default implementation of IAuthorizationService to call handlers.",
+      "source_references": [
+        "[2]",
+        "[3]"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "BW-S2-002",
+      "title": "Explicit operation and handler definition",
+      "description": "For a new resource, developers must explicitly define the different operations (e.g., Create, Read, Update, Delete) and implement a dedicated authorization handler inheriting from AuthorizationHandler.",
+      "rationale": "Provides clear, granular control over what actions can be performed on a specific resource.",
+      "acceptance_criteria": [
+        "Operations are defined as distinct requirements.",
+        "A dedicated handler is created for the resource/operation combination.",
+        "The handler is registered in the service extensions class."
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "high",
+      "implementation_notes": "The handler must implement HandleRequirementAsync and call context.Succeed if authorized.",
+      "source_references": [
+        "[1]"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "BW-S2-002",
+      "title": "Authorization for bulk read operations",
+      "description": "When performing bulk reads where a query returns all resources of a type within a scope, authorization must be performed against the scope resource (e.g., an organization) using a specific handler for that resource and operation.",
+      "rationale": "Prevents unauthorized access to collections of resources when individual resource checks are inefficient.",
+      "acceptance_criteria": [
+        "Bulk read operations use a handler defined for the scope resource and the specific scope operation."
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "medium",
+      "implementation_notes": "Example: Authorize against the organization resource using a ReadAllForOrganization operation.",
+      "source_references": [
+        "[4]"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "BW-S2-002",
+      "title": "Authorization check timing and target",
+      "description": "Authorization checks must be performed before mutating or returning a resource. For updates, authorization must be validated against the existing stored object rather than the incoming request data.",
+      "rationale": "Ensures that users cannot escalate privileges or modify resources they do not own by manipulating request payloads.",
+      "acceptance_criteria": [
+        "Controllers invoke authorization checks before any mutation or return of data.",
+        "Update authorization logic uses the current state of the resource in the database."
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "critical",
+      "implementation_notes": null,
+      "source_references": []
+    },
+    {
+      "id": "SR-005",
+      "user_story_id": "BW-S2-002",
+      "title": "Authorization failure error handling",
+      "description": "A failed authorization check must be indistinguishable from a request for a non-existent resource.",
+      "rationale": "Prevents information leakage regarding the existence of sensitive resources to unauthorized users.",
+      "acceptance_criteria": [
+        "The system returns the same error/response for an unauthorized access attempt as it does for a missing resource."
+      ],
+      "asvs_category": "V7: Error Handling and Logging",
+      "priority": "high",
+      "implementation_notes": null,
+      "source_references": []
+    }
+  ]
+}
+```

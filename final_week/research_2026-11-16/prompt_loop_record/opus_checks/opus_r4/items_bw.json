@@ -1,0 +1,150 @@
+{
+ "group": "bw",
+ "n_items": 24,
+ "items": [
+  {
+   "id": "bw-r022",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_011.txt",
+   "text": "**Title.** Organization API Token Validation\n\n**Description.** The server must validate organization credentials using the client_credential grant type, ensuring the scope is set to api.organization if the client_id starts with 'organization'.\n\n**Rationale.** The documentation states that for API token requests using the client_credentials grant type, the scope must be api.organization if the client_id starts with 'organization', and that Organization clients are used for organizations to make changes on behalf of the organization (passages 1, 4).\n\n**Acceptance criteria.**\n- Requests with client_id starting with 'organization' are validated with scope 'api.organization'.\n- Requests with other client_ids are validated with scope 'api'.\n\n**Implementation notes.** Use the CustomTokenRequestValidator for these requests.\n"
+  },
+  {
+   "id": "bw-r013",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_007.txt",
+   "text": "**Title.** Explicit operation definition for resources\n\n**Description.** All permitted operations for a new resource type must be explicitly defined as requirements.\n\n**Rationale.** The documentation provides a pattern where operations are defined as specific requirement types (passage 1).\n\n**Acceptance criteria.**\n- Each operation (e.g., Create, Read, Update, Delete) is represented by a requirement.\n- Operations are explicitly named.\n\n**Implementation notes.** Follow the pattern of defining an OperationAuthorizationRequirement and a static class for the operations (passage 1).\n"
+  },
+  {
+   "id": "bw-r023",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_012.txt",
+   "text": "**Title.** Organization API Token Validation\n\n**Description.** The server must validate organization credentials using the client_credentials grant type, ensuring the scope is set to api.organization if the client_id starts with 'organization'.\n\n**Rationale.** The documentation states that for API token requests using the client_credentials grant type, the scope must be api.organization if the client_id starts with 'organization', and that Organization clients are used for organizations to make changes on behalf of the organization (passages 1, 4).\n\n**Acceptance criteria.**\n- Requests with client_id starting with 'organization' require api.organization scope.\n- Organization credentials are validated via the CustomTokenRequestValidator.\n- The validation process is distinct from user or installation credential validation.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "bw-r011",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_006.txt",
+   "text": "**Title.** Perform authorization checks before resource mutation or return\n\n**Description.** Controllers must invoke the authorization service to check permissions before executing any logic that mutates the resource or returns its data to the client.\n\n**Rationale.** The user story acceptance criteria states that controllers check authorization before mutating or returning the resource. The documentation confirms that authorization logic decides whether a user is permitted to carry out an action (passage 3).\n\n**Acceptance criteria.**\n- Authorization checks are called before any database write operations.\n- Authorization checks are called before returning resource data in the response.\n- No resource data is exposed if the authorization check fails.\n\n**Implementation notes.** Use the AuthorizeOrThrowAsync or similar pattern in controllers to enforce checks early in the request pipeline.\n"
+  },
+  {
+   "id": "bw-r018",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_009.txt",
+   "text": "**Title.** Validate organization credentials via client_credentials grant\n\n**Description.** The server must validate organization API keys using the `client_credentials` grant type. The validation logic must distinguish organization credentials from user and installation credentials, ensuring that the `client_id` and `client_secret` provided by the organization are verified against the stored organization records.\n\n**Rationale.** The documentation states that the `CustomTokenRequestValidator` is responsible for issuing tokens for the `client_credential` grant type and that there are different types of clients, including 'Organization' used for organizations to make changes on behalf of the organization (passage 1). It also states that the scope should be `api.organization` if the `client_id` starts with 'organization' (passage 4).\n\n**Acceptance criteria.**\n- Requests using the `client_credentials` grant type with an organization `client_id` are validated against the organization's stored API key.\n- The resulting access token contains claims that identify the organization and grant organization-scoped access.\n- The validation logic for organization keys is distinct from the logic used for user password authentication or installation client authentication.\n\n**Implementation notes.** Ensure the `CustomTokenRequestValidator` correctly identifies the client type as 'Organization' based on the `client_id` prefix or metadata. The token issued must include the organization ID in its claims to facilitate downstream authorization checks.\n"
+  },
+  {
+   "id": "bw-r007",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_004.txt",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a request does not require 2FA, or if it does, a valid twoFactorToken is provided.\n\n**Rationale.** The documentation states that for a request to be validated, it must not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if a valid twoFactorToken is missing.\n- Login requests with a valid twoFactorToken are accepted if 2FA is required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "bw-r014",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_007.txt",
+   "text": "**Title.** Authorization for bulk read operations\n\n**Description.** When performing bulk reads, authorization must be applied to the scope/resource representing the collection (e.g., an organization) or via scoped database queries.\n\n**Rationale.** The documentation states that for bulk reads, the resource can be the scope itself (like an organization) and requires a separate handler (passage 4).\n\n**Acceptance criteria.**\n- Bulk read operations are authorized against the scope resource or use database queries inherently scoped to the user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "bw-r004",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_002.txt",
+   "text": "**Title.** Verify master password hash or device access code\n\n**Description.** The server must verify the user's identity by checking that either the master password hash matches the database record, or the Login with Device access code has not expired and matches the server-side code on the `authRequest`.\n\n**Rationale.** The documentation states that the password is correct if the master password hash matches the database record, or if the Login with Device access code is valid and matches the server-side code (passage 4).\n\n**Acceptance criteria.**\n- Login with correct master password hash succeeds.\n- Login with incorrect master password hash fails.\n- Login with valid, unexpired device access code succeeds.\n- Login with expired device access code fails.\n\n**Implementation notes.** Ensure secure comparison of the provided hash/code against the stored values. Handle the `authRequest` property to distinguish between standard password login and device-based login.\n"
+  },
+  {
+   "id": "bw-r021",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_011.txt",
+   "text": "**Title.** Organization API Token Validation\n\n**Description.** The server must validate organization credentials using the client_credentials grant type, ensuring the scope is set to api.organization if the client_id starts with 'organization'.\n\n**Rationale.** The documentation states that for API token requests using the client_credentials grant type, the scope must be api.organization if the client_id starts with 'organization', and that Organization clients are used for organizations to make changes on behalf of the organization (passages 1 and 4).\n\n**Acceptance criteria.**\n- Requests with client_id starting with 'organization' must use the 'api.organization' scope.\n- The validator must distinguish organization credentials from user and installation credentials.\n\n**Implementation notes.** Follow the logic defined in CustomTokenRequestValidator.\n"
+  },
+  {
+   "id": "bw-r008",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_004.txt",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA.\n\n**Rationale.** The documentation states that for a password token validation to be successful, the request must not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if no twoFactorToken is present.\n- Login requests requiring 2FA are accepted when a valid twoFactorToken is provided.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "bw-r019",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_010.txt",
+   "text": "**Title.** Use client_credentials grant for organization API key authentication\n\n**Description.** Automation systems authenticating with the rotated organization API key must use the `client_credentials` grant type. The request must include the `client_id` and `client_secret` provided by the API client, and the scope must be `api.organization` if the `client_id` starts with \"organization\".\n\n**Rationale.** Passage 4 documents that API token requests use the `client_credentials` grant type. It specifies that for organization clients, the scope is `api.organization` when the `client_id` starts with \"organization\". Passage 1 confirms that `CustomTokenRequestValidator` handles this grant type for organization clients.\n\n**Acceptance criteria.**\n- The automation client sends a token request with grant type `client_credentials`.\n- The request includes valid `client_id` and `client_secret` for the organization.\n- The request scope is `api.organization`.\n- The server issues an access token with organization-scoped claims upon successful validation.\n\n**Implementation notes.** Ensure the `CustomTokenRequestValidator` correctly identifies organization clients by the `client_id` prefix and applies the correct scope.\n"
+  },
+  {
+   "id": "bw-r024",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_012.txt",
+   "text": "**Title.** Organization API Token Validation\n\n**Description.** The system must validate organization API token requests using the client_credentials grant type, requiring a client_id and client_secret, and assigning the api.organization scope if the client_id starts with 'organization'.\n\n**Rationale.** The documentation states that for API token requests using the client_credentials grant type, the client_id and client_secret must be provided, and the scope is api.organization if the client_id starts with 'organization' (passage 4). Additionally, the CustomTokenRequestValidator is responsible for issuing tokens for the client_credential grant type (passage 1).\n\n**Acceptance criteria.**\n- Requests with client_id starting with 'organization' are assigned the 'api.organization' scope.\n- Requests with other client_ids are assigned the 'api' scope.\n- The validator correctly identifies and processes the client_credential grant type for organization clients.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "bw-r009",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_005.txt",
+   "text": "**Title.** Authorize updates against the stored resource object\n\n**Description.** When performing an Update operation, the authorization check must be performed against the stored resource object retrieved from the database, not the incoming request data. The resource passed to the authorization service must be the existing entity.\n\n**Rationale.** The user story acceptance criteria states that updates are authorized against the stored object, not the incoming request. The documentation describes resource-based authorization where the decision is based on the resource being accessed (passage 2).\n\n**Acceptance criteria.**\n- The Update endpoint retrieves the existing resource from the database before authorization.\n- The authorization service is called with the retrieved resource object.\n- The incoming request body is not used as the resource for the authorization check.\n\n**Implementation notes.** Ensure the controller fetches the resource by ID from the repository before calling `AuthorizeOrThrowAsync` or similar.\n"
+  },
+  {
+   "id": "bw-r015",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_008.txt",
+   "text": "**Title.** Implementation of resource-based authorization logic\n\n**Description.** The system must use ASP.NET Core resource-based authorization for server-side authorization logic. This requires defining the resource, the operations (such as Create, Read, Update, Delete), and implementing an authorization handler that inherits from AuthorizationHandler to decide if a user is permitted to perform an operation on a specific resource.\n\n**Rationale.** The documentation states that the system uses ASP.NET Core resource-based authorization for server-side authorization logic (passage 3) and provides a pattern for defining operations, handlers, and implementing HandleRequirementAsync (passage 1).\n\n**Acceptance criteria.**\n- Operations on the resource are defined explicitly.\n- A dedicated handler is implemented inheriting from AuthorizationHandler.\n- The handler is registered in a service extensions class.\n- The handler calls context.Succeed if the user is authorized.\n\n**Implementation notes.** Handlers should be registered using services.AddScoped<IAuthorizationHandler, ...>().\n"
+  },
+  {
+   "id": "bw-r005",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_003.txt",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA during the password grant validation process.\n\n**Rationale.** The documentation states that for a request to be validated via the ResourceOwnerPasswordValidator, the request must not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 4).\n\n**Acceptance criteria.**\n- Login requests requiring 2FA are rejected if a valid twoFactorToken is missing.\n- Login requests requiring 2FA are accepted when a valid twoFactorToken is provided.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "bw-r020",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_010.txt",
+   "text": "**Title.** Validate Organization Credentials Distinctly from User Credentials\n\n**Description.** The server shall validate organization API credentials using the `client_credentials` grant type, distinct from the `password` grant type used for user authentication. The validation logic for organization clients must not rely on user-specific claims or master password hashes.\n\n**Rationale.** The documentation states that `CustomTokenRequestValidator` is responsible for issuing tokens for the `client_credential` grant type and that there are different types of clients, including Organization, which are used for organizations to make changes on behalf of the organization (passage 1). It also states that password token validation involves checking master password hashes, which is not applicable to organization API keys (passage 1).\n\n**Acceptance criteria.**\n- Organization API key authentication uses the `client_credentials` grant type.\n- User authentication uses the `password` grant type.\n- The validation logic for organization keys does not check for master password hashes or user-specific 2FA tokens.\n- The `client_id` for organization clients starts with 'organization' as per the scope definition.\n\n**Implementation notes.** Ensure that the `CustomTokenRequestValidator` correctly identifies organization clients and applies the appropriate scope (`api.organization`). Do not mix user authentication logic into the organization client validation path.\n"
+  },
+  {
+   "id": "bw-r017",
+   "story_id": "BW-S2-005",
+   "block_file": "blk_009.txt",
+   "text": "**Title.** Expose Single Public Entry Point for Key Rotation\n\n**Description.** The API key rotation functionality shall be exposed through a single public entry point that accepts and returns whole domain objects. This ensures a consistent interface for clients and prevents partial or fragmented updates to the organization's credential state.\n\n**Rationale.** The user story requires the operation to expose a single public entry point and take and return whole domain objects. This follows the server's architectural conventions for resource-based operations, where handlers deal with specific resources (passage 3).\n\n**Acceptance criteria.**\n- There is only one public API endpoint for rotating the organization API key.\n- The request body contains the full organization domain object or a specific identifier for the organization.\n- The response body contains the full updated organization domain object or a confirmation object representing the new state.\n- No partial update endpoints exist for modifying only the API key field.\n\n**Implementation notes.** Use a resource-based authorization handler to ensure the user has the appropriate role (e.g., Owner or Admin) to perform this action on the organization resource.\n"
+  },
+  {
+   "id": "bw-r003",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_002.txt",
+   "text": "**Title.** Support email 2FA for SSO users\n\n**Description.** The system must support email-based second factor authentication for users who sign in through SSO. This ensures that even SSO-mandated users can utilize 2FA if their organization policy or personal settings require it, potentially via a different flow than the standard password grant.\n\n**Rationale.** The user story acceptance criteria states that email-based second factor also works for users who sign in through SSO. Passage 4 indicates that SSO users are blocked from the standard password grant, implying a different flow or extension is needed to support 2FA for them.\n\n**Acceptance criteria.**\n- An SSO user can complete login using an email-based 2FA code.\n- The email 2FA flow is accessible to SSO users.\n\n**Implementation notes.** Ensure the SSO login flow includes a step for 2FA validation if required, and that email codes are generated and validated correctly in this context.\n"
+  },
+  {
+   "id": "bw-r010",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_005.txt",
+   "text": "**Title.** Register authorization handler with the framework\n\n**Description.** The new authorization handler must be registered with the dependency injection container as a scoped service implementing `IAuthorizationHandler`.\n\n**Rationale.** The documentation states that the handler must be registered in a service extensions class using `services.AddScoped<IAuthorizationHandler, [HandlerName]>()` (passage 1).\n\n**Acceptance criteria.**\n- The handler is registered in the service configuration.\n- The registration uses the `AddScoped` method.\n- The handler is registered as an `IAuthorizationHandler`.\n\n**Implementation notes.** Add the registration to the appropriate service extensions class, as shown in passage 1.\n"
+  },
+  {
+   "id": "bw-r001",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_001.txt",
+   "text": "**Title.** Support device-based 2FA bypass for remembered devices\n\n**Description.** The system must allow users to skip the second-factor authentication step on subsequent logins if the current device has been previously marked as 'remembered' by the user, provided the device identity is consistently identified.\n\n**Rationale.** The user story requires that a device the user chose to remember can skip the second factor on later logins. The documentation confirms that 2FA is a conditional requirement for the password grant type (passage 4), implying that bypass mechanisms must be securely integrated into this validation flow.\n\n**Acceptance criteria.**\n- A login from a remembered device does not require a `twoFactorToken`.\n- A login from a non-remembered device still requires a `twoFactorToken`.\n- The device identity is consistently used to determine if the device is remembered.\n\n**Implementation notes.** Implement a secure mechanism to store and verify the 'remembered device' status, ensuring it is tied to the specific user and device fingerprint.\n"
+  },
+  {
+   "id": "bw-r012",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_006.txt",
+   "text": "**Title.** Perform authorization checks in controllers before mutation\n\n**Description.** Controllers must explicitly call the authorization service before performing any mutating operations (Create, Update, Delete) or returning sensitive resource data (Read).\n\n**Rationale.** The user story acceptance criteria states that controllers check authorization before mutating or returning the resource. The documentation confirms that authorization logic decides whether a user is permitted to carry out an action (passage 3).\n\n**Acceptance criteria.**\n- Create endpoints call the authorization service before creating the resource.\n- Update endpoints call the authorization service before updating the resource.\n- Delete endpoints call the authorization service before deleting the resource.\n- Read endpoints call the authorization service before returning the resource.\n\n**Implementation notes.** Use _authorizationService.AuthorizeOrThrowAsync or similar methods in the controller actions.\n"
+  },
+  {
+   "id": "bw-r002",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_001.txt",
+   "text": "**Title.** Enforce SSO restriction for password-based 2FA logins\n\n**Description.** The server must reject password-based login requests (including those with 2FA) if the user is part of an organization that requires Single Sign-On (SSO).\n\n**Rationale.** The documentation states that for the password grant type validation to succeed, the user must not be part of an organization that requires SSO (passage 4).\n\n**Acceptance criteria.**\n- Users in SSO-mandated organizations cannot log in via the password grant type, even with valid 2FA.\n- The error response clearly indicates that SSO is required.\n\n**Implementation notes.** Check the user's organization policies during the `ResourceOwnerPasswordValidator` execution to determine if SSO is enforced.\n"
+  },
+  {
+   "id": "bw-r006",
+   "story_id": "BW-S2-001",
+   "block_file": "blk_003.txt",
+   "text": "**Title.** Two-factor authentication validation during password grant\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA during the password token validation process.\n\n**Rationale.** The documentation states that for a request to be validated during password token validation, the request does not require 2FA, or if it does, a valid twoFactorToken is provided (passage 4).\n\n**Acceptance criteria.**\n- The system rejects password grant requests that require 2FA but lack a valid twoFactorToken.\n- The system accepts password grant requests with a valid twoFactorToken when 2FA is required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "bw-r016",
+   "story_id": "BW-S2-002",
+   "block_file": "blk_008.txt",
+   "text": "**Title.** Implementation of Resource-Based Authorization\n\n**Description.** The system must use ASP.NET Core resource-based authorization for server-side authorization logic.\n\n**Rationale.** The documentation states that the system uses ASP.NET Core resource-based authorization for server-side authorization logic (passage 3).\n\n**Acceptance criteria.**\n- Authorization decisions are based on the resource being accessed, the user, and the operations.\n- The implementation uses IAuthorizationHandler classes for the resource being accessed.\n\n**Implementation notes.** Developers should implement one or more IAuthorizationHandler classes for the resource being accessed (passage 2).\n"
+  }
+ ]
+}

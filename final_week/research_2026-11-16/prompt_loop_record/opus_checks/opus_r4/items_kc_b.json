@@ -1,0 +1,102 @@
+{
+ "group": "kc_b",
+ "n_items": 16,
+ "items": [
+  {
+   "id": "kc_b-r042",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_021.txt",
+   "text": "**Title.** LDAP bind credentials must be stored in a vault, not plaintext\n\n**Description.** The system shall not store the LDAP bind credential in plaintext within the realm configuration or database. The credential must be retrieved from a configured secret store (vault) at runtime.\n\n**Rationale.** The documentation advises avoiding setting passwords in plaintext by using a vault or mounted secret (passage 4). Storing credentials in plaintext in realm configuration exposes them during exports or database backups.\n\n**Acceptance criteria.**\n- The LDAP bind password field in the admin console accepts a vault placeholder string.\n- The database schema for realm configuration does not contain the plaintext LDAP bind password.\n- Realm exports do not contain the plaintext LDAP bind password.\n\n**Implementation notes.** Ensure the LDAP federation provider reads the bind credential from the vault service rather than the realm entity directly if a placeholder is detected.\n"
+  },
+  {
+   "id": "kc_b-r050",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_025.txt",
+   "text": "**Title.** Ensure password compatibility for shorter existing passwords\n\n**Description.** Users with existing passwords shorter than the 14-character minimum required by BCFIPS approved mode with PBKDF2 must still be able to authenticate. The server must be configured to allow verification of shorter passwords by setting the `max-padding-length` property of the `pbkdf2-sha512` provider to 14, or by ensuring the password policy enforces the minimum length for new passwords while allowing legacy verification.\n\n**Rationale.** The documentation states that BCFIPS approved mode requires passwords to be at least 112 bits (effectively 14 characters) with PBKDF2, and that setting `max-padding-length` to 14 for the `pbkdf2-sha512` provider allows verification of previously stored shorter passwords (passage 1).\n\n**Acceptance criteria.**\n- A user with a password shorter than 14 characters, hashed with `pbkdf2-sha512`, can successfully log in.\n- The server startup command or configuration includes `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14` or an equivalent setting.\n- New passwords are enforced to be at least 14 characters long via realm password policy.\n\n**Implementation notes.** Add the startup option `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14` to the Keycloak server configuration. Additionally, configure the realm password policy to require a minimum length of 14 characters for new or reset passwords.\n"
+  },
+  {
+   "id": "kc_b-r054",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_027.txt",
+   "text": "**Title.** FIPS Compliant Password Hashing Algorithm\n\n**Description.** The system must use a FIPS compliant password hashing algorithm, such as pbkdf2-sha512, instead of argon2 when operating in a FIPS environment.\n\n**Rationale.** The documentation states that argon2 is not supported for FIPS 140-2 and recommends overriding the default algorithm to pbkdf2-sha512 to ensure FIPS compliance (passage 4).\n\n**Acceptance criteria.**\n- The configured password hashing algorithm is FIPS compliant (e.g., pbkdf2-sha512)\n- Users with argon2 hashes are identified as unable to login in FIPS mode\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_b-r053",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_027.txt",
+   "text": "**Title.** Minimum Key Sizes for RSA and HMAC\n\n**Description.** All RSA keys used by the realm, clients, and identity providers must be at least 2048 bits. HMAC SHA-XXX keys must be at least 112 bits (or 14 characters long), specifically for clients using Signed JWT with Client Secret.\n\n**Rationale.** The documentation states that RSA keys of 1024 bits do not work and 2048 is the minimum for realm, client, and IDP keys (passage 3). It also states that HMAC SHA-XXX keys must be at least 112 bits or 14 characters long (passage 3).\n\n**Acceptance criteria.**\n- Realm keys are >= 2048 bits\n- Client keys are >= 2048 bits\n- IDP keys are >= 2048 bits\n- Client secrets for Signed JWT with Client Secret are >= 14 characters\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_b-r051",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_026.txt",
+   "text": "**Title.** Handle legacy password hashing algorithms for FIPS migration\n\n**Description.** If users have passwords hashed with older algorithms like `pbkdf2-sha256` (from Keycloak versions prior to 24 or explicit overrides), the server must be configured to allow their authentication. This can be done by setting the `max-padding-length` property for the `pbkdf2-sha256` provider to 14.\n\n**Rationale.** The documentation states that when migrating from older Keycloak versions or using explicit overrides, users may have passwords hashed with `pbkdf2-sha256`, and adding `--spi-password-hashing--pbkdf2-sha256--max-padding-length=14` ensures these users can log in (passage 3).\n\n**Acceptance criteria.**\n- Users with passwords hashed using `pbkdf2-sha256` can successfully log in.\n- The server configuration includes `--spi-password-hashing--pbkdf2-sha256--max-padding-length=14` if legacy hashes exist.\n\n**Implementation notes.** Check the database for password hashes using `pbkdf2-sha256`. If found, add the corresponding JVM option to the server startup script.\n"
+  },
+  {
+   "id": "kc_b-r047",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_024.txt",
+   "text": "**Title.** Vault-based secret management for sensitive credentials\n\n**Description.** Sensitive credentials such as LDAP bind passwords, SMTP passwords, and identity-provider client secrets must be managed via a vault rather than being provided in plaintext in configuration files or the CLI.\n\n**Rationale.** The documentation advises avoiding setting passwords in plaintext via CLI or configuration files, recommending the use of a vault or mounted secret (passage 4).\n\n**Acceptance criteria.**\n- LDAP bind passwords can be stored in a vault.\n- SMTP passwords can be stored in a vault.\n- Identity-provider client secrets can be stored in a vault.\n- No plaintext passwords for these services are present in the keycloak.conf file or CLI startup commands.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_b-r055",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_028.txt",
+   "text": "**Title.** Minimum HMAC SHA-XXX Key Length\n\n**Description.** HMAC SHA-XXX keys, including client secrets for OIDC clients using Signed JWT with Client Secret, must be at least 112 bits or 14 characters long.\n\n**Rationale.** The documentation states that HMAC SHA-XXX keys must be at least 112 bits (or 14 characters long) (passage 3).\n\n**Acceptance criteria.**\n- Client secrets used for Signed JWT with Client Secret authentication are verified to be at least 14 characters long\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_b-r056",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_028.txt",
+   "text": "**Title.** Minimum RSA Key Size\n\n**Description.** All RSA keys used by the Keycloak realm, clients, and identity providers must be at least 2048 bits.\n\n**Rationale.** The documentation states that RSA keys of 1024 bits do not work and 2048 is the minimum for realm keys, client keys, and IDP keys (passage 3).\n\n**Acceptance criteria.**\n- Keycloak rejects or fails to use RSA keys with a bit length less than 2048 in strict mode\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_b-r043",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_022.txt",
+   "text": "**Title.** Vault placeholders must be supported for SMTP and IDP client secrets\n\n**Description.** The same vault placeholder mechanism used for LDAP bind credentials must be supported for the SMTP mail server password and OIDC identity provider client secrets in the admin console.\n\n**Rationale.** The documentation states that secrets stored in vaults can be used for the SMTP Mail server Password and OIDC identity providers Client Secret (passage 5). This ensures consistent secret management across all sensitive configuration fields.\n\n**Acceptance criteria.**\n- The SMTP password field in the admin console accepts a vault placeholder.\n- The OIDC identity provider client secret field accepts a vault placeholder.\n- Emails are sent successfully using the SMTP password retrieved from the vault.\n- OIDC federation works correctly using the client secret retrieved from the vault.\n\n**Implementation notes.** Verify that the SMTP provider and OIDC IDP provider implementations call the vault resolution logic for their respective secret fields.\n"
+  },
+  {
+   "id": "kc_b-r045",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_023.txt",
+   "text": "**Title.** Vault-based secret management for credentials\n\n**Description.** The system shall support using a vault or mounted secret instead of plaintext passwords in configuration files or CLI.\n\n**Rationale.** The documentation recommends using a vault or mounted secret to avoid setting passwords in plaintext in the CLI or conf/keycloak.conf file (passage 4).\n\n**Acceptance criteria.**\n- Passwords are not stored in plaintext in the configuration files.\n- The system supports retrieving credentials from a vault or mounted secret.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "id": "kc_b-r049",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_025.txt",
+   "text": "**Title.** Ensure existing short passwords can authenticate in FIPS mode\n\n**Description.** Users with existing passwords shorter than the 14-character minimum required by BCFIPS approved mode with PBKDF2 must still be able to authenticate. This can be achieved by setting the `max-padding-length` property of the `pbkdf2-sha512` provider of the `password-hashing` SPI to 14, or by ensuring the realm password policy enforces a minimum length of 14 characters for new passwords.\n\n**Rationale.** The documentation states that BCFIPS approved mode requires passwords to be at least 112 bits (effectively 14 characters) with PBKDF2, and that setting `max-padding-length` to 14 for `pbkdf2-sha512` allows verification of previously stored shorter passwords (passage 1). It also notes that this option does not break FIPS compliance (passage 1).\n\n**Acceptance criteria.**\n- Users with passwords shorter than 14 characters can successfully log in.\n- The server is configured with `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14` or the realm password policy enforces a minimum of 14 characters.\n- New passwords are required to be at least 14 characters long.\n\n**Implementation notes.** Add the startup option `--spi-password-hashing--pbkdf2-sha512--max-padding-length=14` to the Keycloak server configuration, or configure the realm password policy to require a minimum length of 14 characters.\n"
+  },
+  {
+   "id": "kc_b-r048",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_024.txt",
+   "text": "**Title.** Secret retrieval via Java KeyStore-based vault\n\n**Description.** The system shall allow secrets to be stored in a Java KeyStore-based vault and accessed via placeholders.\n\n**Rationale.** The documentation states that a Java KeyStore-based vault can be used by creating a KeyStore file and starting Keycloak with runtime options including --vault-file, --vault-pass, and --vault-type, which defaults to PKCS12 (passage 2). Secrets can be accessed in a realm using a placeholder (passage 2).\n\n**Acceptance criteria.**\n- Secrets can be retrieved using the ${vault.realm-name_alias} placeholder format.\n- The default key resolver is REALM_UNDERSCORE_KEY.\n- The system supports starting with --vault-file and --vault-pass runtime options.\n\n**Implementation notes.** The default key resolver results in storing the value as a generic PBEKey within SecretKeyEntry (passage 2).\n"
+  },
+  {
+   "id": "kc_b-r044",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_022.txt",
+   "text": "**Title.** Vault placeholders must be supported for SMTP and IDP client secrets\n\n**Description.** The same vault placeholder mechanism used for LDAP bind credentials must be supported for the SMTP Mail server Password and OIDC identity provider Client Secret fields in the Administration Console.\n\n**Rationale.** The documentation explicitly lists 'Obtain the SMTP Mail server Password' and 'Obtain the OIDC identity providers Client Secret' as places where secrets stored in vaults can be used (passage 5).\n\n**Acceptance criteria.**\n- The SMTP password field in the admin console accepts a vault placeholder.\n- The OIDC identity provider client secret field accepts a vault placeholder.\n- Emails are sent successfully using the SMTP password retrieved from the vault.\n- OIDC identity provider integration works using the client secret retrieved from the vault.\n\n**Implementation notes.** Ensure the SMTP and OIDC IDP configuration providers are updated to resolve vault placeholders before using the credentials.\n"
+  },
+  {
+   "id": "kc_b-r041",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_021.txt",
+   "text": "**Title.** Vault mechanism must cover SMTP and Identity Provider secrets\n\n**Description.** The same vault placeholder mechanism used for LDAP bind credentials must be supported for the SMTP Mail server Password and OIDC identity provider Client Secrets.\n\n**Rationale.** The documentation states that secrets stored in vaults can be used to obtain the SMTP Mail server Password and the OIDC identity providers Client Secret (passage 5).\n\n**Acceptance criteria.**\n- The SMTP password field in the admin console accepts a vault placeholder.\n- The OIDC identity provider client secret field in the admin console accepts a vault placeholder.\n- Emails are sent successfully using the SMTP password retrieved from the vault.\n- OIDC identity provider integration works using the client secret retrieved from the vault.\n\n**Implementation notes.** Ensure the SMTP and OIDC IDP configuration components invoke the same secret resolution service as the LDAP federation provider.\n"
+  },
+  {
+   "id": "kc_b-r046",
+   "story_id": "KC-S2-003",
+   "block_file": "blk_023.txt",
+   "text": "**Title.** Secret retrieval via placeholders\n\n**Description.** The system must allow secrets to be accessed within a realm using a placeholder syntax.\n\n**Rationale.** The documentation states that secrets stored in the vault can be accessed in a realm via a placeholder (passage 2).\n\n**Acceptance criteria.**\n- The LDAP bind password can be configured using a placeholder instead of a plaintext value.\n- The placeholder syntax follows the documented format for the configured key resolver.\n\n**Implementation notes.** The placeholder format depends on the key resolver used; the default is REALM_UNDERSCORE_KEY (passage 2).\n"
+  },
+  {
+   "id": "kc_b-r052",
+   "story_id": "KC-S2-005",
+   "block_file": "blk_026.txt",
+   "text": "**Title.** Use Permitted Keystore Types in FIPS Approved Mode\n\n**Description.** The server keystore and truststore must use a keystore type that is permitted in FIPS approved mode. Specifically, `jks` and `pkcs12` keystores are not supported in Keycloak when using strict mode. A supported keystore type, such as `bcfks`, must be used for realm keys, client keys, and IDP keys.\n\n**Rationale.** Passage 1 states that `jks` and `pkcs12` keystores are not supported in Keycloak when using strict mode and that `bcfks` is required. Passage 2 notes that `pkcs12` works in non-approved mode but has limitations in FIPS mode regarding symmetric keys, reinforcing the need for a compliant keystore type in approved mode.\n\n**Acceptance criteria.**\n- The server keystore and truststore are configured to use a keystore type other than `jks` or `pkcs12` (e.g., `bcfks`).\n- Importing or generating keystores for OIDC or SAML clients in the Admin Console succeeds without keystore type errors.\n- The `java-keystore` provider in realm keys uses a supported keystore type.\n\n**Implementation notes.** Replace any existing `jks` or `pkcs12` keystores with `bcfks` or another FIPS-approved keystore type. Update configuration files to point to the new keystore files.\n"
+  }
+ ]
+}

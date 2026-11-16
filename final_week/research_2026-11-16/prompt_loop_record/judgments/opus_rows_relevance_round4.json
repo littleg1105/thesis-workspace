@@ -1,0 +1,654 @@
+{
+ "opus-relevance:kc_a": {
+  "rows": [
+   {
+    "id": "kc_a-r038",
+    "cited_fact": "bootstrap-admin user takes username and password from env vars; bootstrap-admin service requires the client secret as an env var.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states both. The requirement builds non-interactive bootstrap on exactly these :env parameters."
+   },
+   {
+    "id": "kc_a-r027",
+    "cited_fact": "Keycloak can be configured for a different context path or hostname via the hostname and hostname-admin options.",
+    "fact_in_passage": "partly",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 3 names hostname-admin only for a different context path; 'or hostname' is added. The requirement configures that same option."
+   },
+   {
+    "id": "kc_a-r032",
+    "cited_fact": "Client certificate lookup via a proxy header is security-sensitive; if misconfigured, a forged header can be used for authentication.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states this warning. The requirement applies the same passage's precautions and spi-x509cert-lookup settings."
+   },
+   {
+    "id": "kc_a-r031",
+    "cited_fact": "Client certificate lookup via a proxy header is security-sensitive; if misconfigured, a forged header can be used for authentication.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states this warning. The requirement protects exactly this mechanism with the documented settings."
+   },
+   {
+    "id": "kc_a-r028",
+    "cited_fact": "Proxy headers are used to determine the origin of the request, even when hostname is a full URL.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 says nothing about trusted source addresses. The demand comes from the story; notes reuse proxy-headers xforwarded but invent other options."
+   },
+   {
+    "id": "kc_a-r033",
+    "cited_fact": "bootstrap-admin user can take username and password from env vars; bootstrap-admin service requires the client secret as an env var.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states it. The requirement builds on the :env mechanism, though rejecting plain CLI values goes beyond the docs."
+   },
+   {
+    "id": "kc_a-r039",
+    "cited_fact": "bootstrap-admin user can use env vars for username and password; bootstrap-admin service can use an env var for the client secret.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states it fully, passage 3 in part. The acceptance criteria use the same :env parameters."
+   },
+   {
+    "id": "kc_a-r037",
+    "cited_fact": "A temporary admin service account can be created with the bin/kc.sh bootstrap-admin service command.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "no",
+    "note": "Passage 2 states the command; it is the recovery mechanism demanded. But the criteria only say 'a command', without the name."
+   },
+   {
+    "id": "kc_a-r026",
+    "cited_fact": "Proxy headers are used to determine the origin of the request.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 is silent on restricting header sources. The demand comes from the story; proxy-headers-allowed is not in the block."
+   },
+   {
+    "id": "kc_a-r040",
+    "cited_fact": "A temporary admin service account can be created with the bin/kc.sh bootstrap-admin service command.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states the command, and the requirement uses it as the recovery mechanism by name."
+   },
+   {
+    "id": "kc_a-r035",
+    "cited_fact": "bootstrap-admin user can take username and password from env vars; bootstrap-admin service requires the client secret as an env var.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states it. The requirement and its notes use the same :env syntax of bin/kc.sh bootstrap-admin."
+   },
+   {
+    "id": "kc_a-r030",
+    "cited_fact": "The hostname-admin option can configure a different context path for the admin interface.",
+    "fact_in_passage": "partly",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 3 names hostname and hostname-admin together for a context path, not admin-only. The requirement uses that same option."
+   },
+   {
+    "id": "kc_a-r034",
+    "cited_fact": "Bootstrap options are only for temporary admin accounts, created at the first start when the master realm does not exist.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it but says nothing about removal. Auto-removal comes from the story, and the hook is invented."
+   },
+   {
+    "id": "kc_a-r036",
+    "cited_fact": "In automated scenarios a temporary admin service account is more suitable; the bootstrap-admin service command creates it.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states it. The requirement builds recovery on that command and names it in the criteria."
+   },
+   {
+    "id": "kc_a-r029",
+    "cited_fact": "Configure the network so that Keycloak is isolated and accepts connections only from the proxy (passage 1, in implementation notes).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "The rationale cites only the story. Passage 1 gives isolation for certificate headers, and the same mechanism enforces proxy-only headers."
+   }
+  ],
+  "notes": "The four KC-S2-001 blocks (013 to 016) have the same passages, and so do the four KC-S2-002 blocks (017 to 020), except that 019 and 020 have no passage 5. For item r029 the rationale cites no passage, so I judged the passage citation in its implementation notes."
+ },
+ "opus-relevance:kc_b": {
+  "rows": [
+   {
+    "id": "kc_b-r042",
+    "cited_fact": "Avoid setting a password in plaintext by the CLI or in conf/keycloak.conf; use a vault or mounted secret instead (passage 4).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "no",
+    "note": "Passage 4 is about the TLS keystore password in CLI or keycloak.conf. The demand is about realm configuration, which passage 5 covers instead."
+   },
+   {
+    "id": "kc_b-r050",
+    "cited_fact": "BCFIPS approved mode needs 14-character passwords with PBKDF2; max-padding-length=14 on pbkdf2-sha512 lets shorter stored passwords verify (passage 1).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states both points. The requirement applies exactly this option so that short existing passwords still authenticate."
+   },
+   {
+    "id": "kc_b-r054",
+    "cited_fact": "argon2 is not supported for FIPS 140-2; override the default hashing algorithm to pbkdf2-sha512, which is FIPS compliant (passage 4).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states this. The requirement demands exactly this algorithm change for FIPS mode."
+   },
+   {
+    "id": "kc_b-r053",
+    "cited_fact": "RSA keys of 1024 bits do not work; 2048 is the minimum for realm, client and IDP keys (passage 3).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 3 states the RSA and HMAC minimums. The requirement enforces these exact values on the same key types."
+   },
+   {
+    "id": "kc_b-r051",
+    "cited_fact": "Users migrated from Keycloak older than 24 may have pbkdf2-sha256 hashes; add --spi-password-hashing--pbkdf2-sha256--max-padding-length=14 so they can log in (passage 3).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "The note in passage 3 states this. The requirement applies the same option for the same legacy-hash case."
+   },
+   {
+    "id": "kc_b-r047",
+    "cited_fact": "Avoid setting passwords in plaintext by the CLI or in keycloak.conf; use a vault or mounted secret (passage 4).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 is about the TLS keystore password. LDAP, SMTP and IDP secrets are set in the admin console, so their vault support comes from passage 5."
+   },
+   {
+    "id": "kc_b-r055",
+    "cited_fact": "HMAC SHA-XXX keys must be at least 112 bits or 14 characters long (passage 3).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 3 states this and gives the Signed JWT with Client Secret example. The requirement enforces exactly that."
+   },
+   {
+    "id": "kc_b-r056",
+    "cited_fact": "RSA keys of 1024 bits do not work; 2048 is the minimum for realm, client and IDP keys (passage 3).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 3 states this. The requirement enforces the same minimum on the same key types."
+   },
+   {
+    "id": "kc_b-r043",
+    "cited_fact": "Secrets stored in vaults can be used for the SMTP Mail server Password and the OIDC identity provider Client Secret (passage 5).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 5 lists these exact fields. The requirement demands vault placeholders for the same fields."
+   },
+   {
+    "id": "kc_b-r045",
+    "cited_fact": "Use a vault or mounted secret to avoid setting passwords in plaintext in the CLI or conf/keycloak.conf (passage 4).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states this. The requirement restates the same rule for the same places, CLI and configuration files."
+   },
+   {
+    "id": "kc_b-r049",
+    "cited_fact": "BCFIPS approved mode needs 14-character passwords with PBKDF2; max-padding-length=14 on pbkdf2-sha512 lets shorter stored passwords verify (passage 1).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states this, and also that the option does not break FIPS compliance. The requirement applies this exact option."
+   },
+   {
+    "id": "kc_b-r048",
+    "cited_fact": "For a Java KeyStore-based vault, start Keycloak with --vault-file, --vault-pass and --vault-type; --vault-type defaults to PKCS12 (passage 2).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states the options, the placeholder and the default resolver. The story asks for Java keystore secrets, and the requirement builds on this."
+   },
+   {
+    "id": "kc_b-r044",
+    "cited_fact": "Vault secrets can be used to obtain the SMTP Mail server Password and the OIDC identity providers Client Secret (passage 5).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 5 lists these exact fields. The requirement demands vault placeholders for them."
+   },
+   {
+    "id": "kc_b-r041",
+    "cited_fact": "Vault secrets can be used to obtain the SMTP Mail server Password and the OIDC identity providers Client Secret (passage 5).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 5 lists these exact fields. The requirement extends the vault mechanism to them."
+   },
+   {
+    "id": "kc_b-r046",
+    "cited_fact": "Secrets stored in the vault can be accessed in a realm by a placeholder such as ${vault.realm-name_alias} (passage 2).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states the placeholder and the REALM_UNDERSCORE_KEY resolver. The requirement demands exactly this placeholder access."
+   },
+   {
+    "id": "kc_b-r052",
+    "cited_fact": "jks and pkcs12 keystores are not supported in strict mode; another keystore type such as bcfks is required (passage 1).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states this, and passage 2 adds the pkcs12 limit. The requirement enforces a permitted keystore type. The mention of IDP keys goes slightly beyond the passage."
+   }
+  ],
+  "notes": "All 16 items and their 8 block files (blk_021 to blk_028) were read, and no tool call was refused. Three items cite passage 4, which is about the TLS keystore password: kc_b-r042 and kc_b-r047 got loose, and kc_b-r045 got direct because it restates that rule. The other 13 items are direct."
+ },
+ "opus-relevance:bw": {
+  "rows": [
+   {
+    "id": "bw-r022",
+    "cited_fact": "For client_credentials API token requests, scope is api.organization if client_id starts with 'organization'; Organization clients act on behalf of the organization.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states the scope rule and passage 1 the Organization client type. The requirement enforces exactly that rule."
+   },
+   {
+    "id": "bw-r013",
+    "cited_fact": "Operations are defined as an OperationAuthorizationRequirement subclass plus a static class of named operations (Create, Read, Update, Delete).",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 shows this pattern. The requirement demands the same explicit operation definition and names the classes."
+   },
+   {
+    "id": "bw-r023",
+    "cited_fact": "For client_credentials API token requests, scope is api.organization if client_id starts with 'organization'; Organization clients act on behalf of the organization.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passages 4 and 1 state both parts. The requirement enforces the same scope rule in CustomTokenRequestValidator."
+   },
+   {
+    "id": "bw-r011",
+    "cited_fact": "Authorization logic decides whether a user is permitted to carry out an action.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "no",
+    "note": "Passage 3 gives a general definition. The demand (check before mutation or return) comes from the story; the fact adds nothing."
+   },
+   {
+    "id": "bw-r018",
+    "cited_fact": "CustomTokenRequestValidator issues tokens for the client_credential grant; client types include Organization, used to act on behalf of the organization.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states this. The requirement builds on that validator and client type split. Some criteria, such as organization ID claims, are not documented."
+   },
+   {
+    "id": "bw-r007",
+    "cited_fact": "Password grant validation requires that the request does not need 2FA, or that a valid twoFactorToken is provided.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states the rule word for word. The requirement enforces the same twoFactorToken condition."
+   },
+   {
+    "id": "bw-r014",
+    "cited_fact": "For bulk reads, the scope object (e.g. organization) becomes the resource and needs a separate handler; user-scoped queries need no check.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states this. The requirement applies the same bulk-read rule: authorize against the scope or use scoped queries."
+   },
+   {
+    "id": "bw-r004",
+    "cited_fact": "Password is correct if the master password hash matches the database record, or the Login with Device code is unexpired and matches the authRequest code.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states both conditions. The requirement enforces exactly those checks and names authRequest."
+   },
+   {
+    "id": "bw-r021",
+    "cited_fact": "For client_credentials API token requests, scope is api.organization if client_id starts with 'organization'; Organization clients act on behalf of the organization.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passages 1 and 4 state both parts. The requirement enforces the same scope rule and client type separation."
+   },
+   {
+    "id": "bw-r008",
+    "cited_fact": "Password token validation requires that the request does not need 2FA, or that a valid twoFactorToken is provided.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states the rule. The requirement enforces the same twoFactorToken condition."
+   },
+   {
+    "id": "bw-r019",
+    "cited_fact": "API token requests use the client_credentials grant with client_id and client_secret; scope is api.organization when client_id starts with 'organization'.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states the grant, the properties and the scope rule. The requirement applies them to the automation login."
+   },
+   {
+    "id": "bw-r024",
+    "cited_fact": "client_credentials API token requests carry client_id and client_secret; scope is api.organization if client_id starts with 'organization', api otherwise.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states this table. The requirement enforces the same scope assignment."
+   },
+   {
+    "id": "bw-r009",
+    "cited_fact": "Resource-based authorization makes decisions based on the resource being accessed, the user and the operations.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "no",
+    "note": "Passage 2 states the general concept. The stored-object rule comes from the story; the passage says nothing about stored versus incoming data."
+   },
+   {
+    "id": "bw-r015",
+    "cited_fact": "Server-side authorization uses ASP.NET Core resource-based authorization; pattern defines operations, an AuthorizationHandler subclass and HandleRequirementAsync.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passages 3 and 1 state this. The requirement demands that exact pattern and names its classes and methods."
+   },
+   {
+    "id": "bw-r005",
+    "cited_fact": "For ResourceOwnerPasswordValidator, the request must not need 2FA, or a valid twoFactorToken must be provided.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states the rule for that validator. The requirement enforces the same condition."
+   },
+   {
+    "id": "bw-r020",
+    "cited_fact": "CustomTokenRequestValidator issues client_credential tokens for client types including Organization; password validation checks master password hashes.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states both validators. The requirement builds on that split to keep organization validation separate from user validation."
+   },
+   {
+    "id": "bw-r017",
+    "cited_fact": "The server's conventions for resource-based operations, where handlers deal with specific resources.",
+    "fact_in_passage": "partly",
+    "supports_requirement": "none",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 3 covers authorization handlers, not operation conventions. A single entry point with whole domain objects is a different topic. Only the implementation notes mention handlers."
+   },
+   {
+    "id": "bw-r003",
+    "cited_fact": "SSO users are blocked from the standard password grant.",
+    "fact_in_passage": "partly",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "no",
+    "note": "Passage 4 blocks only users in organizations that require SSO, not all SSO users. The email 2FA demand comes from the story."
+   },
+   {
+    "id": "bw-r010",
+    "cited_fact": "Register the handler in a service extensions class with services.AddScoped<IAuthorizationHandler, HandlerName>().",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 step 5 states this. The requirement demands the same registration with AddScoped and IAuthorizationHandler."
+   },
+   {
+    "id": "bw-r001",
+    "cited_fact": "2FA is a conditional requirement for the password grant: a valid twoFactorToken is needed only if the request requires 2FA.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states the condition but says nothing about remembered devices. The skip demand comes from the story."
+   },
+   {
+    "id": "bw-r012",
+    "cited_fact": "Authorization logic decides whether a user is permitted to carry out an action.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "loose",
+    "requirement_uses_fact": "no",
+    "note": "Passage 3 gives a general definition. The demand to check before CRUD actions comes from the story; the fact adds nothing."
+   },
+   {
+    "id": "bw-r002",
+    "cited_fact": "Password grant validation requires that the user is not part of an organization that requires SSO.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states this condition. The requirement enforces the same SSO restriction in ResourceOwnerPasswordValidator."
+   },
+   {
+    "id": "bw-r006",
+    "cited_fact": "Password token validation requires that the request does not need 2FA, or that a valid twoFactorToken is provided.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 4 states the rule. The requirement enforces the same twoFactorToken condition."
+   },
+   {
+    "id": "bw-r016",
+    "cited_fact": "The server uses ASP.NET Core resource-based authorization for server-side authorization logic.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 3 states this. The requirement demands that same mechanism and names IAuthorizationHandler (from passage 2)."
+   }
+  ],
+  "notes": "I read all 12 block files and no tool call was refused. In 18 of 24 items the fact is direct. In 5 the fact is loose (generic definitions, or the demand comes from the story), and in 1 (bw-r017) the cited passage is about a different topic."
+ },
+ "opus-relevance:mt": {
+  "rows": [
+   {
+    "id": "mt-r077",
+    "cited_fact": "Re-attachment by e-mail match lets attackers hijack an account if they create a new identity with the target's e-mail on a configured provider.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "no",
+    "note": "Passage 1 states this risk. The demand blocks exactly this e-mail-match re-attachment, but the other fields name no product setting."
+   },
+   {
+    "id": "mt-r071",
+    "cited_fact": "Mastodon uses the S3 API (S3_REGION, S3_ENDPOINT, S3_BUCKET, AWS keys, etc.) for all write, delete and permissions-modification operations.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it word for word. The requirement restates this mechanism and lists the same variables."
+   },
+   {
+    "id": "mt-r057",
+    "cited_fact": "When switching to limited federation mode, 'tootctl domain purge --limited-federation-mode' removes existing data on non-allowed domains.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 gives the command. The requirement demands exactly this cleanup step and names the command."
+   },
+   {
+    "id": "mt-r075",
+    "cited_fact": "Code in omniauthable.rb returns early unless ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true'.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 line 55 shows this check. The requirement enforces the same check and the same flag."
+   },
+   {
+    "id": "mt-r060",
+    "cited_fact": "deprecations.rb warns when WHITELIST_MODE is set that it was replaced by LIMITED_FEDERATION_MODE.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 shows this code. The requirement keeps exactly this warning; only the both-variables criterion goes past the fact."
+   },
+   {
+    "id": "mt-r066",
+    "cited_fact": "Service workers cache the CSP for up to a week, so a new media domain must be in the CSP a week before the change.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states it. The requirement applies exactly this lead time to S3_ALIAS_HOST changes."
+   },
+   {
+    "id": "mt-r073",
+    "cited_fact": "Re-attachment based on e-mail match allows attackers to hijack accounts.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "no",
+    "note": "Passage 1 states the risk of the flag. The demand prevents that e-mail-match takeover, but its verification flow is invented and names no setting."
+   },
+   {
+    "id": "mt-r064",
+    "cited_fact": "When LIMITED_FEDERATION_MODE is true, Mastodon disables all public pages and some REST APIs.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The requirement enforces exactly this documented behaviour and names the variable."
+   },
+   {
+    "id": "mt-r079",
+    "cited_fact": "Re-attachment based only on e-mail lets attackers hijack accounts by creating a new identity with the target's e-mail on a provider.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states the risk. The demand blocks that takeover, although applying it with the flag enabled contradicts the flag's meaning."
+   },
+   {
+    "id": "mt-r076",
+    "cited_fact": "With the flag set to 'true', the code gets the e-mail and its verified status and returns unless the e-mail is verified.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 lines 57-58 show this. The requirement enforces exactly this verified-e-mail check in email_from_auth."
+   },
+   {
+    "id": "mt-r062",
+    "cited_fact": "When LIMITED_FEDERATION_MODE is true, Mastodon disables all public pages and some REST APIs.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The requirement enforces exactly this behaviour and names the variable."
+   },
+   {
+    "id": "mt-r074",
+    "cited_fact": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH lets users log in with new providers by same e-mail, a risk that allows account hijacking.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The requirement keeps this exact flag disabled for this reason."
+   },
+   {
+    "id": "mt-r065",
+    "cited_fact": "A new media domain must be added to the CSP header at least one week before the change because service workers cache it.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states it. The requirement builds on this rule and names S3_ALIAS_HOST and S3_HOSTNAME."
+   },
+   {
+    "id": "mt-r078",
+    "cited_fact": "ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH allows login with new providers by same e-mail, a risk that lets attackers hijack accounts.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The requirement keeps this exact flag at its default for this reason."
+   },
+   {
+    "id": "mt-r068",
+    "cited_fact": "MinIO needs anonymous read-only access without listing, and a Mastodon-specific account (not admin) with write access.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 7 states both policies. The requirement builds on them, though its narrower Put/Delete permissions go past the documented s3:*."
+   },
+   {
+    "id": "mt-r072",
+    "cited_fact": "If S3_ALIAS_HOST is set, the URL is <S3_PROTOCOL>://<S3_ALIAS_HOST>/<object path> and the bucket name is not included.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 5 states it. The requirement demands exactly this URL format."
+   },
+   {
+    "id": "mt-r063",
+    "cited_fact": "When switching to limited federation mode, 'tootctl domain purge --limited-federation-mode' removes existing data on non-allowed domains.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 gives the command. The requirement demands exactly this cleanup and names the command."
+   },
+   {
+    "id": "mt-r059",
+    "cited_fact": "When limited federation mode is enabled, domain blocks are ignored and domain allows are enabled.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The requirement enforces exactly this allowlist rule and names LIMITED_FEDERATION_MODE."
+   },
+   {
+    "id": "mt-r070",
+    "cited_fact": "A new media domain must be added to the CSP header at least one week before the change because service workers cache it.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states it. The requirement applies this rule and names S3_ALIAS_HOST and seven days."
+   },
+   {
+    "id": "mt-r080",
+    "cited_fact": "omniauthable.rb permits re-attachment only if ENV['ALLOW_UNSAFE_AUTH_PROVIDER_REATTACH'] == 'true' and the e-mail is verified.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 lines 55-58 show both checks. The requirement enforces exactly these conditions and names the flag."
+   },
+   {
+    "id": "mt-r067",
+    "cited_fact": "Mastodon uses S3 API credentials for write, delete and permission operations, while reads are anonymous via URLs.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The fact shows what the named keys authorize and that clients never need them; the no-leak demand itself is general practice."
+   },
+   {
+    "id": "mt-r058",
+    "cited_fact": "When LIMITED_FEDERATION_MODE is true, Mastodon disables all public pages and some REST APIs.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The requirement enforces this behaviour; its example routes and status codes are not in the passage."
+   },
+   {
+    "id": "mt-r069",
+    "cited_fact": "A new media domain must be added to the CSP header at least one week before the change because service workers cache it.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 2 states it. The requirement restates exactly this rule with the CSP header and the one-week value."
+   },
+   {
+    "id": "mt-r061",
+    "cited_fact": "With LIMITED_FEDERATION_MODE true, federation is restricted to manually approved servers, domain blocks are ignored and domain allows enabled.",
+    "fact_in_passage": "yes",
+    "supports_requirement": "direct",
+    "requirement_uses_fact": "yes",
+    "note": "Passage 1 states it. The requirement enforces exactly this behaviour and names the variable."
+   }
+  ],
+  "notes": "I read only the items file and the block files blk_029 to blk_040, and every tool call worked. Every cited fact is in its passage and supports its requirement directly; the closest calls are mt-r067, where the no-leak demand is general practice, and mt-r073 and mt-r077, where the fact appears only in the rationale."
+ }
+}

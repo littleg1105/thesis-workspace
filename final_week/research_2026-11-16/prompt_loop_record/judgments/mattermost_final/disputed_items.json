@@ -1,0 +1,64 @@
+{
+ "n_items": 6,
+ "stories": [
+  {
+   "story_id": "MM-US-001",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-001-q03",
+     "text": "**Title.** Secure Handling of OIDC Secrets and Configuration\n\n**Description.** The OIDC Client Secret and other sensitive configuration parameters MUST be stored in environment variables or a secure secrets manager, never in the database or source code. The server MUST validate the presence and format of the OIDC Client ID and Client Secret at startup. If the Client Secret is missing or malformed, the server MUST fail to start (fail-closed) to prevent a misconfigured SSO endpoint from being exposed. The Client Secret MUST NOT be logged in any log file, including debug logs.\n\n**Rationale.** OWASP ASVS V14.1.1 and V6.1.1 — Proper configuration and secret management are fundamental. The project documentation lists 'OAuth secrets' and 'SSO credentials' as critical data sensitivity items. Leaking the Client Secret allows an attacker to impersonate the Mattermost application to the IdP.\n\n**Acceptance criteria.**\n- Server fails to start if OIDC Client Secret is not provided in the environment\n- OIDC Client Secret is not present in any log output, even at DEBUG level\n- OIDC configuration is loaded from environment variables or a designated secrets store\n- The OIDC Client ID is validated as a non-empty string at startup\n\n**Implementation notes.** Use a secrets manager integration if available. Ensure that the OIDC configuration struct in Go does not implement a String() method that includes the secret. Scrub secrets from error messages.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-002",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-002-q17",
+     "text": "**Title.** Include Archived Channels in Search Results\n\n**Description.** The channel search functionality must include archived channels in the results if the user has permission to view them. The search filter must allow users to specifically target or include archived channels as part of the search criteria.\n\n**Rationale.** The documentation states that channel search can be filtered based on channel type, including archived (passage 1). The user story explicitly requires that archived channels are searchable.\n\n**Acceptance criteria.**\n- Archived channels appear in search results when the user has access.\n- Users can filter search results to show only archived channels.\n- Users can filter search results to exclude archived channels.\n\n**Implementation notes.** Ensure the search query does not exclude channels with the 'deleted' flag set to true unless specifically filtered out by the user.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-003",
+   "project": "mattermost",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "MM-US-003-q13",
+     "text": "**Title.** Bind mobile SSO sessions to MM_SERVICESETTINGS_SESSIONLENGTHMOBILEINHOURS\n\n**Description.** Sessions created via mobile SSO MUST respect the `MM_SERVICESETTINGS_SESSIONLENGTHMOBILEINHOURS` configuration (default 720 hours). The session expiry MUST be calculated from the time of credential entry (SSO completion), not from the time of the last API request, unless sliding session logic is explicitly enabled and documented. The server MUST invalidate the session token if the elapsed time since SSO authentication exceeds this limit, forcing re-authentication via the SSO flow.\n\n**Rationale.** OWASP ASVS V3.1.1 — session timeouts must be enforced. The documentation specifies this setting controls 'how long user sessions remain active'. For SSO, ensuring the session lifetime is bounded prevents indefinite access if a mobile device is lost or compromised after the initial SSO handshake.\n\n**Acceptance criteria.**\n- A mobile SSO session expires exactly `MM_SERVICESETTINGS_SESSIONLENGTHMOBILEINHOURS` hours after the SSO login event\n- API requests after expiry return 401 Unauthorized\n- Changing `MM_SERVICESETTINGS_SESSIONLENGTHMOBILEINHOURS` affects new SSO sessions immediately\n\n**Implementation notes.** Ensure the session store records the `auth_time` specifically for SSO logins. The session middleware MUST check this timestamp against the current time and the configured limit on every request.\n"
+    },
+    {
+     "qid": "MM-US-003-q21",
+     "text": "**Title.** Secure OAuth/SAML redirect_uri validation\n\n**Description.** The mobile application MUST ensure that the `redirect_uri` used during the SSO flow is strictly validated against a pre-registered allow-list. The server MUST reject any authentication attempt where the `redirect_uri` does not match the registered callback, specifically catching errors such as 'fail - redirect_uri did not match registered callback'. The `redirect_uri` MUST use a secure scheme (https://) and MUST NOT allow open redirects to untrusted domains.\n\n**Rationale.** OWASP ASVS V3.2.1 — Improper validation of redirect URIs can lead to authorization code leakage or token theft via open redirect attacks. The system must explicitly verify that the redirect destination is an authorized endpoint.\n\n**Acceptance criteria.**\n- An SSO flow with a non-registered `redirect_uri` results in a 'fail - redirect_uri did not match registered callback' error\n- The system rejects any `redirect_uri` using the 'http://' scheme for production environments\n- The `redirect_uri` is validated on the server-side before any authorization code or token is issued\n\n**Implementation notes.** Implement strict string comparison for the `redirect_uri` against the client configuration. Do not use partial matches or regex that can be bypassed by subdomains.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-004",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-004-q12",
+     "text": "**Title.** Authorization check for Board data import/export\n\n**Description.** The system MUST enforce granular access control during the import and export of Board data. A user MUST possess the appropriate permissions within the specific Board context to initiate an export. For imports, the user MUST have 'Admin' or 'Owner' level permissions for the target Board to prevent unauthorized injection of data into existing project workflows.\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control must be enforced for all sensitive functions. Unauthorized import of Board data could allow an attacker to manipulate project information or inject malicious content into a team's workspace.\n\n**Acceptance criteria.**\n- A user with 'Guest' or 'Member' permissions without explicit export rights receives a 403 Forbidden when attempting to export\n- Importing a Board file into a team where the user lacks sufficient permissions results in a rejection\n- Permissions are validated on the server-side for every import/export request\n\n**Implementation notes.** Integrate the Board import/export service with the existing Mattermost role-based permissions engine to ensure consistency.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-006",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-006-q03",
+     "text": "**Title.** Validate channel creation permissions via 'add_channels_cta' context\n\n**Description.** When a user attempts to add a channel to a team, the server MUST validate that the user has the appropriate channel creation permissions for that specific team. While the frontend uses 'add_channels_cta' (webapp/channels/src/utils/constants.tsx:158) to determine UI visibility, the server MUST independently verify the 'Create Channels' permission within the 'Manage Public Channels' or 'Manage Private Channels' scheme. If the user lacks permission, the request MUST be rejected with HTTP 403. The server MUST also verify that the user is a member of the target team before allowing channel creation within it.\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control must be enforced server-side. The 'add_channels_cta' constant is a frontend identifier; the server must map this to the actual permission check ('Create Channels') to prevent unauthorized channel creation, especially in teams with restricted permissions (e.g., Team B in the 'Contractor Scheme' example).\n\n**Acceptance criteria.**\n- A user without 'Create Channels' permission for a specific team receives HTTP 403 when attempting to create a channel in that team\n- A user with 'Create Channels' permission can successfully create a channel in a team they are a member of\n- A user who is not a member of a team cannot create a channel in that team, even if they have general channel creation permissions\n\n**Implementation notes.** Ensure the permission check is centralized in the channel creation handler. Verify team membership as a prerequisite for channel creation. Log the permission check result for audit purposes.\n"
+    }
+   ]
+  }
+ ]
+}

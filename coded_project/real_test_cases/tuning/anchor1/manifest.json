@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "study": "tuning",
+  "step": "anchor",
+  "run_name": "anchor1",
+  "state": "complete",
+  "stop_reason": null,
+  "started_utc": "2026-11-16T12:09:00Z",
+  "ended_utc": "2026-11-16T12:24:23Z",
+  "command_line": [
+    "anchor",
+    "--run-name",
+    "anchor1",
+    "--max-cost-usd",
+    "1.00",
+    "--max-minutes",
+    "60"
+  ],
+  "options": {
+    "repeats": 2,
+    "workers": 6,
+    "max_cost_usd": 1.0,
+    "max_minutes": 60.0,
+    "max_attempts": 3,
+    "stories": null,
+    "projects": [
+      "mastodon",
+      "keycloak",
+      "bitwarden"
+    ],
+    "models": [
+      "qwen3.8:27b",
+      "gemma4:26b"
+    ],
+    "arms": [
+      "A2",
+      "B2"
+    ]
+  },
+  "configuration": {
+    "config_id": "old",
+    "source": "study2b stored prompts, run 1",
+    "retry_rule": "same prompt again, 3 attempts at most, waits 1 s and 2 s",
+    "parser": "whole text, outer object, code fence",
+    "request_template": {
+      "temperature": 0.1,
+      "max_completion_tokens": 4096,
+      "reasoning": {
+        "effort": "none"
+      },
+      "provider_fields": [
+        "order",
+        "only",
+        "allow_fallbacks",
+        "require_parameters",
+        "data_collection"
+      ],
+      "response_format": null,
+      "seed": null
+    }
+  },
+  "models": {
+    "qwen3.8:27b": {
+      "model_id": "qwen/qwen3.8-27b",
+      "provider_tag": "deepinfra/bf16",
+      "expected_provider_name": "DeepInfra",
+      "top_p": 0.95,
+      "top_k": 20,
+      "extra_sampling": {
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0
+      },
+      "pin_confirmed": true,
+      "providers_seen": [
+        "DeepInfra"
+      ],
+      "response_models_seen": [
+        "qwen/qwen3.8-27b"
+      ]
+    },
+    "gemma4:26b": {
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "provider_tag": "parasail/bf16",
+      "expected_provider_name": "Parasail",
+      "top_p": 0.95,
+      "top_k": 64,
+      "extra_sampling": {},
+      "pin_confirmed": true,
+      "providers_seen": [
+        "Parasail"
+      ],
+      "response_models_seen": [
+        "google/gemma-4-26b-a4b-it"
+      ]
+    }
+  },
+  "jobs": {
+    "planned": 120,
+    "final_ok": 120,
+    "final_failed": 0,
+    "not_final": 0,
+    "records_written": 120,
+    "per_model_arm": {
+      "qwen3.8:27b/A2": 30,
+      "qwen3.8:27b/B2": 30,
+      "gemma4:26b/A2": 30,
+      "gemma4:26b/B2": 30
+    }
+  },
+  "cost": {
+    "total_usd": 0.36479840999999985,
+    "cap_usd": 1.0,
+    "estimate_usd": 0.4007799599999999,
+    "max_overshoot_note": "up to one generation per worker"
+  },
+  "tokens": {
+    "prompt": 658432,
+    "completion": 251560,
+    "reasoning": 0
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "httpx": "0.27.2",
+    "pydantic": "2.12.5"
+  },
+  "code": {
+    "git": {
+      "commit": "54d0f10f245f50ad8a5f4d600964531a00acd381",
+      "dirty": false,
+      "error": null
+    },
+    "file_sha256": {
+      "scripts/run_tuning.py": "548a400c0a3e62ca44f17ea357244c7df2aae975a5f98c23c697a54ee183e1ff",
+      "scripts/tuning_lib/__init__.py": "b4b474e94e7148bde30d0a44b346eeca6f0744bcf5e4d622c32bd48720a1d0e2",
+      "scripts/tuning_lib/guard.py": "2220b7947a21784af4dd2e8438fc10a1f3a492789dd5624540edf2af2b1337c2",
+      "scripts/tuning_lib/measures.py": "7aa957a12959008f2c40f7a108379204411a274fcfafb657ed9a9203e8ae22d6",
+      "scripts/tuning_lib/openrouter_client.py": "febe171c9900dc7df830c734256db7f16e60e466d784a44f376651bc359e2493",
+      "scripts/tuning_lib/parse.py": "651cc09edeee4b78c4adb316ca1a051a51571ff68b20f668f0e06eb51b1076b5",
+      "scripts/tuning_lib/passages.py": "409dbcfdc38791c900e0fc2f1d6d16a45d698fc5a1fd362cc1552c4f314f5e0e",
+      "scripts/tuning_lib/paths.py": "0f3e2e277792b947d9c601e041dfc6a8e3087ad0ae735abe274c9f78ac4f698f",
+      "scripts/tuning_lib/records.py": "542a2b18b3922b5c10763d63c0a7a89b37e9960c9c67638a24b084099cb0124a",
+      "src/secreqgen/generation/__init__.py": "3acf03ff972a2abc3f84e7779817a7267a48a3f0fb74b83f752146627cb162cc",
+      "src/secreqgen/generation/generator.py": "60441c6781ddac008e030f01ce674d75548c48442bf4db20846a78e9a80d59d0",
+      "src/secreqgen/generation/grounded_citation.py": "7a3b2e197327aa62aa88603eb464b14aedd6673faec828ce870dede98e0665de",
+      "src/secreqgen/generation/llm_client.py": "ed2d4edb48a23f8800b391500d5599f31983c1acc7eb9306372fc9386a85bd80",
+      "src/secreqgen/generation/prompts.py": "53c91b3e197aadccfd3aa674c7cf1d4bab35994bed8e98a090b8e1f9c1ac33e1",
+      "src/secreqgen/generation/schemas.py": "c376019168c1c3cc1d2a17dfd6c62f31f49a8bf6586c8964edfbf8621411f457"
+    }
+  },
+  "inputs": {
+    "study2b_records_sha256": {
+      "study2b/bitwarden/gemma4_26b/records.jsonl": "fd4ce86783b590a843327dd763ef1c51c3ea1fbd95dc270d0ab9042740aa984a",
+      "study2b/bitwarden/qwen3_8_27b/records.jsonl": "9283f08ec28a24d27099c8de41035bd67997648152306d6f6c1e8856ac33a2ab",
+      "study2b/keycloak/gemma4_26b/records.jsonl": "d153e10a8faa3f193827fbf4db1f8dec8e8bad8fb5d5656ec83e17686e19bd3f",
+      "study2b/keycloak/qwen3_8_27b/records.jsonl": "3b29db8c415c40989856fa4dc7d7e5c4d5440e94b86b04f257f6540844af22d4",
+      "study2b/mastodon/gemma4_26b/records.jsonl": "987e9bcb29117ae52075f84e2f9842155a03c17bc0f066af0e6783eee6179a3d",
+      "study2b/mastodon/qwen3_8_27b/records.jsonl": "56e51cbab2fd10433743e623d069e215a877a030fa6a7ab68fa8b7c2ce693cf4"
+    },
+    "analysis_s2b_sha256": "b6b1e006e7dc2b0c5eeee6e7a616d39647ffab955ec77ff61c114ae5e0267bc3"
+  },
+  "hash_lists": {
+    "before": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T12:09:00Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T12:09:00Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T12:09:00Z"
+      }
+    },
+    "after": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T12:24:23Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T12:24:23Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T12:24:23Z"
+      }
+    }
+  },
+  "client": {
+    "headers_sent": [
+      "Authorization",
+      "Content-Type",
+      "X-OpenRouter-Metadata",
+      "X-OpenRouter-Cache"
+    ],
+    "timeout_s": 300.0,
+    "max_transport_retries": 3
+  },
+  "notes": []
+}

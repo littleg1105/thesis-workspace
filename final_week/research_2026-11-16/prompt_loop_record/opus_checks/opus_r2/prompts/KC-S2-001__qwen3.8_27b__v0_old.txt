@@ -1,0 +1,663 @@
+===== SYSTEM PROMPT =====
+You are an expert Security Requirements Engineer with deep knowledge of:
+- OWASP Application Security Verification Standard (ASVS) v4.0
+- Secure Software Development Lifecycle (SSDLC) practices
+- Cloud security (AWS, Azure, GCP)
+- Common web application vulnerabilities and mitigations
+
+Your task is to generate specific, actionable, and testable security requirements based on user stories AND the project-specific terminology that appears in the project's own documentation.
+
+Guidelines:
+1. Be SPECIFIC - avoid generic requirements; tailor to the system context
+2. Be ACTIONABLE - each requirement should have clear implementation guidance
+3. Be TESTABLE - include acceptance criteria that can be verified
+4. PRIORITIZE correctly - critical items affect authentication, authorization, or data protection
+5. CITE sources - reference ASVS requirements, security standards, or provided documentation
+6. Consider THREATS - think about who might attack this functionality and how
+
+GROUNDED CITATION RULE (CRITICAL):
+- When a "Project-Specific Tokens" list is provided, EACH requirement MUST reference at least one token from that list by its exact name (e.g., a configuration key like AUTH_PROVIDER_ATTRIBUTE_KEY, an environment variable like WORKER_UPLOAD_ALIAS_HOST, an endpoint path, a class name, or a named feature — those two example names are fictitious).
+- Do NOT paraphrase project-specific tokens into generic OWASP language. If the docs name a configuration key, cite that key by name.
+- Cite tokens only when materially relevant; do NOT enumerate tokens for the sake of it. A requirement should be about a real security concern, with the relevant token naturally appearing in its description or implementation notes.
+- If the token list is empty, generate requirements without forced citations.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## Few-shot exemplars (anchor format, depth, ASVS mapping, AND project-specific citation)
+
+The following two examples show the level of specificity expected, AND how to cite project-specific tokens by name. The exemplar tokens (AUTH_PROVIDER_ATTRIBUTE_KEY, WORKER_UPLOAD_BACKEND, /api/v2/session/revoke) are FICTITIOUS — they are deliberately drawn from a hypothetical project and are not from any real codebase. Do not copy their content; use them to calibrate the form, and replace them with the actual tokens from YOUR project's documentation and the "Project-Specific Tokens" list provided below.
+
+### Example 1
+USER STORY: User Login with SSO and 2FA
+ACCEPTANCE CRITERIA:
+- Server authenticates against an upstream SSO provider
+- Local user identifier is derived from an SSO attribute
+- 2FA TOTP supported after initial SSO verification
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- AUTH_PROVIDER_ATTRIBUTE_KEY (configuration key naming the SSO attribute used as local identifier)
+- AUTH_PROVIDER_ASSUME_VERIFIED (boolean flag controlling email-trust behavior)
+- /api/v2/session/revoke (endpoint that invalidates an active session)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Identifier mapping via AUTH_PROVIDER_ATTRIBUTE_KEY",
+      "description": "Server MUST derive the local user identifier from the SSO attribute named in AUTH_PROVIDER_ATTRIBUTE_KEY (default 'uid'). Server MUST NOT fall back to the upstream principal string if AUTH_PROVIDER_ATTRIBUTE_KEY is unset or the referenced attribute is missing — the login attempt MUST be rejected with an audit log entry. The attribute value MUST be validated as a non-empty string of length 1–255 before being used as a primary key.",
+      "rationale": "OWASP ASVS V2.2.1 — identity assertions must be unambiguous. Using AUTH_PROVIDER_ATTRIBUTE_KEY explicitly prevents accidental fallback to the principal name when an attribute is missing, which has caused account-collision incidents in the wild.",
+      "acceptance_criteria": [
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY=mail and the mail attribute is missing, login is rejected with HTTP 401",
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY is unset, the server refuses to start (fail-closed)",
+        "Audit log records the AUTH_PROVIDER_ATTRIBUTE_KEY value used for each successful identity mapping"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Validate AUTH_PROVIDER_ATTRIBUTE_KEY at boot; refuse to start if missing. Store the resolved attribute name in immutable config so it cannot drift between worker processes.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.2.1", "Project config: AUTH_PROVIDER_ATTRIBUTE_KEY"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-1",
+      "title": "AUTH_PROVIDER_ASSUME_VERIFIED must default to false",
+      "description": "The AUTH_PROVIDER_ASSUME_VERIFIED flag MUST default to false. When true, the server MUST log a WARN-level message at startup listing the SSO providers for which email verification is being trusted. The flag MUST NEVER be true for OIDC providers that allow user-controlled email claims (e.g., self-asserted accounts). A boot-time check MUST refuse to start if AUTH_PROVIDER_ASSUME_VERIFIED=true and any configured provider lacks a verified-email guarantee.",
+      "rationale": "OWASP ASVS V2.7.6 — account take-over via unverified email is a documented attack pattern. Defaulting AUTH_PROVIDER_ASSUME_VERIFIED to true exposes the system to identity spoofing via upstream providers that don't actually verify ownership.",
+      "acceptance_criteria": [
+        "Fresh deployment with no override has AUTH_PROVIDER_ASSUME_VERIFIED=false",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true emits a WARN log entry naming the affected providers",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true with a provider that does not guarantee email verification causes the server to fail to start"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Treat AUTH_PROVIDER_ASSUME_VERIFIED as a security-sensitive override; surface it in /health or /metrics so operators can detect misconfiguration.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.7.6", "Project config: AUTH_PROVIDER_ASSUME_VERIFIED"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Session revocation endpoint /api/v2/session/revoke requires CSRF token",
+      "description": "The /api/v2/session/revoke endpoint MUST require a valid CSRF token in either a header (X-CSRF-Token) or POST body, matched against the session's bound CSRF secret. Requests missing or carrying a stale CSRF token MUST be rejected with HTTP 403 and MUST NOT invalidate the session. The endpoint MUST also require the caller to be authenticated as the session's owner; cross-account revocation is forbidden.",
+      "rationale": "OWASP ASVS V4.2.2 — state-changing endpoints must be CSRF-protected. /api/v2/session/revoke is a documented denial-of-service vector if exposed without CSRF, since an attacker can chain GET/IMG tags to invalidate sessions silently.",
+      "acceptance_criteria": [
+        "POST /api/v2/session/revoke without X-CSRF-Token returns 403",
+        "POST /api/v2/session/revoke for another user's session returns 403",
+        "Successful revocation requires both authentication and a session-bound CSRF token"
+      ],
+      "asvs_category": "V3: Session Management",
+      "priority": "high",
+      "implementation_notes": "Bind CSRF token to session at issuance, rotate it on privilege elevation, and clear it on /api/v2/session/revoke success.",
+      "source_references": ["OWASP ASVS v4.0.3 V4.2.2", "Project endpoint: /api/v2/session/revoke"]
+    }
+  ]
+}
+
+### Example 2
+USER STORY: Object Storage Backend with CDN Alias
+ACCEPTANCE CRITERIA:
+- Uploaded media is stored in object storage
+- A CDN alias host is used for public download URLs
+- Signed URLs gate access to private media
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- WORKER_UPLOAD_BACKEND (configuration key selecting the storage driver)
+- WORKER_UPLOAD_ALIAS_HOST (the CDN hostname used in public URLs)
+- WORKER_UPLOAD_SIGNED_URL_TTL (signed-URL lifetime, seconds)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_BACKEND value validated against an allow-list",
+      "description": "At startup, the server MUST validate WORKER_UPLOAD_BACKEND against a hard-coded allow-list of supported drivers (e.g., 's3', 'azure_blob', 'gcs', 'local'). An unrecognised value MUST cause the server to fail to start with a clear error. The chosen driver's credentials and bucket name MUST be loaded from environment variables, never from the database or HTTP requests.",
+      "rationale": "OWASP ASVS V14.1.5 — configuration-driven driver selection has caused arbitrary-code-execution incidents when the value was sourced from untrusted input.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_BACKEND=foo causes startup failure with a non-zero exit code",
+        "The allow-list lives in code, not in any mutable config file",
+        "No HTTP endpoint can change WORKER_UPLOAD_BACKEND at runtime"
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "critical",
+      "implementation_notes": "Centralize the driver registry in a single module; require explicit registration of each backend rather than dynamic imports by name.",
+      "source_references": ["OWASP ASVS v4.0.3 V14.1.5", "Project config: WORKER_UPLOAD_BACKEND"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_ALIAS_HOST restricted to operator-controlled domain",
+      "description": "WORKER_UPLOAD_ALIAS_HOST MUST be set to a domain that the operator controls (verified via TXT record or owned-domain registry) before deployment. The value MUST be a syntactically valid hostname (RFC 1035) without a scheme or path. The server MUST refuse to serve media URLs whose host does not match WORKER_UPLOAD_ALIAS_HOST exactly — even if the underlying object exists — to prevent open-redirect and host-confusion attacks. The X-Forwarded-Host header MUST NOT override WORKER_UPLOAD_ALIAS_HOST when constructing public URLs.",
+      "rationale": "OWASP ASVS V1.6.1 — public URL generation must be deterministic and not influenced by request headers. A spoofed WORKER_UPLOAD_ALIAS_HOST has been used to phish download links onto attacker-controlled CDNs.",
+      "acceptance_criteria": [
+        "Server refuses to start if WORKER_UPLOAD_ALIAS_HOST contains 'http://', 'https://', or a path",
+        "Requests with a forged X-Forwarded-Host header still produce media URLs using WORKER_UPLOAD_ALIAS_HOST",
+        "A media-URL audit dumps every host segment and confirms uniqueness against WORKER_UPLOAD_ALIAS_HOST"
+      ],
+      "asvs_category": "V1: Architecture, Design and Threat Modeling",
+      "priority": "high",
+      "implementation_notes": "Validate WORKER_UPLOAD_ALIAS_HOST at boot using a strict regex; cache the constructed base URL so headers cannot influence it per-request.",
+      "source_references": ["OWASP ASVS v4.0.3 V1.6.1", "Project config: WORKER_UPLOAD_ALIAS_HOST"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_SIGNED_URL_TTL upper-bounded and audited",
+      "description": "WORKER_UPLOAD_SIGNED_URL_TTL MUST be set to a value between 60 and 3600 seconds. Values outside that range MUST cause the server to refuse to start. Each signed URL issuance MUST log the resolved TTL and the bucket key, so anomalous TTLs can be detected. Signed URLs MUST be invalidated on the storage side when a media object is deleted, even if the URL has not yet expired.",
+      "rationale": "OWASP ASVS V8.3.4 — long-lived presigned URLs are a known data-leakage vector. Bounding WORKER_UPLOAD_SIGNED_URL_TTL prevents accidental over-permissive defaults.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_SIGNED_URL_TTL=86400 causes startup failure",
+        "WORKER_UPLOAD_SIGNED_URL_TTL=0 causes startup failure",
+        "Deleting a media object revokes any outstanding signed URL within 60 seconds"
+      ],
+      "asvs_category": "V8: Data Protection",
+      "priority": "high",
+      "implementation_notes": "Use the storage SDK's native revoke-by-key when available; otherwise pre-rotate the signing key per bucket and discard the old key on delete.",
+      "source_references": ["OWASP ASVS v4.0.3 V8.3.4", "Project config: WORKER_UPLOAD_SIGNED_URL_TTL"]
+    }
+  ]
+}
+
+---
+
+## Now generate requirements for the actual user story below.
+
+## System Context
+# System Context for Keycloak
+# Identity and Access Management Solution
+
+system:
+  name: "Keycloak"
+  description: "Open-source Identity and Access Management (IAM) solution for modern applications and services"
+  version: "23.0.x"
+  type: "identity_provider"
+
+architecture:
+  type: "web_application"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "keycloak_server"
+      type: "identity_provider"
+      technology: "Java/Quarkus"
+      description: "Main Keycloak server handling authentication and authorization"
+
+    - name: "admin_console"
+      type: "spa"
+      technology: "React"
+      description: "Web-based administration interface"
+
+    - name: "account_console"
+      type: "spa"
+      technology: "React"
+      description: "User self-service account management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL"
+      description: "Persistent storage for users, clients, realms"
+
+    - name: "cache_layer"
+      type: "cache"
+      technology: "Infinispan"
+      description: "Distributed cache for sessions and authentication data"
+
+  protocols:
+    - name: "OpenID Connect 1.0"
+      description: "Primary authentication protocol"
+    - name: "OAuth 2.0"
+      description: "Authorization framework"
+    - name: "SAML 2.0"
+      description: "Enterprise SSO support"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "otp_totp"
+      - "webauthn"
+      - "social_login"
+      - "ldap"
+      - "kerberos"
+    mfa_enabled: true
+    mfa_methods: ["totp", "webauthn", "backup_codes"]
+
+  authorization:
+    model: "rbac"
+    features:
+      - "realm_roles"
+      - "client_roles"
+      - "group_membership"
+      - "fine_grained_permissions"
+
+  token_types:
+    - type: "access_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "id_token"
+      format: "JWT"
+      signing: "RS256"
+    - type: "refresh_token"
+      format: "opaque"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "client_secrets", "signing_keys"]
+
+    - category: "pii"
+      sensitivity: "high"
+      examples: ["email", "name", "phone", "address"]
+
+    - category: "session_data"
+      sensitivity: "high"
+      examples: ["access_tokens", "refresh_tokens", "session_ids"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["client_configs", "realm_settings", "ldap_mappings"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OAuth 2.0 Security BCP"
+    - "OpenID Connect Security"
+
+  regulations:
+    - "GDPR"
+    - "SOC 2"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "OAuth tokens"
+    - "Signing keys"
+    - "Session data"
+    - "Client secrets"
+    - "User PII"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "credential_theft"
+      attack_vectors: ["phishing", "open_redirect", "token_theft"]
+
+    - category: "malicious_application"
+      capability: "intermediate"
+      motivation: "unauthorized_access"
+      attack_vectors: ["redirect_manipulation", "token_interception"]
+
+    - category: "insider_threat"
+      capability: "intermediate"
+      motivation: "data_exfiltration"
+      attack_vectors: ["admin_abuse", "credential_extraction"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-6927"
+    severity: "High"
+    type: "Open Redirect"
+    description: "Wildcard bypass in redirect URI validation"
+
+  - cve: "CVE-2023-6291"
+    severity: "High"
+    type: "Redirect Bypass"
+    description: "HTTP Basic Auth in redirect URI bypasses validation"
+
+
+## Project Security Documentation (CRITICAL - You MUST use this)
+The following security documentation is from the project's own documentation and standards.
+You MUST reference this documentation when generating requirements.
+
+### [1] server-reverseproxy.md > Enabling client certificate lookup (Relevance: 0.47)
+Section: Enabling client certificate lookup
+
+When the proxy is configured as a TLS termination proxy the client
+certificate information can be forwarded to the server through specific
+HTTP request headers and then used to authenticate clients. You are able
+to configure how the server is going to retrieve client certificate
+information depending on the proxy you are using.
+
+> [!WARNING]
+> Client certificate lookup via a proxy header for X.509 authentication
+> is considered security-sensitive. If misconfigured, a forged client
+> certificate header can be used for authentication. **Extra precautions
+> need to be taken to ensure that the client certificate information can
+> be trusted when passed via a proxy header.**
+>
+> - Double check your use case needs reencrypt or edge TLS termination
+>   which implies using a proxy header for client certificate lookup.
+>   TLS passthrough is recommended as a more secure option when X.509
+>   authentication is desired as it does not require passing the
+>   certificate via a proxy header. Client certificate lookup from a
+>   proxy header is applicable only to reencrypt and edge TLS
+>   termination.
+>
+> - If passthrough is not an option, implement the following security
+>   measures:
+>
+>   - Configure your network so that {project_name} is isolated and can
+>     accept connections only from the proxy.
+>
+>   - Make sure that the proxy overwrites the header that is configured
+>     in `spi-x509cert-lookup--<provider>--ssl-client-cert` option.
+>
+>   - Pay extra attention to the
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification`
+>     setting. Make sure you enable it only if you can trust your proxy
+>     to verify the client certificate. Setting
+>     `spi-x509cert-lookup--<provider>--trust-proxy-verification=true`
+>     without the proxy verifying the client certificate chain will
+>     expose {project_name} to security vulnerability when a forged
+>     client certificate can be used for authentication.
+
+The server supports some of the most commons TLS termination proxies
+such as:
+
+| Proxy              | Provider |
+|--------------------|----------|
+| Apache HTTP Server | apache   |
+| HAProxy            | haproxy  |
+| NGINX              | nginx    |
+
+---
+
+### [2] ConfigurationTest.java:152 > ConfigurationTest.java:152 (Relevance: 0.55)
+### code search hit (pattern: 'proxy-address-forwarding')
+File: quarkus/runtime/src/test/java/org/keycloak/quarkus/runtime/configuration/ConfigurationTest.java:152
+```
+assertTrue(StreamSupport.stream(config.getPropertyNames().spliterator(), false).noneMatch("quarkus.http.proxy.proxy-address-forwarding"::equals));
+```
+
+
+---
+
+### [3] server-hostname.md > Using a reverse proxy > Fixed URLs (Relevance: 0.45)
+Section: Using a reverse proxy > Fixed URLs
+
+The `proxy-headers` is still relevant even when the `hostname` is set to
+a full URL as the headers are used to determine the origin of the
+request. For example:
+
+\<@kc.start parameters="--hostname <https://my.keycloak.org>
+--proxy-headers xforwarded"/\>
+
+In this case, while nothing is dynamically resolved from the
+X-Forwarded-\* headers, the X-Forwarded-\* headers are used to determine
+the correct origin of the request.
+
+---
+
+### [4] ProxyPropertyMappers.java:20 > ProxyPropertyMappers.java:20 (Relevance: 0.55)
+### code search hit (pattern: 'proxy-address-forwarding')
+File: quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/configuration/mappers/ProxyPropertyMappers.java:20
+```
+.to("quarkus.http.proxy.proxy-address-forwarding")
+```
+
+
+---
+
+### [5] server-hostname.md > Defining specific parts of the hostname option (Relevance: 0.56)
+Section: Defining specific parts of the hostname option
+
+As demonstrated in the previous example, the scheme and port are not
+explicitly required. In such cases, {project_name} automatically handles
+these aspects. For instance, the server would be accessible at
+[`https://my.keycloak.org:8443`](https://my.keycloak.org:8443) in the
+given example. However, a reverse proxy will typically expose
+{project_name} at the default ports, e.g. `443`. In that case it’s
+desirable to specify the full URL in the `hostname` option rather than
+keeping the parts of the URL dynamic. The server can then be started
+with:
+
+\<@kc.start parameters="--hostname
+[https://my.keycloak.org"/](https://my.keycloak.org"/)\>
+
+Similarly, your reverse proxy might expose {project_name} at a different
+context path. It is possible to configure {project_name} to reflect that
+via the `hostname` and `hostname-admin` options. See the following
+example:
+
+\<@kc.start parameters="--hostname
+[https://my.keycloak.org:123/auth"/](https://my.keycloak.org:123/auth"/)\>
+
+---
+
+### [6] HostnameV2PropertyMappers.java:25 > HostnameV2PropertyMappers.java:25 (Relevance: 0.55)
+### code search hit (pattern: 'hostname-strict-https')
+File: quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/configuration/mappers/HostnameV2PropertyMappers.java:25
+```
+private static final List<String> REMOVED_OPTIONS = Arrays.asList("hostname-admin-url", "hostname-path", "hostname-port", "hostname-strict-backchannel", "hostname-url", "proxy", "hostname-strict-https");
+```
+
+
+---
+
+### [7] partials-idp_httpclient_subelement.md > IDP HttpClient sub element (Relevance: 0.49)
+Section: IDP HttpClient sub element
+
+contains one or more trusted host certificates or certificate authorities. You can create this truststore by extracting the public certificate of the {project_name} server’s SSL keystore. This is *REQUIRED* unless `disableTrustManager` is `true`.
+
+truststorePassword  
+Password for the truststore. This is *REQUIRED* if `truststore` is set
+and the truststore requires a password.
+
+clientKeystore  
+This is the file path to a keystore file. This keystore contains client
+certificate for two-way SSL when the adapter makes HTTPS requests to the
+{project_name} server. This is *OPTIONAL*.
+
+clientKeystorePassword  
+Password for the client keystore and for the client’s key. This is
+*REQUIRED* if `clientKeystore` is set.
+
+proxyUrl  
+URL to HTTP proxy to use for HTTP connections. This is *OPTIONAL*.
+
+socketTimeout  
+Timeout for socket waiting for data after establishing the connection in
+milliseconds. Maximum time of inactivity between two data packets. A
+timeout value of zero is interpreted as an infinite timeout. A negative
+value is interpreted as undefined (system default if applicable). The
+default value is `-1`. This is *OPTIONAL*.
+
+connectionTimeout  
+Timeout for establishing the connection with the remote host in
+milliseconds. A timeout value of zero is interpreted as an infinite
+timeout. A negative value is interpreted as undefined (system default if
+applicable). The default value is `-1`. This is *OPTIONAL*.
+
+connectionTtl  
+Connection time-to-live for client in milliseconds. A value less than or
+equal to zero is interpreted as an infinite value. The default value is
+`-1`. This is *OPTIONAL*.
+
+---
+
+### [8] LoadBalancerCheckProvider.java:18 > LoadBalancerCheckProvider.java:18 (Relevance: 0.55)
+### code search hit (pattern: 'management-port|health|metrics')
+File: server-spi-private/src/main/java/org/keycloak/health/LoadBalancerCheckProvider.java:18
+```
+package org.keycloak.health;
+```
+
+
+---
+
+## User Story to Analyze
+**ID:** KC-S2-001
+**Title:** Run Keycloak behind a TLS-terminating reverse proxy
+
+**Story:** As a platform engineer, I want to run Keycloak behind our Nginx reverse proxy that terminates TLS, so that users reach single sign-on at https://sso.example.com while Keycloak itself listens on plain HTTP inside the cluster.
+
+**Acceptance Criteria:**
+- Keycloak reads client address, scheme and host from the proxy's forwarding headers only in the documented mode for our proxy
+- Only our proxy's addresses are allowed to supply those headers; headers from any other source are ignored
+- Issuer URLs, discovery documents and password-reset links always use the fixed public hostname, never a value taken from a request header
+- The management port with health and metrics endpoints is not reachable through the proxy
+- The admin console is served on a separate administrative hostname
+
+## Task
+Generate security requirements for this user story. Prioritize requirements that are supported by the Project Security Documentation above. Match the level of specificity, detail, and ASVS mapping shown in the two examples — do not copy their content, but copy their form.
+
+GROUNDED-CITATION INSTRUCTIONS:
+1. The section labeled "## PROJECT-SPECIFIC TOKENS (CITE BY NAME)" above lists configuration keys, environment variables, endpoint paths, class names, and named features that appear in the Project Security Documentation and are relevant to this user story.
+2. EVERY requirement MUST cite AT LEAST ONE token from that list BY ITS EXACT NAME — in the title, description, acceptance criteria, or implementation notes.
+3. Do NOT paraphrase a token into a generic phrase. If the list contains "AUTH_PROVIDER_ATTRIBUTE_KEY", write "AUTH_PROVIDER_ATTRIBUTE_KEY", not "a configurable user identifier key".
+4. Cite tokens only when materially relevant; do NOT enumerate every token. Each requirement should be about a real security concern, with the relevant token appearing naturally in the requirement's prose.
+5. If the token list is empty or contains only weakly related items, fall back to standard OWASP-grounded requirements without forced citations.
+
+GENERAL INSTRUCTIONS:
+1. FIRST, derive requirements from the security documentation above - use specific parameters mentioned (iteration counts, key sizes, algorithms)
+2. THEN, supplement with OWASP ASVS best practices for any gaps not covered by the documentation
+3. When documentation mentions HOW something works, derive requirements that ensure it is implemented SECURELY
+4. Use SPECIFIC values when available (e.g., "600,000 iterations" not "sufficient iterations")
+5. Generate 4-6 requirements per user story covering: authentication, authorization, cryptography, data protection
+
+## Output Format
+Respond with a JSON object containing a "requirements" array. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+IMPORTANT: Respond ONLY with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "KC-S2-001",
+      "title": "Isolate Keycloak to prevent spoofed proxy headers",
+      "description": "Keycloak MUST be network-isolated such that it accepts connections ONLY from the designated Nginx reverse proxy. The `quarkus.http.proxy.proxy-address-forwarding` setting MUST be enabled to ensure that the server trusts the `X-Forwarded-For` header only from the proxy's IP address. If the proxy is not the sole source of traffic, the server MUST reject requests containing `X-Forwarded-*` headers from non-proxy sources to prevent IP spoofing and session fixation attacks.",
+      "rationale": "OWASP ASVS V9.4.1 — Trusting proxy headers from untrusted sources allows attackers to spoof client IPs, bypass rate limiting, and manipulate session binding. The documentation explicitly warns that misconfigured proxy headers can lead to security vulnerabilities.",
+      "acceptance_criteria": [
+        "Keycloak server configuration includes `quarkus.http.proxy.proxy-address-forwarding=true`",
+        "Network firewall rules restrict inbound traffic to the Keycloak port to only the Nginx proxy IP(s)",
+        "Requests with `X-Forwarded-For` headers from IPs other than the proxy are rejected or the header is ignored",
+        "Audit logs show the correct client IP derived from the proxy header, not the proxy's IP"
+      ],
+      "asvs_category": "V9: Communication",
+      "priority": "critical",
+      "implementation_notes": "Configure Nginx to set `X-Forwarded-For` and `X-Forwarded-Proto`. In Keycloak, ensure `quarkus.http.proxy.proxy-address-forwarding` is true. Use network policies (e.g., Kubernetes NetworkPolicy or AWS Security Groups) to enforce the isolation.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V9.4.1",
+        "Project config: quarkus.http.proxy.proxy-address-forwarding",
+        "Project doc: server-reverseproxy.md"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "KC-S2-001",
+      "title": "Enforce fixed hostname for issuer and discovery URLs",
+      "description": "The `hostname` option MUST be set to the full public URL `https://sso.example.com` to ensure that all issuer URLs, OpenID Connect discovery documents, and password-reset links use this fixed value. The server MUST NOT dynamically resolve the hostname from `X-Forwarded-Host` or `Host` headers for these critical identity assertions. This prevents open redirect and token confusion attacks where an attacker could manipulate the issuer claim.",
+      "rationale": "OWASP ASVS V2.2.1 — Identity assertions must be unambiguous. Using a fixed hostname prevents attackers from injecting malicious hosts into the issuer claim, which could lead to token acceptance by unintended relying parties or phishing.",
+      "acceptance_criteria": [
+        "Keycloak is started with `--hostname https://sso.example.com`",
+        "The `.well-known/openid-configuration` endpoint returns `https://sso.example.com` as the issuer",
+        "Password reset emails contain links to `https://sso.example.com`, not the internal cluster IP or a spoofed host",
+        "Requests with a forged `X-Forwarded-Host` header do not change the issuer URL in the discovery document"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Set the `hostname` property in the Keycloak configuration. Ensure that `proxy-headers` is set to `xforwarded` to correctly determine the origin, but the `hostname` property takes precedence for URL generation.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V2.2.1",
+        "Project doc: server-hostname.md",
+        "Project config: hostname"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "KC-S2-001",
+      "title": "Separate admin console hostname from public SSO",
+      "description": "The `hostname-admin` option MUST be set to a distinct administrative hostname (e.g., `https://admin.sso.example.com`) that is separate from the public `hostname`. The admin console MUST NOT be accessible via the public SSO hostname. This separation ensures that administrative interfaces are not exposed to the general user base and allows for stricter access controls and monitoring on the admin path.",
+      "rationale": "OWASP ASVS V4.1.1 — Administrative functions must be separated from user-facing functions. Exposing the admin console on the same hostname as the public SSO increases the attack surface and makes it harder to apply specific security policies to administrative actions.",
+      "acceptance_criteria": [
+        "Keycloak is started with `--hostname-admin https://admin.sso.example.com`",
+        "Accessing `https://sso.example.com/admin` redirects to or is blocked, while `https://admin.sso.example.com/admin` serves the admin console",
+        "The admin console is not reachable via the public SSO hostname",
+        "Network policies restrict access to the admin hostname to only authorized administrative IPs or VPNs"
+      ],
+      "asvs_category": "V4: Access Control",
+      "priority": "high",
+      "implementation_notes": "Configure Nginx to route requests for `admin.sso.example.com` to the Keycloak admin path. Use DNS to point `admin.sso.example.com` to the same cluster but with a different virtual host configuration.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V4.1.1",
+        "Project doc: server-hostname.md",
+        "Project config: hostname-admin"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "KC-S2-001",
+      "title": "Block management port exposure through proxy",
+      "description": "The Keycloak management port (default 9000) which serves health and metrics endpoints MUST NOT be reachable through the Nginx reverse proxy. The proxy MUST only forward traffic to the main HTTP port (default 8080). The management port MUST be bound to localhost or a private network interface that is not exposed to the public internet or the proxy's forwarding path. This prevents information disclosure of internal system status and metrics.",
+      "rationale": "OWASP ASVS V14.4.1 — Management interfaces must not be exposed to untrusted networks. Exposing health and metrics endpoints can reveal internal system details, version information, and performance data that can be used by attackers to plan further attacks.",
+      "acceptance_criteria": [
+        "Nginx configuration does not include a location block or upstream for the Keycloak management port (9000)",
+        "The Keycloak management port is bound to `127.0.0.1` or a private IP not accessible from the proxy",
+        "Attempting to access `https://sso.example.com/health` or `https://sso.example.com/metrics` returns a 404 or is blocked",
+        "The management port is only accessible from the local host or a dedicated monitoring network"
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "high",
+      "implementation_notes": "Configure Keycloak to bind the management port to `127.0.0.1` using `--quarkus.http.management-port=9000 --quarkus.http.management-root-path=/management`. Ensure Nginx does not proxy to this port.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V14.4.1",
+        "Project code: LoadBalancerCheckProvider.java"
+      ]
+    },
+    {
+      "id": "SR-005",
+      "user_story_id": "KC-S2-001",
+      "title": "Validate proxy header trust configuration",
+      "description": "The `proxy-headers` option MUST be set to `xforwarded` to correctly interpret `X-Forwarded-*` headers. The server MUST validate that the `X-Forwarded-Proto` header is `https` to ensure that all sessions are treated as secure. If the `X-Forwarded-Proto` header is missing or not `https`, the server MUST reject the request or downgrade the session to non-secure, but MUST NOT allow sensitive operations (like password reset) over non-secure channels. This ensures that the TLS termination at the proxy is correctly reflected in the application's security context.",
+      "rationale": "OWASP ASVS V9.4.2 — Secure channels must be enforced. If the application does not correctly interpret the proxy's TLS termination, it may issue cookies without the `Secure` flag or allow sensitive operations over HTTP, leading to session hijacking.",
+      "acceptance_criteria": [
+        "Keycloak is started with `--proxy-headers xforwarded`",
+        "Requests with `X-Forwarded-Proto: http` are rejected or do not set `Secure` cookies",
+        "Requests with `X-Forwarded-Proto: https` set `Secure` and `HttpOnly` cookies",
+        "Password reset and other sensitive operations require `X-Forwarded-Proto: https`"
+      ],
+      "asvs_category": "V9: Communication",
+      "priority": "high",
+      "implementation_notes": "Configure Nginx to set `X-Forwarded-Proto $scheme`. In Keycloak, ensure `proxy-headers` is set to `xforwarded`. Test that cookies are correctly flagged as `Secure` when accessed via HTTPS.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V9.4.2",
+        "Project doc: server-hostname.md",
+        "Project config: proxy-headers"
+      ]
+    }
+  ]
+}

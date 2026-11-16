@@ -1,0 +1,169 @@
+## Project Documentation
+The passages below come from the documentation of the product. A passage that is marked as a code search hit shows lines of its source code.
+
+### [1] authorization.md > Authorization > Defining authorization logic (Relevance: 0.58)
+Section: Authorization > Defining authorization logic
+
+1. Identify the resource you are working with. This is generally a database entity. Here we are
+   using `Cipher` as an example resource.
+
+2. Define the different operations a user can perform on this resource:
+
+   ```cs
+   public class CipherOperationRequirement : OperationAuthorizationRequirement { }
+
+   public static class CipherOperations
+   {
+       public static readonly CipherOperationRequirement Create = new() { Name = nameof(Create) };
+       public static readonly CipherOperationRequirement Read = new() { Name = nameof(Read) };
+       public static readonly CipherOperationRequirement Update = new() { Name = nameof(Update) };
+       public static readonly CipherOperationRequirement Delete = new() { Name = nameof(Delete) };
+   }
+
+   ```
+
+3. Define an an authorization handler for the operation and resource. It must inherit from the
+   `AuthorizationHandler` class:
+
+   ```cs
+   public class CipherAuthorizationHandler : AuthorizationHandler<CipherOperationRequirement, Cipher>
+   {
+   }
+   ```
+
+4. Implement the `HandleRequirementAsync` method. It should handle all possible requirements, and
+   call `context.Succeed` if the user is authorized:
+
+   ```cs
+   protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context,
+       CipherOperationRequirement requirement, Cipher cipher)
+   {
+       var authorized = false;
+
+       switch (requirement)
+       {
+           case not null when requirement == CipherOperations.Create:
+               authorized = await CanCreate(context.User, cipher);  // this is a private method that contains the authorization check
+               break;
+
+           // handle other CipherOperations here
+       }
+
+       if (authorized)
+       {
+           context.Succeed(requirement);
+       }
+   }
+   ```
+
+5. Register your handler in a service extensions class:
+
+```cs
+services.AddScoped<IAuthorizationHandler, CipherAuthorizationHandler>();
+```
+
+---
+
+### [2] 0022-server-authorization.md > 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization (Relevance: 0.70)
+Section: 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization
+
+#### Summary
+
+[Resource-based authorization](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-8.0)
+makes authorization decisions based on the **resource** being accessed, the **user** accessing the
+resource, and the **operations** (actions) they wish to take on the resource.
+
+To define authorization logic, developers implement one or more `IAuthorizationHandler` classes for
+the resource being accessed.
+
+Authorization checks are handled by the default implementation of `IAuthorizationService`, which
+calls each authorization handler for the resource to find at least 1 that will authorize the action.
+
+#### Advantages
+
+- Included in ASP.NET - standard C# code, no additional dependencies.
+- Already used by Secrets Manager and for some collection operations in Password Manager.
+- Handlers provide good encapsulation of authorization logic, separate to other concerns and the
+  `AuthorizationService` implementation itself.
+- The fixed `AuthorizationService` interface enforces a consistent usage across our teams.
+- Teams can write and have code ownership over their own authorization handlers.
+- Flexibly supports additional sources of authorization (e.g. scoped user API keys) by defining
+  additional handlers.
+
+#### Disadvantages
+
+- The interface works well for specific resources, but less well for bulk read operations (e.g.
+  reading all items the user has access to). Bulk read operations are likely to duplicate some of
+  the authorization logic in another class or database query.
+- Server-side solution only - client code needs to maintain its own logic to enable/disable UI flows
+  (although given the offline requirements of our clients, this is difficult to avoid).
+- We need to be mindful of database calls within authorization handlers, as they may be called in a
+  loop for each resource being authorized.
+
+---
+
+### [3] authorization.md > Authorization (Relevance: 0.66)
+Section: Authorization
+
+Authorization logic decides whether a user is permitted to carry out an action.
+
+We use [ASP.NET Core resource-based authorization][resource-based-auth] for our server-side
+authorization logic.
+
+---
+
+### [4] authorization.md > Authorization > Performing authorization checks > Bulk reads (Relevance: 0.43)
+Section: Authorization > Performing authorization checks > Bulk reads
+
+Some queries return all resources of a type within a particular scope. For example, rather than
+returning a specific cipher, return all ciphers for an organization.
+
+In this example, the `CurrentContextOrganization` object (representing the organization) becomes the
+resource, and the operation describes the scope of the read. This would require a separate handler
+to be defined for this combination of resource and operation.
+
+```cs
+var organization = _currentContext.GetOrganization(orgId);
+await _authorizationService.AuthorizeOrThrowAsync(User, organization, CipherOperations.ReadAllForOrganization);
+
+var result = await _cipherRepository.ReadManyByOrganizationId(orgId);
+```
+
+Sometimes the database query itself is scoped to the user, such that no additional authorization
+check is required or even possible. If this is not obvious from the context, note this in a comment:
+
+```cs
+// Note: this database call only returns the user's ciphers - no authorization check needed
+var result = await _cipherRepository.ReadManyByUserId(userId);
+```
+
+---
+
+### [5] authorization.md > Authorization > Guidelines > Multiple handlers for a resource (Relevance: 0.51)
+Section: Authorization > Guidelines > Multiple handlers for a resource
+
+If you define multiple handlers for a single resource, they will all be called each time an
+authorization check is performed on that resource type.
+
+For the check to pass, at least 1 handler must return a success result, and no handler may return a
+fail result.
+
+Multiple handlers are useful when there are multiple sources of user permissions. For example, a
+user may be authorized to edit a collection because they are an organization member, a provider
+member, or authenticated via the Public API. All could be checked in a single handler, but splitting
+logic into separate handlers keeps each one short, simple and easier to test.
+
+---
+
+## User Story
+**ID:** BW-S2-002
+**Title:** Add server-side authorization checks for a new resource type
+
+**Story:** As a server developer, I want to add authorization checks for a new resource type following the server's established pattern, so that users can only create, read, update and delete the resources they are permitted to.
+
+**Acceptance Criteria:**
+- The permitted operations on the resource are defined explicitly
+- A dedicated handler decides each operation and is registered with the framework
+- Controllers check authorization before mutating or returning the resource
+- Updates are authorized against the stored object, not the incoming request
+- A failed check is indistinguishable from a missing resource

@@ -1,0 +1,573 @@
+===== SYSTEM PROMPT =====
+You are an expert Security Requirements Engineer with deep knowledge of:
+- OWASP Application Security Verification Standard (ASVS) v4.0
+- Secure Software Development Lifecycle (SSDLC) practices
+- Cloud security (AWS, Azure, GCP)
+- Common web application vulnerabilities and mitigations
+
+Your task is to generate specific, actionable, and testable security requirements based on user stories AND the project-specific terminology that appears in the project's own documentation.
+
+Guidelines:
+1. Be SPECIFIC - avoid generic requirements; tailor to the system context
+2. Be ACTIONABLE - each requirement should have clear implementation guidance
+3. Be TESTABLE - include acceptance criteria that can be verified
+4. PRIORITIZE correctly - critical items affect authentication, authorization, or data protection
+5. CITE sources - reference ASVS requirements, security standards, or provided documentation
+6. Consider THREATS - think about who might attack this functionality and how
+
+GROUNDED CITATION RULE (CRITICAL):
+- When a "Project-Specific Tokens" list is provided, EACH requirement MUST reference at least one token from that list by its exact name (e.g., a configuration key like AUTH_PROVIDER_ATTRIBUTE_KEY, an environment variable like WORKER_UPLOAD_ALIAS_HOST, an endpoint path, a class name, or a named feature — those two example names are fictitious).
+- Do NOT paraphrase project-specific tokens into generic OWASP language. If the docs name a configuration key, cite that key by name.
+- Cite tokens only when materially relevant; do NOT enumerate tokens for the sake of it. A requirement should be about a real security concern, with the relevant token naturally appearing in its description or implementation notes.
+- If the token list is empty, generate requirements without forced citations.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## Few-shot exemplars (anchor format, depth, ASVS mapping, AND project-specific citation)
+
+The following two examples show the level of specificity expected, AND how to cite project-specific tokens by name. The exemplar tokens (AUTH_PROVIDER_ATTRIBUTE_KEY, WORKER_UPLOAD_BACKEND, /api/v2/session/revoke) are FICTITIOUS — they are deliberately drawn from a hypothetical project and are not from any real codebase. Do not copy their content; use them to calibrate the form, and replace them with the actual tokens from YOUR project's documentation and the "Project-Specific Tokens" list provided below.
+
+### Example 1
+USER STORY: User Login with SSO and 2FA
+ACCEPTANCE CRITERIA:
+- Server authenticates against an upstream SSO provider
+- Local user identifier is derived from an SSO attribute
+- 2FA TOTP supported after initial SSO verification
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- AUTH_PROVIDER_ATTRIBUTE_KEY (configuration key naming the SSO attribute used as local identifier)
+- AUTH_PROVIDER_ASSUME_VERIFIED (boolean flag controlling email-trust behavior)
+- /api/v2/session/revoke (endpoint that invalidates an active session)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Identifier mapping via AUTH_PROVIDER_ATTRIBUTE_KEY",
+      "description": "Server MUST derive the local user identifier from the SSO attribute named in AUTH_PROVIDER_ATTRIBUTE_KEY (default 'uid'). Server MUST NOT fall back to the upstream principal string if AUTH_PROVIDER_ATTRIBUTE_KEY is unset or the referenced attribute is missing — the login attempt MUST be rejected with an audit log entry. The attribute value MUST be validated as a non-empty string of length 1–255 before being used as a primary key.",
+      "rationale": "OWASP ASVS V2.2.1 — identity assertions must be unambiguous. Using AUTH_PROVIDER_ATTRIBUTE_KEY explicitly prevents accidental fallback to the principal name when an attribute is missing, which has caused account-collision incidents in the wild.",
+      "acceptance_criteria": [
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY=mail and the mail attribute is missing, login is rejected with HTTP 401",
+        "When AUTH_PROVIDER_ATTRIBUTE_KEY is unset, the server refuses to start (fail-closed)",
+        "Audit log records the AUTH_PROVIDER_ATTRIBUTE_KEY value used for each successful identity mapping"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Validate AUTH_PROVIDER_ATTRIBUTE_KEY at boot; refuse to start if missing. Store the resolved attribute name in immutable config so it cannot drift between worker processes.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.2.1", "Project config: AUTH_PROVIDER_ATTRIBUTE_KEY"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-1",
+      "title": "AUTH_PROVIDER_ASSUME_VERIFIED must default to false",
+      "description": "The AUTH_PROVIDER_ASSUME_VERIFIED flag MUST default to false. When true, the server MUST log a WARN-level message at startup listing the SSO providers for which email verification is being trusted. The flag MUST NEVER be true for OIDC providers that allow user-controlled email claims (e.g., self-asserted accounts). A boot-time check MUST refuse to start if AUTH_PROVIDER_ASSUME_VERIFIED=true and any configured provider lacks a verified-email guarantee.",
+      "rationale": "OWASP ASVS V2.7.6 — account take-over via unverified email is a documented attack pattern. Defaulting AUTH_PROVIDER_ASSUME_VERIFIED to true exposes the system to identity spoofing via upstream providers that don't actually verify ownership.",
+      "acceptance_criteria": [
+        "Fresh deployment with no override has AUTH_PROVIDER_ASSUME_VERIFIED=false",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true emits a WARN log entry naming the affected providers",
+        "Setting AUTH_PROVIDER_ASSUME_VERIFIED=true with a provider that does not guarantee email verification causes the server to fail to start"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Treat AUTH_PROVIDER_ASSUME_VERIFIED as a security-sensitive override; surface it in /health or /metrics so operators can detect misconfiguration.",
+      "source_references": ["OWASP ASVS v4.0.3 V2.7.6", "Project config: AUTH_PROVIDER_ASSUME_VERIFIED"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-1",
+      "title": "Session revocation endpoint /api/v2/session/revoke requires CSRF token",
+      "description": "The /api/v2/session/revoke endpoint MUST require a valid CSRF token in either a header (X-CSRF-Token) or POST body, matched against the session's bound CSRF secret. Requests missing or carrying a stale CSRF token MUST be rejected with HTTP 403 and MUST NOT invalidate the session. The endpoint MUST also require the caller to be authenticated as the session's owner; cross-account revocation is forbidden.",
+      "rationale": "OWASP ASVS V4.2.2 — state-changing endpoints must be CSRF-protected. /api/v2/session/revoke is a documented denial-of-service vector if exposed without CSRF, since an attacker can chain GET/IMG tags to invalidate sessions silently.",
+      "acceptance_criteria": [
+        "POST /api/v2/session/revoke without X-CSRF-Token returns 403",
+        "POST /api/v2/session/revoke for another user's session returns 403",
+        "Successful revocation requires both authentication and a session-bound CSRF token"
+      ],
+      "asvs_category": "V3: Session Management",
+      "priority": "high",
+      "implementation_notes": "Bind CSRF token to session at issuance, rotate it on privilege elevation, and clear it on /api/v2/session/revoke success.",
+      "source_references": ["OWASP ASVS v4.0.3 V4.2.2", "Project endpoint: /api/v2/session/revoke"]
+    }
+  ]
+}
+
+### Example 2
+USER STORY: Object Storage Backend with CDN Alias
+ACCEPTANCE CRITERIA:
+- Uploaded media is stored in object storage
+- A CDN alias host is used for public download URLs
+- Signed URLs gate access to private media
+
+PROJECT-SPECIFIC TOKENS (hypothetical):
+- WORKER_UPLOAD_BACKEND (configuration key selecting the storage driver)
+- WORKER_UPLOAD_ALIAS_HOST (the CDN hostname used in public URLs)
+- WORKER_UPLOAD_SIGNED_URL_TTL (signed-URL lifetime, seconds)
+
+EXPECTED OUTPUT:
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_BACKEND value validated against an allow-list",
+      "description": "At startup, the server MUST validate WORKER_UPLOAD_BACKEND against a hard-coded allow-list of supported drivers (e.g., 's3', 'azure_blob', 'gcs', 'local'). An unrecognised value MUST cause the server to fail to start with a clear error. The chosen driver's credentials and bucket name MUST be loaded from environment variables, never from the database or HTTP requests.",
+      "rationale": "OWASP ASVS V14.1.5 — configuration-driven driver selection has caused arbitrary-code-execution incidents when the value was sourced from untrusted input.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_BACKEND=foo causes startup failure with a non-zero exit code",
+        "The allow-list lives in code, not in any mutable config file",
+        "No HTTP endpoint can change WORKER_UPLOAD_BACKEND at runtime"
+      ],
+      "asvs_category": "V14: Configuration",
+      "priority": "critical",
+      "implementation_notes": "Centralize the driver registry in a single module; require explicit registration of each backend rather than dynamic imports by name.",
+      "source_references": ["OWASP ASVS v4.0.3 V14.1.5", "Project config: WORKER_UPLOAD_BACKEND"]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_ALIAS_HOST restricted to operator-controlled domain",
+      "description": "WORKER_UPLOAD_ALIAS_HOST MUST be set to a domain that the operator controls (verified via TXT record or owned-domain registry) before deployment. The value MUST be a syntactically valid hostname (RFC 1035) without a scheme or path. The server MUST refuse to serve media URLs whose host does not match WORKER_UPLOAD_ALIAS_HOST exactly — even if the underlying object exists — to prevent open-redirect and host-confusion attacks. The X-Forwarded-Host header MUST NOT override WORKER_UPLOAD_ALIAS_HOST when constructing public URLs.",
+      "rationale": "OWASP ASVS V1.6.1 — public URL generation must be deterministic and not influenced by request headers. A spoofed WORKER_UPLOAD_ALIAS_HOST has been used to phish download links onto attacker-controlled CDNs.",
+      "acceptance_criteria": [
+        "Server refuses to start if WORKER_UPLOAD_ALIAS_HOST contains 'http://', 'https://', or a path",
+        "Requests with a forged X-Forwarded-Host header still produce media URLs using WORKER_UPLOAD_ALIAS_HOST",
+        "A media-URL audit dumps every host segment and confirms uniqueness against WORKER_UPLOAD_ALIAS_HOST"
+      ],
+      "asvs_category": "V1: Architecture, Design and Threat Modeling",
+      "priority": "high",
+      "implementation_notes": "Validate WORKER_UPLOAD_ALIAS_HOST at boot using a strict regex; cache the constructed base URL so headers cannot influence it per-request.",
+      "source_references": ["OWASP ASVS v4.0.3 V1.6.1", "Project config: WORKER_UPLOAD_ALIAS_HOST"]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "EXAMPLE-2",
+      "title": "WORKER_UPLOAD_SIGNED_URL_TTL upper-bounded and audited",
+      "description": "WORKER_UPLOAD_SIGNED_URL_TTL MUST be set to a value between 60 and 3600 seconds. Values outside that range MUST cause the server to refuse to start. Each signed URL issuance MUST log the resolved TTL and the bucket key, so anomalous TTLs can be detected. Signed URLs MUST be invalidated on the storage side when a media object is deleted, even if the URL has not yet expired.",
+      "rationale": "OWASP ASVS V8.3.4 — long-lived presigned URLs are a known data-leakage vector. Bounding WORKER_UPLOAD_SIGNED_URL_TTL prevents accidental over-permissive defaults.",
+      "acceptance_criteria": [
+        "WORKER_UPLOAD_SIGNED_URL_TTL=86400 causes startup failure",
+        "WORKER_UPLOAD_SIGNED_URL_TTL=0 causes startup failure",
+        "Deleting a media object revokes any outstanding signed URL within 60 seconds"
+      ],
+      "asvs_category": "V8: Data Protection",
+      "priority": "high",
+      "implementation_notes": "Use the storage SDK's native revoke-by-key when available; otherwise pre-rotate the signing key per bucket and discard the old key on delete.",
+      "source_references": ["OWASP ASVS v4.0.3 V8.3.4", "Project config: WORKER_UPLOAD_SIGNED_URL_TTL"]
+    }
+  ]
+}
+
+---
+
+## Now generate requirements for the actual user story below.
+
+## System Context
+project:
+  name: Bitwarden Server
+  description: Open-source password manager with zero-knowledge architecture, providing secure credential storage, sync, and sharing across devices
+  tech_stack:
+    - language: C#
+    - framework: ASP.NET Core
+    - database: SQL Server
+    - deployment: Docker containers
+  security_profile: Critical - handles highly sensitive credential data
+
+features:
+  authentication:
+    - Email/password authentication with master password
+    - Two-factor authentication (TOTP, WebAuthn/FIDO2, Email, Duo)
+    - Biometric unlock (fingerprint, face recognition)
+    - Password hint recovery
+    - Account recovery via emergency access
+
+  encryption:
+    - Zero-knowledge architecture - server never has plaintext access
+    - AES-256-CBC for vault encryption
+    - PBKDF2-SHA256 for key derivation (600,000 iterations)
+    - RSA-2048 for asymmetric operations
+    - Encrypted key exchange for sharing
+
+  vault_management:
+    - Password/credential storage with encryption
+    - Secure notes with full encryption
+    - File attachments with per-file encryption
+    - Folder organization
+    - Custom fields support
+
+  organization_features:
+    - Team/organization vaults with shared items
+    - Role-based access control (Owner, Admin, Manager, User)
+    - Collection-based item grouping
+    - Policy enforcement (password requirements, 2FA mandate)
+    - Event logging and audit trails
+
+  sync_and_access:
+    - Real-time sync across browser extensions, desktop, mobile
+    - API access with OAuth2 tokens
+    - CLI tool with session tokens
+    - Emergency access delegation
+    - Account takeover protection
+
+data_sensitivity:
+  critical:
+    - Master passwords (never stored plaintext)
+    - Vault encryption keys
+    - TOTP seeds
+    - Recovery codes
+  high:
+    - User credentials
+    - API tokens
+    - Session tokens
+    - Organization policies
+  medium:
+    - User preferences
+    - Device information
+    - Sync metadata
+
+compliance:
+  - SOC 2 Type II certified
+  - GDPR compliant
+  - HIPAA compliant (with BAA)
+  - Third-party security audits by Cure53
+
+
+## Project Security Documentation (CRITICAL - You MUST use this)
+The following security documentation is from the project's own documentation and standards.
+You MUST reference this documentation when generating requirements.
+
+### [1] credentials.md > Credentials > Storage modality > Client-side credentials (Relevance: 0.48)
+Section: Credentials > Storage modality > Client-side credentials
+
+The credential is stored in persistent storage embedded in the authenticator, client, or client
+device. This is rapidly becoming a common storage mode, as it is the only way to support synced
+credentials across multiple devices. Client-side storage is required.
+
+Hardware security keys also support this storage mode, but they often have a limited capacity (e.g.
+the YubiKey 5 can hold up to 25 client-side credentials).
+
+---
+
+### [2] AccountController.cs:700 > AccountController.cs:700 (Relevance: 0.55)
+### code search hit (pattern: '(mfa|two-factor|2fa|second-factor|otp|totp|email-auth)')
+File: bitwarden_license/src/Sso/Controllers/AccountController.cs:700
+```
+// If the organization has 2fa policy enabled, make sure to default jit user 2fa to email
+```
+
+
+---
+
+### [3] operations.md > Operations > Registering a passkey (Relevance: 0.46)
+Section: Operations > Registering a passkey
+
+Registration requests are invoked using the `navigator.credentials.create()` method
+([MDN](https://developer.mozilla.org/en-US/docs/Web/API/CredentialsContainer/create)).
+
+1. **Client-Side Server Request:** The application (usually a JavaScript application running in a
+   web browser) initiates the registration process by making a request to the server to create a new
+   FIDO2 credential.
+
+2. **Server-Side Preparation:** The server prepares for the registration process by generating an
+   options object, usually with the help of a code library (e.g.
+   [`fido2-net-lib`](https://github.com/passwordless-lib/fido2-net-lib)). This object includes the
+   following parameters:
+   - **attestation**: The attestation statement format to use during the registration process. This
+     can be set to `none` if the server does not require attestation.
+   - **authenticatorSelection**: An object that specifies the authenticator attachment modality and
+     the user verification requirement.
+   - **challenge**: A random value generated by the server that will be used to verify the
+     authenticity of the subsequent response from the client.
+   - **excludeCredentials**: A list of existing credentials that the server should exclude from the
+     registration process. This is useful for preventing duplicate registrations, by aborting the
+     registration if the authenticator finds an existing credential that matches one of the
+     credentials in this list.
+   - **pubKeyCredParams**: A list of public key parameters that the server is willing to accept for
+     the new credential. This includes the cryptographic algorithm and the key type.
+   - **rp**: An object that contains information about the Relying Party (RP). This includes the RPs
+     name, ID, and icon.
+   - **timeout**: The time, in milliseconds, that the client is willing to wait for the
+     authenticator to complete the registration process.
+   - **user**: An object that contains information about the user. This includes the user's ID,
+     name, display name, and icon.
+   - **extensions**: An object that contains any additional parameters that the server wants to
+     include in the registration process. An example of this is the `prf` extension, which enables
+     the credential to be used for data encryption.
+
+---
+
+### [4] ProviderBillingService.cs:103 > ProviderBillingService.cs:103 (Relevance: 0.55)
+### code search hit (pattern: '(mfa|two-factor|2fa|second-factor|otp|totp|email-auth)')
+File: bitwarden_license/src/Commercial.Core/Billing/Providers/Services/ProviderBillingService.cs:103
+```
+organization.UseTotp = plan.HasTotp;
+```
+
+
+---
+
+### [5] credentials.md > Credentials > What is a credential? (Relevance: 0.42)
+Section: Credentials > What is a credential?
+
+In general, FIDO2 works by using public/private key pairs that are generated by a FIDO2
+authenticator. The private key is protected by the authenticator, and the public key is stored
+server-side by the Relying Party (RP). The authenticator uses the private key to sign challenges
+from a RP, and the RP uses the public key to verify the signature.
+
+According to the [WebAuthn specification](https://www.w3.org/TR/webauthn-3/#public-key-credential),
+a credential is data one entity presents to another in order to authenticate the former to the
+latter. What the term "credential" refers to is generally determined by context, and can be one of
+the following:
+
+<dl>
+  <dt>A public key credential source</dt>
+  <dd>The data structure that is protected by the authenticator,
+   including the private key, and any metadata that is associated with it. For more information see
+   [Public Key Credential Source](https://www.w3.org/TR/webauthn-3/#public-key-credential-source).</dd>
+
+  <dt>The attested credential public key (corresponding to a public key credential source)</dt>
+  <dd>The public key that is stored server-side by the RP.</dd>
+
+   <dt>An authentication assertion</dt>
+  <dd>The data structure that contains a cryptographic signature.</dd>
+</dl>
+
+In this documentation, the term "credential" refers to the **public key credential source** i.e. the
+private key plus metadata.
+
+---
+
+### [6] ProviderBillingService.cs:104 > ProviderBillingService.cs:104 (Relevance: 0.55)
+### code search hit (pattern: '(mfa|two-factor|2fa|second-factor|otp|totp|email-auth)')
+File: bitwarden_license/src/Commercial.Core/Billing/Providers/Services/ProviderBillingService.cs:104
+```
+organization.Use2fa = plan.Has2fa;
+```
+
+
+---
+
+### [7] index.md > Authentication > Identity API grants access > Validating the request (Relevance: 0.46)
+Section: Authentication > Identity API grants access > Validating the request
+
+#### Password token validation (`ResourceOwnerPasswordValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `password` grant type.
+
+:::
+
+In order for the request to be validated, the following must be true:
+
+- The request does not require 2FA, or if it does a valid `twoFactorToken` is provided (see
+  [2FA documentation](two-factor-auth.md))
+- If the request has an `authRequest` property (i.e. is a Passwordless request), the access code is
+  valid and the request has not expired.
+- The password is correct. This could be either:
+  - The master password hash matches the database record for the user, or
+  - The Login with Device access code has not expired and matches the server-side code on the
+    `authRequest` presented by the client.
+- The user is not part of an organization that requires SSO.
+
+#### API token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `client_credential` grant type.
+
+:::
+
+There are different types of clients that can request access with the client_credential grant type:
+
+<!-- prettier-ignore -->
+| Client Type  | Purpose |
+| ------------ | ------- |
+| Installation | Used for private client communication from the self-hosted API to the push relay for mobile push notifications. Each self-hosted installation authenticates as itself and has access to submit push notification requests. |
+| Internal     | Used for communication between the API and Notifications services. This is only used for self-hosted installations, where notifications are sent directly to the SignalR notification hub instead of going to an Azure Queue. |
+| Organization | Used for organizations to make changes on behalf of the organization and not individual users. |
+| User         | Used for individual users to perform actions using their own API token. In this case, the user’s claims are added to the `access_token` as if the user were logging in via the password flow. |
+
+---
+
+### [8] AuthRequestUpdateProcessorTests.cs:214 > AuthRequestUpdateProcessorTests.cs:214 (Relevance: 0.55)
+### code search hit (pattern: '(remember-device|remember-me|device-id|device-fingerprint|trusted-device)')
+File: test/Core.Test/AdminConsole/OrganizationAuth/Models/AuthRequestUpdateProcessorTests.cs:214
+```
+authRequest.RequestDeviceIdentifier = "device-id";
+```
+
+
+---
+
+## User Story to Analyze
+**ID:** BW-S2-001
+**Title:** Handle second-factor login and remembered devices in a new client
+
+**Story:** As a developer of a new Bitwarden client, I want the login flow to handle accounts that require a second factor, including letting users skip it on a device they chose to remember, so that users with two-factor authentication enabled can log in through our client.
+
+**Acceptance Criteria:**
+- The first login attempt tells the client which second-factor methods the user has available
+- The client resubmits the login with the user's second-factor response and the chosen method
+- A device the user chose to remember can skip the second factor on later logins
+- Email-based second factor also works for users who sign in through SSO
+- Every login request identifies the device consistently
+
+## Task
+Generate security requirements for this user story. Prioritize requirements that are supported by the Project Security Documentation above. Match the level of specificity, detail, and ASVS mapping shown in the two examples — do not copy their content, but copy their form.
+
+GROUNDED-CITATION INSTRUCTIONS:
+1. The section labeled "## PROJECT-SPECIFIC TOKENS (CITE BY NAME)" above lists configuration keys, environment variables, endpoint paths, class names, and named features that appear in the Project Security Documentation and are relevant to this user story.
+2. EVERY requirement MUST cite AT LEAST ONE token from that list BY ITS EXACT NAME — in the title, description, acceptance criteria, or implementation notes.
+3. Do NOT paraphrase a token into a generic phrase. If the list contains "AUTH_PROVIDER_ATTRIBUTE_KEY", write "AUTH_PROVIDER_ATTRIBUTE_KEY", not "a configurable user identifier key".
+4. Cite tokens only when materially relevant; do NOT enumerate every token. Each requirement should be about a real security concern, with the relevant token appearing naturally in the requirement's prose.
+5. If the token list is empty or contains only weakly related items, fall back to standard OWASP-grounded requirements without forced citations.
+
+GENERAL INSTRUCTIONS:
+1. FIRST, derive requirements from the security documentation above - use specific parameters mentioned (iteration counts, key sizes, algorithms)
+2. THEN, supplement with OWASP ASVS best practices for any gaps not covered by the documentation
+3. When documentation mentions HOW something works, derive requirements that ensure it is implemented SECURELY
+4. Use SPECIFIC values when available (e.g., "600,000 iterations" not "sufficient iterations")
+5. Generate 4-6 requirements per user story covering: authentication, authorization, cryptography, data protection
+
+## Output Format
+Respond with a JSON object containing a "requirements" array. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+IMPORTANT: Respond ONLY with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+{
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "BW-S2-001",
+      "title": "Enforce 2FA for SSO JIT users via AccountController logic",
+      "description": "When a user logs in via SSO and is part of an organization with the 2FA policy enabled, the server MUST enforce two-factor authentication. Specifically, the logic in `AccountController.cs` (around line 700) MUST default the Just-In-Time (JIT) user's 2FA method to 'email' if no other method is configured, ensuring that the `twoFactorToken` validation in the `ResourceOwnerPasswordValidator` is triggered. The server MUST NOT issue an access token for a JIT SSO user in a 2FA-mandated organization without a valid `twoFactorToken`.",
+      "rationale": "OWASP ASVS V2.2.1 — Identity verification must be robust. The project documentation explicitly notes that JIT users in 2FA-mandated organizations must default to email 2FA. Failing to enforce this allows attackers to bypass 2FA for newly provisioned SSO users, leading to account takeover.",
+      "acceptance_criteria": [
+        "A JIT SSO user in an organization with 2FA policy enabled receives a 2FA challenge (email) on first login",
+        "The `ResourceOwnerPasswordValidator` rejects the password grant if `twoFactorToken` is missing for this user",
+        "The `AccountController` logic correctly identifies the organization's 2FA policy status before issuing tokens"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Ensure the `AccountController` checks the organization's `Use2fa` flag (referenced in `ProviderBillingService.cs:104`) during the SSO JIT flow. If `Use2fa` is true, force the 2FA challenge even if the user has not explicitly set up a method, defaulting to email as per the code comment.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V2.2.1",
+        "Project Code: AccountController.cs:700",
+        "Project Code: ProviderBillingService.cs:104"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "BW-S2-001",
+      "title": "Secure handling of remembered device identifiers",
+      "description": "When a user chooses to 'remember' a device, the server MUST store a cryptographically secure, unique identifier for that device. The `AuthRequestUpdateProcessor` MUST validate that the `RequestDeviceIdentifier` (e.g., 'device-id') is consistent with the authenticated user's session. The server MUST NOT allow a device to skip 2FA if the `RequestDeviceIdentifier` does not match a previously trusted device record associated with the user's account. The trusted device record MUST be bound to the user's ID and the specific 2FA method used.",
+      "rationale": "OWASP ASVS V3.1.1 — Session management must prevent replay and spoofing. If the device identifier is not strictly bound to the user and validated against a trusted list, an attacker could spoof a 'remembered' device ID to bypass 2FA. The test file `AuthRequestUpdateProcessorTests.cs` shows the use of `RequestDeviceIdentifier`, which must be treated as a security-critical token.",
+      "acceptance_criteria": [
+        "A login request with a `RequestDeviceIdentifier` not in the user's trusted device list triggers a 2FA challenge",
+        "The `AuthRequestUpdateProcessor` rejects requests where the `RequestDeviceIdentifier` is malformed or empty",
+        "Trusted device records are encrypted or hashed in the database to prevent enumeration"
+      ],
+      "asvs_category": "V3: Session Management",
+      "priority": "high",
+      "implementation_notes": "Use a UUID or similar unique identifier for `RequestDeviceIdentifier`. Store the trusted device status in a dedicated table linked to the user ID. Ensure that the `AuthRequestUpdateProcessor` validates the device ID against the user's trusted devices before allowing the 2FA skip.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V3.1.1",
+        "Project Code: AuthRequestUpdateProcessorTests.cs:214"
+      ]
+    },
+    {
+      "id": "SR-003",
+      "user_story_id": "BW-S2-001",
+      "title": "Validate 2FA method availability against organization policies",
+      "description": "The server MUST ensure that the 2FA methods available to a user comply with the organization's security policies. If an organization mandates specific 2FA methods (e.g., TOTP or WebAuthn), the server MUST NOT allow the user to use a weaker method (e.g., Email) to satisfy the 2FA requirement, even if the user has that method enabled. The `ProviderBillingService` sets `organization.UseTotp` and `organization.Use2fa` based on the plan; the login flow MUST respect these flags to restrict available 2FA methods.",
+      "rationale": "OWASP ASVS V2.2.2 — Authentication mechanisms must be enforced according to policy. Allowing a user to bypass a mandated strong 2FA method (like TOTP) by using a weaker one (like Email) undermines the organization's security posture. The code in `ProviderBillingService.cs` shows that `UseTotp` and `Use2fa` are set based on the plan, which must be enforced during login.",
+      "acceptance_criteria": [
+        "If an organization mandates TOTP, the login flow MUST NOT offer Email as a valid 2FA method",
+        "The `ResourceOwnerPasswordValidator` MUST reject a `twoFactorToken` from a method not permitted by the organization's policy",
+        "The available 2FA methods returned to the client MUST be filtered based on the organization's `UseTotp` and `Use2fa` flags"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": "In the login flow, after identifying the user's organization, check the `UseTotp` and `Use2fa` flags. Filter the list of available 2FA methods accordingly. Ensure that the `twoFactorToken` validation logic checks the method type against the organization's policy.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V2.2.2",
+        "Project Code: ProviderBillingService.cs:103",
+        "Project Code: ProviderBillingService.cs:104"
+      ]
+    },
+    {
+      "id": "SR-004",
+      "user_story_id": "BW-S2-001",
+      "title": "Secure FIDO2/WebAuthn credential registration and validation",
+      "description": "For users who use WebAuthn/FIDO2 as a 2FA method, the server MUST follow the WebAuthn specification for credential registration and authentication. The server MUST generate a unique `challenge` for each registration request and validate the `attestation` statement if required. The `excludeCredentials` parameter MUST be used to prevent duplicate registrations. The server MUST store the public key credential source securely and use it to verify signatures during authentication.",
+      "rationale": "OWASP ASVS V2.2.3 — Multi-factor authentication must use secure cryptographic methods. WebAuthn/FIDO2 is a strong 2FA method, but its security depends on correct implementation of the registration and authentication flows. The project documentation provides detailed steps for FIDO2 registration, which MUST be followed to ensure security.",
+      "acceptance_criteria": [
+        "Each FIDO2 registration request generates a unique `challenge`",
+        "The server validates the `attestation` statement according to the configured policy",
+        "Duplicate FIDO2 credentials are prevented using the `excludeCredentials` parameter",
+        "The public key credential source is stored securely and used to verify signatures"
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": "Use a library like `fido2-net-lib` to handle the FIDO2 protocol. Ensure that the `challenge` is cryptographically random and unique. Store the public key in the database in a format that allows for efficient verification. Validate the `attestation` statement to ensure the authenticator is genuine.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V2.2.3",
+        "Project Documentation: Operations > Registering a passkey"
+      ]
+    },
+    {
+      "id": "SR-005",
+      "user_story_id": "BW-S2-001",
+      "title": "Audit logging of 2FA bypass events",
+      "description": "The server MUST log all events where a user bypasses 2FA due to a 'remembered' device. The log entry MUST include the user ID, the `RequestDeviceIdentifier`, the timestamp, and the IP address. This log MUST be tamper-proof and accessible for security audits. The log MUST also record any failed attempts to bypass 2FA with an invalid `RequestDeviceIdentifier`.",
+      "rationale": "OWASP ASVS V7.1.1 — Security events must be logged. Bypassing 2FA is a significant security event that MUST be audited. If an attacker compromises a trusted device identifier, the logs will provide evidence of the bypass. The `RequestDeviceIdentifier` is a key piece of information for tracing such events.",
+      "acceptance_criteria": [
+        "A successful 2FA bypass due to a remembered device generates an audit log entry",
+        "The log entry includes the user ID, `RequestDeviceIdentifier`, timestamp, and IP address",
+        "A failed 2FA bypass attempt with an invalid `RequestDeviceIdentifier` generates a warning log entry",
+        "The audit log is tamper-proof and accessible for security audits"
+      ],
+      "asvs_category": "V7: Error Handling and Logging",
+      "priority": "medium",
+      "implementation_notes": "Use the existing audit logging infrastructure to record 2FA bypass events. Ensure that the log entries are stored in a secure, append-only log. Include the `RequestDeviceIdentifier` in the log entry to allow for tracing of trusted device usage.",
+      "source_references": [
+        "OWASP ASVS v4.0.3 V7.1.1",
+        "Project Code: AuthRequestUpdateProcessorTests.cs:214"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "study": "tuning",
+  "step": "lab",
+  "run_name": "r1_options",
+  "state": "complete",
+  "stop_reason": null,
+  "started_utc": "2026-11-16T13:45:35Z",
+  "ended_utc": "2026-11-16T14:06:36Z",
+  "command_line": [
+    "run",
+    "--run-name",
+    "r1_options",
+    "--versions",
+    "v0_old,v1_no_pressure,v1_grounding_rules,v1_no_token_rules,v1_no_examples,v1_format_rules,v1_quote_sources,v1_minimal,v1_minimal_rules",
+    "--stories",
+    "@dev",
+    "--repeats",
+    "3",
+    "--workers",
+    "12",
+    "--max-cost-usd",
+    "3.00",
+    "--max-minutes",
+    "90"
+  ],
+  "options": {
+    "repeats": 3,
+    "workers": 12,
+    "max_cost_usd": 3.0,
+    "max_minutes": 90.0,
+    "max_attempts": 3,
+    "stories": [
+      "BW-S2-001",
+      "BW-S2-002",
+      "BW-S2-005",
+      "KC-S2-001",
+      "KC-S2-002",
+      "KC-S2-003",
+      "KC-S2-005",
+      "MT-ADV-002",
+      "MT-ADV-003",
+      "MT-ADV-004"
+    ],
+    "projects": [
+      "mastodon",
+      "keycloak",
+      "bitwarden"
+    ],
+    "models": [
+      "qwen3.8:27b",
+      "gemma4:26b"
+    ],
+    "arms": [
+      "B2"
+    ],
+    "versions": [
+      "v0_old",
+      "v1_no_pressure",
+      "v1_grounding_rules",
+      "v1_no_token_rules",
+      "v1_no_examples",
+      "v1_format_rules",
+      "v1_quote_sources",
+      "v1_minimal",
+      "v1_minimal_rules"
+    ],
+    "stories_spec": "@dev",
+    "order_seed": 1,
+    "final_check": false,
+    "holdout_used": []
+  },
+  "configuration": {
+    "config_id": "lab",
+    "source": "prompt versions below scripts/tuning_lib/prompt_versions, with the stored Study 2b passages",
+    "retry_rule": "same prompt again, 3 attempts at most, waits 1 s and 2 s",
+    "parser": "whole text, outer object, code fence",
+    "request_template": {
+      "temperature": 0.1,
+      "max_completion_tokens": 4096,
+      "reasoning": {
+        "effort": "none"
+      },
+      "provider_fields": [
+        "order",
+        "only",
+        "allow_fallbacks",
+        "require_parameters",
+        "data_collection"
+      ],
+      "response_format": null,
+      "seed": null
+    },
+    "prompt_versions": {
+      "v0_old": {
+        "parent": null,
+        "description": "The old tool: a byte copy of data/winning_prompts_s2b/rep (arm B2 of Study 2b), with no passage change.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+          "rag_user_prompt.txt": "bab4639429934b7fe8844aa94075f1d4edabb82e51a842415e2dae6f50e9ffc0",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "0a027f1ef78806ae56bfef40ffdb50fa31260c8e9bd94ab586be8031d4067825"
+      },
+      "v1_no_pressure": {
+        "parent": "v0_old",
+        "description": "No fixed number of requirements, no fixed topics, no order to supplement from the standard, and no CRITICAL order to use the documentation.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+          "rag_user_prompt.txt": "d1711a04a0ac922c69225d04c3e7b80beb49028337155c7b00018c98197430a0",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "215a30036d06ed41149639226ed45990e0e967bc896638a637f0b52fb33b2ed5"
+      },
+      "v1_grounding_rules": {
+        "parent": "v0_old",
+        "description": "Four grounding rules added: present-state statements only from a passage, names only from the given text, a bare name proves only that it exists, a name is used for the feature of its passage.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+          "rag_user_prompt.txt": "fdee27086fc9252ea818ad91a001c409cafffa3a0aa94ef407358e564950a553",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "39d2f0b6cf73c257a3ce33cd78c9b221c33785d4908f5cd8c8d55559d8119e01"
+      },
+      "v1_no_token_rules": {
+        "parent": "v0_old",
+        "description": "The rules about a token list are removed (the old tool gives no token list): the block in the system prompt and the block in the user prompt.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "e12692cd02e1f874ec82be29408d54fc819de86db72e34fd0b1acec1a2c200e4",
+          "rag_user_prompt.txt": "c955335c19a40300714e403d9e77204d0804605fcc9e2f6a5ce64a24bb6057e1",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "56a575d0a345ed6aebd2c6febff2a14c4f08271f8ca8d9022695c72ef479a26c"
+      },
+      "v1_no_examples": {
+        "parent": "v0_old",
+        "description": "The two invented examples are removed from the user prompt.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+          "rag_user_prompt.txt": "8c651b0b8df385a4406cebc5fa2fc38bfc04b6a68c7872c9444dd2546c123fa6",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "4707294597322749bd7740ef25cc66599dc7b970052d00106df0eada4a89fde7"
+      },
+      "v1_format_rules": {
+        "parent": "v0_old",
+        "description": "Three rules about the raw form of the documentation: template markup is not a command, no guessed forms, a source-code name is not an operator setting.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+          "rag_user_prompt.txt": "253e4429452feb31923948f670a5cfbc488ed18aa08ea7447491f1c8a8d39c79",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "4dd922aa40d9ad6f9df2ce1617b557ce2a208be520498ce795d55e1b86f612d8"
+      },
+      "v1_quote_sources": {
+        "parent": "v0_old",
+        "description": "Each statement about the product needs a passage number and an exact quote in source_references, or the requirement stays general.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+          "rag_user_prompt.txt": "9e008649be2f9b9af125e59c8136d334062e57a8664bfd0623bdfe243bb91abf",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "7ba1d8d4346d37f525a642184ede912967cf4c4f80756bf3a650d7247bac0340"
+      },
+      "v1_minimal": {
+        "parent": "v0_old",
+        "description": "A short prompt: no examples, no rules, only the context, the documentation, the story and one task sentence.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "29e6c64d0fa248a3e1dbc4a0238e1804402c15989f72c73a5ecb21eebc6965ad",
+          "rag_user_prompt.txt": "ecb45fbbef0c3529f563f94af639e7c3211cf354e5562d3700e58c5ce2dc918f",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "bcc166695b9ea1dcb2f94477aec14447d29bf21c550fa81079a8cafa28d51acc"
+      },
+      "v1_minimal_rules": {
+        "parent": "v0_old",
+        "description": "A short prompt with four rules: as many requirements as the story needs, names only from the given text, present-state statements only from the documentation, testable.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "29e6c64d0fa248a3e1dbc4a0238e1804402c15989f72c73a5ecb21eebc6965ad",
+          "rag_user_prompt.txt": "8b8235b26193bd9eaf718b5c0ee053a42b0598291e3fd2561f1124a862b05c33",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "44ef43099f73613183b3e235f231b1cc4ae50833c9160e9ce23319577ad3e7a4"
+      }
+    }
+  },
+  "models": {
+    "qwen3.8:27b": {
+      "model_id": "qwen/qwen3.8-27b",
+      "provider_tag": "deepinfra/bf16",
+      "expected_provider_name": "DeepInfra",
+      "top_p": 0.95,
+      "top_k": 20,
+      "extra_sampling": {
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0
+      },
+      "pin_confirmed": true,
+      "providers_seen": [
+        "DeepInfra"
+      ],
+      "response_models_seen": [
+        "qwen/qwen3.8-27b"
+      ]
+    },
+    "gemma4:26b": {
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "provider_tag": "parasail/bf16",
+      "expected_provider_name": "Parasail",
+      "top_p": 0.95,
+      "top_k": 64,
+      "extra_sampling": {},
+      "pin_confirmed": true,
+      "providers_seen": [
+        "Parasail"
+      ],
+      "response_models_seen": [
+        "google/gemma-4-26b-a4b-it"
+      ]
+    }
+  },
+  "jobs": {
+    "planned": 540,
+    "final_ok": 539,
+    "final_failed": 1,
+    "not_final": 0,
+    "records_written": 548,
+    "per_model_arm": {
+      "qwen3.8:27b/v1_format_rules": 30,
+      "qwen3.8:27b/v1_no_token_rules": 30,
+      "qwen3.8:27b/v1_minimal_rules": 30,
+      "qwen3.8:27b/v0_old": 30,
+      "qwen3.8:27b/v1_no_examples": 30,
+      "qwen3.8:27b/v1_quote_sources": 30,
+      "qwen3.8:27b/v1_grounding_rules": 30,
+      "qwen3.8:27b/v1_no_pressure": 30,
+      "qwen3.8:27b/v1_minimal": 30,
+      "gemma4:26b/v1_no_examples": 30,
+      "gemma4:26b/v1_no_token_rules": 30,
+      "gemma4:26b/v0_old": 30,
+      "gemma4:26b/v1_no_pressure": 30,
+      "gemma4:26b/v1_quote_sources": 30,
+      "gemma4:26b/v1_minimal_rules": 30,
+      "gemma4:26b/v1_minimal": 30,
+      "gemma4:26b/v1_format_rules": 30,
+      "gemma4:26b/v1_grounding_rules": 30
+    }
+  },
+  "cost": {
+    "total_usd": 1.5412860600000011,
+    "cap_usd": 3.0,
+    "estimate_usd": 1.8864421118091554,
+    "max_overshoot_note": "up to one generation per worker"
+  },
+  "tokens": {
+    "prompt": 3013849,
+    "completion": 1036007,
+    "reasoning": 0
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "httpx": "0.27.2",
+    "pydantic": "2.12.5"
+  },
+  "code": {
+    "git": {
+      "commit": "54d0f10f245f50ad8a5f4d600964531a00acd381",
+      "dirty": false,
+      "error": null
+    },
+    "file_sha256": {
+      "scripts/run_tuning.py": "6c8ee5b7e55450d11984ebc682dc577bc619126b45ff71f0ea02a0a33deb40fa",
+      "scripts/tuning_lib/__init__.py": "b4b474e94e7148bde30d0a44b346eeca6f0744bcf5e4d622c32bd48720a1d0e2",
+      "scripts/tuning_lib/guard.py": "2220b7947a21784af4dd2e8438fc10a1f3a492789dd5624540edf2af2b1337c2",
+      "scripts/tuning_lib/judging.py": "78d90b90c7ddcfc78a60380edc6e29d5b40c6527edb80a5b5ace381d6d9c5ea1",
+      "scripts/tuning_lib/lab_measures.py": "c67068f6a2fcdeb146c8a89c16629a980ec62c42470ddb073d4e0de9bf668c27",
+      "scripts/tuning_lib/measures.py": "7aa957a12959008f2c40f7a108379204411a274fcfafb657ed9a9203e8ae22d6",
+      "scripts/tuning_lib/openrouter_client.py": "febe171c9900dc7df830c734256db7f16e60e466d784a44f376651bc359e2493",
+      "scripts/tuning_lib/pairstats.py": "2ff58e173dcab49a6ad94ce265e02ada65cee626fc2f66281d8b6ccd45790786",
+      "scripts/tuning_lib/parse.py": "651cc09edeee4b78c4adb316ca1a051a51571ff68b20f668f0e06eb51b1076b5",
+      "scripts/tuning_lib/passages.py": "409dbcfdc38791c900e0fc2f1d6d16a45d698fc5a1fd362cc1552c4f314f5e0e",
+      "scripts/tuning_lib/paths.py": "0f3e2e277792b947d9c601e041dfc6a8e3087ad0ae735abe274c9f78ac4f698f",
+      "scripts/tuning_lib/prompts.py": "66db9f29609fdb7e8311dc2664cff1ad13487cfce23e201d19b93971ff1ccfd2",
+      "scripts/tuning_lib/records.py": "542a2b18b3922b5c10763d63c0a7a89b37e9960c9c67638a24b084099cb0124a",
+      "src/secreqgen/generation/__init__.py": "3acf03ff972a2abc3f84e7779817a7267a48a3f0fb74b83f752146627cb162cc",
+      "src/secreqgen/generation/generator.py": "60441c6781ddac008e030f01ce674d75548c48442bf4db20846a78e9a80d59d0",
+      "src/secreqgen/generation/grounded_citation.py": "7a3b2e197327aa62aa88603eb464b14aedd6673faec828ce870dede98e0665de",
+      "src/secreqgen/generation/llm_client.py": "ed2d4edb48a23f8800b391500d5599f31983c1acc7eb9306372fc9386a85bd80",
+      "src/secreqgen/generation/prompts.py": "53c91b3e197aadccfd3aa674c7cf1d4bab35994bed8e98a090b8e1f9c1ac33e1",
+      "src/secreqgen/generation/schemas.py": "c376019168c1c3cc1d2a17dfd6c62f31f49a8bf6586c8964edfbf8621411f457",
+      "prompt_versions/v0_old/rag_user_prompt.txt": "bab4639429934b7fe8844aa94075f1d4edabb82e51a842415e2dae6f50e9ffc0",
+      "prompt_versions/v0_old/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+      "prompt_versions/v0_old/version.json": "0a027f1ef78806ae56bfef40ffdb50fa31260c8e9bd94ab586be8031d4067825",
+      "prompt_versions/v0_old/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_no_pressure/rag_user_prompt.txt": "d1711a04a0ac922c69225d04c3e7b80beb49028337155c7b00018c98197430a0",
+      "prompt_versions/v1_no_pressure/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+      "prompt_versions/v1_no_pressure/version.json": "215a30036d06ed41149639226ed45990e0e967bc896638a637f0b52fb33b2ed5",
+      "prompt_versions/v1_no_pressure/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_grounding_rules/rag_user_prompt.txt": "fdee27086fc9252ea818ad91a001c409cafffa3a0aa94ef407358e564950a553",
+      "prompt_versions/v1_grounding_rules/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+      "prompt_versions/v1_grounding_rules/version.json": "39d2f0b6cf73c257a3ce33cd78c9b221c33785d4908f5cd8c8d55559d8119e01",
+      "prompt_versions/v1_grounding_rules/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_no_token_rules/rag_user_prompt.txt": "c955335c19a40300714e403d9e77204d0804605fcc9e2f6a5ce64a24bb6057e1",
+      "prompt_versions/v1_no_token_rules/system_prompt.txt": "e12692cd02e1f874ec82be29408d54fc819de86db72e34fd0b1acec1a2c200e4",
+      "prompt_versions/v1_no_token_rules/version.json": "56a575d0a345ed6aebd2c6febff2a14c4f08271f8ca8d9022695c72ef479a26c",
+      "prompt_versions/v1_no_token_rules/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_no_examples/rag_user_prompt.txt": "8c651b0b8df385a4406cebc5fa2fc38bfc04b6a68c7872c9444dd2546c123fa6",
+      "prompt_versions/v1_no_examples/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+      "prompt_versions/v1_no_examples/version.json": "4707294597322749bd7740ef25cc66599dc7b970052d00106df0eada4a89fde7",
+      "prompt_versions/v1_no_examples/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_format_rules/rag_user_prompt.txt": "253e4429452feb31923948f670a5cfbc488ed18aa08ea7447491f1c8a8d39c79",
+      "prompt_versions/v1_format_rules/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+      "prompt_versions/v1_format_rules/version.json": "4dd922aa40d9ad6f9df2ce1617b557ce2a208be520498ce795d55e1b86f612d8",
+      "prompt_versions/v1_format_rules/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_quote_sources/rag_user_prompt.txt": "9e008649be2f9b9af125e59c8136d334062e57a8664bfd0623bdfe243bb91abf",
+      "prompt_versions/v1_quote_sources/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+      "prompt_versions/v1_quote_sources/version.json": "7ba1d8d4346d37f525a642184ede912967cf4c4f80756bf3a650d7247bac0340",
+      "prompt_versions/v1_quote_sources/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_minimal/rag_user_prompt.txt": "ecb45fbbef0c3529f563f94af639e7c3211cf354e5562d3700e58c5ce2dc918f",
+      "prompt_versions/v1_minimal/system_prompt.txt": "29e6c64d0fa248a3e1dbc4a0238e1804402c15989f72c73a5ecb21eebc6965ad",
+      "prompt_versions/v1_minimal/version.json": "bcc166695b9ea1dcb2f94477aec14447d29bf21c550fa81079a8cafa28d51acc",
+      "prompt_versions/v1_minimal/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/v1_minimal_rules/rag_user_prompt.txt": "8b8235b26193bd9eaf718b5c0ee053a42b0598291e3fd2561f1124a862b05c33",
+      "prompt_versions/v1_minimal_rules/system_prompt.txt": "29e6c64d0fa248a3e1dbc4a0238e1804402c15989f72c73a5ecb21eebc6965ad",
+      "prompt_versions/v1_minimal_rules/version.json": "44ef43099f73613183b3e235f231b1cc4ae50833c9160e9ce23319577ad3e7a4",
+      "prompt_versions/v1_minimal_rules/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+    }
+  },
+  "inputs": {
+    "study2b_records_sha256": {
+      "study2b/bitwarden/gemma4_26b/records.jsonl": "fd4ce86783b590a843327dd763ef1c51c3ea1fbd95dc270d0ab9042740aa984a",
+      "study2b/bitwarden/qwen3_8_27b/records.jsonl": "9283f08ec28a24d27099c8de41035bd67997648152306d6f6c1e8856ac33a2ab",
+      "study2b/keycloak/gemma4_26b/records.jsonl": "d153e10a8faa3f193827fbf4db1f8dec8e8bad8fb5d5656ec83e17686e19bd3f",
+      "study2b/keycloak/qwen3_8_27b/records.jsonl": "3b29db8c415c40989856fa4dc7d7e5c4d5440e94b86b04f257f6540844af22d4",
+      "study2b/mastodon/gemma4_26b/records.jsonl": "987e9bcb29117ae52075f84e2f9842155a03c17bc0f066af0e6783eee6179a3d",
+      "study2b/mastodon/qwen3_8_27b/records.jsonl": "56e51cbab2fd10433743e623d069e215a877a030fa6a7ab68fa8b7c2ce693cf4"
+    },
+    "splits_sha256": "52b14e0881b2d10b5acc7c96fcd08737eb6b042aef41a0c9021f202000ea6ce3"
+  },
+  "hash_lists": {
+    "before": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T13:45:35Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T13:45:35Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T13:45:35Z"
+      }
+    },
+    "after": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T14:06:35Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T14:06:35Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T14:06:35Z"
+      }
+    }
+  },
+  "client": {
+    "headers_sent": [
+      "Authorization",
+      "Content-Type",
+      "X-OpenRouter-Metadata",
+      "X-OpenRouter-Cache"
+    ],
+    "timeout_s": 300.0,
+    "max_transport_retries": 3
+  },
+  "notes": []
+}

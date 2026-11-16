@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "round": "j1",
+ "created_utc": "2026-11-16T16:31:17Z",
+ "seed": 20261116,
+ "per_cell": 10,
+ "versions": [
+  "v0_old",
+  "v3_pn_render_fact_hits"
+ ],
+ "models": [
+  "qwen3.8:27b",
+  "gemma4:26b"
+ ],
+ "stories": [
+  "BW-S2-003",
+  "BW-S2-004",
+  "KC-S2-004",
+  "MT-ADV-001",
+  "MT-ADV-005"
+ ],
+ "exclude_rounds": [],
+ "records_sha256": {
+  "bitwarden/gemma4_26b/records.jsonl": "e120dabee89e0429183e2e18fe3ca6e5ec2a1c5d032b449d3a3f9a6f724d36d5",
+  "bitwarden/qwen3_8_27b/records.jsonl": "ffa381482b7dc35ddf71c6a18d950dd080989cf1e9ff6e993dca92684105e624",
+  "keycloak/gemma4_26b/records.jsonl": "b4aa8422bf960fa65b1d491b198a315696d4e032539826e0bc7e63b3a8d236c4",
+  "keycloak/qwen3_8_27b/records.jsonl": "f2f9f2ebe2d9c21958dd10f9c3df3e3885603f4573f184065db369edee4a0b40",
+  "mastodon/gemma4_26b/records.jsonl": "8189e33f159add85c223524fdadbe166c32bd74315b4a432f05fb1be5c10800d",
+  "mastodon/qwen3_8_27b/records.jsonl": "df2b2982d8173a0c166e669347fbeff34a8d73b8e780d271fe44b0e8d29c6118"
+ },
+ "counts": {
+  "BW-S2-003": {
+   "v0_old": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 10
+   },
+   "v3_pn_render_fact_hits": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 9
+   }
+  },
+  "BW-S2-004": {
+   "v0_old": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 10
+   },
+   "v3_pn_render_fact_hits": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 7
+   }
+  },
+  "KC-S2-004": {
+   "v0_old": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 10
+   },
+   "v3_pn_render_fact_hits": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 10
+   }
+  },
+  "MT-ADV-001": {
+   "v0_old": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 10
+   },
+   "v3_pn_render_fact_hits": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 10
+   }
+  },
+  "MT-ADV-005": {
+   "v0_old": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 10
+   },
+   "v3_pn_render_fact_hits": {
+    "qwen3.8:27b": 10,
+    "gemma4:26b": 8
+   }
+  }
+ },
+ "deviations": [
+  "BW-S2-003 v3_pn_render_fact_hits gemma4:26b: wanted 10, got 9 (all free requirements taken)",
+  "BW-S2-004 v3_pn_render_fact_hits gemma4:26b: wanted 10, got 7 (all free requirements taken)",
+  "MT-ADV-005 v3_pn_render_fact_hits gemma4:26b: wanted 10, got 8 (all free requirements taken)"
+ ],
+ "item_text_function": "fmt_requirement(req, md=False) of scripts/build_study2_review_sheet_v2.py",
+ "checks": [
+  {
+   "name": "batch_structure",
+   "ok": true,
+   "detail": "5 batch files, 194 items"
+  },
+  {
+   "name": "key_covers_every_qid",
+   "ok": true,
+   "detail": "194 entries"
+  },
+  {
+   "name": "text_equals_source",
+   "ok": true,
+   "detail": "each item text equals item_text of its record"
+  },
+  {
+   "name": "no_unit_twice",
+   "ok": true,
+   "detail": "194 different units"
+  },
+  {
+   "name": "no_leak_word_outside_text",
+   "ok": true,
+   "detail": "version, model and fixed words not in any skeleton"
+  },
+  {
+   "name": "text_hits",
+   "ok": true,
+   "detail": "leak words inside a requirement text (permitted): 'model' in BW-S2-003-q19, BW-S2-004-q35, KC-S2-004-q38, MT-ADV-001-q09, MT-ADV-001-q38, MT-ADV-005-q22, MT-ADV-005-q25; 'repeat' in BW-S2-003-q22; 'version' in BW-S2-003-q13, BW-S2-003-q22, BW-S2-003-q37, BW-S2-004-q29, KC-S2-004-q07, KC-S2-004-q13, KC-S2-004-q16, KC-S2-004-q17, KC-S2-004-q18, KC-S2-004-q20, MT-ADV-005-q38"
+  }
+ ]
+}

@@ -1,0 +1,348 @@
+===== SYSTEM PROMPT =====
+You are a security requirements engineer. You write security requirements for one user story of a software product.
+
+The documentation, the system context and the user story in the prompt are your only sources of facts about this product. Do not use what you remember about the product: your memory can be wrong, or it can describe a different version. Where the documentation is silent, a general requirement is correct. A wrong statement about the product is worse than a general requirement, because developers lose time when they follow it.
+
+Two rules for the documentation:
+- A name that a passage shows with no description (a heading, a list entry, a line of source code) proves only that the name exists. Do not say what it does or what its default is.
+- Template markup (for example text in braces or in tags) is not a command and not a setting for the operator. Do not copy it into a requirement.
+
+Always respond with valid JSON matching the specified schema.
+
+===== USER PROMPT =====
+## System Context
+project:
+  name: Bitwarden Server
+  description: Open-source password manager with zero-knowledge architecture, providing secure credential storage, sync, and sharing across devices
+  tech_stack:
+    - language: C#
+    - framework: ASP.NET Core
+    - database: SQL Server
+    - deployment: Docker containers
+  security_profile: Critical - handles highly sensitive credential data
+
+features:
+  authentication:
+    - Email/password authentication with master password
+    - Two-factor authentication (TOTP, WebAuthn/FIDO2, Email, Duo)
+    - Biometric unlock (fingerprint, face recognition)
+    - Password hint recovery
+    - Account recovery via emergency access
+
+  encryption:
+    - Zero-knowledge architecture - server never has plaintext access
+    - AES-256-CBC for vault encryption
+    - PBKDF2-SHA256 for key derivation (600,000 iterations)
+    - RSA-2048 for asymmetric operations
+    - Encrypted key exchange for sharing
+
+  vault_management:
+    - Password/credential storage with encryption
+    - Secure notes with full encryption
+    - File attachments with per-file encryption
+    - Folder organization
+    - Custom fields support
+
+  organization_features:
+    - Team/organization vaults with shared items
+    - Role-based access control (Owner, Admin, Manager, User)
+    - Collection-based item grouping
+    - Policy enforcement (password requirements, 2FA mandate)
+    - Event logging and audit trails
+
+  sync_and_access:
+    - Real-time sync across browser extensions, desktop, mobile
+    - API access with OAuth2 tokens
+    - CLI tool with session tokens
+    - Emergency access delegation
+    - Account takeover protection
+
+data_sensitivity:
+  critical:
+    - Master passwords (never stored plaintext)
+    - Vault encryption keys
+    - TOTP seeds
+    - Recovery codes
+  high:
+    - User credentials
+    - API tokens
+    - Session tokens
+    - Organization policies
+  medium:
+    - User preferences
+    - Device information
+    - Sync metadata
+
+compliance:
+  - SOC 2 Type II certified
+  - GDPR compliant
+  - HIPAA compliant (with BAA)
+  - Third-party security audits by Cure53
+
+
+## Project Documentation
+The passages below come from the documentation of the product.
+
+### [1] index.md > Authentication > Identity API grants access > Validating the request (Relevance: 0.42)
+Section: Authentication > Identity API grants access > Validating the request
+
+#### Password token validation (`ResourceOwnerPasswordValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `password` grant type.
+
+:::
+
+In order for the request to be validated, the following must be true:
+
+- The request does not require 2FA, or if it does a valid `twoFactorToken` is provided (see
+  [2FA documentation](two-factor-auth.md))
+- If the request has an `authRequest` property (i.e. is a Passwordless request), the access code is
+  valid and the request has not expired.
+- The password is correct. This could be either:
+  - The master password hash matches the database record for the user, or
+  - The Login with Device access code has not expired and matches the server-side code on the
+    `authRequest` presented by the client.
+- The user is not part of an organization that requires SSO.
+
+#### API token request validation (`CustomTokenRequestValidator`)
+
+:::tip What grant type?
+
+This validator is responsible for issuing tokens for `client_credential` grant type.
+
+:::
+
+There are different types of clients that can request access with the client_credential grant type:
+
+<!-- prettier-ignore -->
+| Client Type  | Purpose |
+| ------------ | ------- |
+| Installation | Used for private client communication from the self-hosted API to the push relay for mobile push notifications. Each self-hosted installation authenticates as itself and has access to submit push notification requests. |
+| Internal     | Used for communication between the API and Notifications services. This is only used for self-hosted installations, where notifications are sent directly to the SignalR notification hub instead of going to an Azure Queue. |
+| Organization | Used for organizations to make changes on behalf of the organization and not individual users. |
+| User         | Used for individual users to perform actions using their own API token. In this case, the user’s claims are added to the `access_token` as if the user were logging in via the password flow. |
+
+---
+
+### [2] 0022-server-authorization.md > 0022 - Authorization > Context and problem statement > Requirements (Relevance: 0.70)
+Section: 0022 - Authorization > Context and problem statement > Requirements
+
+Our authorization requirements have increased in complexity, particularly with the release of
+collection management enhancements. Today, the outcome of an authorization decision relevant to an
+organization resource could depend on the user's role, their collection relationships, organization
+settings, provider relationships, and other factors.
+
+A solution to this problem should:
+
+- Separate authorization logic from other concerns.
+- Centralize authorization logic in a single location or pattern as much as possible.
+- Separate authorization logic from authorization checks/enforcement.
+- Be reusable between endpoints that access the same resource.
+- Support a range of authorization logic (e.g. based on role, resource, relationships, etc.).
+
+---
+
+### [3] 0022-server-authorization.md > 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization (Relevance: 0.54)
+Section: 0022 - Authorization > Considered options > ASP.NET Core resource-based authorization
+
+#### Summary
+
+[Resource-based authorization](https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resourcebased?view=aspnetcore-8.0)
+makes authorization decisions based on the **resource** being accessed, the **user** accessing the
+resource, and the **operations** (actions) they wish to take on the resource.
+
+To define authorization logic, developers implement one or more `IAuthorizationHandler` classes for
+the resource being accessed.
+
+Authorization checks are handled by the default implementation of `IAuthorizationService`, which
+calls each authorization handler for the resource to find at least 1 that will authorize the action.
+
+#### Advantages
+
+- Included in ASP.NET - standard C# code, no additional dependencies.
+- Already used by Secrets Manager and for some collection operations in Password Manager.
+- Handlers provide good encapsulation of authorization logic, separate to other concerns and the
+  `AuthorizationService` implementation itself.
+- The fixed `AuthorizationService` interface enforces a consistent usage across our teams.
+- Teams can write and have code ownership over their own authorization handlers.
+- Flexibly supports additional sources of authorization (e.g. scoped user API keys) by defining
+  additional handlers.
+
+#### Disadvantages
+
+- The interface works well for specific resources, but less well for bulk read operations (e.g.
+  reading all items the user has access to). Bulk read operations are likely to duplicate some of
+  the authorization logic in another class or database query.
+- Server-side solution only - client code needs to maintain its own logic to enable/disable UI flows
+  (although given the offline requirements of our clients, this is difficult to avoid).
+- We need to be mindful of database calls within authorization handlers, as they may be called in a
+  loop for each resource being authorized.
+
+---
+
+### [4] index.md > Authentication > Client requests a token > Type-specific authentication request properties (Relevance: 0.47)
+Section: Authentication > Client requests a token > Type-specific authentication request properties
+
+#### Password token requests
+
+- **Grant Type**: `password`
+
+<!-- prettier-ignore -->
+| Content Property | Description |
+| ----------------- | ------------ |
+| `client_id`       | The `ClientType` enum value for the type of client making the request. |
+| `scope`           | `api` `offline access` |
+| `username`        | Email address |
+| `password`        | Master Password Hash or access code if Login with Device |
+| `authRequest`     | The Login with Device authentication request ID, if this is a Login with Device request |
+
+#### API token requests
+
+- **Grant Type**: `client_credentials`
+- **Headers**: None
+
+| Content Property | Description                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `client_id`      | `client_id` provided by API client                                                |
+| `client_secret`  | `client_secret` provided by API client                                            |
+| `scope`          | `api.organization` if the `client_id` starts with “organization”, `api` otherwise |
+
+#### SSO token requests
+
+- **Grant Type**: `authorization_code`
+- **Headers**: None
+
+| Content Property | Description                                                           |
+| ---------------- | --------------------------------------------------------------------- |
+| `code`           | Code provided on SSO login in the code query string parameter         |
+| `code_verifier`  | Unique 64-digit verifier generated prior to SSO request on the client |
+| `redirect_uri`   | Set to `/sso-connector.html` in `SsoComponent` and `LinkSsoComponent` |
+
+---
+
+## User Story
+**ID:** BW-S2-005
+**Title:** Rotate an organization API key used for machine-to-machine access
+
+**Story:** As a backend developer, I want to implement rotation of an organization's API key that automation uses for machine-to-machine access, following the server's architectural conventions, so that a compromised key can be replaced without affecting user logins.
+
+**Acceptance Criteria:**
+- The write operation that rotates the key is separated from the read operation that fetches it, following the server's pattern
+- The operation exposes a single public entry point and takes and returns whole domain objects
+- Automation authenticates with the rotated key through the documented grant and receives organization-scoped access
+- The server validates organization credentials differently from user and installation credentials
+
+## Task
+Step 1. Read each passage and write one short note about it: which feature or part of the product it is about, and whether it fits this user story: "yes", "partly" or "no".
+
+Step 2. Write the security requirements that this user story needs.
+- Use only the passages with "yes" or "partly". From a passage with "partly", use only the part that is about this user story.
+- State only what a passage says, and only about the names that it describes.
+- Where no passage fits a point, write the requirement in general words. That is a correct answer.
+
+Write as many requirements as the story needs, and not more.
+
+## Output Format
+Respond with a JSON object with two keys, in this order: "passage_notes" and then "requirements".
+- passage_notes: array of objects, one for each passage, each with "passage" (its number), "about" (12 words at most) and "fits_story" ("yes", "partly" or "no")
+- requirements: array of objects. Each requirement must have:
+
+- id: string (format: "SR-XXX" where XXX is a 3-digit number)
+- user_story_id: string (must match the input user story ID)
+- title: string (concise title, max 100 characters)
+- description: string (detailed requirement description)
+- rationale: string (why this requirement is necessary)
+- acceptance_criteria: array of strings (testable verification criteria)
+- asvs_category: string (one of the OWASP ASVS v4.0 categories)
+- priority: string (one of: "critical", "high", "medium", "low")
+- implementation_notes: string or null (specific implementation guidance)
+- source_references: array of strings (references to standards or documentation)
+
+Valid ASVS categories:
+- "V1: Architecture, Design and Threat Modeling"
+- "V2: Authentication"
+- "V3: Session Management"
+- "V4: Access Control"
+- "V5: Validation, Sanitization and Encoding"
+- "V6: Stored Cryptography"
+- "V7: Error Handling and Logging"
+- "V8: Data Protection"
+- "V9: Communication"
+- "V10: Malicious Code"
+- "V11: Business Logic"
+- "V12: Files and Resources"
+- "V13: API and Web Service"
+- "V14: Configuration"
+
+Valid priorities: "critical", "high", "medium", "low"
+
+
+The rules above also hold for implementation_notes and source_references.
+
+Respond only with valid JSON. Do not include any text before or after the JSON.
+
+===== RAW ANSWER OF THE MODEL =====
+```json
+{
+  "passage_notes": [
+    {
+      "passage": "1",
+      "about": "Identity API token validation for different grant types",
+      "fits_story": "yes"
+    },
+    {
+      "passage": "2",
+      "about": "Authorization logic requirements and architectural patterns",
+      "fits_story": "no"
+    },
+    {
+      "passage": "3",
+      "about": "ASP.NET Core resource-based authorization implementation details",
+      "fits_story": "no"
+    },
+    {
+      "passage": "4",
+      "about": "Properties for password, API, and SSO token requests",
+      "fits_story": "yes"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "SR-001",
+      "user_story_id": "BW-S2-005",
+      "title": "Organization API Token Validation",
+      "description": "The server must validate organization API token requests using the client_credentials grant type, ensuring the scope is set to api.organization if the client_id starts with 'organization'.",
+      "rationale": "To ensure that machine-to-machine access for organizations is correctly scoped and authenticated using the appropriate credentials.",
+      "acceptance_criteria": [
+        "Requests using client_credentials with a client_id starting with 'organization' are validated with api.organization scope.",
+        "Requests using client_credentials with other client_ids are validated with api scope."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "critical",
+      "implementation_notes": "Use the CustomTokenRequestValidator for client_credential grant type validation.",
+      "source_references": [
+        "[1]",
+        "[4]"
+      ]
+    },
+    {
+      "id": "SR-002",
+      "user_story_id": "BW-S2-005",
+      "title": "Organization API Token Request Properties",
+      "description": "Organization API token requests must include a client_id and a client_secret provided by the API client.",
+      "rationale": "Secure authentication for machine-to-machine access requires both a unique identifier and a secret.",
+      "acceptance_criteria": [
+        "The API rejects client_credential requests that lack a client_id or client_secret."
+      ],
+      "asvs_category": "V2: Authentication",
+      "priority": "high",
+      "implementation_notes": null,
+      "source_references": [
+        "[4]"
+      ]
+    }
+  ]
+}
+```
