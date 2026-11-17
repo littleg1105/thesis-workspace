@@ -95,7 +95,7 @@ The wording is the author's decision. The advice of the session:
 3. The judges are AI models. A requirement of the new tool often says "passage 4", so a judge can guess which tool wrote it. The judges are not fully blind.
 4. This session built the tool and also made the last decision in 10 disputed labels. Without these 10 decisions the numbers are 34 against 5 of 100 (not 33 against 4). 8 labels changed: 5 of the old tool and 3 of the new tool, each from "wrong" to another label.
 5. A name that stands only in the test code of a product counted as "not found" for both tools.
-6. You gave no label. A sample of 30 requirements with your labels can check the AI judges.
+6. You gave no label. A sheet with 30 requirements for your own check is ready (section 10).
 7. One deviation: at 00:58 a test of the measure script showed me partial numbers of result 1, before I reviewed the labels. I saw no label result before that review was complete.
 
 ## 8. Where the files are
@@ -106,3 +106,43 @@ The wording is the author's decision. The advice of the session:
 - Numbers: `final_test/measure1.json`, `final_test/measure2.json`. Judge records: `final_test/judging/`.
 - Answers of the models: `coded_project/real_test_cases/tuning/ft_a_<product>/` and `ft_b_<product>/`.
 - Scripts: `coded_project/secreqgen/scripts/final_test_*.py` and `scripts/tuning_lib/final_test.py`.
+
+## 9. Added check: the new prompt with no documentation (17 November, 05:35)
+
+This check was planned after the result above was known. It has no pass rule. It is a description. Rules and result: `thesis/analysis_lock.md`, final test, steps 6, 6a and 6b.
+
+**What was compared.** The same new prompt, the same 14 stories, the same two models, in two runs:
+
+- with no documentation: 168 requirements were drawn;
+- with documentation: 81 requirements that no judge had seen.
+
+The two were mixed in one list for each story. Two Sonnet judges labelled each requirement. For 9 requirements the two judges gave different labels, and one Opus judge gave the deciding label. I read those 9, and the 1 requirement that both judges called wrong. I checked the documentation lines and changed no label.
+
+| Run | Requirements | Specific and supported | General | Wrong or unsupported |
+|---|---|---|---|---|
+| New prompt, no documentation | 168 | 5 (3 of 100) | 162 (96 of 100) | 1 (1 of 100) |
+| New prompt, with documentation (this check) | 81 | 74 (91 of 100) | 3 (4 of 100) | 4 (5 of 100) |
+| New tool, main round (section 4) | 168 | 142 (85 of 100) | 19 (11 of 100) | 7 (4 of 100) |
+| Old tool, main round (section 4) | 168 | 89 (53 of 100) | 24 (14 of 100) | 55 (33 of 100) |
+
+**What it means.**
+
+1. With no documentation the model writes general requirements: 96 of 100. A general requirement is correct, but it fits any product.
+2. With no documentation the model almost never writes a wrong requirement: 1 of 168. That one names a message type that does not exist.
+3. The documentation makes a requirement specific to the product: 3 of 100 without it, 85 to 91 of 100 with it.
+4. The documentation also brings a small number of wrong requirements: 4 of 81 here, 7 of 168 in the main round. Of the 4 here, 3 change a detail of what the documentation says, and 1 uses a real option name for the wrong case.
+5. The judges of this check and of the main round agree on the new tool: 5 against 4 of 100 wrong.
+
+**A sentence for the thesis.** "With no documentation the new prompt wrote general requirements (96 of 100) and almost no wrong ones (1 of 168). With documentation, 85 to 91 of 100 requirements were specific and supported, and 4 to 5 of 100 were wrong or unsupported (AI judges, 14 stories)."
+
+Before this check I gave you the sentence "RAG does not add wrong ones". The counts do not support it in that form: with documentation a few wrong requirements appear. The sentence above is the correct one.
+
+**Limits.** The check was planned after the main result was known. The judges are AI models. A requirement that was written with documentation often says "passage 4", so a judge can guess the run. The first sample of this check was wrong, because macOS had removed a data file from the disk; no judge saw that sample (lock step 6a).
+
+## 10. Your own check of 30 requirements (ready, not started)
+
+- Where: `coded_project/real_test_cases/final_test/names_check/`. Start with `README.md`.
+- What you do: for each of 30 requirements you look at a table of its code-like names and give one letter, P, N or G. The rules are the rules of 15 November. Time: about 1 hour.
+- The sheet does not show which tool wrote a requirement. Do not open the folders `key_do_not_open` and `work`.
+- What it shows: if the AI judges were right about the names. It does not check "a real name used for the wrong feature".
+- Rules of the comparison: `thesis/analysis_lock.md`, final test, step 7.

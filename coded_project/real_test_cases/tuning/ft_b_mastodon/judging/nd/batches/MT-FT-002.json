@@ -1,0 +1,79 @@
+{
+ "story_id": "MT-FT-002",
+ "project": "mastodon",
+ "n_items": 18,
+ "items": [
+  {
+   "qid": "MT-FT-002-n01",
+   "text": "**Title.** Identity Provider Signature Verification\n\n**Description.** The system must only accept login statements that carry a valid signature from the configured company identity provider and must reject all unsigned statements.\n\n**Rationale.** To ensure that no one can fake an identity during the login process.\n\n**Acceptance criteria.**\n- Login statements with valid signatures from the identity provider are accepted.\n- Login statements without a signature are rejected.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n02",
+   "text": "**Title.** Map Stable User Identifiers\n\n**Description.** The system must link local user accounts to a stable user identifier provided by the identity provider (e.g., Subject NameID). The system must not rely solely on email addresses for account linkage unless explicitly configured to trust the IdP's email verification.\n\n**Rationale.** The user story requires that each account is linked to a stable user identifier, and email is trusted as verified only when this is a deliberate choice. This prevents account takeover via email changes.\n\n**Acceptance criteria.**\n- User accounts are linked to the IdP's stable Subject ID.\n- If email is used for linkage, it is only trusted if the IdP is configured to verify emails.\n- Changing the email in the IdP does not automatically change the local account's primary email unless configured.\n\n**Implementation notes.** Use the SAML Subject NameID as the primary key for user mapping. Store the IdP's email attribute separately and mark it as 'verified by IdP' if the IdP guarantees verification.\n"
+  },
+  {
+   "qid": "MT-FT-002-n03",
+   "text": "**Title.** Identity Provider Certificate Configuration\n\n**Description.** The system must allow the configuration of the identity provider's public certificate or its fingerprint to facilitate signature verification.\n\n**Rationale.** To enable the server to verify the authenticity of the identity provider.\n\n**Acceptance criteria.**\n- The administrator can configure the identity provider's public certificate.\n- The administrator can configure the identity provider's fingerprint.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n04",
+   "text": "**Title.** Map Stable User Identifiers\n\n**Description.** The system must link each local account to a stable user identifier provided by the identity provider (e.g., NameID). This mapping must be persistent and unique.\n\n**Rationale.** The user story requires that each account is linked to a stable user identifier. This ensures that users are consistently recognized across sessions and prevents account duplication or confusion.\n\n**Acceptance criteria.**\n- The system extracts the stable identifier (NameID) from the IdP assertion.\n- The system creates a local account linked to this identifier if it does not exist.\n- The system logs in the existing account if the identifier matches a known user.\n- The mapping between local account and IdP identifier is stored securely.\n\n**Implementation notes.** Use the SAML NameID attribute as the primary key for user mapping. Ensure the NameID format is consistent (e.g., persistent or email). Store the mapping in the users table with a unique constraint on the IdP identifier.\n"
+  },
+  {
+   "qid": "MT-FT-002-n05",
+   "text": "**Title.** Control Email Verification Trust\n\n**Description.** The system must treat the email address from the identity provider as verified only if explicitly configured to do so. Otherwise, the email should be marked as unverified or require additional confirmation.\n\n**Rationale.** The user story specifies that the email address is trusted as verified only when this is a deliberate choice. This prevents unauthorized access to email-based recovery or notification features if the IdP email is not fully trusted.\n\n**Acceptance criteria.**\n- Administrators can configure whether IdP-provided emails are considered verified.\n- If configured as untrusted, the email is marked as unverified in the local account.\n- If configured as trusted, the email is marked as verified in the local account.\n- The default behavior is to treat IdP emails as unverified unless explicitly configured otherwise.\n\n**Implementation notes.** Add a configuration flag `trust_idp_email` (default: false). When false, set `confirmed_at` to null for IdP-linked accounts. When true, set `confirmed_at` to the current time upon first login.\n"
+  },
+  {
+   "qid": "MT-FT-002-n06",
+   "text": "**Title.** Encryption of Login Statements\n\n**Description.** The system must provide an option to enable encryption for login statements to protect sensitive information from interception.\n\n**Rationale.** Encryption prevents unauthorized parties from reading sensitive parts of the login statement during transit.\n\n**Acceptance criteria.**\n- Sensitive parts of the login statement are encrypted when the feature is enabled.\n- Interception of the statement does not reveal sensitive data when encryption is active.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n07",
+   "text": "**Title.** Control Email Verification Trust\n\n**Description.** The system must only trust the email address from the SAML assertion as verified if explicitly configured to do so.\n\n**Rationale.** The user story states email is trusted as verified only when a deliberate choice. Passage 8 lists SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED as a configuration variable, allowing the administrator to control whether the email from the IdP is considered verified.\n\n**Acceptance criteria.**\n- When SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED is false, the email address from the SAML assertion is not marked as verified in the user profile.\n- When SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED is true, the email address from the SAML assertion is marked as verified.\n\n**Implementation notes.** Set SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED based on the trust level of the IdP. If the IdP guarantees email verification, set to true; otherwise, set to false.\n"
+  },
+  {
+   "qid": "MT-FT-002-n08",
+   "text": "**Title.** Map Stable User Identifier and Trust Email Verification\n\n**Description.** The system must link each local account to a stable user identifier from the identity provider. The email address from the IdP must only be treated as verified if the administrator explicitly configures the system to trust the IdP's email verification status.\n\n**Rationale.** The user story requires that each account is linked to a stable user identifier, and the email address is trusted as verified only when this is a deliberate choice.\n\n**Acceptance criteria.**\n- Local account is linked to a stable IdP user identifier.\n- Email from IdP is not marked as verified by default.\n- Admin can configure system to trust IdP email verification.\n- When trust is enabled, IdP-verified emails are marked as verified locally.\n\n**Implementation notes.** Use the IdP's unique user ID (e.g., SAML NameID) as the primary key for linking. Add a configuration flag to control whether IdP email verification status is trusted.\n"
+  },
+  {
+   "qid": "MT-FT-002-n09",
+   "text": "**Title.** Explicit Email Verification Trust\n\n**Description.** The system must only treat an email address as verified if it is a deliberate configuration choice.\n\n**Rationale.** The documentation states that SAML and CAS have settings to assume email is verified (passage 7, passage 8).\n\n**Acceptance criteria.**\n- Email is not automatically trusted as verified unless the specific configuration setting is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n10",
+   "text": "**Title.** Configure IdP Trust Anchor\n\n**Description.** The system must allow administrators to configure the identity provider's public certificate or its fingerprint. The system must use this configured trust anchor to verify the authenticity of the IdP's signatures.\n\n**Rationale.** The user story states that the identity provider's public certificate or fingerprint is configured so the server can check who really sent each login statement. This establishes the trust relationship.\n\n**Acceptance criteria.**\n- Administrator can upload or paste the IdP public certificate.\n- Administrator can configure the IdP certificate fingerprint.\n- The system uses the configured certificate/fingerprint for signature verification.\n\n**Implementation notes.** Store the IdP certificate in a secure configuration store or database field. Do not hardcode certificates in source code.\n"
+  },
+  {
+   "qid": "MT-FT-002-n11",
+   "text": "**Title.** Stable User Identifier Mapping\n\n**Description.** Each account must be linked to a stable user identifier provided by the identity provider.\n\n**Rationale.** A stable identifier is required to maintain consistent account mapping across sessions.\n\n**Acceptance criteria.**\n- Accounts are mapped to a unique, non-changing identifier from the identity provider.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n12",
+   "text": "**Title.** Encryption of Authentication Statements\n\n**Description.** The system must support the encryption of authentication statements to protect sensitive data from interception.\n\n**Rationale.** The user story requires that sensitive parts of the login statement can be hidden via encryption.\n\n**Acceptance criteria.**\n- The system can process encrypted SAML assertions (SAML_SECURITY_WANT_ASSERTION_ENCRYPTED) (passage 8).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n13",
+   "text": "**Title.** Email Verification Trust Policy\n\n**Description.** Email addresses provided in the login statement must be treated as verified only when this is a deliberate configuration choice.\n\n**Rationale.** To prevent unauthorized account takeover via unverified email claims from the identity provider.\n\n**Acceptance criteria.**\n- Email addresses are not automatically trusted as verified unless explicitly configured to do so.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n14",
+   "text": "**Title.** Secure Storage of Server Private Keys\n\n**Description.** The server's private key and certificate must be stored securely and must never be exposed in system logs or shared with users.\n\n**Rationale.** To protect the server's own identity and prevent credential leakage.\n\n**Acceptance criteria.**\n- Private keys and certificates are stored in a secure manner.\n- Private keys and certificates are not present in application logs.\n- Private keys and certificates are not accessible to users.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-002-n15",
+   "text": "**Title.** Protect Service Provider Private Key\n\n**Description.** The system's private key used for SAML operations must be stored securely and must not be exposed in logs, error messages, or user-facing interfaces.\n\n**Rationale.** The user story requires the server's private key to be stored safely and never shown. Passage 8 lists SAML_PRIVATE_KEY as a configuration variable, indicating the system uses a private key for SAML.\n\n**Acceptance criteria.**\n- SAML_PRIVATE_KEY is not present in application logs.\n- SAML_PRIVATE_KEY is not accessible via any API endpoint or web interface.\n- File permissions on the key storage (if file-based) restrict access to the application user only.\n\n**Implementation notes.** Ensure the environment variable or file containing SAML_PRIVATE_KEY has restricted permissions. Avoid logging the value of this variable.\n"
+  },
+  {
+   "qid": "MT-FT-002-n16",
+   "text": "**Title.** Secure Storage of Service Provider Credentials\n\n**Description.** The system's private key and certificate used for SAML communication must be stored securely and must not be exposed in logs, error messages, or user-facing interfaces.\n\n**Rationale.** The user story requires the server's private key and certificate to be stored safely and never shown. Passage 8 lists SAML_CERT and SAML_PRIVATE_KEY as configuration variables, which hold these sensitive credentials.\n\n**Acceptance criteria.**\n- SAML_PRIVATE_KEY and SAML_CERT are not present in application logs.\n- SAML_PRIVATE_KEY and SAML_CERT are not returned in API responses or error pages.\n- File permissions on any files containing these keys restrict access to the service account only.\n\n**Implementation notes.** Ensure environment variables or configuration files containing SAML_PRIVATE_KEY are protected with strict file permissions. Avoid logging the full configuration object.\n"
+  },
+  {
+   "qid": "MT-FT-002-n17",
+   "text": "**Title.** Encrypt Sensitive SAML Assertion Parts\n\n**Description.** The system must support encryption of sensitive parts of the SAML assertion (such as the NameID or attributes) to protect them from interception. This feature must be configurable by the administrator.\n\n**Rationale.** The user story states that sensitive parts of the login statement can be hidden from anyone who intercepts it by turning on encryption of these statements.\n\n**Acceptance criteria.**\n- Admin can enable/disable assertion encryption.\n- When enabled, sensitive assertion parts are encrypted in transit.\n- Decryption works correctly when encryption is enabled.\n\n**Implementation notes.** Use XML Encryption for SAML assertions. Ensure the encryption key is managed securely and rotated periodically.\n"
+  },
+  {
+   "qid": "MT-FT-002-n18",
+   "text": "**Title.** Stable User Identifier Mapping\n\n**Description.** Each account must be linked to a stable user identifier provided by the identity provider.\n\n**Rationale.** The documentation states that CAS uses CAS_UID_KEY to define the key to the username to use for the account (passage 7), and SAML uses SAML_UID_ATTRIBUTE (passage 8).\n\n**Acceptance criteria.**\n- Accounts are mapped to a unique, stable identifier from the provider.\n- The identifier remains consistent across login sessions.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

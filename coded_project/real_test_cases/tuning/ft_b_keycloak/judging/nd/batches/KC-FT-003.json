@@ -1,0 +1,79 @@
+{
+ "story_id": "KC-FT-003",
+ "project": "keycloak",
+ "n_items": 18,
+ "items": [
+  {
+   "qid": "KC-FT-003-n01",
+   "text": "**Title.** Explicit Version Pinning for Capabilities\n\n**Description.** When an optional capability is enabled, the specific version of that capability must be explicitly defined and recorded in the build configuration. The system must not allow capabilities to run at a 'latest' or floating version that could change behavior upon image rebuild or upgrade.\n\n**Rationale.** The user story requires the capability to be turned on at an explicit, reviewed version to prevent silent behavior changes during later upgrades. This ensures reproducibility and security predictability.\n\n**Acceptance criteria.**\n- The build configuration contains a specific version string for the enabled capability.\n- Attempting to enable a capability without a specified version fails or defaults to a pinned version.\n- Upgrading the base image does not change the version of the enabled capability.\n\n**Implementation notes.** Use semantic versioning for capability modules. Store the version in the immutable build manifest (e.g., Dockerfile ARG or config file) rather than relying on package manager resolution at runtime.\n"
+  },
+  {
+   "qid": "KC-FT-003-n02",
+   "text": "**Title.** Default-Deny for Unneeded Capabilities\n\n**Description.** The system must ensure that capabilities that are not explicitly needed remain switched off to keep the attack surface of the server small.\n\n**Rationale.** The user story states that 'Capabilities that are not needed stay switched off, which keeps the attack surface of the server small.' This aligns with the principle of least functionality.\n\n**Acceptance criteria.**\n- Verify that all optional capabilities are disabled by default in the base image.\n- Verify that no capability is enabled unless explicitly requested and configured.\n\n**Implementation notes.** Ensure the default build configuration sets all optional capabilities to 'disabled' and requires explicit action to enable them.\n"
+  },
+  {
+   "qid": "KC-FT-003-n03",
+   "text": "**Title.** Principle of Least Functionality for Server Capabilities\n\n**Description.** All optional capabilities in the prebuilt server image must be disabled by default. Only capabilities explicitly required for the specific deployment must be enabled.\n\n**Rationale.** To minimize the attack surface of the server, unnecessary capabilities should remain inactive.\n\n**Acceptance criteria.**\n- Verify that any capability not explicitly requested is in a disabled state in the prebuilt image.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n04",
+   "text": "**Title.** Explicit Version Pinning for Capabilities\n\n**Description.** The system must require that any optional capability be turned on at an explicit, reviewed version. The configuration must prevent a later upgrade from silently changing the behavior of the enabled capability.\n\n**Rationale.** The user story states that 'The capability is turned on at an explicit, reviewed version, so a later upgrade cannot silently change its behaviour.' This ensures predictability and security stability.\n\n**Acceptance criteria.**\n- Verify that enabling a capability without an explicit version specification is rejected.\n- Verify that upgrading the server image does not alter the behavior of the pinned capability unless explicitly re-reviewed.\n\n**Implementation notes.** Store the specific version identifier for each enabled capability in the build configuration and validate against this during deployment.\n"
+  },
+  {
+   "qid": "KC-FT-003-n05",
+   "text": "**Title.** Security Review for Experimental Capabilities\n\n**Description.** Experimental or preview capabilities must undergo a documented security review before being enabled in a prebuilt server image.\n\n**Rationale.** Experimental capabilities may carry weaker security guarantees and require explicit validation.\n\n**Acceptance criteria.**\n- A documented review exists for any enabled experimental or preview capability.\n- The review confirms the security implications of the capability.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n06",
+   "text": "**Title.** Configuration Integrity and Auditability\n\n**Description.** The enabled capabilities must be recorded in the build configuration to ensure the running server instance matches the intended image configuration.\n\n**Rationale.** To maintain a verifiable link between the build configuration and the deployed environment.\n\n**Acceptance criteria.**\n- The build configuration file contains a record of all enabled optional capabilities.\n- The running server's active capabilities can be verified against the build configuration.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n07",
+   "text": "**Title.** Configuration-Image Consistency Verification\n\n**Description.** The build configuration must accurately reflect the capabilities enabled in the prebuilt server image. A verification step must ensure that the running server's active capabilities match the recorded build configuration.\n\n**Rationale.** The user story requires that 'the capability that is switched on is recorded in the build configuration so the running server and the image always match.' This prevents drift between the intended configuration and the actual runtime state.\n\n**Acceptance criteria.**\n- A health check or startup validation confirms that the active capabilities match the build configuration.\n- Discrepancies between the build configuration and the running server state are logged as errors.\n- The build artifact includes a manifest of enabled capabilities and their versions.\n\n**Implementation notes.** Generate a capability manifest during the build process. At server startup, compare the loaded capabilities against this manifest and fail or alert if there is a mismatch.\n"
+  },
+  {
+   "qid": "KC-FT-003-n08",
+   "text": "**Title.** Security Review for Experimental Capabilities\n\n**Description.** Experimental or preview capabilities must undergo a documented security review before being enabled in a prebuilt server image.\n\n**Rationale.** Experimental capabilities may carry weaker security guarantees and require explicit validation.\n\n**Acceptance criteria.**\n- A documented review exists for every enabled experimental or preview capability.\n- The build process prevents the activation of experimental capabilities without a recorded review.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n09",
+   "text": "**Title.** Minimized Attack Surface via Default-Off Policy\n\n**Description.** Capabilities and providers that are not explicitly required must remain disabled or unconfigured to minimize the server's attack surface.\n\n**Rationale.** The documentation provides mechanisms to enable or disable specific providers (passage 6) and to set specific providers as the single or default implementation (passage 4, 5).\n\n**Acceptance criteria.**\n- Any provider not explicitly enabled via the configuration format is not active in the runtime.\n- Unused third-party JARs are not present in the 'providers' directory.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n10",
+   "text": "**Title.** Explicit Build Command for Provider Enablement\n\n**Description.** Enabling an optional capability must be performed using the explicit build-time command format `bin/kc.sh build --spi-<spi-id>--<provider-id>--enabled=true`. This ensures the change is part of the versioned build process rather than a transient runtime flag.\n\n**Rationale.** The documentation states that to enable a provider, one should run the `build` command with the format `spi-<spi-id>--<provider-id>--enabled=<boolean>` (passage 6). The user story requires the capability to be turned on at an 'explicit, reviewed version'.\n\n**Acceptance criteria.**\n- The provider is enabled using the `build` command, not just a startup flag.\n- The command syntax matches the documented format for enabling providers.\n- The resulting image contains the provider in an enabled state.\n\n**Implementation notes.** Use the command format: `bin/kc.sh build --spi-<spi-id>--<provider-id>--enabled=true`.\n"
+  },
+  {
+   "qid": "KC-FT-003-n11",
+   "text": "**Title.** Minimize attack surface by disabling unused capabilities\n\n**Description.** Capabilities (providers) that are not required for the specific deployment must remain switched off. This reduces the attack surface of the server by ensuring that unused code paths and interfaces are not active.\n\n**Rationale.** The user story explicitly states that 'Capabilities that are not needed stay switched off, which keeps the attack surface of the server small.' While the documentation does not explicitly mandate this, it provides the mechanism (`--enabled=false`) to achieve it (passage 6). This is a general security best practice aligned with the threat model's focus on minimizing exposure.\n\n**Acceptance criteria.**\n- Audit the server configuration to ensure that all non-essential providers are explicitly disabled.\n- Verify that disabled providers do not expose any active endpoints or processing logic.\n\n**Implementation notes.** Review the list of installed providers and explicitly disable those not required for the specific use case using the build command.\n"
+  },
+  {
+   "qid": "KC-FT-003-n12",
+   "text": "**Title.** Principle of Least Functionality for Server Capabilities\n\n**Description.** All optional capabilities in the prebuilt server image must be disabled by default. Only capabilities explicitly required for the specific deployment must be enabled.\n\n**Rationale.** To minimize the attack surface of the server, unnecessary capabilities should remain inactive.\n\n**Acceptance criteria.**\n- Verification that any capability not explicitly requested is in the 'off' state in the prebuilt image.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n13",
+   "text": "**Title.** Default-Deny for Unnecessary Capabilities\n\n**Description.** All optional capabilities must be disabled by default. Capabilities should only be enabled if explicitly requested and configured. This ensures that unused features do not contribute to the attack surface.\n\n**Rationale.** The user story states that 'capabilities that are not needed stay switched off, which keeps the attack surface of the server small.' A default-deny posture is a fundamental security principle for minimizing exposure.\n\n**Acceptance criteria.**\n- A fresh deployment of the prebuilt image has all optional capabilities disabled.\n- No optional capability is active unless explicitly enabled in the configuration.\n- Security scans confirm that endpoints or services associated with disabled capabilities are not accessible.\n\n**Implementation notes.** Ensure the base image configuration sets all optional capability flags to 'false' or 'disabled'. Require explicit configuration to enable any optional feature.\n"
+  },
+  {
+   "qid": "KC-FT-003-n14",
+   "text": "**Title.** Build-Time Configuration Persistence\n\n**Description.** All capability changes (enabling/disabling providers or setting single/default providers) must be applied using the 'build' command to ensure they are persisted in the server image.\n\n**Rationale.** The documentation states that to enable/disable a provider or configure a single/default provider, the 'build' command should be used (passage 4, 5, 6). Using the 'build' command creates a closed-world assumption and persists build options into the server image (passage 14).\n\n**Acceptance criteria.**\n- A provider enabled via 'bin/kc.sh build' remains enabled when the server is started with the '--optimized' parameter.\n- The server image reflects the exact state of providers defined during the last successful build command.\n\n**Implementation notes.** Use the 'build' command for all capability changes to ensure the server avoids re-running build steps at startup when using --optimized.\n"
+  },
+  {
+   "qid": "KC-FT-003-n15",
+   "text": "**Title.** Security Review for Experimental Capabilities\n\n**Description.** Experimental or preview capabilities must undergo a documented security review before being enabled in a prebuilt server image.\n\n**Rationale.** Experimental capabilities may carry weaker security guarantees and require explicit validation.\n\n**Acceptance criteria.**\n- A documented review exists for any enabled experimental or preview capability.\n- The review confirms the security implications of the capability.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n16",
+   "text": "**Title.** Immutable Provider State via Optimized Builds\n\n**Description.** When starting the server with the --optimized parameter, any build-time configuration option that differs from the value used during the build command must result in an error.\n\n**Rationale.** The documentation states that if a build option has a different value than the value used when a build was entered, an error occurs when using the --optimized parameter (passage 12). This ensures the running server matches the intended build configuration.\n\n**Acceptance criteria.**\n- Starting the server with --optimized using a configuration value different from the build-time value triggers an error.\n- Starting the server with --optimized using a configuration value identical to the build-time value allows successful startup.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-003-n17",
+   "text": "**Title.** Isolate capability changes to specific provider configuration\n\n**Description.** When switching on an optional capability, the configuration change must target only the specific provider or SPI associated with that capability. The system must ensure that no other provider configurations, SPI settings, or global server parameters are modified during this process.\n\n**Rationale.** The user story requires that only the one requested optional capability changes state, and every other capability keeps the state it had before the change. Passage 6 describes the specific format `spi-<spi-id>--<provider-id>--enabled=<boolean>` for enabling/disabling providers, which allows for granular control.\n\n**Acceptance criteria.**\n- Verify that enabling a provider via `bin/kc.sh build --spi-<id>--<provider>--enabled=true` does not alter the configuration of other SPIs or providers.\n- Verify that the build process does not reset or modify unrelated configuration options.\n\n**Implementation notes.** Use the specific provider enablement syntax defined in the documentation to ensure atomicity of the configuration change.\n"
+  },
+  {
+   "qid": "KC-FT-003-n18",
+   "text": "**Title.** Default-Deny for Optional Capabilities\n\n**Description.** All optional capabilities must be disabled by default in the prebuilt server image. Capabilities must only be active if explicitly enabled in the build configuration. This ensures that unused capabilities do not contribute to the attack surface.\n\n**Rationale.** The user story states that capabilities that are not needed stay switched off to keep the attack surface small. Default-deny is a fundamental security principle for reducing exposure.\n\n**Acceptance criteria.**\n- A fresh instance of the prebuilt image has all optional capabilities disabled.\n- No optional capability is active unless explicitly configured.\n- The default configuration file or image layer does not contain enabled optional capabilities.\n\n**Implementation notes.** Ensure the base image configuration sets all optional feature flags to 'false'. Do not include optional modules in the default classpath or service list unless explicitly added.\n"
+  }
+ ]
+}

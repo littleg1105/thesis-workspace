@@ -1,0 +1,79 @@
+{
+ "story_id": "KC-FT-006",
+ "project": "keycloak",
+ "n_items": 18,
+ "items": [
+  {
+   "qid": "KC-FT-006-n01",
+   "text": "**Title.** Secret Phrase Protection\n\n**Description.** Secret phrases used to unlock the protected store must be stored in a manner that prevents unauthorized reading or copying by multiple users.\n\n**Rationale.** To prevent credential theft and unauthorized access to the signing material.\n\n**Acceptance criteria.**\n- Secret phrases are not stored in plaintext or easily accessible locations.\n- Access to secret phrases is restricted to prevent widespread visibility.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n02",
+   "text": "**Title.** Key selection via alias\n\n**Description.** Keys and certificates within the KeyStore must be identified and retrieved using an alias.\n\n**Rationale.** The documentation states that the PrivateKey and Certificate elements define an alias that points to the key or cert within the keystore (passage 1).\n\n**Acceptance criteria.**\n- The system correctly retrieves the specific PrivateKey and Certificate based on the provided alias.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n03",
+   "text": "**Title.** KeyStore password requirement\n\n**Description.** A password must be provided for the KeyStore element.\n\n**Rationale.** The documentation states that the password attribute for the KeyStore element is REQUIRED (passage 1).\n\n**Acceptance criteria.**\n- The KeyStore cannot be initialized without a password attribute.\n- The password attribute cannot be empty.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n04",
+   "text": "**Title.** Multi-layered secret protection for signing material\n\n**Description.** The secret signing material within the store must be protected by a separate secret phrase that is distinct from the store's unlock phrase.\n\n**Rationale.** To provide defense-in-depth by requiring two different secrets to access the actual signing keys.\n\n**Acceptance criteria.**\n- The store unlock phrase alone is insufficient to access the signing material.\n- A separate secret phrase is required to unlock the signing material.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n05",
+   "text": "**Title.** Protected store location configuration\n\n**Description.** The system must require exactly one clear location for the protected store. The setup must fail if no location is provided.\n\n**Rationale.** To ensure the system knows where to retrieve signing credentials and prevents ambiguous or missing configurations.\n\n**Acceptance criteria.**\n- The setup process fails if the protected store location is not specified.\n- Only one location for the protected store can be configured.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n06",
+   "text": "**Title.** Key element must specify signing or encryption usage\n\n**Description.** The Key element must have at least one of the 'signing' or 'encryption' attributes set to true. The system must reject the configuration if both are false or missing.\n\n**Rationale.** The documentation states that you must set at least one of the 'signing' or 'encryption' attributes to true (passage 5).\n\n**Acceptance criteria.**\n- Configuration with a Key element where both 'signing' and 'encryption' are false or missing is rejected.\n- Configuration with a Key element where 'signing' is true is accepted.\n- Configuration with a Key element where 'encryption' is true is accepted.\n\n**Implementation notes.** Validate the Key element to ensure at least one of 'signing' or 'encryption' is true.\n"
+  },
+  {
+   "qid": "KC-FT-006-n07",
+   "text": "**Title.** Mandatory specification of KeyStore location\n\n**Description.** The configuration for the signing KeyStore must specify the location of the store using exactly one of the 'file' or 'resource' attributes. The system must reject the configuration if neither attribute is provided.\n\n**Rationale.** The documentation states that the 'file' or 'resource' attribute must be set, and both are optional individually but one is required (passage 1). This ensures the system knows where to find the cryptographic material.\n\n**Acceptance criteria.**\n- Configuration with both 'file' and 'resource' missing fails validation.\n- Configuration with only 'file' set succeeds.\n- Configuration with only 'resource' set succeeds.\n- Configuration with both 'file' and 'resource' set fails validation or uses a defined precedence.\n\n**Implementation notes.** Validate the XML schema or configuration object to ensure mutual exclusivity or at least one presence of 'file' or 'resource' in the KeyStore element.\n"
+  },
+  {
+   "qid": "KC-FT-006-n08",
+   "text": "**Title.** Protection of secret phrases\n\n**Description.** Secret phrases used for the KeyStore and PrivateKey must be protected from unauthorized access and exposure.\n\n**Rationale.** General security requirement for protecting critical credentials (System Context).\n\n**Acceptance criteria.**\n- Passwords are not stored in plaintext in version-controlled configuration files if they are accessible to many users.\n- Access to configuration files containing passwords is restricted.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n09",
+   "text": "**Title.** Protection of Store Access Secrets\n\n**Description.** Secret phrases used to open the protected store and the signing material must not be stored in plaintext in configuration files, logs, or other places accessible to many users. They must be protected using secure mechanisms such as environment variables, secret managers, or encrypted configuration.\n\n**Rationale.** The user story acceptance criteria state that secret phrases used to open the store are kept out of places that many people can read or copy. This prevents unauthorized access to the signing credentials.\n\n**Acceptance criteria.**\n- Store access secrets and signing material secrets are not stored in plaintext in configuration files.\n- Secrets are not logged in application logs or error messages.\n- Secrets are retrieved from secure sources (e.g., environment variables, secret manager) at runtime.\n\n**Implementation notes.** Use a secret management solution (e.g., HashiCorp Vault, AWS Secrets Manager, or environment variables) to store and retrieve the store access secret and signing material secret. Ensure that these secrets are not written to disk or logs.\n"
+  },
+  {
+   "qid": "KC-FT-006-n10",
+   "text": "**Title.** Protected Store Access Control\n\n**Description.** The protected store must be locked with a mandatory, non-empty secret phrase.\n\n**Rationale.** To ensure the integrity and confidentiality of the stored signing material.\n\n**Acceptance criteria.**\n- A secret phrase is required to unlock the store.\n- The setup fails if the secret phrase is empty or omitted.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n11",
+   "text": "**Title.** Protected Store Configuration\n\n**Description.** The system must require a single, unambiguous location for the protected store. The setup process must fail if no location is provided.\n\n**Rationale.** To ensure the system knows exactly where to retrieve signing credentials and to prevent undefined behavior due to missing configuration.\n\n**Acceptance criteria.**\n- The configuration allows only one location for the protected store.\n- The system prevents successful setup if the store location is not specified.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n12",
+   "text": "**Title.** Mandatory Store Access Secret\n\n**Description.** The system must require a secret phrase (password) to unlock the protected store. This secret must be supplied during configuration and must not be empty or null.\n\n**Rationale.** The user story acceptance criteria state that the protected store is always locked with a secret phrase that is supplied, and that phrase is never left out or empty. This ensures the store cannot be accessed without explicit authorization.\n\n**Acceptance criteria.**\n- Configuration validation rejects empty or missing store access secrets.\n- The system fails to initialize the signing component if the store secret is not provided.\n- The store access secret is not hardcoded in the source code.\n\n**Implementation notes.** Use a secure configuration mechanism to provide the store password. Ensure it is not logged or exposed in error messages.\n"
+  },
+  {
+   "qid": "KC-FT-006-n13",
+   "text": "**Title.** Protection of KeyStore credentials from public exposure\n\n**Description.** The passwords for the KeyStore and the private keys must not be stored in plaintext in publicly accessible configuration files or version control systems. They should be retrieved from a secure source or environment variable.\n\n**Rationale.** The user story requires that secret phrases are kept out of places that many people can read or copy. While the documentation shows XML attributes for passwords (passage 1, 8), best practice for critical credentials (classified as 'critical' in system context) is to avoid plaintext storage in config files.\n\n**Acceptance criteria.**\n- KeyStore and private key passwords are not hardcoded in the XML configuration file.\n- Passwords are retrieved from environment variables, a secrets manager, or a secure file with restricted permissions.\n- Audit logs do not contain the actual password values.\n\n**Implementation notes.** Implement support for environment variable substitution or external secrets management for the 'password' attributes in the KeyStore configuration.\n"
+  },
+  {
+   "qid": "KC-FT-006-n14",
+   "text": "**Title.** Protection of Store Secrets from Public Exposure\n\n**Description.** Secret phrases used to open the protected store and the signing material must not be stored in publicly readable or copyable locations, such as source code repositories, public configuration files, or logs.\n\n**Rationale.** The user story acceptance criteria state that secret phrases used to open the store are kept out of places that many people can read or copy. The system context identifies 'credentials' and 'signing_keys' as 'critical' sensitivity data. No documentation passage supports specific implementation details, so this is a general requirement based on the story and system context.\n\n**Acceptance criteria.**\n- Store access secrets and key-specific secrets are not present in source code.\n- Secrets are not logged in application logs or error messages.\n- Secrets are not stored in world-readable configuration files.\n- Secrets are injected via secure mechanisms (e.g., environment variables, secret managers).\n\n**Implementation notes.** Use a secrets management solution (e.g., HashiCorp Vault, AWS Secrets Manager) or environment variables to inject secrets. Ensure logging frameworks are configured to mask sensitive fields.\n"
+  },
+  {
+   "qid": "KC-FT-006-n15",
+   "text": "**Title.** Protected Store Configuration\n\n**Description.** The system must require a single, unambiguous location for the protected store. The setup process must fail if no location is provided.\n\n**Rationale.** To ensure the system knows exactly where to retrieve signing credentials and to prevent undefined behavior.\n\n**Acceptance criteria.**\n- The configuration allows only one location for the protected store.\n- The system prevents successful setup if the store location is missing.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-FT-006-n16",
+   "text": "**Title.** Key Alias Selection for Signing\n\n**Description.** The system must allow the specification of a short name (alias) to identify the specific signing item (key) within the protected store. The system must use this alias to retrieve the correct signing material.\n\n**Rationale.** The user story acceptance criteria state that each signing item inside the store is chosen by the short name that points to it, so the right item is always used. This ensures the correct key is used for signing, especially if multiple keys are stored.\n\n**Acceptance criteria.**\n- Configuration allows specifying a key alias for the signing material.\n- The system retrieves the signing material using the specified alias.\n- The system fails if the specified alias does not exist in the store.\n\n**Implementation notes.** Implement a key lookup mechanism that uses the provided alias to fetch the specific key entry from the unlocked store. Validate that the alias exists and corresponds to a valid signing key.\n"
+  },
+  {
+   "qid": "KC-FT-006-n17",
+   "text": "**Title.** Protection of Store Secrets from Public Exposure\n\n**Description.** Secret phrases used to open the protected store and the signing material must not be stored in or exposed through locations that are publicly readable or easily copyable, such as plain text configuration files in version control or public logs.\n\n**Rationale.** The user story acceptance criteria state that secret phrases used to open the store are kept out of places that many people can read or copy. This aligns with general security best practices for handling credentials.\n\n**Acceptance criteria.**\n- Secrets are not present in source code repositories.\n- Secrets are not logged in application logs.\n- Secrets are not exposed in API responses or error messages.\n- Secrets are retrieved from a secure source (e.g., environment variables, secret manager) at runtime.\n\n**Implementation notes.** Use environment variables or a dedicated secret management service to inject these values. Ensure logging frameworks are configured to mask sensitive configuration values.\n"
+  },
+  {
+   "qid": "KC-FT-006-n18",
+   "text": "**Title.** Mandatory Protected Store Location Configuration\n\n**Description.** The system shall require a single, explicit configuration parameter to define the location of the protected store. The setup process must fail if this location is not provided or is empty.\n\n**Rationale.** The user story acceptance criteria state that the location must be given in exactly one clear way and the setup does not work if no location is given. No documentation passage supports specific implementation details, so this is a general requirement based on the story.\n\n**Acceptance criteria.**\n- Configuration validation rejects empty or missing store location values.\n- The system provides a clear error message if the store location is not configured.\n- Only one configuration key is used to define the store location.\n\n**Implementation notes.** Implement validation logic in the configuration loader to check for the presence of the store location parameter before initializing the signing credential provider.\n"
+  }
+ ]
+}

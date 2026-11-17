@@ -1,0 +1,742 @@
+{
+ "KC-FT-001": {
+  "final": [
+   {
+    "qid": "KC-FT-001-n01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Names no part of the product; only generic client settings and mappings from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n02",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "for mod_auth_mellon, the postResponse URL must be added to the Valid Redirect URIs list",
+    "why": "mod-auth-mellon.md:341-346 only says add paosResponse and copy the postResponse URL already in the list; it never says postResponse must be added. Small mismatch.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-001-n03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands (client-specific attribute, TLS) repeating the story.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "PKCE, code_challenge, code_verifier and S256 are standard names; no named Keycloak setting is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Database storage of client settings comes from the system description; no other product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "CVE names come from the system description; the rest are demands and generic advice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "TLS and HTTPS demands only; tokens and threats come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "TLS, HSTS and 301 are standard or its own choices; no product-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Admin console and database come from the system description; other points are demands. Loose words 'allowed origins' and 'client ID' left unchecked.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criteria 1 and 3; names no part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n11",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "the postResponse URL must be added to the Valid Redirect URIs list",
+    "why": "mod-auth-mellon.md:341-346 says add paosResponse and copy postResponse from the list; no text says postResponse must be added. Small mismatch.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-001-n12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Keycloak has Client scopes and Mappers to put group membership in tokens for a client",
+    "why": "mod-auth-mellon.md:370-376 shows Client scopes tab, dedicated scope, Mappers page and group mapper types.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Same as n10: repeats story criteria, no product-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n14",
+    "label": "S",
+    "kind": "none",
+    "claim": "The Keycloak SAML client has a 'Valid Redirect URIs' list",
+    "why": "mod-auth-mellon.md:341 names the Valid Redirect URIs list on the SAML client.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n15",
+    "label": "S",
+    "kind": "none",
+    "claim": "mod_auth_mellon needs a private key PEM file and a certificate PEM file",
+    "why": "mod-auth-mellon.md:30-34 lists both files; the private key signs documents. X509 and chmod 600 are standard or own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Database storage and medium sensitivity of client configuration come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n17",
+    "label": "S",
+    "kind": "none",
+    "claim": "IdP does not supply groups unless set up as a SAML attribute with a Group list mapper",
+    "why": "mod-auth-mellon.md:355-376: Client scopes tab, Group list mapper type, SAML attribute name 'groups'.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-n18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Add a 'Group list' mapper to the client's dedicated scope in the Client scopes tab",
+    "why": "mod-auth-mellon.md:370-376 gives the same steps: Client scopes tab, dedicated scope, Add mapper, Group list.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-002": {
+  "final": [
+   {
+    "qid": "KC-FT-002-n01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Copy custom extension JARs into the Keycloak providers directory before the build",
+    "why": "server-containers.md:105-121 says JARs go into /opt/keycloak/providers before the RUN build line.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs: files from build stage copied to new image; RPM tasks moved to former stage; reduces attack surface",
+    "why": "server-containers.md:99-101 (copy to new image), 130 and 143 (attack surface, former stage) say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for a minimal image and multi-stage builds. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: production database and public address. No named part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Maven, Gradle, UBI9, Alpine are third-party names. Rest is general or asks for new work. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Run kc.sh build --db=postgres in builder stage; build step saves time at start",
+    "why": "server-configuration.md:492 shows build --db=postgres; line 506 says optimized saves time; server-containers.md:74 uses kc.sh build.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Set KC_HOSTNAME to the production public address",
+    "why": "KC_HOSTNAME is documented in server-containers.md:84 as the hostname setting. Rest is general.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General secrets handling. Kubernetes and Docker secrets are third-party names. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand: no plaintext database credentials in image. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n10",
+    "label": "S",
+    "kind": "none",
+    "claim": "KC_DB_USERNAME and KC_DB_PASSWORD; docs show them as ENV in Containerfile example",
+    "why": "server-containers.md:82-83 has both variables in the final-image Containerfile example.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for no hardcoded credentials in the image. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Copy JARs into /opt/keycloak/providers before running the keycloak build command",
+    "why": "server-containers.md:105-121 gives this directory and the order before RUN kc.sh build.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand: credentials not retrievable from the image. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "keycloak_server comes from the system description. Rest is a general demand.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n15",
+    "label": "S",
+    "kind": "none",
+    "claim": "JARs in /opt/keycloak/providers before the RUN /opt/keycloak/bin/kc.sh build command",
+    "why": "server-containers.md:105-121 says the same, including the order and the build command path.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Final image sets additional database options; build step sets server build options",
+    "why": "server-containers.md:90-97 says build sets build options, and final image sets hostname and database (KC_DB, KC_DB_URL).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands and third-party tools (Kubernetes Secrets, Vault, trufflehog, gitleaks, docker). No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-n18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "keycloak_server comes from the system description. General demand for a production address.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-003": {
+  "final": [
+   {
+    "qid": "KC-FT-003-n01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands for pinned versions, Dockerfile ARG and semver (generic or standard). No product name is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General default-deny demand. Repeats the story. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General least-functionality demand. Names no product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 2 and asks for version pinning in build configuration. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for a documented review of experimental capabilities. Repeats story criterion 3.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks that enabled capabilities are recorded in the build configuration. Repeats story criterion 4.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for a manifest and startup check. All demands, no product name claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Demand for a documented review and a build gate. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Providers can be enabled or disabled, and a providers directory holds third-party JARs.",
+    "why": "server-configuration-provider.md:143-150 (enable/disable provider); server-directory-structure.md:57 and server-containers.md:105 (providers directory).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n10",
+    "label": "S",
+    "kind": "none",
+    "claim": "bin/kc.sh build --spi-<spi-id>--<provider-id>--enabled=true enables a provider at build time.",
+    "why": "server-configuration-provider.md:150-167 gives the same format with the build command; placeholders ignored.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Providers can be disabled with --enabled=false using the build command.",
+    "why": "server-configuration-provider.md:170-171: use the same command, set enabled to false.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand that optional capabilities are off by default. No product name claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General default-deny demand with scans and flags set to false. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n14",
+    "label": "S",
+    "kind": "none",
+    "claim": "The build command persists build options into the server image; --optimized skips build at startup.",
+    "why": "server-configuration.md:464, 503-514 and 587-597 (closed-world assumption, persisted build options, --optimized).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for a documented security review of experimental capabilities. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n16",
+    "label": "S",
+    "kind": "none",
+    "claim": "With --optimized, a build option with a different value than at build time causes an error.",
+    "why": "server-configuration.md:516-518 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Provider enablement format spi-<spi-id>--<provider-id>--enabled=<boolean> via bin/kc.sh build.",
+    "why": "server-configuration-provider.md:150 gives the format; rest are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-n18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General default-deny demand, flags 'false', classpath. No supported or wrong product-specific claim.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-005": {
+  "final": [
+   {
+    "qid": "KC-FT-005-n01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands. Env variables and properties files are real (server-configuration.md:22) but are named only as examples of what to review; no product-name claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Config via conf/keycloak.conf, environment variables, CLI arguments, in build or start command",
+    "why": "server-configuration.md:22-25 and server-db.md:195-219 show these sources and the build/start use.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story criterion. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n04",
+    "label": "S",
+    "kind": "none",
+    "claim": "bin/kc.sh build then start --optimized; conf/keycloak.conf; db-url",
+    "why": "server-db.md:213 and 242-246 show build, start --optimized, db-url; server-containers.md:238 shows --optimized.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n05",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation explicitly warns that examples including database passwords in plain text are not recommended (passage 12)",
+    "why": "No such warning found in the docs. Docs only recommend the KeyStore source for sensitive data (server-configuration.md:473) and show a plain db-password example (line 545).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for explicit transaction behavior. Mentions of Keycloak docs on transaction properties are vague review hints, not a checkable claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story. PostgreSQL is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 2. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 3. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 3. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Changes to host, port or database name in db-url could put cluster members on different databases",
+    "why": "server-update-compatibility.md:265-270 WARNING says this; lines 259-261 cover db-url-host, db-url-port, db-url-database.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs mention data consistency concerns when cluster members connect to different databases; db-url",
+    "why": "server-update-compatibility.md:260-270 supports this; db-url is real (server-db.md:242). The 'implying' sentence is the item's own inference.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 3. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 5. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 5. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n16",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation explicitly warns that examples exposing database passwords are not recommended and advises conf/keycloak.conf, environment variables, or a keystore",
+    "why": "No such warning in server-configuration.md or server-containers.md; docs examples even show db-password=change_me (line 545). Keystore for sensitive options is documented (line 473).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 4. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-n18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1. No named product part.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-006": {
+  "final": [
+   {
+    "qid": "KC-FT-006-n01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands about keeping secret phrases away from broad access. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n02",
+    "label": "S",
+    "kind": "none",
+    "claim": "PrivateKey and Certificate elements define an alias pointing to the key or cert within the keystore",
+    "why": "saml-galleon-layers-detailed-config.md lines 172-174 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n03",
+    "label": "S",
+    "kind": "none",
+    "claim": "The password attribute of the KeyStore element is REQUIRED",
+    "why": "saml-galleon-layers-detailed-config.md line 168: 'The password of the KeyStore. This option is REQUIRED.'",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 3 about a separate phrase for signing material. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1. It sets its own rule. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Key element must have at least one of signing or encryption set to true",
+    "why": "saml-galleon-layers-detailed-config.md lines 126-131 say you must set at least one to true.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n07",
+    "label": "S",
+    "kind": "none",
+    "claim": "KeyStore location uses the file or resource attribute; one of them must be set",
+    "why": "saml-galleon-layers-detailed-config.md lines 160-166: both OPTIONAL, but file or resource must be set. Exclusivity is its own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Names KeyStore and PrivateKey only as holders of phrases. KeyStore is a standard Java term. The rest are general demands.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-n09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands. HashiCorp Vault and AWS Secrets Manager are third-party names, not product names.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 2. It sets its own rule. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 2 and general demands. 'Signing component' is a general phrase, not a product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n13",
+    "label": "S",
+    "kind": "none",
+    "claim": "XML attributes for KeyStore and PrivateKey passwords in the configuration file",
+    "why": "saml-galleon-layers-detailed-config.md lines 147-148, 168, 175: password attributes on KeyStore and PrivateKey in XML.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demands about secrets, logs and injection. Vault and AWS are third-party names.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Alias comes from story criterion 4. It asks for new lookup work. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demands about secrets in repositories, logs and responses. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-n18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1. 'Configuration loader' and 'signing credential provider' are general phrases. Unchecked, not deciding.",
+    "doubt": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "story_id": "MT-FT-006",
+ "project": "mastodon",
+ "n_items": 18,
+ "items": [
+  {
+   "qid": "MT-FT-006-n01",
+   "text": "**Title.** Access Control for Full-Text Search\n\n**Description.** Full-text search must be restricted to logged-in users and limited to their own content (posts, favourites, bookmarks, and mentions).\n\n**Rationale.** The documentation states that full-text search allows logged-in users to find results from their own posts, their favourites, their bookmarks, and their mentions, and that it is limited for safety reasons to prevent searching across the entire database (passage 6).\n\n**Acceptance criteria.**\n- Anonymous visitors cannot perform full-text searches.\n- Logged-in users can only see results from their own posts, favourites, bookmarks, and mentions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n02",
+   "text": "**Title.** Enforce strict filtering logic for combined queries\n\n**Description.** The system shall ensure that when multiple filters are combined in a search query, the results are the intersection of all filters. Users shall not be able to widen results beyond what the combination of filters allows.\n\n**Rationale.** The user story requires that queries combining several filters behave predictably and that members cannot widen results beyond what the combination allows. This prevents logic bypasses.\n\n**Acceptance criteria.**\n- Combining filters (e.g., 'my posts' AND 'contains word X') returns only posts that satisfy both conditions.\n- Attempting to bypass filters via malformed queries or special characters does not return unauthorized results.\n- The search logic uses strict AND logic for combined filters.\n\n**Implementation notes.** Validate and sanitize all filter parameters. Ensure that the search engine or database query builder correctly applies all constraints. Test for logic bypasses using various combinations of filters.\n"
+  },
+  {
+   "qid": "MT-FT-006-n03",
+   "text": "**Title.** Sanitize and validate external URL inputs in search\n\n**Description.** When a user enters a complete web address (URL) of a post or account hosted on another instance as a search term, the system must treat it as a string literal for matching purposes and must not execute it, fetch it, or use it to trigger server-side requests (SSRF).\n\n**Rationale.** The user story states that when someone enters the complete web address of a post or account hosted elsewhere, the server handles it safely. This prevents Server-Side Request Forgery (SSRF) and open redirect vulnerabilities.\n\n**Acceptance criteria.**\n- Entering a valid external URL in the search box does not trigger an HTTP request from the server to that URL.\n- The URL is treated as a text string for full-text search matching.\n- The system does not redirect the user to the external URL based on the search input.\n\n**Implementation notes.** Ensure the search input is treated as a plain text string. Do not parse the input as a URL for the purpose of fetching content or resolving redirects. Use parameterized queries for the search engine.\n"
+  },
+  {
+   "qid": "MT-FT-006-n04",
+   "text": "**Title.** Prevent global database search for harassment\n\n**Description.** The search system must not allow users to search for any text across the entire database. This restriction prevents users from searching for controversial terms to find and harass others.\n\n**Rationale.** The documentation states that full-text search is limited for safety reasons and that you can't search for any text across the entire database to prevent harassment (passage 6).\n\n**Acceptance criteria.**\n- A user cannot construct a query that returns posts from the entire server database.\n- Search queries are scoped to the user's personal data as defined in SR-002.\n\n**Implementation notes.** Enforce strict scoping in the search backend. Ensure that no query parameter or operator can bypass the user-specific filters to access the global index.\n"
+  },
+  {
+   "qid": "MT-FT-006-n05",
+   "text": "**Title.** Filter combination integrity\n\n**Description.** The system must ensure that combining multiple search filters does not result in a widening of the search scope beyond the permitted intersection of those filters.\n\n**Rationale.** To prevent logic flaws where complex queries could bypass access control restrictions.\n\n**Acceptance criteria.**\n- Combining multiple filters results in a subset or equal set of allowed results, never a superset of the individual filters' allowed results.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n06",
+   "text": "**Title.** Require authentication for post search access\n\n**Description.** The system shall require users to be authenticated before allowing access to the advanced text search functionality for posts. Anonymous visitors shall not receive any search results.\n\n**Rationale.** The user story explicitly states that only signed-in people can use the post lookup, and anonymous visitors get no results. This prevents unauthenticated users from probing the system or accessing data.\n\n**Acceptance criteria.**\n- Unauthenticated requests to the search endpoint return a 401 or 403 status code.\n- Authenticated users can successfully query the search endpoint.\n- No search results are returned for anonymous sessions.\n\n**Implementation notes.** Ensure the search controller action is protected by an authentication filter (e.g., `before_action :authenticate_user!` in Rails).\n"
+  },
+  {
+   "qid": "MT-FT-006-n07",
+   "text": "**Title.** Restricted search scope for members\n\n**Description.** Search results for a member must be limited to posts they have authored, saved, liked, or in which they are mentioned. The system must prevent searching the entire collection of posts.\n\n**Rationale.** To ensure members cannot discover arbitrary posts from the whole server, protecting user privacy.\n\n**Acceptance criteria.**\n- A user can find posts they wrote.\n- A user can find posts they saved.\n- A user can find posts they liked.\n- A user can find posts where they are mentioned.\n- A user cannot find posts that do not meet these criteria.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n08",
+   "text": "**Title.** Require authentication for post search access\n\n**Description.** The system must require a valid, authenticated session for any user to perform post lookup queries. Anonymous or unauthenticated requests to the search endpoint must be rejected or return no results.\n\n**Rationale.** The user story explicitly states that only signed-in people can use the post lookup and anonymous visitors get no results. This prevents unauthenticated users from probing the search functionality.\n\n**Acceptance criteria.**\n- Unauthenticated requests to the search API return a 401 or 403 status code.\n- Unauthenticated requests do not return any post data.\n- Authenticated users can successfully perform search queries.\n\n**Implementation notes.** Ensure the search controller or service checks for the presence of a valid session token or API key before executing any database queries.\n"
+  },
+  {
+   "qid": "MT-FT-006-n09",
+   "text": "**Title.** Prevention of Mass Data Harvesting via Search\n\n**Description.** The system must prevent users from searching the entire database for specific terms to identify or target authors.\n\n**Rationale.** The documentation states that full-text search is limited for safety reasons to prevent people from searching for controversial terms to find and harass others (passage 6).\n\n**Acceptance criteria.**\n- Users cannot perform a global search across the entire database to find all instances of a term.\n- The search scope is strictly limited to the user's own interactions as defined in the scope requirements.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n10",
+   "text": "**Title.** Limit search results to user-specific content\n\n**Description.** Full-text search results must be restricted to posts that the authenticated user has written, saved (bookmarked), liked (favourited), or been mentioned in. The system must not return arbitrary posts from other users that the current user has not interacted with.\n\n**Rationale.** The documentation states that full-text search allows logged-in users to find results from their own posts, their favourites, their bookmarks, and their mentions (passage 6). The user story requires that members can only find their own content.\n\n**Acceptance criteria.**\n- A user searching for a term only sees results from their own posts, favourites, bookmarks, and mentions.\n- A user cannot see posts from other users in the search results unless they have interacted with them (e.g., mentioned them).\n- The search index query is scoped to the authenticated user's ID.\n\n**Implementation notes.** Implement row-level security or query filtering in the search backend to ensure results are filtered by the current user's ownership or interaction history.\n"
+  },
+  {
+   "qid": "MT-FT-006-n11",
+   "text": "**Title.** Prevent global content enumeration via search\n\n**Description.** The search functionality must not allow users to query the entire stored collection of posts to identify specific authors or content unrelated to their own interactions. The search scope must be inherently limited to the user's personal data footprint.\n\n**Rationale.** The user story states that nobody can search the whole stored collection to track down and target authors. This prevents the search feature from being used as a reconnaissance tool.\n\n**Acceptance criteria.**\n- Search queries cannot return a list of all users or all posts on the instance.\n- Search results do not expose metadata about users the current user does not follow or have interacted with.\n- The search index or query logic does not support global wildcard searches that bypass user-scoping.\n\n**Implementation notes.** Ensure the search backend (e.g., Elasticsearch) is configured to enforce user-scoped permissions at the query level, not just the application level.\n"
+  },
+  {
+   "qid": "MT-FT-006-n12",
+   "text": "**Title.** Restricted search scope for members\n\n**Description.** Search results for a member must be limited to posts they have authored, saved, liked, or in which they are mentioned. The system must prevent users from querying the entire collection of stored posts.\n\n**Rationale.** To prevent members from discovering or targeting authors of arbitrary posts through search.\n\n**Acceptance criteria.**\n- A user can only find posts they wrote, saved, liked, or were mentioned in.\n- A user cannot retrieve posts from the server that do not meet the specified relationship criteria.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n13",
+   "text": "**Title.** Safe handling of external web addresses in queries\n\n**Description.** The system must safely handle inputs containing complete web addresses for posts or accounts hosted on external servers.\n\n**Rationale.** To prevent vulnerabilities when processing external identifiers or URLs within the search context.\n\n**Acceptance criteria.**\n- Entering an external post or account URL does not cause system errors or security vulnerabilities.\n- External addresses are processed according to safe handling protocols.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n14",
+   "text": "**Title.** Enforce strict filter combination logic\n\n**Description.** When users combine multiple search filters (e.g., keyword + visibility + date), the system must apply all filters conjunctively (AND logic) and predictably. Users must not be able to widen the result set beyond the intersection of the specified filters.\n\n**Rationale.** The user story requires that queries combining several filters behave predictably and that members cannot widen results beyond what the combination allows. This prevents logic flaws that might leak data.\n\n**Acceptance criteria.**\n- Combining filters reduces the result set to the intersection of all criteria.\n- Invalid or conflicting filters do not cause the system to ignore restrictions.\n- The search logic is deterministic and documented.\n\n**Implementation notes.** Validate and sanitize all filter parameters. Ensure the query builder uses AND logic for all active filters. Test edge cases where filters might be empty or malformed.\n"
+  },
+  {
+   "qid": "MT-FT-006-n15",
+   "text": "**Title.** Safe handling of external web addresses in queries\n\n**Description.** The system must safely handle inputs that consist of complete web addresses for posts or accounts hosted on external servers.\n\n**Rationale.** To prevent security vulnerabilities when users input external URLs into the search interface.\n\n**Acceptance criteria.**\n- The system processes external post or account URLs without executing malicious code or causing server-side errors.\n- External URLs are handled according to safe input validation practices.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n16",
+   "text": "**Title.** Prevention of global database scraping via search\n\n**Description.** The system must prevent users from searching the entire database for terms to identify or target authors.\n\n**Rationale.** The documentation states that full-text search is limited for safety reasons to prevent people from searching for controversial terms to find and harass others (passage 6).\n\n**Acceptance criteria.**\n- Users cannot execute queries that bypass the scope restrictions to scan the entire database.\n- The system enforces limits that prevent mass harvesting of user data through search.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n17",
+   "text": "**Title.** Search result scope restriction\n\n**Description.** The search results must be strictly limited to content that the authenticated user has a direct relationship with, specifically posts they wrote, saved, liked, or were mentioned in.\n\n**Rationale.** To prevent users from discovering arbitrary posts from the entire server and to protect user privacy.\n\n**Acceptance criteria.**\n- A user cannot find posts they did not write, save, like, or in which they were not mentioned.\n- Search queries do not return posts from the general server collection that fall outside the user's specific relationships.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-FT-006-n18",
+   "text": "**Title.** Restrict full-text search to authenticated users\n\n**Description.** The advanced text lookup feature must only be accessible to users who are currently signed in. Anonymous visitors must not receive any results from the full-text search functionality.\n\n**Rationale.** The documentation states that Mastodon's full-text search allows logged-in users to find results (passage 6). The user story requires that only signed-in people can use the post lookup.\n\n**Acceptance criteria.**\n- Anonymous users attempting to access the full-text search endpoint receive no search results.\n- Authenticated users can successfully execute full-text search queries.\n- The search interface is hidden or disabled for unauthenticated sessions.\n\n**Implementation notes.** Ensure the search controller or API endpoint checks for an active user session before processing full-text search requests. Return a 401 or 403 status code for unauthenticated requests.\n"
+  }
+ ]
+}

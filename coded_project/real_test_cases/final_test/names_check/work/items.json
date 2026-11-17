@@ -1,0 +1,660 @@
+[
+ {
+  "id": "R01",
+  "project": "keycloak",
+  "story_id": "KC-FT-005",
+  "text": "**Title.** Secure database credential management\n\n**Description.** Database credentials, including db-username and db-password, must not be exposed in command-line arguments and should be managed via conf/keycloak.conf, environment variables, or a keystore.\n\n**Rationale.** The documentation states that including passwords in command-line examples exposes them and is not recommended; instead, use conf/keycloak.conf, environment variables, or keystore (passage 12).\n\n**Acceptance criteria.**\n- Database passwords are not visible in process lists or command history.\n- Credentials are retrieved from secure sources like conf/keycloak.conf or environment variables.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Secure database credential management\n\n**Description.** Database credentials, including db-username and db-password, must not be exposed in command-line arguments and should be managed via conf/keycloak.conf, environment variables, or a keystore.\n\n**Rationale.** The documentation states that including passwords in command-line examples exposes them and is not recommended; instead, use conf/keycloak.conf, environment variables, or keystore (passage 12).\n\n**Acceptance criteria.**\n- Database passwords are not visible in process lists or command history.\n- Credentials are retrieved from secure sources like conf/keycloak.conf or environment variables.\n\n**Implementation notes.** (none)\n",
+  "names": [
+   {
+    "name": "conf/keycloak.conf",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-configuration.md, line 22: 3. Options defined in the `conf/keycloak.conf` file, or in a"
+   },
+   {
+    "name": "db-password",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-configuration.md, line 180: keytool -importpass -alias kc.db-password -keystore keystore.p12 -storepass keystorepass -storetype PKCS12 -v"
+   },
+   {
+    "name": "db-username",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-configuration.md, line 544: db-username=keycloak"
+   }
+  ]
+ },
+ {
+  "id": "R02",
+  "project": "keycloak",
+  "story_id": "KC-FT-005",
+  "text": "**Title.** Cluster consistency check for extra datasource connections\n\n**Description.** In a clustered deployment, all cluster members MUST connect to the same extra database instances. The server MUST verify at startup that the `db-url` for each extra datasource is identical across all cluster members. If a mismatch is detected, the server MUST fail to start with a clear error message indicating which cluster member has a different configuration.\n\n**Rationale.** OWASP ASVS V14.1.5 — Configuration consistency is critical for data integrity. The documentation explicitly warns that changes to `--db-url` can lead to distinct cluster members connecting to different databases, resulting in data consistency issues. This is a critical security and reliability concern.\n\n**Acceptance criteria.**\n- Server fails to start if cluster members have different `db-url` values for the same extra datasource\n- Server logs the `db-url` for each extra datasource at startup for audit purposes\n- Cluster health check reports the consistency of extra datasource connections\n\n**Implementation notes.** Use the Infinispan cache layer to broadcast the `db-url` for each extra datasource at startup and compare it across cluster members. If a mismatch is detected, trigger a startup failure. Use the `Database.java` configuration API to access the resolved URLs.\n",
+  "text_md": "**Title.** Cluster consistency check for extra datasource connections\n\n**Description.** In a clustered deployment, all cluster members MUST connect to the same extra database instances. The server MUST verify at startup that the `db-url` for each extra datasource is identical across all cluster members. If a mismatch is detected, the server MUST fail to start with a clear error message indicating which cluster member has a different configuration.\n\n**Rationale.** OWASP ASVS V14.1.5 — Configuration consistency is critical for data integrity. The documentation explicitly warns that changes to `--db-url` can lead to distinct cluster members connecting to different databases, resulting in data consistency issues. This is a critical security and reliability concern.\n\n**Acceptance criteria.**\n- Server fails to start if cluster members have different `db-url` values for the same extra datasource\n- Server logs the `db-url` for each extra datasource at startup for audit purposes\n- Cluster health check reports the consistency of extra datasource connections\n\n**Implementation notes.** Use the Infinispan cache layer to broadcast the `db-url` for each extra datasource at startup and compare it across cluster members. If a mismatch is detected, trigger a startup failure. Use the `Database.java` configuration API to access the resolved URLs.\n",
+  "names": [
+   {
+    "name": "--db-url",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-configuration.md, line 39: | Command line parameters | `--db-url=cliValue` |"
+   },
+   {
+    "name": "Database.java",
+    "where": "source code",
+    "found": true,
+    "given": false,
+    "place": "source code, quarkus/config-api/src/main/java/org/keycloak/config/database/Database.java: the file name is the name"
+   },
+   {
+    "name": "db-url",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-configuration.md, line 34: The following example shows how the `db-url` value is set in four"
+   }
+  ]
+ },
+ {
+  "id": "R03",
+  "project": "keycloak",
+  "story_id": "KC-FT-005",
+  "text": "**Title.** Transaction isolation level must be explicitly set\n\n**Description.** For each extra database connection, the transaction isolation level MUST be explicitly configured and verified. The default isolation level MUST be `READ_COMMITTED` or higher. The server MUST log the effective isolation level for each datasource at startup. If the isolation level is not explicitly set, the server MUST fail to start to prevent accidental use of `READ_UNCOMMITTED` or `REPEATABLE_READ` which can lead to data inconsistency.\n\n**Rationale.** OWASP ASVS V8.3.4 — data integrity is a core security requirement. The project documentation mentions `KEYCLOAK_JDBC_PING2.java` checking `connection.getAutoCommit()`, indicating that transaction behavior is a critical aspect of database connections. Explicitly setting isolation levels prevents race conditions and data corruption.\n\n**Acceptance criteria.**\n- Server fails to start if the transaction isolation level is not explicitly set for any extra datasource\n- Server logs the effective isolation level for each datasource at startup\n- Setting isolation level to `READ_UNCOMMITTED` causes startup failure\n\n**Implementation notes.** Configure the isolation level in the `persistence.xml` or via the `db-url` JDBC properties. Use the `KEYCLOAK_JDBC_PING2` protocol to verify the isolation level at runtime.\n",
+  "text_md": "**Title.** Transaction isolation level must be explicitly set\n\n**Description.** For each extra database connection, the transaction isolation level MUST be explicitly configured and verified. The default isolation level MUST be `READ_COMMITTED` or higher. The server MUST log the effective isolation level for each datasource at startup. If the isolation level is not explicitly set, the server MUST fail to start to prevent accidental use of `READ_UNCOMMITTED` or `REPEATABLE_READ` which can lead to data inconsistency.\n\n**Rationale.** OWASP ASVS V8.3.4 — data integrity is a core security requirement. The project documentation mentions `KEYCLOAK_JDBC_PING2.java` checking `connection.getAutoCommit()`, indicating that transaction behavior is a critical aspect of database connections. Explicitly setting isolation levels prevents race conditions and data corruption.\n\n**Acceptance criteria.**\n- Server fails to start if the transaction isolation level is not explicitly set for any extra datasource\n- Server logs the effective isolation level for each datasource at startup\n- Setting isolation level to `READ_UNCOMMITTED` causes startup failure\n\n**Implementation notes.** Configure the isolation level in the `persistence.xml` or via the `db-url` JDBC properties. Use the `KEYCLOAK_JDBC_PING2` protocol to verify the isolation level at runtime.\n",
+  "names": [
+   {
+    "name": "connection.getAutoCommit",
+    "where": "source code",
+    "found": true,
+    "given": false,
+    "place": "source code, model/infinispan/src/main/java/org/keycloak/jgroups/protocol/KEYCLOAK_JDBC_PING2.java, line 161: boolean isAutocommit = connection.getAutoCommit();"
+   },
+   {
+    "name": "db-url",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-configuration.md, line 34: The following example shows how the `db-url` value is set in four"
+   },
+   {
+    "name": "KEYCLOAK_JDBC_PING2.java",
+    "where": "source code",
+    "found": true,
+    "given": false,
+    "place": "source code, model/infinispan/src/main/java/org/keycloak/jgroups/protocol/KEYCLOAK_JDBC_PING2.java: the file name is the name"
+   },
+   {
+    "name": "persistence.xml",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-db.md, line 656: things - the JPA `persistence.xml` file and {project_name}"
+   },
+   {
+    "name": "READ_COMMITTED",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-db.md, line 510: `READ_COMMITTED`, which can lead to deadlocks during high load."
+   },
+   {
+    "name": "READ_UNCOMMITTED",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   },
+   {
+    "name": "REPEATABLE_READ",
+    "where": "source code",
+    "found": true,
+    "given": false,
+    "place": "source code, model/infinispan/src/main/java/org/keycloak/models/cache/infinispan/RealmCacheSession.java, line 93: * - We had to do it this way because Infinispan REPEATABLE_READ"
+   }
+  ]
+ },
+ {
+  "id": "R04",
+  "project": "keycloak",
+  "story_id": "KC-FT-002",
+  "text": "**Title.** Multi-stage build to minimize attack surface and exclude build-time secrets\n\n**Description.** The Containerfile MUST utilize a multi-stage build pattern. The first stage (builder) is used to compile extensions and run the `kc.sh build` command. The second stage MUST only copy the necessary runtime artifacts from the builder stage to the final image. Sensitive build-time files, such as source code or temporary credentials used during the build process, MUST NOT be present in the final image layers.\n\n**Rationale.** OWASP ASVS V14.1.1 — minimizing the attack surface by ensuring only required binaries and libraries are present in the production environment reduces the footprint available to an attacker.\n\n**Acceptance criteria.**\n- The final image contains no source code or build tools (e.g., compilers, git) used in the builder stage\n- Running `docker history` on the final image shows no layers containing sensitive build-time configuration\n- The final image size is significantly smaller than the builder image\n\n**Implementation notes.** Follow the pattern shown in the provided Containerfile example: use `FROM ... AS builder` and then `COPY --from=builder` to the final production image.\n",
+  "text_md": "**Title.** Multi-stage build to minimize attack surface and exclude build-time secrets\n\n**Description.** The Containerfile MUST utilize a multi-stage build pattern. The first stage (builder) is used to compile extensions and run the `kc.sh build` command. The second stage MUST only copy the necessary runtime artifacts from the builder stage to the final image. Sensitive build-time files, such as source code or temporary credentials used during the build process, MUST NOT be present in the final image layers.\n\n**Rationale.** OWASP ASVS V14.1.1 — minimizing the attack surface by ensuring only required binaries and libraries are present in the production environment reduces the footprint available to an attacker.\n\n**Acceptance criteria.**\n- The final image contains no source code or build tools (e.g., compilers, git) used in the builder stage\n- Running `docker history` on the final image shows no layers containing sensitive build-time configuration\n- The final image size is significantly smaller than the builder image\n\n**Implementation notes.** Follow the pattern shown in the provided Containerfile example: use `FROM ... AS builder` and then `COPY --from=builder` to the final production image.\n",
+  "names": [
+   {
+    "name": "--from",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-containers.md, line 77: COPY --from=builder /opt/keycloak/ /opt/keycloak/"
+   },
+   {
+    "name": "kc.sh",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, server-caching.md, line 344: bin/kc.sh start --features-disabled=persistent-user-sessions ..."
+   }
+  ]
+ },
+ {
+  "id": "R05",
+  "project": "keycloak",
+  "story_id": "KC-FT-003",
+  "text": "**Title.** Record enabled capabilities in build configuration\n\n**Description.** The state of enabled and disabled providers must be persisted in the server's build configuration. This ensures that the running server and the prebuilt image always match, providing an auditable trail of which capabilities are active.\n\n**Rationale.** The user story requires that the capability that is switched on is recorded in the build configuration. Passage 14 states that build options are persisted into the server image, and the server does not perform additional steps to interpret configuration options at runtime.\n\n**Acceptance criteria.**\n- Verify that the build artifact contains a record of all enabled and disabled providers.\n- Verify that the running server's active providers match the build configuration record.\n\n**Implementation notes.** Leverage the Quarkus re-augmentation process to persist provider states in the image.\n",
+  "text_md": "**Title.** Record enabled capabilities in build configuration\n\n**Description.** The state of enabled and disabled providers must be persisted in the server's build configuration. This ensures that the running server and the prebuilt image always match, providing an auditable trail of which capabilities are active.\n\n**Rationale.** The user story requires that the capability that is switched on is recorded in the build configuration. Passage 14 states that build options are persisted into the server image, and the server does not perform additional steps to interpret configuration options at runtime.\n\n**Acceptance criteria.**\n- Verify that the build artifact contains a record of all enabled and disabled providers.\n- Verify that the running server's active providers match the build configuration record.\n\n**Implementation notes.** Leverage the Quarkus re-augmentation process to persist provider states in the image.\n",
+  "names": []
+ },
+ {
+  "id": "R06",
+  "project": "keycloak",
+  "story_id": "KC-FT-003",
+  "text": "**Title.** Strict validation of tech preview and experimental features\n\n**Description.** Any capability identified as a 'tech preview' or 'experimental' (e.g., those accessible via the 'enable all tech preview features' option in Build.java) MUST be explicitly enabled by name. The system MUST NOT allow a single 'enable-all' flag to be used in production environments without a high-severity audit log entry. Experimental features MUST be treated as having reduced security guarantees and MUST be isolated from core authentication logic where possible.\n\n**Rationale.** OWASP ASVS V1.1.1 — The attack surface must be minimized. Enabling all tech preview features by default or via a single flag exposes the system to unvetted code paths that may contain vulnerabilities.\n\n**Acceptance criteria.**\n- The 'enable all tech preview features' option is not available in the production build profile\n- Enabling an experimental feature requires an explicit, named flag (e.g., '--feature-name=enabled')\n- Audit logs record the activation of any feature identified as 'tech preview' or 'experimental'\n\n**Implementation notes.** Implement a 'feature-gate' pattern where experimental features are wrapped in conditional logic that checks for an explicit 'enabled' status at runtime.\n",
+  "text_md": "**Title.** Strict validation of tech preview and experimental features\n\n**Description.** Any capability identified as a 'tech preview' or 'experimental' (e.g., those accessible via the 'enable all tech preview features' option in Build.java) MUST be explicitly enabled by name. The system MUST NOT allow a single 'enable-all' flag to be used in production environments without a high-severity audit log entry. Experimental features MUST be treated as having reduced security guarantees and MUST be isolated from core authentication logic where possible.\n\n**Rationale.** OWASP ASVS V1.1.1 — The attack surface must be minimized. Enabling all tech preview features by default or via a single flag exposes the system to unvetted code paths that may contain vulnerabilities.\n\n**Acceptance criteria.**\n- The 'enable all tech preview features' option is not available in the production build profile\n- Enabling an experimental feature requires an explicit, named flag (e.g., '--feature-name=enabled')\n- Audit logs record the activation of any feature identified as 'tech preview' or 'experimental'\n\n**Implementation notes.** Implement a 'feature-gate' pattern where experimental features are wrapped in conditional logic that checks for an explicit 'enabled' status at runtime.\n",
+  "names": [
+   {
+    "name": "--feature-name",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   },
+   {
+    "name": "Build.java",
+    "where": "source code",
+    "found": true,
+    "given": false,
+    "place": "source code, quarkus/runtime/src/main/java/org/keycloak/quarkus/runtime/cli/command/Build.java: the file name is the name"
+   }
+  ]
+ },
+ {
+  "id": "R07",
+  "project": "keycloak",
+  "story_id": "KC-FT-003",
+  "text": "**Title.** Minimized Attack Surface via Explicit Provider Management\n\n**Description.** All optional capabilities and providers must be explicitly configured; capabilities not required for the specific deployment must remain in a disabled state.\n\n**Rationale.** The documentation provides mechanisms to enable or disable specific providers using the 'enabled' property (passage 6).\n\n**Acceptance criteria.**\n- Verification that all non-essential providers are set to enabled=false in the build configuration.\n- Verification that only the intended capability is enabled in the resulting optimized image.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Minimized Attack Surface via Explicit Provider Management\n\n**Description.** All optional capabilities and providers must be explicitly configured; capabilities not required for the specific deployment must remain in a disabled state.\n\n**Rationale.** The documentation provides mechanisms to enable or disable specific providers using the 'enabled' property (passage 6).\n\n**Acceptance criteria.**\n- Verification that all non-essential providers are set to enabled=false in the build configuration.\n- Verification that only the intended capability is enabled in the resulting optimized image.\n\n**Implementation notes.** (none)\n",
+  "names": []
+ },
+ {
+  "id": "R08",
+  "project": "bitwarden",
+  "story_id": "BW-FT-005",
+  "text": "**Title.** Cryptographic separation of MasterPasswordAuthenticationData and Passkey derivation\n\n**Description.** The system MUST maintain a strict logical and cryptographic separation between the legacy authentication flow using `MasterPasswordAuthenticationData` and the new passwordless flow. For passwordless flows leveraging the `prf` extension, the client MUST derive a unique 32-byte value from the WebAuthn assertion using the provided salt. This derived key MUST NOT be used for the `serverAuthorizationMasterKeyHash` calculation, which is reserved for master password-based authentication.\n\n**Rationale.** OWASP ASVS V2.1.1 — Authentication mechanisms must be distinct. Mixing the derivation logic of `MasterPasswordAuthenticationData` with passkey-derived keys could lead to cross-protocol attacks where a weakness in one derivation path compromises the other.\n\n**Acceptance criteria.**\n- The key derivation path for `MasterPasswordAuthenticationData` uses PBKDF2-SHA256 with 600,000 iterations and is distinct from the `prf` extension output\n- A passkey-derived key cannot be used to satisfy the `serverAuthorizationMasterKeyHash` requirement\n- The `prf` extension salt is unique per user/credential and is not reused for master password salts\n\n**Implementation notes.** Ensure that the `MasterPasswordAuthenticationData` object is only instantiated during password-based flows and that the `prf` extension logic is encapsulated within the WebAuthn/Passkey handler.\n",
+  "text_md": "**Title.** Cryptographic separation of MasterPasswordAuthenticationData and Passkey derivation\n\n**Description.** The system MUST maintain a strict logical and cryptographic separation between the legacy authentication flow using `MasterPasswordAuthenticationData` and the new passwordless flow. For passwordless flows leveraging the `prf` extension, the client MUST derive a unique 32-byte value from the WebAuthn assertion using the provided salt. This derived key MUST NOT be used for the `serverAuthorizationMasterKeyHash` calculation, which is reserved for master password-based authentication.\n\n**Rationale.** OWASP ASVS V2.1.1 — Authentication mechanisms must be distinct. Mixing the derivation logic of `MasterPasswordAuthenticationData` with passkey-derived keys could lead to cross-protocol attacks where a weakness in one derivation path compromises the other.\n\n**Acceptance criteria.**\n- The key derivation path for `MasterPasswordAuthenticationData` uses PBKDF2-SHA256 with 600,000 iterations and is distinct from the `prf` extension output\n- A passkey-derived key cannot be used to satisfy the `serverAuthorizationMasterKeyHash` requirement\n- The `prf` extension salt is unique per user/credential and is not reused for master password salts\n\n**Implementation notes.** Ensure that the `MasterPasswordAuthenticationData` object is only instantiated during password-based flows and that the `prf` extension logic is encapsulated within the WebAuthn/Passkey handler.\n",
+  "names": [
+   {
+    "name": "MasterPasswordAuthenticationData",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, architecture/crypto-guide.md, line 174: [MasterPasswordAuthenticationData](https://github.com/bitwarden/sdk-internal/blob/c60a5d794732d2c0fc203feb21ce5851d5325fe1/crates/bitwarden-core/src/key_manage…"
+   },
+   {
+    "name": "prf",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/passkeys/implementations/relying-party/prf.md, line 11: Passkeys inherently provide the mechanism for authentication. The `prf` extension introduced in the"
+   },
+   {
+    "name": "serverAuthorizationMasterKeyHash",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, architecture/crypto-guide.md, line 176: serverAuthorizationMasterKeyHash, the KDF settings and salt used. The cryptography is the same as"
+   }
+  ]
+ },
+ {
+  "id": "R09",
+  "project": "bitwarden",
+  "story_id": "BW-FT-005",
+  "text": "**Title.** Naming convention for FIDO2 Credential storage\n\n**Description.** When implementing code for storing credentials in the vault (Provider code), the term 'Fido2' and 'Credential' must be used.\n\n**Rationale.** The documentation states that when working with Provider code (storing a credential in the vault), use Fido2, and use the term Credential (and not Passkey) when referring to a FIDO2 Credential in code (passage 1).\n\n**Acceptance criteria.**\n- Code responsible for vault storage uses 'Fido2' and 'Credential' in class and type names.\n\n**Implementation notes.** Examples provided in documentation include Fido2Credential and Fido2Client.\n",
+  "text_md": "**Title.** Naming convention for FIDO2 Credential storage\n\n**Description.** When implementing code for storing credentials in the vault (Provider code), the term 'Fido2' and 'Credential' must be used.\n\n**Rationale.** The documentation states that when working with Provider code (storing a credential in the vault), use Fido2, and use the term Credential (and not Passkey) when referring to a FIDO2 Credential in code (passage 1).\n\n**Acceptance criteria.**\n- Code responsible for vault storage uses 'Fido2' and 'Credential' in class and type names.\n\n**Implementation notes.** Examples provided in documentation include Fido2Credential and Fido2Client.\n",
+  "names": [
+   {
+    "name": "Fido2Client",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/passkeys/naming-convention.md, line 16: - Example: `Fido2Credential`, `Fido2Client`."
+   },
+   {
+    "name": "Fido2Credential",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/passkeys/naming-convention.md, line 16: - Example: `Fido2Credential`, `Fido2Client`."
+   }
+  ]
+ },
+ {
+  "id": "R10",
+  "project": "mastodon",
+  "story_id": "MT-FT-006",
+  "text": "**Title.** Secure handling of remote URL lookups in search\n\n**Description.** When a user enters a complete web address of a post or account hosted on a remote instance, the server MUST validate the URL against a strict allow-list of trusted domains or the instance's blocklist/allowlist. The server MUST NOT fetch arbitrary URLs from untrusted domains. The fetched content MUST be treated as untrusted input and sanitized before being displayed. The server MUST enforce rate limiting on remote URL lookups to prevent SSRF and DoS attacks.\n\n**Rationale.** OWASP ASVS V5.4.1 — Server-side request forgery (SSRF) is a critical vulnerability when fetching remote content. The documentation states 'Searching for a remote post or account's full URL will cause the server to fetch it if it is not already in the database.' Without proper validation, this could be exploited for SSRF or to bypass domain blocking.\n\n**Acceptance criteria.**\n- A search query with a URL from a blocked domain returns no results and does not fetch the URL\n- A search query with a URL from an untrusted domain is rejected or fetched only if the domain is in the allowlist\n- Remote URL lookups are rate-limited to prevent DoS (e.g., max 10 per minute per user)\n- Fetched remote content is sanitized and does not execute scripts or load external resources\n- The server does not leak internal IP addresses or network topology in error messages for failed remote lookups\n\n**Implementation notes.** Validate the URL's domain against the instance's blocklist/allowlist before fetching. Use a dedicated HTTP client with strict timeouts and no redirects to untrusted domains. Sanitize all fetched content using the same sanitization pipeline as other user-generated content. Log all remote URL lookups for audit.\n",
+  "text_md": "**Title.** Secure handling of remote URL lookups in search\n\n**Description.** When a user enters a complete web address of a post or account hosted on a remote instance, the server MUST validate the URL against a strict allow-list of trusted domains or the instance's blocklist/allowlist. The server MUST NOT fetch arbitrary URLs from untrusted domains. The fetched content MUST be treated as untrusted input and sanitized before being displayed. The server MUST enforce rate limiting on remote URL lookups to prevent SSRF and DoS attacks.\n\n**Rationale.** OWASP ASVS V5.4.1 — Server-side request forgery (SSRF) is a critical vulnerability when fetching remote content. The documentation states 'Searching for a remote post or account's full URL will cause the server to fetch it if it is not already in the database.' Without proper validation, this could be exploited for SSRF or to bypass domain blocking.\n\n**Acceptance criteria.**\n- A search query with a URL from a blocked domain returns no results and does not fetch the URL\n- A search query with a URL from an untrusted domain is rejected or fetched only if the domain is in the allowlist\n- Remote URL lookups are rate-limited to prevent DoS (e.g., max 10 per minute per user)\n- Fetched remote content is sanitized and does not execute scripts or load external resources\n- The server does not leak internal IP addresses or network topology in error messages for failed remote lookups\n\n**Implementation notes.** Validate the URL's domain against the instance's blocklist/allowlist before fetching. Use a dedicated HTTP client with strict timeouts and no redirects to untrusted domains. Sanitize all fetched content using the same sanitization pipeline as other user-generated content. Log all remote URL lookups for audit.\n",
+  "names": []
+ },
+ {
+  "id": "R11",
+  "project": "mastodon",
+  "story_id": "MT-FT-006",
+  "text": "**Title.** Exclude unlisted posts from search index\n\n**Description.** Posts marked as 'Quiet Public' (unlisted) MUST NOT be included in the full-text search index. The documentation states: 'Your post will not appear in search results, even if your account has opted-in to full text search.' The indexing pipeline MUST check the post's visibility level and exclude unlisted posts from the Elasticsearch index. This ensures that users who choose a lower visibility level are not exposed via search.\n\n**Rationale.** OWASP ASVS V8.3.1 — Data protection requires that data with lower visibility levels is not exposed through other channels. The documentation explicitly states that unlisted posts should not appear in search results. Failing to exclude them violates user privacy expectations and the platform's privacy controls.\n\n**Acceptance criteria.**\n- A post marked as 'unlisted' is not returned in any search query\n- The Elasticsearch index does not contain documents for unlisted posts\n- Changing a post's visibility to 'unlisted' removes it from the search index within a reasonable time frame\n\n**Implementation notes.** Update the search indexing job to filter out posts with `visibility = 'unlisted'`. Ensure that when a post's visibility is changed, the search index is updated to reflect the change.\n",
+  "text_md": "**Title.** Exclude unlisted posts from search index\n\n**Description.** Posts marked as 'Quiet Public' (unlisted) MUST NOT be included in the full-text search index. The documentation states: 'Your post will not appear in search results, even if your account has opted-in to full text search.' The indexing pipeline MUST check the post's visibility level and exclude unlisted posts from the Elasticsearch index. This ensures that users who choose a lower visibility level are not exposed via search.\n\n**Rationale.** OWASP ASVS V8.3.1 — Data protection requires that data with lower visibility levels is not exposed through other channels. The documentation explicitly states that unlisted posts should not appear in search results. Failing to exclude them violates user privacy expectations and the platform's privacy controls.\n\n**Acceptance criteria.**\n- A post marked as 'unlisted' is not returned in any search query\n- The Elasticsearch index does not contain documents for unlisted posts\n- Changing a post's visibility to 'unlisted' removes it from the search index within a reasonable time frame\n\n**Implementation notes.** Update the search indexing job to filter out posts with `visibility = 'unlisted'`. Ensure that when a post's visibility is changed, the search index is updated to reflect the change.\n",
+  "names": []
+ },
+ {
+  "id": "R12",
+  "project": "mastodon",
+  "story_id": "MT-FT-006",
+  "text": "**Title.** Secure handling of remote URL lookups in search\n\n**Description.** When a user enters a complete web address of a post or account hosted on another instance, the server MUST validate the URL against a strict allowlist of trusted domains or perform SSRF-safe fetching. The server MUST NOT follow redirects to internal IP addresses or private network ranges. The fetched content MUST be treated as untrusted input and sanitized before being stored or displayed. This ensures 'our server handles it safely' when fetching remote content.\n\n**Rationale.** OWASP ASVS V5.4.1 — Server-side request forgery (SSRF) is a critical vulnerability when fetching external URLs. Allowing arbitrary URL lookups without validation can expose internal services or leak sensitive data.\n\n**Acceptance criteria.**\n- Searching for `http://192.168.1.1/status/123` is rejected or fails safely without exposing internal errors\n- Searching for a valid remote URL fetches the content but sanitizes HTML and scripts before storage\n- Redirects to internal IPs (e.g., 10.0.0.0/8) are blocked during the fetch process\n\n**Implementation notes.** Use a dedicated HTTP client with SSRF protection (e.g., `Faraday` with a custom resolver that blocks private IP ranges). Validate the final URL after redirects. Sanitize fetched HTML using `Loofah` or similar library before storing in the database.\n",
+  "text_md": "**Title.** Secure handling of remote URL lookups in search\n\n**Description.** When a user enters a complete web address of a post or account hosted on another instance, the server MUST validate the URL against a strict allowlist of trusted domains or perform SSRF-safe fetching. The server MUST NOT follow redirects to internal IP addresses or private network ranges. The fetched content MUST be treated as untrusted input and sanitized before being stored or displayed. This ensures 'our server handles it safely' when fetching remote content.\n\n**Rationale.** OWASP ASVS V5.4.1 — Server-side request forgery (SSRF) is a critical vulnerability when fetching external URLs. Allowing arbitrary URL lookups without validation can expose internal services or leak sensitive data.\n\n**Acceptance criteria.**\n- Searching for `http://192.168.1.1/status/123` is rejected or fails safely without exposing internal errors\n- Searching for a valid remote URL fetches the content but sanitizes HTML and scripts before storage\n- Redirects to internal IPs (e.g., 10.0.0.0/8) are blocked during the fetch process\n\n**Implementation notes.** Use a dedicated HTTP client with SSRF protection (e.g., `Faraday` with a custom resolver that blocks private IP ranges). Validate the final URL after redirects. Sanitize fetched HTML using `Loofah` or similar library before storing in the database.\n",
+  "names": [
+   {
+    "name": "Faraday",
+    "where": "source code",
+    "found": true,
+    "given": false,
+    "place": "source code, app/lib/admin/metrics/dimension/software_versions_dimension.rb, line 68: rescue Faraday::ConnectionFailed, Elasticsearch::Transport::Transport::Error"
+   },
+   {
+    "name": "http://192.168.1.1/status/123",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   },
+   {
+    "name": "Loofah",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   }
+  ]
+ },
+ {
+  "id": "R13",
+  "project": "mastodon",
+  "story_id": "MT-FT-006",
+  "text": "**Title.** Access Control for Full-Text Search\n\n**Description.** Full-text search must only be accessible to logged-in users. Anonymous visitors must not receive any search results.\n\n**Rationale.** The documentation states that Mastodon's full-text search allows logged-in users to find results (passage 6).\n\n**Acceptance criteria.**\n- A user without an active session cannot perform a full-text search.\n- An anonymous visitor attempting to access search functionality receives no results.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Access Control for Full-Text Search\n\n**Description.** Full-text search must only be accessible to logged-in users. Anonymous visitors must not receive any search results.\n\n**Rationale.** The documentation states that Mastodon's full-text search allows logged-in users to find results (passage 6).\n\n**Acceptance criteria.**\n- A user without an active session cannot perform a full-text search.\n- An anonymous visitor attempting to access search functionality receives no results.\n\n**Implementation notes.** (none)\n",
+  "names": []
+ },
+ {
+  "id": "R14",
+  "project": "bitwarden",
+  "story_id": "BW-FT-002",
+  "text": "**Title.** Secure key derivation using the prf client extension\n\n**Description.** When using passkeys for account decryption, the client MUST utilize the `prf` client extension to derive a cryptographically secure key. The `prf` extension MUST be used to generate a secret that is unique to each credential. This secret MUST be hashed with a salt provided by the relying party to produce a 32-byte value. This value MUST be used to encrypt/decrypt the user's symmetric key, ensuring that the decryption capability is tied to the possession of the passkey and is not accessible via the master password alone if configured for passkey-only decryption.\n\n**Rationale.** OWASP ASVS V6.2.1 — Cryptographic keys must be derived using strong, industry-standard algorithms. Using the `prf` extension ensures that the decryption key is cryptographically bound to the WebAuthn assertion, preventing attackers from using a stolen master password to decrypt data if the user has enforced passkey-based decryption.\n\n**Acceptance criteria.**\n- The 32-byte value produced by the `prf` extension is used as the basis for symmetric key derivation\n- The salt used in the hashing process is provided by the Bitwarden relying party and is not user-controlled\n- Decryption fails if the `prf` output does not match the expected derivation path\n\n**Implementation notes.** Implement the `prf` extension logic according to the W3C WebAuthn specification. Ensure the salt is handled as sensitive metadata.\n",
+  "text_md": "**Title.** Secure key derivation using the prf client extension\n\n**Description.** When using passkeys for account decryption, the client MUST utilize the `prf` client extension to derive a cryptographically secure key. The `prf` extension MUST be used to generate a secret that is unique to each credential. This secret MUST be hashed with a salt provided by the relying party to produce a 32-byte value. This value MUST be used to encrypt/decrypt the user's symmetric key, ensuring that the decryption capability is tied to the possession of the passkey and is not accessible via the master password alone if configured for passkey-only decryption.\n\n**Rationale.** OWASP ASVS V6.2.1 — Cryptographic keys must be derived using strong, industry-standard algorithms. Using the `prf` extension ensures that the decryption key is cryptographically bound to the WebAuthn assertion, preventing attackers from using a stolen master password to decrypt data if the user has enforced passkey-based decryption.\n\n**Acceptance criteria.**\n- The 32-byte value produced by the `prf` extension is used as the basis for symmetric key derivation\n- The salt used in the hashing process is provided by the Bitwarden relying party and is not user-controlled\n- Decryption fails if the `prf` output does not match the expected derivation path\n\n**Implementation notes.** Implement the `prf` extension logic according to the W3C WebAuthn specification. Ensure the salt is handled as sensitive metadata.\n",
+  "names": [
+   {
+    "name": "prf",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/passkeys/implementations/relying-party/prf.md, line 11: Passkeys inherently provide the mechanism for authentication. The `prf` extension introduced in the"
+   }
+  ]
+ },
+ {
+  "id": "R15",
+  "project": "bitwarden",
+  "story_id": "BW-FT-002",
+  "text": "**Title.** Isolate page code from stored credentials via controlled messaging\n\n**Description.** Code running inside a web page must communicate with the browser extension only through a defined messenger interface (Page Script to Content Script to Background Script). The page script must not have direct access to the Vault or the FIDO2 Authenticator components within the extension.\n\n**Rationale.** The documentation states that the architecture involves a 'Page Script' communicating with a 'Content Script' which then communicates with the 'Background Script' (passage 3). This separation ensures that untrusted page code cannot directly access the 'Vault' or 'FIDO2 Authenticator' components located in the Extension context (passage 3).\n\n**Acceptance criteria.**\n- Verify that the Page Script does not contain direct references to the Vault database or FIDO2 Authenticator.\n- Verify that all communication from the Page Script to the Extension goes through the Content Script messenger.\n- Verify that the Content Script acts as a proxy and does not expose raw vault data to the Page Script.\n\n**Implementation notes.** Ensure the Content Script validates the origin of messages from the Page Script before forwarding them to the Background Script. The Background Script should be the only component with access to the Vault.\n",
+  "text_md": "**Title.** Isolate page code from stored credentials via controlled messaging\n\n**Description.** Code running inside a web page must communicate with the browser extension only through a defined messenger interface (Page Script to Content Script to Background Script). The page script must not have direct access to the Vault or the FIDO2 Authenticator components within the extension.\n\n**Rationale.** The documentation states that the architecture involves a 'Page Script' communicating with a 'Content Script' which then communicates with the 'Background Script' (passage 3). This separation ensures that untrusted page code cannot directly access the 'Vault' or 'FIDO2 Authenticator' components located in the Extension context (passage 3).\n\n**Acceptance criteria.**\n- Verify that the Page Script does not contain direct references to the Vault database or FIDO2 Authenticator.\n- Verify that all communication from the Page Script to the Extension goes through the Content Script messenger.\n- Verify that the Content Script acts as a proxy and does not expose raw vault data to the Page Script.\n\n**Implementation notes.** Ensure the Content Script validates the origin of messages from the Page Script before forwarding them to the Background Script. The Background Script should be the only component with access to the Vault.\n",
+  "names": []
+ },
+ {
+  "id": "R16",
+  "project": "bitwarden",
+  "story_id": "BW-FT-006",
+  "text": "**Title.** Mandatory IAuthorizationHandler implementation for shared item actions\n\n**Description.** All endpoints modifying or accessing shared items MUST utilize the ASP.NET Core resource-based authorization pattern by implementing specific IAuthorizationHandler classes. The authorization logic MUST be separated from the controller/service layer and encapsulated within these handlers. The system MUST NOT rely on inline permission checks or direct database queries for authorization decisions within the request pipeline. Each handler MUST explicitly define the resource (shared item) and the operation (action) being evaluated.\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control logic must be centralized and consistent. The project documentation (0022-server-authorization.md) explicitly mandates the use of IAuthorizationHandler to separate authorization logic from other concerns, preventing logic drift and ensuring maintainability by the owning team.\n\n**Acceptance criteria.**\n- Code review confirms no direct permission checks (e.g., if (user.Role == 'Admin')) exist in Controllers or Services for shared item endpoints\n- Each shared item endpoint invokes IAuthorizationService.AuthorizeAsync with a specific resource and operation\n- IAuthorizationHandler implementations are unit-tested in isolation from the HTTP pipeline\n\n**Implementation notes.** Create a dedicated namespace for SharedItemAuthorizationHandlers. Ensure each handler is registered in the DI container. Use the AuthorizeOrThrowAsync extension method to enforce the 'deny by default' pattern where a failed check results in a 404/403 response.\n",
+  "text_md": "**Title.** Mandatory IAuthorizationHandler implementation for shared item actions\n\n**Description.** All endpoints modifying or accessing shared items MUST utilize the ASP.NET Core resource-based authorization pattern by implementing specific IAuthorizationHandler classes. The authorization logic MUST be separated from the controller/service layer and encapsulated within these handlers. The system MUST NOT rely on inline permission checks or direct database queries for authorization decisions within the request pipeline. Each handler MUST explicitly define the resource (shared item) and the operation (action) being evaluated.\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control logic must be centralized and consistent. The project documentation (0022-server-authorization.md) explicitly mandates the use of IAuthorizationHandler to separate authorization logic from other concerns, preventing logic drift and ensuring maintainability by the owning team.\n\n**Acceptance criteria.**\n- Code review confirms no direct permission checks (e.g., if (user.Role == 'Admin')) exist in Controllers or Services for shared item endpoints\n- Each shared item endpoint invokes IAuthorizationService.AuthorizeAsync with a specific resource and operation\n- IAuthorizationHandler implementations are unit-tested in isolation from the HTTP pipeline\n\n**Implementation notes.** Create a dedicated namespace for SharedItemAuthorizationHandlers. Ensure each handler is registered in the DI container. Use the AuthorizeOrThrowAsync extension method to enforce the 'deny by default' pattern where a failed check results in a 404/403 response.\n",
+  "names": [
+   {
+    "name": "0022-server-authorization.md",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 245: [adr]: ../adr/0022-server-authorization.md"
+   },
+   {
+    "name": "ASP.NET",
+    "where": "documentation",
+    "found": true,
+    "given": true,
+    "place": "documentation, architecture/0022-server-authorization.md, line 72: ### ASP.NET Core resource-based authorization"
+   },
+   {
+    "name": "AuthorizeAsync",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 73: var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation);"
+   },
+   {
+    "name": "AuthorizeOrThrowAsync",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 80: We provide an extension method, `AuthorizeOrThrowAsync`, which encapsulates this pattern of throwing"
+   },
+   {
+    "name": "IAuthorizationHandler",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, architecture/0022-server-authorization.md, line 80: To define authorization logic, developers implement one or more `IAuthorizationHandler` classes for"
+   },
+   {
+    "name": "IAuthorizationService",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, architecture/0022-server-authorization.md, line 83: Authorization checks are handled by the default implementation of `IAuthorizationService`, which"
+   },
+   {
+    "name": "IAuthorizationService.AuthorizeAsync",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   },
+   {
+    "name": "server-authorization.md",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 245: [adr]: ../adr/0022-server-authorization.md"
+   },
+   {
+    "name": "SharedItemAuthorizationHandlers",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   },
+   {
+    "name": "user.Role",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   }
+  ]
+ },
+ {
+  "id": "R17",
+  "project": "bitwarden",
+  "story_id": "BW-FT-006",
+  "text": "**Title.** Enforcement of authorization via AuthorizeOrThrowAsync\n\n**Description.** To prevent accidental bypass of permission checks, all endpoints accessing shared items MUST use the `AuthorizeOrThrowAsync` extension method. If the `authorizationResult.Succeeded` property is false, the system MUST throw a `NotFoundException`. This ensures that unauthorized access attempts do not leak information about the existence of a resource by returning a 403 Forbidden instead of a 404 Not Found.\n\n**Rationale.** OWASP ASVS V4.3.2 — Unauthorized access attempts should not reveal the existence of resources. Using `AuthorizeOrThrowAsync` to throw a `NotFoundException` provides a consistent way to fail-closed and prevents resource enumeration.\n\n**Acceptance criteria.**\n- When `_authorizationService.AuthorizeAsync` returns failure, `AuthorizeOrThrowAsync` successfully throws a `NotFoundException`\n- API responses for unauthorized shared item access return HTTP 404 instead of HTTP 403\n- Code reviews confirm `AuthorizeOrThrowAsync` is used for all shared item CRUD operations\n\n**Implementation notes.** Ensure the global exception handler is configured to map `NotFoundException` to a standard HTTP 404 response.\n",
+  "text_md": "**Title.** Enforcement of authorization via AuthorizeOrThrowAsync\n\n**Description.** To prevent accidental bypass of permission checks, all endpoints accessing shared items MUST use the `AuthorizeOrThrowAsync` extension method. If the `authorizationResult.Succeeded` property is false, the system MUST throw a `NotFoundException`. This ensures that unauthorized access attempts do not leak information about the existence of a resource by returning a 403 Forbidden instead of a 404 Not Found.\n\n**Rationale.** OWASP ASVS V4.3.2 — Unauthorized access attempts should not reveal the existence of resources. Using `AuthorizeOrThrowAsync` to throw a `NotFoundException` provides a consistent way to fail-closed and prevents resource enumeration.\n\n**Acceptance criteria.**\n- When `_authorizationService.AuthorizeAsync` returns failure, `AuthorizeOrThrowAsync` successfully throws a `NotFoundException`\n- API responses for unauthorized shared item access return HTTP 404 instead of HTTP 403\n- Code reviews confirm `AuthorizeOrThrowAsync` is used for all shared item CRUD operations\n\n**Implementation notes.** Ensure the global exception handler is configured to map `NotFoundException` to a standard HTTP 404 response.\n",
+  "names": [
+   {
+    "name": "_authorizationService.AuthorizeAsync",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 73: var authorizationResult = await _authorizationService.AuthorizeAsync(User, resource, operation);"
+   },
+   {
+    "name": "authorizationResult.Succeeded",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 74: if (!authorizationResult.Succeeded)"
+   },
+   {
+    "name": "AuthorizeOrThrowAsync",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 80: We provide an extension method, `AuthorizeOrThrowAsync`, which encapsulates this pattern of throwing"
+   },
+   {
+    "name": "NotFoundException",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authorization.md, line 76: throw new NotFoundException();"
+   }
+  ]
+ },
+ {
+  "id": "R18",
+  "project": "bitwarden",
+  "story_id": "BW-FT-004",
+  "text": "**Title.** Resource-based authorization documentation\n\n**Description.** The authorization documentation must include reference material explaining authorization logic that depends on the specific resource being accessed.\n\n**Rationale.** The documentation describes resource-based authorization as making decisions based on the resource being accessed, the user, and the operations (passage 6).\n\n**Acceptance criteria.**\n- The documentation provides information or references regarding authorization logic tied to specific resources.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Resource-based authorization documentation\n\n**Description.** The authorization documentation must include reference material explaining authorization logic that depends on the specific resource being accessed.\n\n**Rationale.** The documentation describes resource-based authorization as making decisions based on the resource being accessed, the user, and the operations (passage 6).\n\n**Acceptance criteria.**\n- The documentation provides information or references regarding authorization logic tied to specific resources.\n\n**Implementation notes.** (none)\n",
+  "names": []
+ },
+ {
+  "id": "R19",
+  "project": "mastodon",
+  "story_id": "MT-FT-003",
+  "text": "**Title.** S3_MULTIPART_THRESHOLD and S3_RETRY_LIMIT for reliability\n\n**Description.** The S3_MULTIPART_THRESHOLD MUST be set to a value that ensures large files are uploaded in parts, improving reliability and allowing for resumable uploads. The S3_RETRY_LIMIT MUST be set to a reasonable value (e.g., 3-5) to handle transient network errors without causing excessive load or data corruption. The server MUST log any failed uploads and provide a mechanism for administrators to retry or clean up partial uploads. This ensures that large media uploads complete reliably, as required by the acceptance criteria.\n\n**Rationale.** OWASP ASVS V7.1.1 — Error handling and logging. The documentation specifies S3_MULTIPART_THRESHOLD and S3_RETRY_LIMIT. Without proper multipart handling, large uploads may fail, leading to data loss or incomplete media. Without proper retry logic, transient errors may cause unnecessary failures.\n\n**Acceptance criteria.**\n- Files larger than S3_MULTIPART_THRESHOLD are uploaded using multipart upload\n- The server retries failed uploads up to S3_RETRY_LIMIT times\n- Failed uploads are logged with sufficient detail for debugging\n- Partial uploads are cleaned up after a certain period to prevent storage bloat\n\n**Implementation notes.** Set S3_MULTIPART_THRESHOLD to a value appropriate for the expected media file sizes (e.g., 100MB). Set S3_RETRY_LIMIT to 3. Implement a background job to clean up incomplete multipart uploads after 24 hours.\n",
+  "text_md": "**Title.** S3_MULTIPART_THRESHOLD and S3_RETRY_LIMIT for reliability\n\n**Description.** The S3_MULTIPART_THRESHOLD MUST be set to a value that ensures large files are uploaded in parts, improving reliability and allowing for resumable uploads. The S3_RETRY_LIMIT MUST be set to a reasonable value (e.g., 3-5) to handle transient network errors without causing excessive load or data corruption. The server MUST log any failed uploads and provide a mechanism for administrators to retry or clean up partial uploads. This ensures that large media uploads complete reliably, as required by the acceptance criteria.\n\n**Rationale.** OWASP ASVS V7.1.1 — Error handling and logging. The documentation specifies S3_MULTIPART_THRESHOLD and S3_RETRY_LIMIT. Without proper multipart handling, large uploads may fail, leading to data loss or incomplete media. Without proper retry logic, transient errors may cause unnecessary failures.\n\n**Acceptance criteria.**\n- Files larger than S3_MULTIPART_THRESHOLD are uploaded using multipart upload\n- The server retries failed uploads up to S3_RETRY_LIMIT times\n- Failed uploads are logged with sufficient detail for debugging\n- Partial uploads are cleaned up after a certain period to prevent storage bloat\n\n**Implementation notes.** Set S3_MULTIPART_THRESHOLD to a value appropriate for the expected media file sizes (e.g., 100MB). Set S3_RETRY_LIMIT to 3. Implement a background job to clean up incomplete multipart uploads after 24 hours.\n",
+  "names": [
+   {
+    "name": "S3_MULTIPART_THRESHOLD",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_config.md, line 854: #### `S3_MULTIPART_THRESHOLD`"
+   },
+   {
+    "name": "S3_RETRY_LIMIT",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_config.md, line 846: #### `S3_RETRY_LIMIT`"
+   }
+  ]
+ },
+ {
+  "id": "R20",
+  "project": "mastodon",
+  "story_id": "MT-FT-003",
+  "text": "**Title.** Principle of least privilege for service account\n\n**Description.** The service account used by Mastodon must be granted only the specific permissions required for its operations (read, write, and delete) and must not have access to other resources.\n\n**Rationale.** The documentation states that for MinIO, an account specific to Mastodon should have a policy allowing 's3:*' on the specific bucket resource (passage 4). For Wasabi, a 'mastodon-readwrite' policy should grant read and write access to the bucket (passage 5). For Scaleway, an IAM policy should allow reading, writing, and deleting objects in the specific project (passage 7).\n\n**Acceptance criteria.**\n- The service account can perform write, delete, and permission-modification operations on the bucket (passage 2).\n- The service account cannot access resources outside of the designated bucket/project.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Principle of least privilege for service account\n\n**Description.** The service account used by Mastodon must be granted only the specific permissions required for its operations (read, write, and delete) and must not have access to other resources.\n\n**Rationale.** The documentation states that for MinIO, an account specific to Mastodon should have a policy allowing 's3:\\*' on the specific bucket resource (passage 4). For Wasabi, a 'mastodon-readwrite' policy should grant read and write access to the bucket (passage 5). For Scaleway, an IAM policy should allow reading, writing, and deleting objects in the specific project (passage 7).\n\n**Acceptance criteria.**\n- The service account can perform write, delete, and permission-modification operations on the bucket (passage 2).\n- The service account cannot access resources outside of the designated bucket/project.\n\n**Implementation notes.** (none)\n",
+  "names": [
+   {
+    "name": "mastodon-readwrite",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_optional_object_storage.md, line 275: Create a new `mastodon-readwrite` policy (see above):"
+   },
+   {
+    "name": "MinIO",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_optional_object_storage.md, line 218: ### MinIO"
+   }
+  ]
+ },
+ {
+  "id": "R21",
+  "project": "mastodon",
+  "story_id": "MT-FT-003",
+  "text": "**Title.** S3_PERMISSION configuration for ACL-less backends\n\n**Description.** When using a storage backend that does not support ACLs (such as Cloudflare R2), the S3_PERMISSION environment variable MUST be set to an empty string to prevent the application from attempting to set ACLs, which would cause errors. However, because ACLs are not supported, the system MUST implement an alternative mechanism to restrict access to media from suspended users, such as server-side validation of user status before serving the file or using signed URLs with short TTLs. The documentation warns that without ACLs, media from suspended users remains accessible; this requirement mandates a compensating control.\n\n**Rationale.** OWASP ASVS V4.2.1 — Access Control for Data. The documentation explicitly warns: 'Without support for ACLs, media files from temporarily-suspended users will remain accessible.' This is a critical data protection gap. Setting S3_PERMISSION to empty is a configuration requirement, but the security requirement is to ensure that suspended users' data is not publicly accessible despite the lack of ACLs.\n\n**Acceptance criteria.**\n- If S3_PERMISSION is empty, the server does not attempt to set ACLs on upload\n- A request for a media file belonging to a suspended user returns 403 or 404, even if the file exists in the bucket\n- The configuration S3_PERMISSION is documented in the deployment guide as a required setting for R2\n\n**Implementation notes.** Implement a middleware or controller check that verifies the user's status before serving any media file. If the user is suspended, return a 403 Forbidden. This compensates for the lack of bucket-level ACLs.\n",
+  "text_md": "**Title.** S3_PERMISSION configuration for ACL-less backends\n\n**Description.** When using a storage backend that does not support ACLs (such as Cloudflare R2), the S3_PERMISSION environment variable MUST be set to an empty string to prevent the application from attempting to set ACLs, which would cause errors. However, because ACLs are not supported, the system MUST implement an alternative mechanism to restrict access to media from suspended users, such as server-side validation of user status before serving the file or using signed URLs with short TTLs. The documentation warns that without ACLs, media from suspended users remains accessible; this requirement mandates a compensating control.\n\n**Rationale.** OWASP ASVS V4.2.1 — Access Control for Data. The documentation explicitly warns: 'Without support for ACLs, media files from temporarily-suspended users will remain accessible.' This is a critical data protection gap. Setting S3_PERMISSION to empty is a configuration requirement, but the security requirement is to ensure that suspended users' data is not publicly accessible despite the lack of ACLs.\n\n**Acceptance criteria.**\n- If S3_PERMISSION is empty, the server does not attempt to set ACLs on upload\n- A request for a media file belonging to a suspended user returns 403 or 404, even if the file exists in the bucket\n- The configuration S3_PERMISSION is documented in the deployment guide as a required setting for R2\n\n**Implementation notes.** Implement a middleware or controller check that verifies the user's status before serving any media file. If the user is suspended, return a 403 Forbidden. This compensates for the lack of bucket-level ACLs.\n",
+  "names": [
+   {
+    "name": "S3_PERMISSION",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_config.md, line 856: #### `S3_PERMISSION`"
+   }
+  ]
+ },
+ {
+  "id": "R22",
+  "project": "mastodon",
+  "story_id": "MT-FT-003",
+  "text": "**Title.** Restrict anonymous bucket access to single object retrieval\n\n**Description.** The external object storage bucket must be configured to allow anonymous read access only for retrieving specific objects (e.g., s3:GetObject) and must explicitly deny or not grant permissions for listing bucket contents (e.g., s3:ListBucket).\n\n**Rationale.** The documentation states that for MinIO, a custom policy should allow read-only access to objects without allowing listing them (passage 4). For Wasabi, the policy should allow objects to be anonymously readable but not listable (passage 5). For DigitalOcean Spaces, file listing must be restricted (passage 6). This prevents enumeration of media files.\n\n**Acceptance criteria.**\n- An anonymous HTTP GET request to a known media file URL returns the file content.\n- An anonymous HTTP GET request to the bucket root or a listing endpoint returns a 403 Forbidden or 404 Not Found error.\n- The bucket policy does not contain 's3:ListBucket' or equivalent actions for the anonymous principal.\n\n**Implementation notes.** Configure the bucket policy to grant 's3:GetObject' to the anonymous principal ('*') but exclude 's3:ListBucket'. Ensure legacy ACLs that might grant broader access are disabled or overridden by the policy.\n",
+  "text_md": "**Title.** Restrict anonymous bucket access to single object retrieval\n\n**Description.** The external object storage bucket must be configured to allow anonymous read access only for retrieving specific objects (e.g., s3:GetObject) and must explicitly deny or not grant permissions for listing bucket contents (e.g., s3:ListBucket).\n\n**Rationale.** The documentation states that for MinIO, a custom policy should allow read-only access to objects without allowing listing them (passage 4). For Wasabi, the policy should allow objects to be anonymously readable but not listable (passage 5). For DigitalOcean Spaces, file listing must be restricted (passage 6). This prevents enumeration of media files.\n\n**Acceptance criteria.**\n- An anonymous HTTP GET request to a known media file URL returns the file content.\n- An anonymous HTTP GET request to the bucket root or a listing endpoint returns a 403 Forbidden or 404 Not Found error.\n- The bucket policy does not contain 's3:ListBucket' or equivalent actions for the anonymous principal.\n\n**Implementation notes.** Configure the bucket policy to grant 's3:GetObject' to the anonymous principal ('\\*') but exclude 's3:ListBucket'. Ensure legacy ACLs that might grant broader access are disabled or overridden by the policy.\n",
+  "names": [
+   {
+    "name": "DigitalOcean",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_optional_object_storage.md, line 350: ### DigitalOcean Spaces"
+   },
+   {
+    "name": "GetObject",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_optional_object_storage.md, line 237: \"s3:GetObject\""
+   },
+   {
+    "name": "ListBucket",
+    "where": "not found",
+    "found": false,
+    "given": false,
+    "place": ""
+   },
+   {
+    "name": "MinIO",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, admin_optional_object_storage.md, line 218: ### MinIO"
+   }
+  ]
+ },
+ {
+  "id": "R23",
+  "project": "keycloak",
+  "story_id": "KC-FT-006",
+  "text": "**Title.** Key selection via alias\n\n**Description.** The system must select specific keys and certificates from the KeyStore using an alias.\n\n**Rationale.** The documentation states that the PrivateKey and Certificate elements define an alias that points to the key or cert within the keystore (passage 1).\n\n**Acceptance criteria.**\n- The configuration uses an alias attribute to reference the PrivateKey.\n- The configuration uses an alias attribute to reference the Certificate.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Key selection via alias\n\n**Description.** The system must select specific keys and certificates from the KeyStore using an alias.\n\n**Rationale.** The documentation states that the PrivateKey and Certificate elements define an alias that points to the key or cert within the keystore (passage 1).\n\n**Acceptance criteria.**\n- The configuration uses an alias attribute to reference the PrivateKey.\n- The configuration uses an alias attribute to reference the Certificate.\n\n**Implementation notes.** (none)\n",
+  "names": [
+   {
+    "name": "KeyStore",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, partials-idp_keys_subelement.md, line 47: <KeyStore resource=\"/WEB-INF/keystore.jks\" password=\"store123\">"
+   },
+   {
+    "name": "PrivateKey",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, partials-keystore_element.md, line 11: <PrivateKey alias=\"myPrivate\" password=\"test123\"/>"
+   }
+  ]
+ },
+ {
+  "id": "R24",
+  "project": "bitwarden",
+  "story_id": "BW-FT-003",
+  "text": "**Title.** Verification of server identity responses\n\n**Description.** The application must verify the authenticity and integrity of the server response before trusting identity claims.\n\n**Rationale.** The user story requires that identity claims received from the server are trusted only after the app checks that the response is genuine.\n\n**Acceptance criteria.**\n- The application performs a check to ensure the response is genuine before processing claims.\n- Invalid or tampered responses are rejected and not used to build the user profile.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Verification of server identity responses\n\n**Description.** The application must verify the authenticity and integrity of the server response before trusting identity claims.\n\n**Rationale.** The user story requires that identity claims received from the server are trusted only after the app checks that the response is genuine.\n\n**Acceptance criteria.**\n- The application performs a check to ensure the response is genuine before processing claims.\n- Invalid or tampered responses are rejected and not used to build the user profile.\n\n**Implementation notes.** (none)\n",
+  "names": []
+ },
+ {
+  "id": "R25",
+  "project": "bitwarden",
+  "story_id": "BW-FT-003",
+  "text": "**Title.** Secure storage and usage of authentication tokens\n\n**Description.** The application must store the JWT access_token and refresh_token in the AccountTokens in state for use on subsequent API requests. The claims from the access_token must be used to initialize the user's AccountProfile in state.\n\n**Rationale.** The documentation states that the response contains a JWT access_token containing user claims and a refresh_token, and that the access_token and refresh_token are stored on the AccountTokens in state, while access_token claims initialize the AccountProfile in state (passage 12).\n\n**Acceptance criteria.**\n- The access_token is stored in AccountTokens in state.\n- The refresh_token is stored in AccountTokens in state.\n- The user's AccountProfile in state is initialized using claims from the access_token.\n- Subsequent API requests use the stored tokens for authentication.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Secure storage and usage of authentication tokens\n\n**Description.** The application must store the JWT access_token and refresh_token in the AccountTokens in state for use on subsequent API requests. The claims from the access_token must be used to initialize the user's AccountProfile in state.\n\n**Rationale.** The documentation states that the response contains a JWT access_token containing user claims and a refresh_token, and that the access_token and refresh_token are stored on the AccountTokens in state, while access_token claims initialize the AccountProfile in state (passage 12).\n\n**Acceptance criteria.**\n- The access_token is stored in AccountTokens in state.\n- The refresh_token is stored in AccountTokens in state.\n- The user's AccountProfile in state is initialized using claims from the access_token.\n- Subsequent API requests use the stored tokens for authentication.\n\n**Implementation notes.** (none)\n",
+  "names": [
+   {
+    "name": "access_token",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authentication/index.md, line 132: | User | Used for individual users to perform actions using their own API token. In this case, the user’s claims are added to the `access_token` as if the user…"
+   },
+   {
+    "name": "AccountProfile",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authentication/index.md, line 251: The claims on the `access_token` are used to initialize the user's `AccountProfile` in state, and"
+   },
+   {
+    "name": "AccountTokens",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authentication/index.md, line 252: the `access_token` and `refresh_token` are stored on the `AccountTokens` in state for use on"
+   },
+   {
+    "name": "refresh_token",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authentication/index.md, line 248: subsequent API requests to authenticate the user, as well as a `refresh_token` that can be used to"
+   }
+  ]
+ },
+ {
+  "id": "R26",
+  "project": "bitwarden",
+  "story_id": "BW-FT-003",
+  "text": "**Title.** Secure handling of longer-lived credentials for session refresh\n\n**Description.** The longer-lived credential (refresh token) MUST be stored with the same security controls as the access token, in the app's managed account data. The client MUST NOT store the refresh token in a location that is accessible to other processes or applications. When the client uses the refresh token to obtain a new access token, it MUST send the request over a secure channel (TLS) and MUST validate the response using the same schema validation as the initial login. The refresh token MUST be invalidated on the server side if the user changes their master password or 2FA settings.\n\n**Rationale.** OWASP ASVS V3.2.1 — Session tokens must be managed securely. The refresh token is a high-value target for attackers because it allows long-term access to the user's account. Proper storage and validation of the refresh token and its responses are critical to prevent account takeover.\n\n**Acceptance criteria.**\n- The refresh token is stored in the same secure storage as the access token\n- The client validates the `UserDecryptionOptions` in the refresh token response using the same schema as the initial login\n- If the user changes their master password, the client is forced to re-authenticate and the old refresh token is rejected by the server\n\n**Implementation notes.** Ensure the refresh token is stored in the secure storage with the same access controls as the access token. Implement a secure token refresh flow that handles errors gracefully without exposing token details in error messages.\n",
+  "text_md": "**Title.** Secure handling of longer-lived credentials for session refresh\n\n**Description.** The longer-lived credential (refresh token) MUST be stored with the same security controls as the access token, in the app's managed account data. The client MUST NOT store the refresh token in a location that is accessible to other processes or applications. When the client uses the refresh token to obtain a new access token, it MUST send the request over a secure channel (TLS) and MUST validate the response using the same schema validation as the initial login. The refresh token MUST be invalidated on the server side if the user changes their master password or 2FA settings.\n\n**Rationale.** OWASP ASVS V3.2.1 — Session tokens must be managed securely. The refresh token is a high-value target for attackers because it allows long-term access to the user's account. Proper storage and validation of the refresh token and its responses are critical to prevent account takeover.\n\n**Acceptance criteria.**\n- The refresh token is stored in the same secure storage as the access token\n- The client validates the `UserDecryptionOptions` in the refresh token response using the same schema as the initial login\n- If the user changes their master password, the client is forced to re-authenticate and the old refresh token is rejected by the server\n\n**Implementation notes.** Ensure the refresh token is stored in the secure storage with the same access controls as the access token. Implement a secure token refresh flow that handles errors gracefully without exposing token details in error messages.\n",
+  "names": [
+   {
+    "name": "UserDecryptionOptions",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, deep-dives/authentication/index.md, line 221: | `UserDecryptionOptions` | The ways that the user has available to them to decrypt their symmetric key. See [User Decryption Options](#appendix-userdecryption…"
+   }
+  ]
+ },
+ {
+  "id": "R27",
+  "project": "mastodon",
+  "story_id": "MT-FT-005",
+  "text": "**Title.** Enforcement of remote block visibility and mentions\n\n**Description.** When a Block activity is processed, the system must hide the remote actor's profile and posts from the local user and disallow mentions of that actor by the local user.\n\n**Rationale.** Mastodon interprets a Block activity where the object is an actor on the local domain as a signal to hide the actor's profile and posts from the local user, as well as disallowing mentions of that actor by that local user (passage 4).\n\n**Acceptance criteria.**\n- The remote actor's profile is not visible to the local user.\n- The remote actor's posts are not visible to the local user.\n- Attempts by the local user to mention the remote actor are refused.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Enforcement of remote block visibility and mentions\n\n**Description.** When a Block activity is processed, the system must hide the remote actor's profile and posts from the local user and disallow mentions of that actor by the local user.\n\n**Rationale.** Mastodon interprets a Block activity where the object is an actor on the local domain as a signal to hide the actor's profile and posts from the local user, as well as disallowing mentions of that actor by that local user (passage 4).\n\n**Acceptance criteria.**\n- The remote actor's profile is not visible to the local user.\n- The remote actor's posts are not visible to the local user.\n- Attempts by the local user to mention the remote actor are refused.\n\n**Implementation notes.** (none)\n",
+  "names": []
+ },
+ {
+  "id": "R28",
+  "project": "mastodon",
+  "story_id": "MT-FT-005",
+  "text": "**Title.** Verification of remote Block activity origin\n\n**Description.** The system must verify the signature of incoming Block activities to ensure they originate from the claimed sender before processing.\n\n**Rationale.** The sender of each notice must be verified as its real origin before any changes are made to local user visibility (User Story).\n\n**Acceptance criteria.**\n- Incoming Block activities without a valid signature are rejected.\n- The system identifies the true actor/sender via signature verification.\n\n**Implementation notes.** (none)\n",
+  "text_md": "**Title.** Verification of remote Block activity origin\n\n**Description.** The system must verify the signature of incoming Block activities to ensure they originate from the claimed sender before processing.\n\n**Rationale.** The sender of each notice must be verified as its real origin before any changes are made to local user visibility (User Story).\n\n**Acceptance criteria.**\n- Incoming Block activities without a valid signature are rejected.\n- The system identifies the true actor/sender via signature verification.\n\n**Implementation notes.** (none)\n",
+  "names": []
+ },
+ {
+  "id": "R29",
+  "project": "keycloak",
+  "story_id": "KC-FT-001",
+  "text": "**Title.** Enforce POST binding for SAML responses\n\n**Description.** The SAML client configuration must have 'Force POST Binding' enabled to ensure that sign-in messages are sent via HTTP POST, as required by the identity provider for this client type.\n\n**Rationale.** The user story states that sign-in messages must be sent in the way the identity provider requires. Passage 11 explicitly instructs to ensure 'Force POST Binding' is On for the Mellon SP client.\n\n**Acceptance criteria.**\n- The 'Force POST Binding' setting is enabled for the client.\n- SAML responses are transmitted using the HTTP POST binding method.\n\n**Implementation notes.** In the Keycloak Admin Console, navigate to the client settings and toggle 'Force POST Binding' to On.\n",
+  "text_md": "**Title.** Enforce POST binding for SAML responses\n\n**Description.** The SAML client configuration must have 'Force POST Binding' enabled to ensure that sign-in messages are sent via HTTP POST, as required by the identity provider for this client type.\n\n**Rationale.** The user story states that sign-in messages must be sent in the way the identity provider requires. Passage 11 explicitly instructs to ensure 'Force POST Binding' is On for the Mellon SP client.\n\n**Acceptance criteria.**\n- The 'Force POST Binding' setting is enabled for the client.\n- SAML responses are transmitted using the HTTP POST binding method.\n\n**Implementation notes.** In the Keycloak Admin Console, navigate to the client settings and toggle 'Force POST Binding' to On.\n",
+  "names": []
+ },
+ {
+  "id": "R30",
+  "project": "keycloak",
+  "story_id": "KC-FT-001",
+  "text": "**Title.** Secure Group attribute mapping via Group list Mapper\n\n**Description.** To support group-based access, the IdP MUST be configured to supply user memberships using a **Group list** Mapper. The mapper MUST be configured with a specific SAML attribute name (e.g., `groups`) to ensure the application receives membership data in a predictable format. The mapping MUST only be enabled for the specific client requiring it to prevent unnecessary PII leakage to other clients.\n\n**Rationale.** OWASP ASVS V4.1.1 — Authorization decisions must be based on verified attributes. By using a dedicated **Group list** mapper, the system ensures that group information is explicitly requested and formatted correctly for the Service Provider.\n\n**Acceptance criteria.**\n- The SAML assertion contains the attribute name defined in the **Group list** mapper (e.g., 'groups')\n- The attribute value contains the correct list of user group memberships\n- Groups are not sent to clients that do not have a **Group list** mapper configured\n\n**Implementation notes.** When configuring the mapper, ensure the 'Name' is set to `group list` and the SAML attribute name is set to `groups` as per the documented procedure.\n",
+  "text_md": "**Title.** Secure Group attribute mapping via Group list Mapper\n\n**Description.** To support group-based access, the IdP MUST be configured to supply user memberships using a \\*\\*Group list\\*\\* Mapper. The mapper MUST be configured with a specific SAML attribute name (e.g., `groups`) to ensure the application receives membership data in a predictable format. The mapping MUST only be enabled for the specific client requiring it to prevent unnecessary PII leakage to other clients.\n\n**Rationale.** OWASP ASVS V4.1.1 — Authorization decisions must be based on verified attributes. By using a dedicated \\*\\*Group list\\*\\* mapper, the system ensures that group information is explicitly requested and formatted correctly for the Service Provider.\n\n**Acceptance criteria.**\n- The SAML assertion contains the attribute name defined in the \\*\\*Group list\\*\\* mapper (e.g., 'groups')\n- The attribute value contains the correct list of user group memberships\n- Groups are not sent to clients that do not have a \\*\\*Group list\\*\\* mapper configured\n\n**Implementation notes.** When configuring the mapper, ensure the 'Name' is set to `group list` and the SAML attribute name is set to `groups` as per the documented procedure.\n",
+  "names": [
+   {
+    "name": "groups",
+    "where": "documentation",
+    "found": true,
+    "given": false,
+    "place": "documentation, mod-auth-mellon.md, line 355: does not supply the user’s groups unless the IdP is configured to supply"
+   }
+  ]
+ }
+]
