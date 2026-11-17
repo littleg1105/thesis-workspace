@@ -1,0 +1,67 @@
+{
+ "story_id": "BW-FT-003",
+ "project": "bitwarden",
+ "n_items": 15,
+ "items": [
+  {
+   "qid": "BW-FT-003-n01",
+   "text": "**Title.** Secure storage of identity credentials\n\n**Description.** The credentials used to prove identity on subsequent server requests must be stored exclusively within the application's designated managed account data storage.\n\n**Rationale.** To prevent credential leakage and ensure they are not stored in insecure or unauthorized locations.\n\n**Acceptance criteria.**\n- Verify that identity credentials are not stored in any location other than the app's managed account data.\n- Verify that credentials are not accessible to other accounts within the app.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n02",
+   "text": "**Title.** Protection of authentication credentials\n\n**Description.** Authentication credentials (access_token and refresh_token) must be kept only in the app's designated managed account data and must never be written to logs, shared with other accounts, or kept outside the designated storage area.\n\n**Rationale.** The user story requires that credentials are never written to logs, shared with other accounts or kept outside the place the app designates for them.\n\n**Acceptance criteria.**\n- Tokens are not present in any application logs.\n- Tokens are not accessible to other user accounts within the app.\n- Tokens are stored exclusively in the designated AccountTokens state.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n03",
+   "text": "**Title.** Use refresh token for silent re-authentication\n\n**Description.** The application must retain the longer-lived credential (refresh token) returned by the server after login to obtain new identity proofs (access tokens) without requiring the user to re-enter their master password or 2FA codes.\n\n**Rationale.** The user story requires that the longer-lived credential is kept so the app can get a new proof of identity without asking the user to log in again. This ensures a seamless user experience while maintaining security.\n\n**Acceptance criteria.**\n- The application successfully obtains a new access token using the stored refresh token without user interaction.\n- The refresh token is used only for token renewal requests to the authorization server.\n- If the refresh token is invalid or expired, the user is prompted to log in again.\n\n**Implementation notes.** Implement standard OAuth2 refresh token flow. Ensure the refresh token is rotated if the server supports it, and handle refresh token expiration gracefully.\n"
+  },
+  {
+   "qid": "BW-FT-003-n04",
+   "text": "**Title.** Verify authenticity of server identity response\n\n**Description.** The application must verify the authenticity of the server's response containing identity claims before trusting or processing them. This includes validating the TLS certificate and ensuring the response originates from the legitimate Bitwarden Server.\n\n**Rationale.** The user story requires that identity claims are trusted only after the app checks that the response is genuine. Without this, an attacker could spoof the server and inject malicious identity data.\n\n**Acceptance criteria.**\n- The application rejects identity responses from servers with invalid or untrusted TLS certificates.\n- The application validates the integrity of the identity response payload before processing.\n- Man-in-the-middle attacks attempting to alter identity claims are detected and blocked.\n\n**Implementation notes.** Use standard TLS 1.2+ with certificate pinning or strict certificate validation. Do not disable certificate verification in production builds.\n"
+  },
+  {
+   "qid": "BW-FT-003-n05",
+   "text": "**Title.** Store credentials in managed account data only\n\n**Description.** The credential that proves identity on later server requests (access token) and the longer-lived credential (refresh token) must be stored only in the app's designated managed account data storage. They must not be written to logs, shared with other accounts, or kept in any other location.\n\n**Rationale.** The user story explicitly states that credentials are never written to logs, shared with other accounts, or kept outside the place the app designates for them. This prevents credential leakage and cross-account contamination.\n\n**Acceptance criteria.**\n- Access and refresh tokens are stored exclusively in the app's secure account data storage.\n- No credential data appears in application logs or debug output.\n- Credentials for one user account are not accessible from another user account's context.\n\n**Implementation notes.** Use the platform's secure storage mechanisms (e.g., Keychain on iOS, Keystore on Android, encrypted local storage on desktop) for token persistence.\n"
+  },
+  {
+   "qid": "BW-FT-003-n06",
+   "text": "**Title.** Isolate credentials per user account\n\n**Description.** Credentials (access and refresh tokens) for one user account must not be accessible to or shared with any other user account on the same device. Each account's credentials must be stored in an isolated, account-specific secure storage area.\n\n**Rationale.** The user story requires that credentials are not shared with other accounts. This prevents cross-account credential theft on multi-user devices.\n\n**Acceptance criteria.**\n- Switching between user accounts does not expose one account's tokens to another.\n- Deleting one user account removes its associated credentials without affecting others.\n- File system permissions or storage APIs enforce isolation between accounts.\n\n**Implementation notes.** Use account-specific storage containers or keys. Ensure that the storage mechanism enforces per-user isolation at the OS or application level.\n"
+  },
+  {
+   "qid": "BW-FT-003-n07",
+   "text": "**Title.** Management of long-lived credentials\n\n**Description.** The application must securely store longer-lived credentials to allow for the acquisition of new identity proofs without requiring user re-authentication.\n\n**Rationale.** To support seamless user sessions while maintaining security through controlled credential renewal.\n\n**Acceptance criteria.**\n- Verify that the app can obtain a new proof of identity using the stored longer-lived credential without prompting the user for login.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n08",
+   "text": "**Title.** Verification of server identity response\n\n**Description.** The client application must verify that the identity claims and credentials received from the server are genuine before trusting them.\n\n**Rationale.** To prevent spoofing or man-in-the-middle attacks where a malicious actor provides false identity data.\n\n**Acceptance criteria.**\n- The application performs a cryptographic or integrity check on the server response before processing identity claims.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n09",
+   "text": "**Title.** Verification of server identity claims\n\n**Description.** The application must verify the authenticity of the identity claims received from the server before trusting them to build the user profile.\n\n**Rationale.** To ensure the application only processes genuine responses from the legitimate server and prevents spoofing.\n\n**Acceptance criteria.**\n- Verify that the application performs a cryptographic or integrity check on the server response before using identity claims.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n10",
+   "text": "**Title.** Prevention of credential logging\n\n**Description.** Credentials returned by the server after a successful login must never be written to any logs.\n\n**Rationale.** To prevent sensitive session or identity tokens from being exposed in system or application logs.\n\n**Acceptance criteria.**\n- Verify that no part of the identity credentials appears in application, system, or debug logs.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n11",
+   "text": "**Title.** Build user profile from verified identity data\n\n**Description.** The application must use the signed identity data from the server to construct the profile of the signed-in user. This data should only be used after the authenticity of the server response has been verified.\n\n**Rationale.** The user story states that the signed identity data from the server is used to build the profile of the signed-in user. This ensures the local user state accurately reflects the server-verified identity.\n\n**Acceptance criteria.**\n- The local user profile is populated with data from the verified server identity response.\n- The profile is not updated if the server response fails authenticity checks.\n- User profile data is consistent with the server-side identity claims.\n\n**Implementation notes.** Map the server's identity claims (e.g., email, user ID, organization memberships) to the local user model. Ensure that local profile data is overwritten with server data upon successful login.\n"
+  },
+  {
+   "qid": "BW-FT-003-n12",
+   "text": "**Title.** Secure storage and usage of authentication tokens\n\n**Description.** The application must store the JWT access_token and refresh_token in the AccountTokens in state and use the access_token claims to initialize the AccountProfile in state.\n\n**Rationale.** The documentation states that the response contains a JWT access_token containing user claims and a refresh_token, and these are used to initialize the AccountProfile and are stored on AccountTokens in state (passage 12).\n\n**Acceptance criteria.**\n- The access_token is used to populate the AccountProfile in state.\n- The access_token and refresh_token are stored in the AccountTokens in state.\n- The access_token is provided in subsequent API requests.\n- The refresh_token is used to request a new access_token without re-authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n13",
+   "text": "**Title.** Verify authenticity of server identity response\n\n**Description.** The application must verify the authenticity of the server's response containing identity claims before trusting or processing them. This includes validating the TLS certificate and ensuring the response originates from the expected server endpoint.\n\n**Rationale.** The user story requires that identity claims received from the server are trusted only after the app checks that the response is genuine. Without this verification, a man-in-the-middle attack could inject fake identity data.\n\n**Acceptance criteria.**\n- The application rejects identity responses from untrusted or mismatched TLS certificates.\n- The application validates the integrity of the identity response payload.\n- Identity claims are not processed if the response authenticity check fails.\n\n**Implementation notes.** Use standard TLS validation mechanisms. Do not disable certificate validation in production environments.\n"
+  },
+  {
+   "qid": "BW-FT-003-n14",
+   "text": "**Title.** Secure handling of long-lived credentials\n\n**Description.** Longer-lived credentials used for obtaining new proofs of identity must be stored securely and only in the designated application storage area.\n\n**Rationale.** Long-lived credentials provide extended access and must be protected with the same rigor as primary session tokens.\n\n**Acceptance criteria.**\n- Long-lived credentials are stored only in the app's designated storage area.\n- Long-lived credentials are not shared with other accounts.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-003-n15",
+   "text": "**Title.** Protection of authentication credentials from leakage\n\n**Description.** Authentication credentials (access_token and refresh_token) must never be written to logs, shared with other accounts, or stored outside the designated managed account data area.\n\n**Rationale.** The user story requires that credentials are never written to logs, shared with other accounts or kept outside the place the app designates for them.\n\n**Acceptance criteria.**\n- No access_token or refresh_token values appear in application logs.\n- Tokens are not accessible to other user accounts within the application.\n- Tokens are stored only in the designated AccountTokens state.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "story_id": "BW-FT-005",
+ "project": "bitwarden",
+ "n_items": 14,
+ "items": [
+  {
+   "qid": "BW-FT-005-n01",
+   "text": "**Title.** Distinct implementation for passwordless sign-in vs. 2FA\n\n**Description.** The new passwordless sign-in feature must be implemented as a distinct code path from the existing two-factor authentication (2FA) methods (such as TOTP, WebAuthn for 2FA, Email, or Duo). The code must not reuse 2FA validation logic for primary passwordless sign-in.\n\n**Rationale.** The user story requires that the old second step login method is kept distinct from the new passwordless sign-in feature in the code.\n\n**Acceptance criteria.**\n- Passwordless sign-in logic does not call into existing 2FA validation methods.\n- Existing 2FA methods do not reference passwordless sign-in logic.\n- Configuration or policy settings for 2FA do not affect passwordless sign-in behavior.\n\n**Implementation notes.** Ensure that WebAuthn/FIDO2 credentials used for passwordless login are stored and processed separately from those used for 2FA, even if the underlying cryptographic protocol is similar.\n"
+  },
+  {
+   "qid": "BW-FT-005-n02",
+   "text": "**Title.** Separation of concerns for passwordless key storage and authentication\n\n**Description.** The codebase must maintain a strict separation between the logic responsible for storing passwordless login keys within a user's vault and the logic responsible for performing the authentication process using those keys.\n\n**Rationale.** To ensure maintainability and prevent accidental mixing of storage and authentication logic as requested in the user story.\n\n**Acceptance criteria.**\n- Code responsible for vault storage of keys is in a separate module/class from authentication logic.\n- Classes and types are named such that their role (storage vs. authentication) is unambiguous.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-005-n03",
+   "text": "**Title.** Separation of 2FA and Passkey login namespaces\n\n**Description.** The implementation of 2FA login must be kept distinct from the newer passkey login implementation in the code.\n\n**Rationale.** The documentation states that the older 2FA implementation is based on the WebAuthn specification but is not a 'login method' and is not referred to as WebAuthnLogin (passage 2).\n\n**Acceptance criteria.**\n- The code for the older 2FA login method is distinct from the new passkey login implementation.\n- The new passkey login implementation is contained within the WebAuthn namespace (passage 2).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-005-n04",
+   "text": "**Title.** Separate storage and authentication logic for passwordless keys\n\n**Description.** The codebase must implement distinct modules or classes for storing user passwordless login keys in the vault and for processing passwordless sign-in requests. These two functionalities must not be mixed within the same class or method to ensure clear separation of concerns.\n\n**Rationale.** The user story explicitly requires that code saving keys is clearly separated from code signing users in to maintain ease of maintenance and clarity.\n\n**Acceptance criteria.**\n- Classes responsible for persisting passwordless keys do not contain logic for validating sign-in requests.\n- Classes responsible for handling passwordless sign-in do not contain logic for persisting new keys.\n- Code review confirms no direct coupling between storage and authentication logic for this feature.\n\n**Implementation notes.** Create separate namespaces or service interfaces, e.g., IPasswordlessKeyStorageService and IPasswordlessSignInService.\n"
+  },
+  {
+   "qid": "BW-FT-005-n05",
+   "text": "**Title.** Consistent naming for stored passwordless items\n\n**Description.** The internal identifier or name used for the stored passwordless key item must remain consistent across all code modules, regardless of the marketing or user-facing terminology used for the feature.\n\n**Rationale.** To prevent confusion and errors during data retrieval or updates caused by changing terminology.\n\n**Acceptance criteria.**\n- The name of the stored item is identical in the storage logic and the authentication logic.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-005-n06",
+   "text": "**Title.** Naming convention for WebAuthn authentication\n\n**Description.** When implementing code for authenticating to Bitwarden with a passkey (Relying Party code), the term 'WebAuthn' must be used.\n\n**Rationale.** The documentation states that when working with Relying Party code (authenticating to Bitwarden with a passkey), use WebAuthn (passage 1).\n\n**Acceptance criteria.**\n- Code responsible for passkey login uses 'WebAuthn' in class and type names.\n\n**Implementation notes.** Example provided in documentation is WebAuthnLogin for passkey login.\n"
+  },
+  {
+   "qid": "BW-FT-005-n07",
+   "text": "**Title.** Separation of concerns for passwordless key storage and authentication\n\n**Description.** The codebase must maintain a strict separation between the logic responsible for storing passwordless login keys within a user's vault and the logic responsible for performing the authentication process using those keys.\n\n**Rationale.** To ensure maintainability and prevent accidental mixing of storage and authentication logic as requested in the user story.\n\n**Acceptance criteria.**\n- Code for storing login keys is in a separate module/class from the code used for signing users into the service.\n- Class and type names clearly distinguish between storage roles and authentication roles.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-005-n08",
+   "text": "**Title.** Separate storage and authentication logic for passwordless keys\n\n**Description.** The codebase must implement distinct modules or classes for storing user passwordless login keys in the vault and for processing passwordless sign-in requests. These two functionalities must not be mixed within the same class or method to ensure clear separation of concerns.\n\n**Rationale.** The user story explicitly requires that code storing keys is clearly separated from code signing users in to maintainability and clarity.\n\n**Acceptance criteria.**\n- Classes responsible for persisting passwordless keys do not contain logic for validating or processing login requests.\n- Classes responsible for passwordless authentication do not contain logic for persisting or modifying key data.\n- Code review confirms no direct dependency between storage and authentication layers for this feature.\n\n**Implementation notes.** Create separate namespaces or directories for 'KeyStorage' and 'PasswordlessAuth'. Ensure the storage layer only exposes CRUD operations for keys, while the auth layer consumes these keys for verification.\n"
+  },
+  {
+   "qid": "BW-FT-005-n09",
+   "text": "**Title.** Naming convention for passwordless key roles and types\n\n**Description.** All classes, types, and variables related to passwordless key storage must use distinct naming conventions that clearly differentiate them from authentication/sign-in components.\n\n**Rationale.** To allow developers to identify the role of a component immediately from its name and prevent logic errors.\n\n**Acceptance criteria.**\n- A reader can distinguish between a storage-related type and an authentication-related type by name alone.\n- The old second-step login method uses names that do not overlap with the new passwordless feature.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-005-n10",
+   "text": "**Title.** Consistent naming for stored passwordless items\n\n**Description.** The identifier or name used for the stored passwordless item must remain consistent across all parts of the codebase, regardless of marketing or feature descriptions.\n\n**Rationale.** To prevent confusion and errors during development and maintenance caused by changing names for the same data entity.\n\n**Acceptance criteria.**\n- The name of the stored item is identical in all code modules.\n- The name does not change based on how the feature is advertised.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-005-n11",
+   "text": "**Title.** Consistent naming for stored passwordless key items\n\n**Description.** The identifier or name used for the stored passwordless key item must remain consistent across all parts of the codebase, regardless of marketing or feature descriptions.\n\n**Rationale.** To prevent confusion and errors caused by changing names for the same data entity in different contexts.\n\n**Acceptance criteria.**\n- The name of the stored item is identical in the storage logic, the authentication logic, and any internal data models.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-FT-005-n12",
+   "text": "**Title.** Separate storage and authentication logic for passwordless keys\n\n**Description.** The codebase must maintain a clear architectural separation between the components responsible for storing user passwordless login keys in the vault and the components responsible for processing the sign-in authentication flow. These two functionalities must not be implemented within the same class or tightly coupled module to ensure maintainability and security isolation.\n\n**Rationale.** The user story explicitly requires that code storing keys is clearly separated from code signing users in. Mixing storage and authentication logic increases the risk of side-channel leaks or logic errors where storage operations might inadvertently expose authentication state.\n\n**Acceptance criteria.**\n- Code review confirms that no single class contains both logic for persisting passwordless keys to the vault and logic for validating passwordless sign-in requests.\n- Unit tests for key storage do not depend on authentication service mocks, and vice versa.\n\n**Implementation notes.** Create distinct namespaces or modules, such as 'Vault.KeyStorage' and 'Auth.PasswordlessSignIn', ensuring no direct dependency from the storage layer to the authentication validation layer.\n"
+  },
+  {
+   "qid": "BW-FT-005-n13",
+   "text": "**Title.** Consistent naming for stored passwordless key items\n\n**Description.** The name of the stored item representing a passwordless key must be consistent across all parts of the codebase (database, API, UI, backend services). The name must not change based on marketing terms or feature advertisements.\n\n**Rationale.** The user story requires that the name of the stored item is the same in every part of the code and does not change with the way the feature is advertised.\n\n**Acceptance criteria.**\n- The database column or table name for the key is consistent with the API field name.\n- The internal variable names in the backend match the external API contract.\n- No aliases or synonyms are used for the same data entity in different layers.\n\n**Implementation notes.** Define a canonical name (e.g., 'PasswordlessKey') and enforce it via code style guides or linters.\n"
+  },
+  {
+   "qid": "BW-FT-005-n14",
+   "text": "**Title.** Naming convention distinguishes storage vs. authentication roles\n\n**Description.** Class and type names must explicitly indicate whether they belong to the key storage domain or the passwordless sign-in domain. For example, types involved in storing keys should use suffixes or prefixes like 'KeyStore' or 'VaultKey', while types involved in sign-in should use 'SignIn' or 'Auth'.\n\n**Rationale.** The user story requires that a reader can tell from the name of any class or type which of the two roles it belongs to. Clear naming prevents developer confusion and reduces the likelihood of incorrect integration between storage and auth components.\n\n**Acceptance criteria.**\n- All new classes related to passwordless key storage contain 'Storage', 'Vault', or 'Key' in their name.\n- All new classes related to passwordless sign-in contain 'SignIn', 'Auth', or 'Login' in their name.\n- No class name is ambiguous enough to be mistaken for the other role.\n\n**Implementation notes.** Adopt a naming convention where storage classes end in 'Repository' or 'Store' and authentication classes end in 'Service' or 'Handler'.\n"
+  }
+ ]
+}
