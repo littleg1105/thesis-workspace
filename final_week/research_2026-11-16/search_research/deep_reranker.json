@@ -1,0 +1,71 @@
+{
+ "method": "Replace ms-marco-MiniLM-L-6-v2 with a long-context LLM-style reranker (Qwen3-Reranker-0.6B first, bge-reranker-v2-m3 as control) over 50 candidates.",
+ "recipe": "Packages (PyPI pages read, 16 Nov 2026): sentence-transformers 6.3.0 (Python 3.10+), transformers 5.23.0 (Qwen3 needs 4.51 or newer), torch with MPS. Pin both in the venv.\nModel: Qwen/Qwen3-Reranker-0.6B (Apache-2.0). Run: CrossEncoder(\"Qwen/Qwen3-Reranker-0.6B\", device=\"mps\", prompts={\"doc\":\"<your instruction>\"}, default_prompt_name=\"doc\"). model.predict(list of (query, passage)) returns logit differences; use these only to rank.\nRaw transformers fallback: input text is \"<Instruct>: {task}\\n<Query>: {q}\\n<Document>: {passage}\" inside the ChatML system/user prefix and the \"<think>\\n\\n</think>\" suffix. The score is P(\"yes\") over {\"no\",\"yes\"} at the last token. Left padding. max_length 2048 is enough for sections.\nParameters: 50 dense candidates (or 30 dense + 20 BM25 union); no cosine cut before the reranker; keep top 5 or fill a 3,000 to 6,000 token budget; batch 8; fp16 on MPS (test fp32 if scores look odd).\nQuery: title + story sentence + criteria, no keyword list. Instruction: \"Given a user story about a software product, find documentation sections that name the settings, options, endpoints or defaults needed to write specific security requirements.\"\nDo not use Ollama (no rerank API) or community GGUF files via llama.cpp (reports of wrong scores). Unload the reranker before the 27B model runs.",
+ "evidence_for": [
+  {
+   "claim": "The maker reports Qwen3-Reranker-0.6B is above bge-reranker-v2-m3 on MTEB-R, and far above on MTEB-Code. Authors' own runs, top-100 from their own embedder. Instruction use is said to add 1 to 5 percent.",
+   "number": "65.80 vs 57.03 MTEB-R; 73.42 vs 41.38 MTEB-Code; MLDR 67.28 vs 59.51",
+   "setting": "Public retrieval sets, 100 candidates from Qwen3-Embedding-0.6B",
+   "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B",
+   "year": "2025",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "A strong cross-encoder reranker gives most of the pipeline quality. Other add-ons (rank fusion, routing, summaries, graph expansion) gave no reliable gain once it was present. Supports the reranker as the first thing to fix. Abstract only; reranker model not named; no numbers read.",
+   "number": "no number read (abstract only)",
+   "setting": "Mixed corpora with code, markdown, tables, prose; HetDocQA, MuSiQue, QASPER",
+   "url": "https://arxiv.org/abs/2606.28367",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "A reranker on top of a strong embedder still adds a small gain on a different task. Shows the typical size of a second-stage gain is about 1 NDCG point.",
+   "number": "86.44 to 87.74 NDCG@10 (+1.30) with a 0.6B reranker",
+   "setting": "Skill retrieval for LLM agents, not documentation",
+   "url": "https://arxiv.org/html/2605.05726",
+   "year": "2026",
+   "independent": "yes"
+  }
+ ],
+ "evidence_against": [
+  {
+   "claim": "Independent tables show bge-reranker-v2-m3 above Qwen3-Reranker-0.6B on some BEIR tasks. The maker's lead does not hold everywhere. I read only the search snippet, not the table.",
+   "number": "56.42 vs 48.09 nDCG@10 in one BEIR table (snippet)",
+   "setting": "BEIR and MIRACL tables in a 2026 reranker paper",
+   "url": "https://arxiv.org/pdf/2606.19037",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "On the reporter's own multilingual data, the 0.6B model trailed bge-reranker-v2-m3 even with the official script. Result depends on the instruction text. A bad instruction loses the gain. Only the 4B model beat it in English.",
+   "number": "Hindi recall@10: 0.6B 72.04 vs v2-m3 77.26; English 4B 86.65 vs v2-m3 84.50",
+   "setting": "User test data, 5 languages, GitHub issue",
+   "url": "https://github.com/QwenLM/Qwen3-Embedding/issues/82",
+   "year": "2025",
+   "independent": "yes"
+  },
+  {
+   "claim": "Passages that pass retrieval but are off-topic can mislead the LLM. A reranking stage can make this worse. Matches the truststore failure. I read only the abstract; the claim about reranker amplification came from a search summary, not read in the text.",
+   "number": "no number read; abstract gives +7.5% accuracy for fine-tuning on hard distractors",
+   "setting": "RAG with several LLMs, general QA",
+   "url": "https://arxiv.org/abs/2505.06914",
+   "year": "2025",
+   "independent": "yes"
+  },
+  {
+   "claim": "Cost and software. Reranking 20 candidates took 831 ms (0.6B) on a B200 GPU; no Mac number exists. Community GGUF files score wrongly in llama.cpp. jina-reranker-v3 is CC BY-NC 4.0 and needs trust_remote_code; jina now advises v3.5.",
+   "number": "831 ms per 20 candidates on a B200 GPU (model not stated in the text I read)",
+   "setting": "GPU benchmark; model cards",
+   "url": "https://huggingface.co/jinaai/jina-reranker-v3",
+   "year": "2026",
+   "independent": "yes"
+  }
+ ],
+ "conditions_for_gain_here": "1) The gold sections are in the dense top 50 but ranked low. Check: for each of 15 stories, compute recall of answer-key names in the top 50 and the rank of the first gold section. If recall at 50 is already near the 87/46/31 now, a reranker cannot fix it. The fault may be the query or the cut before the reranker.\n2) The old reranker is the bottleneck, not the 384-piece embedding limit. Check: split long sections into chunks of 300 words, then compare the recall of names in the top 5 for old vs new reranker.\n3) Wrong passages are same-topic, not random. Check: list the top-5 non-gold passages and tag them by component with a script on the page path.\n4) The Qwen model beats bge-reranker-v2-m3 on these stories. Check: run both, same instruction, same inputs.\n5) The cosine cut 0.4 is removed. If it stays, the reranker sees fewer candidates.\n6) Section length: most sections fit within 2,048 tokens. Check by tokenizer count.",
+ "expected_effect_here": "Attacks: low name recall in the passages (87/46/31), the 384-piece truncation and the 512-token cut of the old reranker for the 13 to 23 percent long sections, and the cosine cut before the reranker. It does not attack same-component confusion by itself, and it does not fix code hits. Estimate: small to moderate. Most of the gain on names will probably come from removing the 0.4 cut, widening to 50, a query with the story sentence and no keyword list, and BM25 union. Typical second-stage gains in independent work are about 1 point; the maker numbers are not on this kind of text. Reranker swap alone: small. Honest guess: 2 to 6 more needed names of 100 in the top 5, with wide error.",
+ "new_risks": "Time: 50 passages up to 2,048 tokens each is a decoder forward pass per pair. No Mac number was found, so it can be 10 to 60 s per story on CPU or MPS (unmeasured). Memory: a 0.6B model in fp16 is about 1.2 GB, but it sits beside a 27B model with a 16K context, so unload between steps. Instruction wording changes ranking; tuning it on 15 stories risks overfitting. A better reranker may rank same-topic wrong pages higher (truststore case). Long passages may bring in more off-topic text under the token budget. New dependency: transformers 4.51 or newer; MPS bugs in fp16. Scores are not calibrated, so a fixed threshold is not safe.",
+ "kill_test": "No LLM, 15 labelled stories. For each story take the same 50 candidates (no cosine cut, same query). Rank with old MiniLM, bge-reranker-v2-m3 and Qwen3-0.6B. Metric: share of answer-key names found in the top 5 passages (or the 4,000 token budget). Also count the share of top-5 passages from pages not named by the key. Drop the method if Qwen3 beats MiniLM by fewer than 5 points of name recall (for example fewer than 5 of 100 more names) with a paired bootstrap interval that includes 0, or if it does not beat bge-reranker-v2-m3, or if median time is above 30 s per story on the Mac. Also run the control: MiniLM with the cut removed and 50 candidates. If the control gets most of the gain, the model swap is not the cause.",
+ "verdict": "test only if a gap stays",
+ "confidence": "medium",
+ "notes": "Not found: any independent test of these rerankers on small technical documentation sets with exact names; any measured speed of Qwen3-Reranker on Apple Silicon (only a B200 figure, 831 ms per 20 candidates, and the model for it was not stated); any end-to-end study with a 27B LLM. Claims of the first survey: the 65.80/57.03/73.42/41.38 numbers are confirmed on the model card, but they are the maker's own runs. Ollama has no rerank API: not checked on Ollama pages, so treat it as unconfirmed here. Wrong scores in converted GGUF files: confirmed only from community model cards and a search summary; the llama.cpp issue was not opened. I did not verify the claims for mxbai-rerank-v2 or gte-reranker-modernbert-base. bge-reranker-v2-m3 is Apache-2.0 and a 512-token model in its own example, so it has no long-passage advantage. Distracting-effect paper: I could read only the abstract; the claim that rerankers amplify distractors is from a search summary and is unverified. I did not read the full Beyond the Reranker paper. The Querit table figure comes from a search snippet. Package versions are the PyPI latest at the time of reading; the release dates were not shown. The first step is cheap: fix the query, remove the pre-reranker cut and widen to 50 with the old reranker; test the new model only if the kill-test control shows a gap remains."
+}

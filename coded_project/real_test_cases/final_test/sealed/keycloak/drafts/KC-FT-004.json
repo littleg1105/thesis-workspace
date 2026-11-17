@@ -1,0 +1,29 @@
+{
+  "id": "KC-FT-004",
+  "kind": "standard",
+  "title": "Restrict MCP access tokens to one server",
+  "story": "As an administrator, I want the access tokens that our identity server gives to an MCP client to work only for our own MCP server, so that a stolen token cannot be used on other services.",
+  "acceptance_criteria": [
+    "Access tokens issued to the MCP client must name our MCP server as the only service that may accept them.",
+    "The name placed in the token must exactly match the web address of the MCP server and the address the client requests.",
+    "Every kind of access permission the MCP server offers must produce a token bound to that server, whichever combination the client asks for.",
+    "The MCP server must check that each token it receives was issued for its own use, and refuse any other token.",
+    "Administrators must be able to review which permission types are bound to the server and confirm the bound name is correct."
+  ],
+  "barebones_story": "As an admin, I want our MCP server to accept only tokens meant for it.",
+  "fact_sheet": {
+    "source_files": ["mcp-authz-server.md"],
+    "identifiers": ["resource", "aud", "scope", "mcp:tools", "mcp:prompts", "mcp:resources", "Audience", "Optional", "Included", "Custom"],
+    "generic_terms": ["MCP", "OAuth 2.0", "RFC 8707", "Resource Indicators for OAuth 2.0", "access token"],
+    "facts": [
+      "The MCP specification requires an access token to be bound with its audience.",
+      "An MCP client must include the resource parameter in the authorization request and the token request, and its value must identify the MCP server.",
+      "An MCP server must validate that tokens presented to it were specifically issued for its use.",
+      "Keycloak cannot recognize the resource parameter at present, and support for RFC 8707 is only planned.",
+      "Until then, the scope parameter can be used instead, with a client scope of type Optional for each of the three MCP scopes.",
+      "Each client scope gets an Audience mapper whose Included Custom Audience field is the MCP server's URL.",
+      "The Included Custom Audience field must be the same as the resource parameter value in the authorization request and the MCP server's URL.",
+      "With this setup, the issued access token has an aud claim equal to the MCP server's URL and a scope claim listing the requested scopes."
+    ]
+  }
+}

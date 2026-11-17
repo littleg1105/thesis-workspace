@@ -1,0 +1,55 @@
+{
+ "story_id": "KC-US-002",
+ "project": "keycloak",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "KC-US-002-q01",
+   "text": "**Title.** Redirect URIs must be validated for security\n\n**Description.** The system must validate redirect URIs to prevent open redirects and unauthorized entry.\n\n**Rationale.** The documentation states that redirect URIs should be as specific as possible to prevent open redirects and unauthorized entry (passage 8 and 10).\n\n**Acceptance criteria.**\n- System validates redirect URIs for security.\n- System prevents open redirects.\n- System prevents unauthorized entry.\n\n**Implementation notes.** Ensure that redirect URIs are validated according to security best practices.\n"
+  },
+  {
+   "qid": "KC-US-002-q02",
+   "text": "**Title.** Admin can configure multiple redirect URIs per client\n\n**Description.** The system shall allow administrators to specify multiple redirect URIs for each OIDC client configuration.\n\n**Rationale.** The documentation states that redirect URIs are configured per client and mentions special redirect URIs for native applications (passage 8).\n\n**Acceptance criteria.**\n- Admin interface allows adding multiple redirect URI entries per client\n- Configuration accepts and stores multiple URI values\n- Multiple URIs are displayed in client settings\n\n**Implementation notes.** Use client settings UI to manage redirect URIs list\n"
+  },
+  {
+   "qid": "KC-US-002-q03",
+   "text": "**Title.** Redirect URIs support wildcards for subdomains\n\n**Description.** The system must support wildcards in redirect URIs to allow for subdomain flexibility.\n\n**Rationale.** The user story requires that redirect URIs support wildcards for subdomains.\n\n**Acceptance criteria.**\n- Admin can configure redirect URIs with wildcards.\n- System correctly handles redirect URIs with wildcards.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-002-q04",
+   "text": "**Title.** Redirect users to specified URI after login\n\n**Description.** After successful authentication, users must be redirected to the originally configured URI\n\n**Rationale.** The Authorization Code flow description states that after authentication, the user agent is redirected back to the application (passage 2).\n\n**Acceptance criteria.**\n- User is redirected to the client-specified URI after successful login\n- Redirect URL matches the originally requested redirect URI\n- No default or hardcoded redirect target is used\n\n**Implementation notes.** Preserve original redirect_uri parameter through authentication flow\n"
+  },
+  {
+   "qid": "KC-US-002-q05",
+   "text": "**Title.** Redirect users to configured URI after authentication\n\n**Description.** The documentation describes redirecting back to the application after login (passage 2).\n\n**Rationale.** The documentation confirms redirecting to client after authentication (passage 2).\n\n**Acceptance criteria.**\n- User is redirected to matching URI after login\n- Redirect URL matches one of the configured redirect URIs\n- No unauthorized redirect occurs post-authentication\n\n**Implementation notes.** Implement redirect after token exchange using authorized_uri\n"
+  },
+  {
+   "qid": "KC-US-002-q06",
+   "text": "**Title.** Reject invalid redirect URIs during authorization\n\n**Description.** The documentation states invalid redirect URIs should be rejected (passage 8).\n\n**Rationale.** The documentation specifies invalid redirect URIs must be rejected to prevent open redirects (passage 8).\n\n**Acceptance criteria.**\n- Redirect URI not in allowed list is rejected with error\n- Error response indicates invalid redirect URI\n- System logs unauthorized redirect attempt\n\n**Implementation notes.** Validate redirect_uri against client configuration before redirect\n"
+  },
+  {
+   "qid": "KC-US-002-q07",
+   "text": "**Title.** Redirect URIs support wildcards for subdomains\n\n**Description.** The system must support wildcards in redirect URIs to allow for subdomains.\n\n**Rationale.** The user story requires that redirect URIs support wildcards for subdomains.\n\n**Acceptance criteria.**\n- Admin can configure redirect URIs with wildcards.\n- System correctly processes and validates wildcard redirect URIs.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-002-q08",
+   "text": "**Title.** Configure multiple redirect URIs per client\n\n**Description.** Admin must be able to specify multiple redirect URIs for OIDC clients to enable flexible application routing after authentication\n\n**Rationale.** The documentation states that redirect URIs can be specified for clients (passage 8).\n\n**Acceptance criteria.**\n- Admin interface allows adding multiple redirect URIs per client\n- System accepts comma-separated URI list input\n- Configuration is persisted across client updates\n\n**Implementation notes.** Use Keycloak client settings UI to manage redirect URIs list\n"
+  },
+  {
+   "qid": "KC-US-002-q09",
+   "text": "**Title.** Admin can specify multiple redirect URIs per client\n\n**Description.** The system must allow an admin to configure multiple redirect URIs for a client.\n\n**Rationale.** The user story requires that an admin can specify multiple redirect URIs per client.\n\n**Acceptance criteria.**\n- Admin can add multiple redirect URIs for a client.\n- Admin can remove redirect URIs for a client.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-002-q10",
+   "text": "**Title.** Invalid redirect URIs are rejected during authorization\n\n**Description.** The system shall reject redirect URIs that do not match configured patterns during the authorization process.\n\n**Rationale.** The documentation states that failing to use specific redirect URIs could result in unauthorized entry and open redirects (passage 8).\n\n**Acceptance criteria.**\n- System validates redirect URI against configured list before redirect\n- Invalid URIs trigger authorization errors\n- Error messages indicate mismatched redirect URIs\n\n**Implementation notes.** Implement strict redirect URI validation logic\n"
+  },
+  {
+   "qid": "KC-US-002-q11",
+   "text": "**Title.** Redirect URIs support wildcards for subdomains\n\n**Description.** The system must support wildcards in redirect URIs to allow for subdomains.\n\n**Rationale.** The user story requires that redirect URIs support wildcards for subdomains.\n\n**Acceptance criteria.**\n- Admin can configure redirect URIs with wildcards.\n- System correctly handles redirect URIs with wildcards.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-002-q12",
+   "text": "**Title.** Invalid redirect URIs are rejected during authorization\n\n**Description.** The system must reject invalid redirect URIs during the authorization process.\n\n**Rationale.** The user story requires that invalid redirect URIs are rejected during authorization. The documentation states that failing to use valid redirect URIs could result in open redirects and unauthorized entry (passage 8).\n\n**Acceptance criteria.**\n- System rejects invalid redirect URIs during authorization.\n- System logs attempts to use invalid redirect URIs.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

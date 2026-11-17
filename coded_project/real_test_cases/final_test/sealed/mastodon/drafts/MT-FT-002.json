@@ -1,0 +1,45 @@
+{
+  "id": "MT-FT-002",
+  "kind": "standard",
+  "title": "Connect a social server to a company identity provider",
+  "story": "As an administrator, I want to let our staff sign in to our social media server through the company identity provider, so that people use one trusted login and no one can fake an identity.",
+  "acceptance_criteria": [
+    "Only login statements that carry a valid signature from the company identity provider are accepted, and unsigned ones are rejected.",
+    "The identity provider's public certificate or its fingerprint is configured, so the server can check who really sent each login statement.",
+    "The server's own private key and certificate are stored safely and are never shown in logs or shared with users.",
+    "Sensitive parts of the login statement can be hidden from anyone who intercepts it, by turning on encryption of these statements.",
+    "Each account is linked to a stable user identifier, and the email address is trusted as verified only when this is a deliberate choice."
+  ],
+  "barebones_story": "As an admin, I want to set up single sign-on for our staff.",
+  "fact_sheet": {
+    "source_files": [
+      "admin_config.md"
+    ],
+    "identifiers": [
+      "SAML_ENABLED",
+      "SAML_ACS_URL",
+      "SAML_ISSUER",
+      "SAML_IDP_SSO_TARGET_URL",
+      "SAML_IDP_CERT",
+      "SAML_IDP_CERT_FINGERPRINT",
+      "SAML_CERT",
+      "SAML_PRIVATE_KEY",
+      "SAML_SECURITY_WANT_ASSERTION_SIGNED",
+      "SAML_SECURITY_WANT_ASSERTION_ENCRYPTED",
+      "SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+      "SAML_UID_ATTRIBUTE",
+      "SAML_NAME_IDENTIFIER_FORMAT"
+    ],
+    "generic_terms": [
+      "SAML"
+    ],
+    "facts": [
+      "The section lists SAML_ENABLED as a setting under the SAML external authentication heading.",
+      "The section lists SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT as two separate settings.",
+      "The section lists SAML_CERT and SAML_PRIVATE_KEY as two separate settings.",
+      "The section lists SAML_SECURITY_WANT_ASSERTION_SIGNED and SAML_SECURITY_WANT_ASSERTION_ENCRYPTED as two separate settings.",
+      "The section lists SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED as a security setting.",
+      "The section lists SAML_ACS_URL, SAML_ISSUER and SAML_IDP_SSO_TARGET_URL as settings."
+    ]
+  }
+}

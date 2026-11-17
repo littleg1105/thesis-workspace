@@ -1,0 +1,25 @@
+{
+  "id": "KC-NF-002",
+  "kind": "new_feature",
+  "title": "Send a chat alert when many sign-in attempts fail",
+  "story": "As a security operations analyst, I want a message sent to our team chat when failed sign-ins for one account pass a set number in a short time, so that we can react before an attacker guesses a password.",
+  "acceptance_criteria": [
+    "An administrator can choose the number of failed sign-ins and the time window that start an alert.",
+    "The alert names the affected account and the number of failures, but never shows any password.",
+    "The alert goes to a chat address that an administrator can change without a restart.",
+    "A second alert for the same account is held back for a chosen quiet period."
+  ],
+  "not_in_documentation": "I searched the documentation for alert, notification, webhook, slack, chat message, push and threshold, and I found no description of sending alerts about failed sign-ins to an outside chat or messaging service.",
+  "fact_sheet": {
+    "source_files": ["server-caching.md", "server-logging.md"],
+    "identifiers": ["loginFailures", "actionTokens", "org.keycloak.events", "log-syslog-level"],
+    "generic_terms": ["Syslog", "JSON", "brute force"],
+    "facts": [
+      "The loginFailures distributed cache tracks data about failed login attempts.",
+      "The loginFailures cache is needed for the Brute Force Protection feature to work in a multi-node setup.",
+      "The actionTokens distributed cache tracks metadata about action tokens, which confirm actions such as the forgot password email.",
+      "Logging can be sent to the console, a file or a Syslog server handler.",
+      "The log level for the org.keycloak.events category can be set to trace for the Syslog handler."
+    ]
+  }
+}

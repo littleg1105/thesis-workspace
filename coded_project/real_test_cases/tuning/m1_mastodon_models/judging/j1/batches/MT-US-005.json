@@ -1,0 +1,55 @@
+{
+ "story_id": "MT-US-005",
+ "project": "mastodon",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "MT-US-005-q01",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must allow the instance admin to map LDAP attributes to user profile fields including email, full name, first name, last name, location, image, and phone.\n\n**Rationale.** The documentation states that LDAP attributes can be mapped to user profile fields (passage 7).\n\n**Acceptance criteria.**\n- LDAP attributes can be mapped to user profile fields via environment variables.\n- The system correctly maps LDAP attributes to user profile fields.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q02",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must allow the instance admin to map LDAP attributes to user profile fields.\n\n**Rationale.** The documentation states that LDAP attributes can be mapped (passage 7).\n\n**Acceptance criteria.**\n- LDAP attributes are correctly mapped to user profile fields.\n- Users can login with LDAP credentials and their profile fields are populated correctly.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q03",
+   "text": "**Title.** Enable LDAP authentication configuration\n\n**Description.** The system must allow configuration of LDAP server connection parameters for user authentication\n\n**Rationale.** The documentation states that LDAP_ENABLED, LDAP_HOST, LDAP_PORT, LDAP_BIND_DN, LDAP_PASSWORD, LDAP_BASE, LDAP_UID, LDAP_SEARCH_FILTER, LDAP_MAIL, and LDAP_UID_CONVERSION_ENABLED are available configuration parameters (passage 7).\n\n**Acceptance criteria.**\n- LDAP server connection parameters are configurable via environment variables\n- Users can authenticate using LDAP credentials\n- LDAP attributes can be mapped to Mastodon user fields\n- Fallback to local authentication occurs when LDAP authentication fails\n\n**Implementation notes.** Configure LDAP_* environment variables as documented in admin_config.md passage 7\n"
+  },
+  {
+   "qid": "MT-US-005-q04",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must map LDAP attributes to user profiles.\n\n**Rationale.** The documentation states that LDAP attributes can be mapped (passage 7).\n\n**Acceptance criteria.**\n- The admin can configure `LDAP_UID`, `LDAP_MAIL`, and other relevant attributes.\n- User profiles are populated with the mapped LDAP attributes.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q05",
+   "text": "**Title.** Fallback to Local Authentication\n\n**Description.** The system must provide a fallback to local authentication if LDAP fails.\n\n**Rationale.** The user story specifies the need for a fallback to local authentication if LDAP fails.\n\n**Acceptance criteria.**\n- The system switches to local authentication when LDAP is unavailable.\n- Users can log in using local credentials if LDAP authentication fails.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q06",
+   "text": "**Title.** Enable LDAP authentication configuration\n\n**Description.** The system must allow configuration of LDAP server connection parameters for user authentication.\n\n**Rationale.** The documentation states that LDAP_ENABLED, LDAP_HOST, LDAP_PORT, LDAP_BIND_DN, LDAP_PASSWORD, LDAP_BASE, LDAP_UID, LDAP_SEARCH_FILTER, LDAP_MAIL, and LDAP_UID_CONVERSION_ENABLED are available configuration parameters (passage 7).\n\n**Acceptance criteria.**\n- LDAP server connection settings can be configured via environment variables\n- Users can authenticate successfully using LDAP credentials\n- LDAP attributes can be mapped to Mastodon user fields\n- Authentication fails gracefully and falls back to local authentication\n\n**Implementation notes.** Configure LDAP_* environment variables in admin_config.md as documented\n"
+  },
+  {
+   "qid": "MT-US-005-q07",
+   "text": "**Title.** Map LDAP attributes to Mastodon user fields\n\n**Description.** The system must map LDAP directory attributes to Mastodon user profile fields\n\n**Rationale.** The documentation indicates LDAP_MAIL, LDAP_UID, and other LDAP attributes can be configured for user mapping (passage 7).\n\n**Acceptance criteria.**\n- LDAP_MAIL attribute maps to user email field\n- LDAP_UID attribute maps to username field\n- LDAP search filter defines user lookup criteria\n- Attribute mapping configuration is persisted in system settings\n\n**Implementation notes.** Implement attribute mapping using LDAP_* configuration parameters from passage 7\n"
+  },
+  {
+   "qid": "MT-US-005-q08",
+   "text": "**Title.** LDAP Server Configuration\n\n**Description.** The system must allow the instance admin to configure the LDAP server settings including host, port, and authentication details.\n\n**Rationale.** The documentation states that LDAP server settings can be configured (passage 7).\n\n**Acceptance criteria.**\n- LDAP server settings can be configured in the system.\n- Users can authenticate using LDAP credentials.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q09",
+   "text": "**Title.** Support fallback to local authentication\n\n**Description.** The system must allow authentication to fall back to local Mastodon authentication when LDAP authentication fails.\n\n**Rationale.** The documentation mentions fallback behavior but does not specify implementation details, indicating this is a required feature for robustness.\n\n**Acceptance criteria.**\n- When LDAP authentication fails, the system attempts local authentication\n- Successful local authentication allows user access\n- Failure of both LDAP and local authentication results in denied access\n\n**Implementation notes.** Implement fallback mechanism as described in authentication flow\n"
+  },
+  {
+   "qid": "MT-US-005-q10",
+   "text": "**Title.** Support fallback to local authentication\n\n**Description.** The system shall fall back to local authentication when LDAP authentication fails.\n\n**Rationale.** The documentation mentions fallback behavior for external authentication but does not specify LDAP fallback details (passage 6 mentions 'fallback to local auth if LDAP fails' in rationale).\n\n**Acceptance criteria.**\n- When LDAP server is unreachable, system attempts local authentication\n- Failed LDAP bind results in local auth attempt\n- Successful LDAP authentication bypasses local auth check\n- Configuration allows enabling/disabling fallback behavior\n\n**Implementation notes.** Implement fallback mechanism as described in external authentication documentation (passage 6).\n"
+  },
+  {
+   "qid": "MT-US-005-q11",
+   "text": "**Title.** Map LDAP attributes to Mastodon user fields\n\n**Description.** The system shall map LDAP user attributes to Mastodon user profile fields during authentication.\n\n**Rationale.** The documentation includes LDAP_MAIL, LDAP_UID, and other LDAP attribute configuration options that imply attribute mapping capabilities (passage 7).\n\n**Acceptance criteria.**\n- LDAP_MAIL maps to user email field\n- LDAP_UID maps to username field\n- LDAP attributes can be configured for user profile population\n- Attribute mapping works without modifying core code\n\n**Implementation notes.** Use LDAP_MAIL, LDAP_UID, and related settings to map LDAP attributes to Mastodon user fields (passage 7).\n"
+  },
+  {
+   "qid": "MT-US-005-q12",
+   "text": "**Title.** Secure LDAP Communication\n\n**Description.** The system must ensure that LDAP communication is secure, using appropriate encryption methods.\n\n**Rationale.** The documentation does not specify encryption methods for LDAP, but secure communication is a general requirement for authentication systems.\n\n**Acceptance criteria.**\n- LDAP communication is encrypted using TLS or SSL.\n- The system validates the LDAP server certificate.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

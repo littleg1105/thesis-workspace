@@ -1,0 +1,151 @@
+{
+ "story_id": "KC-US-008",
+ "project": "keycloak",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "KC-US-008-q01",
+   "text": "**Title.** Concurrent Session Control\n\n**Description.** The system must allow administrators to enforce limits on the number of concurrent sessions allowed for a user.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced to respond to incidents and enforce security policies.\n\n**Acceptance criteria.**\n- The system prevents a user from creating a new session if the configured concurrent session limit is reached.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q02",
+   "text": "**Title.** Concurrent Session Limits\n\n**Description.** The system must allow for the enforcement of limits on concurrent sessions.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced.\n\n**Acceptance criteria.**\n- Verify that the system can restrict the number of simultaneous active sessions for a user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q03",
+   "text": "**Title.** Session Expiration\n\n**Description.** The system must support session expiration to ensure sessions are not indefinitely active.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 1).\n\n**Acceptance criteria.**\n- Verify that sessions are automatically destroyed after the configured expiration time is reached.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q04",
+   "text": "**Title.** Brute Force Protection via Login Failure Tracking\n\n**Description.** The system shall track failed login attempts in a distributed cache to enable brute force protection features across all nodes in a cluster.\n\n**Rationale.** The documentation states that the `loginFailures` distributed cache is used to track data about failed login attempts and is needed for the Brute Force Protection feature to work in a multi-node Keycloak setup (passage 4).\n\n**Acceptance criteria.**\n- Failed login attempts are recorded in the `loginFailures` cache.\n- The cache is distributed so that failure counts are consistent across nodes.\n- Brute force protection mechanisms (e.g., account lockout) trigger based on data in this cache.\n\n**Implementation notes.** Ensure the `loginFailures` cache is configured as a distributed cache. Integrate the brute force protection logic to read from this cache.\n"
+  },
+  {
+   "qid": "KC-US-008-q05",
+   "text": "**Title.** Session Expiration\n\n**Description.** The system must support session expiration based on configured time limits.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 3).\n\n**Acceptance criteria.**\n- Session timeouts can be configured by an administrator.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q06",
+   "text": "**Title.** Configurable Session Timeouts\n\n**Description.** The system must allow administrators to configure the expiration time for user and client sessions.\n\n**Rationale.** The user story requires configurable session timeouts.\n\n**Acceptance criteria.**\n- Administrators can set specific expiration durations for sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q07",
+   "text": "**Title.** Session Expiration\n\n**Description.** The system must support session expiration to ensure sessions do not persist indefinitely.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 1).\n\n**Acceptance criteria.**\n- Verify that sessions are automatically destroyed after the expiration time is reached.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q08",
+   "text": "**Title.** Configurable Session Timeouts\n\n**Description.** The system shall allow security administrators to configure the maximum lifetime (idle timeout and absolute timeout) for user sessions and client sessions, ensuring sessions are automatically destroyed upon reaching these limits.\n\n**Rationale.** The user story requires session timeouts to be configurable. Passage 4 states that authentication sessions, user sessions, and client sessions are automatically destroyed due to reaching their expiration time. This implies the existence of configurable expiration parameters.\n\n**Acceptance criteria.**\n- Admin can configure the idle timeout for user sessions.\n- Admin can configure the absolute timeout for user sessions.\n- Sessions are automatically destroyed when the configured timeout is reached.\n\n**Implementation notes.** Expose configuration parameters for session expiration that control the automatic destruction logic mentioned in passage 4.\n"
+  },
+  {
+   "qid": "KC-US-008-q09",
+   "text": "**Title.** Configurable Session Cache Limits\n\n**Description.** The system shall limit the number of in-memory session cache entries per node to prevent excessive memory consumption. The default limit shall be 10,000 entries per node for user and client sessions.\n\n**Rationale.** The documentation states that in-memory caches for user sessions and client sessions are limited to, by default, 10000 entries per node which reduces the overall memory usage of Keycloak for larger installations (passage 3).\n\n**Acceptance criteria.**\n- The cache configuration allows setting a maximum number of entries.\n- When the limit is reached, the oldest or least frequently used entries are evicted.\n- Evicted session data can be reloaded from the database on demand.\n\n**Implementation notes.** Configure the `max-entries` attribute for the `sessions` and `clientSessions` caches in the Infinispan configuration. Ensure eviction policies are set to handle overflow gracefully.\n"
+  },
+  {
+   "qid": "KC-US-008-q10",
+   "text": "**Title.** Concurrent Session Limits\n\n**Description.** The system shall allow administrators to enforce a limit on the number of concurrent active sessions per user, preventing a single user from maintaining more than the specified number of simultaneous sessions across applications.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced. While the passages do not explicitly detail a 'limit' feature, passage 4 describes the tracking of active users and their state, which is the prerequisite for enforcing such limits.\n\n**Acceptance criteria.**\n- Administrators can configure a maximum number of concurrent sessions per user.\n- If a user exceeds the limit, the oldest session is terminated or the new login is denied.\n- The system accurately tracks the count of active sessions per user.\n\n**Implementation notes.** Implement logic to count active sessions per user ID during the authentication process and enforce the configured limit.\n"
+  },
+  {
+   "qid": "KC-US-008-q11",
+   "text": "**Title.** Concurrent Session Control\n\n**Description.** The system must allow administrators to enforce limits on the number of concurrent sessions.\n\n**Rationale.** General security requirement for session management.\n\n**Acceptance criteria.**\n- Concurrent session limits can be configured and enforced.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q12",
+   "text": "**Title.** Session Visibility and Management\n\n**Description.** The system must provide mechanisms to track and manage active user sessions, client sessions, and offline sessions.\n\n**Rationale.** The documentation states that 'sessions' and 'clientSessions' caches persist user and client session data (passage 2), and 'offlineSessions' and 'offlineClientSessions' caches store offline sessions (passage 2).\n\n**Acceptance criteria.**\n- Active user sessions are identifiable within the system.\n- Active client sessions are identifiable within the system.\n- Offline user and client sessions are identifiable within the system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q13",
+   "text": "**Title.** Session Expiration Enforcement\n\n**Description.** The system must enforce session expiration based on configured timeouts.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 4).\n\n**Acceptance criteria.**\n- Sessions are automatically invalidated after the configured expiration time has passed.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q14",
+   "text": "**Title.** Session Expiration\n\n**Description.** The system must automatically destroy user and client sessions upon reaching their expiration time.\n\n**Rationale.** The documentation states that user and client sessions are automatically destroyed due to reaching their expiration time (passage 4).\n\n**Acceptance criteria.**\n- Sessions are removed from the system once the configured expiration time is reached.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q15",
+   "text": "**Title.** Concurrent Session Limits Enforcement\n\n**Description.** The system shall allow security administrators to enforce limits on the number of concurrent sessions per user to mitigate session hijacking and credential sharing risks.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced. The documentation does not explicitly detail the configuration mechanism for this limit, but it is a standard IAM feature for session management.\n\n**Acceptance criteria.**\n- Administrators can configure a maximum number of concurrent sessions per user.\n- When the limit is reached, the oldest session is terminated or the new login is rejected, depending on configuration.\n- The system tracks active sessions per user to enforce the limit.\n\n**Implementation notes.** Implement logic in the session creation process to check the count of active sessions for the user and enforce the configured limit.\n"
+  },
+  {
+   "qid": "KC-US-008-q16",
+   "text": "**Title.** Configurable Session Timeouts\n\n**Description.** The system shall allow administrators to configure the maximum lifetime for user sessions and client sessions. Sessions must be automatically destroyed upon reaching their expiration time.\n\n**Rationale.** The documentation states that authentication sessions and user sessions are automatically destroyed due to reaching their expiration time (passage 4). The user story requires session timeouts to be configurable.\n\n**Acceptance criteria.**\n- Administrators can set a maximum session lifetime value in the realm settings.\n- Sessions are automatically invalidated and removed from the cache/database after the configured timeout period.\n- Expired sessions cannot be used to obtain new tokens or access protected resources.\n\n**Implementation notes.** Configure the session timeout values in the realm settings. Ensure the cache layer respects these expiration times for both in-memory and persistent storage.\n"
+  },
+  {
+   "qid": "KC-US-008-q17",
+   "text": "**Title.** Secure Logout Endpoint Implementation\n\n**Description.** The system shall provide a logout endpoint at /realms/{realm-name}/protocol/openid-connect/logout that logs out the authenticated user. The endpoint shall support user agent redirection to terminate the active user session and redirect back to the application. Direct invocation by the application using refresh tokens and client credentials is a non-standard legacy format and shall not be recommended for new implementations.\n\n**Rationale.** The documentation states that the logout endpoint logs out the authenticated user and can be invoked by the user agent or directly by the application, but the direct invocation is a non-standard legacy format not recommended for use (passage 2).\n\n**Acceptance criteria.**\n- The logout endpoint successfully terminates the active user session when accessed via user agent redirection.\n- The system redirects the user agent back to the application after logout.\n- Documentation or API responses discourage direct application invocation of the logout endpoint using refresh tokens.\n\n**Implementation notes.** Implement the OIDC standard RP-Initiated Logout flow. Deprecate or clearly mark the legacy direct invocation method in API documentation.\n"
+  },
+  {
+   "qid": "KC-US-008-q18",
+   "text": "**Title.** Volatile Session Configuration Risk Management\n\n**Description.** If volatile user sessions are enabled, the system shall document and mitigate the risk of session loss during node restarts and increased memory consumption.\n\n**Rationale.** The documentation states that when using volatile user sessions, the cache is the source of truth, leading to side effects such as losing sessions when all Keycloak nodes restart and increased memory consumption (passage 5).\n\n**Acceptance criteria.**\n- Verify that enabling volatile sessions requires explicit administrative action.\n- Verify that the system warns administrators about the risk of session loss on restart.\n- Verify that memory consumption is monitored when volatile sessions are enabled.\n\n**Implementation notes.** Provide clear documentation and warnings in the admin console when the 'persistent-user-sessions' feature is disabled. Monitor memory usage closely in this mode.\n"
+  },
+  {
+   "qid": "KC-US-008-q19",
+   "text": "**Title.** Global Session Termination\n\n**Description.** The system shall allow administrators to terminate all active sessions for a specific user or globally across the realm.\n\n**Rationale.** The user story requires sessions to be terminated globally. Passage 3 mentions that sessions are destroyed upon logout or expiration, and passage 7 describes logging out SSO sessions, which can be extended to global administrative actions.\n\n**Acceptance criteria.**\n- Admin can trigger a global logout for a specific user.\n- Admin can trigger a global logout for all users in a realm.\n- All associated tokens and sessions are invalidated immediately.\n\n**Implementation notes.** Implement a bulk invalidation process that iterates through the 'session' and 'clientSession' caches to destroy entries matching the criteria.\n"
+  },
+  {
+   "qid": "KC-US-008-q20",
+   "text": "**Title.** User Session Termination\n\n**Description.** The system must allow for the termination of user sessions, including individual user sessions, client sessions, and offline sessions.\n\n**Rationale.** The documentation states that user and client sessions are automatically destroyed whenever the user performs a logout, the client performs a token revocation, or due to reaching their expiration time (passage 3). It also mentions the creation of offline user sessions and offline client sessions (passage 4).\n\n**Acceptance criteria.**\n- An administrator can terminate a specific user session.\n- An administrator can terminate a specific client session.\n- An administrator can terminate offline user sessions.\n- An administrator can terminate offline client sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q21",
+   "text": "**Title.** Concurrent Session Limits\n\n**Description.** The system must provide a mechanism to enforce limits on the number of concurrent sessions allowed.\n\n**Rationale.** General security requirement for session management.\n\n**Acceptance criteria.**\n- The system prevents a user from exceeding a configured number of concurrent sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q22",
+   "text": "**Title.** Admin Console Session Visibility\n\n**Description.** The system shall provide a view in the admin console that lists all active user sessions and their associated client sessions, allowing administrators to identify which applications a user is currently authenticated with.\n\n**Rationale.** The documentation states that user sessions track active users and their state, and client sessions track the applications the user is authenticated with (passage 4). The user story requires active sessions to be visible in the admin console to enforce security policies.\n\n**Acceptance criteria.**\n- An administrator can view a list of all active user sessions in the admin console.\n- Each session entry displays the associated client sessions and application names.\n- The session list updates to reflect real-time changes in session state.\n\n**Implementation notes.** Utilize the admin REST API to query session data from the database or cache layer. Ensure the UI paginates results for large installations.\n"
+  },
+  {
+   "qid": "KC-US-008-q23",
+   "text": "**Title.** Automatic Session Destruction on Logout and Expiration\n\n**Description.** The system shall automatically destroy user and client sessions when the user performs a logout, when the client performs a token revocation, or when the session reaches its expiration time.\n\n**Rationale.** The documentation states that user and client sessions are automatically destroyed whenever the user performs a logout, the client performs a token revocation, or due to reaching their expiration time (passage 1).\n\n**Acceptance criteria.**\n- User session is destroyed upon successful logout.\n- Client session is destroyed upon token revocation.\n- User and client sessions are destroyed upon reaching their configured expiration time.\n\n**Implementation notes.** Ensure that the logout and revocation endpoints trigger the removal of session entries from both the database and the distributed cache.\n"
+  },
+  {
+   "qid": "KC-US-008-q24",
+   "text": "**Title.** Individual and Global Session Termination\n\n**Description.** The system shall allow administrators to terminate specific user sessions individually or terminate all active sessions globally via the Admin Console or REST API.\n\n**Rationale.** The documentation states that user and client sessions are automatically destroyed whenever the user performs a logout or the client performs a token revocation (passage 1). Passage 2 describes the logout endpoint which causes the active user session to be logged out. The user story requires the ability to terminate sessions individually or globally.\n\n**Acceptance criteria.**\n- An administrator can select a specific session and terminate it.\n- An administrator can trigger a global logout that terminates all active user sessions.\n- Terminated sessions are no longer valid for authentication or token refresh.\n\n**Implementation notes.** Implement admin REST API endpoints to force logout for specific sessions or all sessions, leveraging the existing session destruction mechanisms.\n"
+  },
+  {
+   "qid": "KC-US-008-q25",
+   "text": "**Title.** Global Session Termination\n\n**Description.** The system shall allow administrators to terminate all active sessions for a specific user or for all users in a realm, effectively logging out all affected users from all applications.\n\n**Rationale.** The user story requires that sessions can be terminated globally. Passage 4 describes the destruction of sessions upon logout or revocation, which can be applied broadly to enforce incident response.\n\n**Acceptance criteria.**\n- An administrator can trigger a global logout for a specific user.\n- An administrator can trigger a global logout for all users in a realm.\n- All associated tokens for the targeted sessions are invalidated.\n\n**Implementation notes.** Implement a bulk operation that iterates through session stores to invalidate entries.\n"
+  },
+  {
+   "qid": "KC-US-008-q26",
+   "text": "**Title.** Standard Logout Endpoint Usage\n\n**Description.** The system shall support the OpenID Connect logout endpoint (`/realms/{realm-name}/protocol/openid-connect/logout`) to log out authenticated users. Applications should use standard OIDC/SAML protocol logout or the Admin/Account console for session termination rather than directly invoking the endpoint with refresh tokens and client credentials.\n\n**Rationale.** The documentation states that the logout endpoint logs out the authenticated user and that directly invoking it with refresh tokens and client credentials is a non-standard legacy format not recommended for new applications (passage 2).\n\n**Acceptance criteria.**\n- The OIDC logout endpoint is available and functional.\n- Documentation guides developers to use standard protocol logout or admin APIs instead of direct legacy invocation.\n- Direct invocation with refresh tokens is supported only for legacy compatibility.\n\n**Implementation notes.** Ensure the logout endpoint correctly invalidates the user session and redirects the user agent back to the application.\n"
+  },
+  {
+   "qid": "KC-US-008-q27",
+   "text": "**Title.** Concurrent Session Limits\n\n**Description.** The system must allow administrators to enforce limits on the number of concurrent sessions.\n\n**Rationale.** The user story requires enforcement of concurrent session limits.\n\n**Acceptance criteria.**\n- Verify that the system can prevent a user from creating more sessions than the configured limit.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q28",
+   "text": "**Title.** Session Timeout Configuration\n\n**Description.** The system must allow configuration of expiration times for sessions.\n\n**Rationale.** The documentation states that sessions are destroyed due to reaching their expiration time (passage 1).\n\n**Acceptance criteria.**\n- Administrator can define an expiration time for user sessions.\n- Administrator can define an expiration time for client sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q29",
+   "text": "**Title.** Concurrent Session Control\n\n**Description.** The system must allow for the enforcement of limits on concurrent sessions.\n\n**Rationale.** The user story requires concurrent session limits to be enforced.\n\n**Acceptance criteria.**\n- The system prevents users from exceeding a defined number of concurrent sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q30",
+   "text": "**Title.** Session Data Persistence and Availability\n\n**Description.** The system shall store user and client session data in a manner that ensures availability across cluster nodes, either by persisting to the database and caching on-demand, or by using volatile in-memory caches with appropriate replication, to prevent session loss during node failures.\n\n**Rationale.** Passage 4 states that session data are stored in the database by default and loaded on-demand to caches, or can be configured as volatile. Passage 6 notes that volatile sessions are lost on node restart. For security administrators managing sessions, the system must guarantee that session state is consistent and available for management operations, regardless of the chosen persistence mode.\n\n**Acceptance criteria.**\n- Sessions remain accessible for administrative termination even if one node in the cluster fails.\n- If volatile sessions are enabled, administrators are warned about the risk of session loss on restart.\n- Session data is consistent across all nodes in the cluster.\n\n**Implementation notes.** Ensure that the session management APIs (for viewing and terminating) query the distributed cache or database correctly to reflect the current state across the cluster, as described in passages 4 and 6.\n"
+  },
+  {
+   "qid": "KC-US-008-q31",
+   "text": "**Title.** Concurrent Session Control\n\n**Description.** The system must allow administrators to enforce limits on the number of concurrent sessions allowed.\n\n**Rationale.** The user story requires the ability to enforce concurrent session limits.\n\n**Acceptance criteria.**\n- The system prevents a user from exceeding the configured maximum number of concurrent sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q32",
+   "text": "**Title.** Session Expiration\n\n**Description.** The system must support session expiration to ensure sessions are destroyed after a defined period.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 4).\n\n**Acceptance criteria.**\n- Verify that sessions are destroyed automatically upon reaching their expiration time.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q33",
+   "text": "**Title.** Individual Session Termination\n\n**Description.** The system shall allow administrators to terminate a specific user session or client session individually via the admin console.\n\n**Rationale.** The user story requires sessions to be terminated individually. Passage 3 states that user and client sessions are automatically destroyed when the user performs a logout or the client performs a token revocation, implying the mechanism exists for targeted termination.\n\n**Acceptance criteria.**\n- Admin can select a specific session and terminate it.\n- The terminated session is no longer valid for authentication.\n- The session is removed from the active session list.\n\n**Implementation notes.** Implement an API endpoint that triggers the session destruction logic described in passage 3 for the specific session ID.\n"
+  },
+  {
+   "qid": "KC-US-008-q34",
+   "text": "**Title.** Concurrent Session Limit Enforcement\n\n**Description.** The system shall enforce a configurable limit on the number of concurrent active sessions per user, terminating the oldest session when the limit is exceeded.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced. While the documentation does not explicitly detail a 'limit' feature, it describes the tracking of active users and their state (passage 1), which provides the mechanism to count and manage concurrent sessions.\n\n**Acceptance criteria.**\n- Administrators can define a maximum number of concurrent sessions per user.\n- When a user exceeds the limit, the oldest active session is automatically terminated.\n- The user is notified or the application handles the session invalidation gracefully.\n\n**Implementation notes.** Implement logic in the session creation process to check the count of existing active sessions for the user and evict the oldest if the limit is breached.\n"
+  },
+  {
+   "qid": "KC-US-008-q35",
+   "text": "**Title.** Session Expiration and Timeouts\n\n**Description.** The system must support session expiration based on configurable time limits.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 3).\n\n**Acceptance criteria.**\n- Sessions are automatically destroyed upon reaching their expiration time.\n- Expiration times can be configured by an administrator.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q36",
+   "text": "**Title.** Session Data Persistence and Caching Strategy\n\n**Description.** The system shall store user and client session data in the database by default and load it on-demand into distributed caches (sessions, clientSessions) to ensure data integrity and availability across cluster nodes.\n\n**Rationale.** The documentation states that session data are stored in the database by default and loaded on-demand to the caches 'sessions' and 'clientSessions' (passage 3). This ensures that session state is not lost during node restarts unless volatile mode is explicitly configured.\n\n**Acceptance criteria.**\n- Verify that session data is persisted to the database upon creation.\n- Verify that session data is loaded from the database into the cache on first access if not present.\n- Verify that session data remains available after a single node restart.\n\n**Implementation notes.** Ensure the 'persistent-user-sessions' feature is enabled by default. Monitor cache hit/miss ratios to optimize database load.\n"
+  }
+ ]
+}

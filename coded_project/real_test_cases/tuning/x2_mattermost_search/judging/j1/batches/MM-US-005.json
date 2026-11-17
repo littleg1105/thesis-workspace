@@ -1,0 +1,151 @@
+{
+ "story_id": "MM-US-005",
+ "project": "mattermost",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "MM-US-005-q01",
+   "text": "**Title.** Validate File Types During Upload\n\n**Description.** The system must validate the file type of all uploaded attachments against a list of allowed and blocked extensions. Invalid or dangerous file types must be rejected before storage.\n\n**Rationale.** The user story acceptance criteria states that 'File types are validated'. While specific allowed types are not listed in the provided passages, general security best practices and the context of blocking specific types like .7z (passage 12) imply a validation mechanism is required.\n\n**Acceptance criteria.**\n- Files with disallowed extensions are rejected with a clear error message.\n- Files with allowed extensions are accepted for further processing.\n- File type validation occurs before the file is written to storage.\n\n**Implementation notes.** Implement a whitelist of allowed file extensions. Check the file extension and, if possible, the magic bytes to prevent spoofing. Log rejected file types for security monitoring.\n"
+  },
+  {
+   "qid": "MM-US-005-q02",
+   "text": "**Title.** Audit Logging for File Management\n\n**Description.** The system must log all file management activities, including creating uploads, retrieving files, getting file links, and various upload methods, using the standardized audit log JSON schema.\n\n**Rationale.** The documentation specifies an audit log JSON schema (passage 1) and lists file management events such as createUpload, getFile, getFileLink, uploadData, uploadFileMultipart, uploadFileMultipartLegacy, and uploadFileSimple (passage 7).\n\n**Acceptance criteria.**\n- Every file upload event is recorded in the audit log.\n- Every file retrieval and link generation event is recorded in the audit log.\n- Audit log entries follow the defined JSON schema including timestamp, status, event_name, actor, event, and meta fields.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q03",
+   "text": "**Title.** Public File Link Security Control\n\n**Description.** The system must respect the 'Enable public file links' configuration setting. If set to false, the system must prevent users from creating public links to files and disable access to all previously created public links. If re-enabled, previously created links should only be accessible if the public link salt has not been regenerated.\n\n**Rationale.** The documentation states that the 'Enable public file links' setting (FileSettings.EnablePublicLink) defaults to false. When false, it prevents creation of new public links and disables existing ones. If returned to true, previously created links are accessible unless the public link salt has been regenerated (passage 14).\n\n**Acceptance criteria.**\n- When FileSettings.EnablePublicLink is false, attempts to create public links are rejected.\n- When FileSettings.EnablePublicLink is false, requests to existing public links return an error.\n- When FileSettings.EnablePublicLink is set back to true, existing links work only if the salt has not changed.\n\n**Implementation notes.** Implement logic to validate public link tokens against the current salt and the global enable/disable flag.\n"
+  },
+  {
+   "qid": "MM-US-005-q04",
+   "text": "**Title.** Restrict SVG Previews to Prevent XSS\n\n**Description.** The system must disable previews of SVG files attached to messages by default. If the configuration setting `ServiceSettings.EnableSVGs` is set to `true`, SVG previews are enabled; if `false`, they are disabled. Given the security risk, the default must remain `false` unless explicitly changed by an administrator, and the system should warn administrators about the risks of enabling this in untrusted environments.\n\n**Rationale.** The documentation states that `ServiceSettings.EnableSVGs` defaults to `false` and includes a warning that enabling SVGs is not recommended in environments where not all users are trusted (passage 3).\n\n**Acceptance criteria.**\n- SVG file previews are not rendered in the message view by default.\n- The configuration setting `ServiceSettings.EnableSVGs` defaults to `false`.\n- If enabled, SVGs are rendered in a sandboxed environment or with strict Content Security Policy headers to prevent script execution.\n\n**Implementation notes.** Ensure that if SVGs are enabled, they are served with `Content-Type: image/svg+xml` and appropriate CSP headers to prevent inline script execution. Consider sanitizing SVG content to remove script tags.\n"
+  },
+  {
+   "qid": "MM-US-005-q05",
+   "text": "**Title.** Secure File Link Generation\n\n**Description.** The system must provide controls to enable or disable the creation of public links to attached files.\n\n**Rationale.** The documentation states that the EnablePublicLink setting can be set to false to prevent users from creating public links and disable all previously created links (passage 14).\n\n**Acceptance criteria.**\n- When EnablePublicLink is false, users cannot create public links to files.\n- When EnablePublicLink is false, attempts to visit existing public links result in an error message.\n- Regenerating the Public link salt invalidates existing links if the setting is toggled back to true (passage 14).\n\n**Implementation notes.** Configuration can be managed via FileSettings > EnablePublicLink in config.json or the MM_FILESETTINGS_ENABLEPUBLICLINK environment variable (passage 14).\n"
+  },
+  {
+   "qid": "MM-US-005-q06",
+   "text": "**Title.** Encryption of Files at Rest\n\n**Description.** Files uploaded to the system must be protected using hardware or software disk encryption solutions applied to the server used for local/network storage or S3-compatible storage.\n\n**Rationale.** The documentation states that encryption-at-rest is available for files stored via hardware and software disk encryption solutions applied to the server used for local/network storage or S3-compatible storage (passage 2).\n\n**Acceptance criteria.**\n- Files stored on local/network storage or S3-compatible storage are encrypted at rest using disk encryption solutions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q07",
+   "text": "**Title.** Secure SVG Preview Configuration\n\n**Description.** The system must allow administrators to disable SVG file previews to mitigate risks in untrusted environments.\n\n**Rationale.** The documentation warns that enabling SVGs is not recommended in environments where not all users are trusted (passage 3).\n\n**Acceptance criteria.**\n- Verify that setting EnableSVGs to false disables previews of SVG files attached to messages.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q08",
+   "text": "**Title.** SVG File Preview Security Control\n\n**Description.** The system must check the 'EnableSVGs' configuration setting before rendering previews of SVG files. If the setting is false (default), the system must disable previews of SVG files to prevent potential security risks in untrusted environments.\n\n**Rationale.** The documentation states that the 'EnableSVGs' setting (default false) controls previews of SVG files and warns that enabling it is not recommended in environments where not all users are trusted (passage 11).\n\n**Acceptance criteria.**\n- SVG file previews are not rendered when 'EnableSVGs' is set to false.\n- SVG file previews are rendered when 'EnableSVGs' is set to true.\n- The system does not execute any scripts contained within SVG files when previews are disabled.\n\n**Implementation notes.** Check ServiceSettings.EnableSVGs before generating or serving SVG previews. Ensure SVG content is sanitized or blocked if the setting is false.\n"
+  },
+  {
+   "qid": "MM-US-005-q09",
+   "text": "**Title.** Malware Scanning and File Validation\n\n**Description.** The system must validate file types and scan all uploaded files for malware before they are available to other users.\n\n**Rationale.** This is a requirement derived from the user story acceptance criteria to ensure secure file sharing.\n\n**Acceptance criteria.**\n- Verify that files with invalid or unauthorized extensions are rejected.\n- Verify that files identified as containing malware are blocked from being uploaded or shared.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q10",
+   "text": "**Title.** Secure Mobile File Uploads\n\n**Description.** The system must respect the configuration setting `FileSettings.EnableMobileUpload` for file attachments from mobile apps. If set to `false`, users must be prevented from attaching files to messages from mobile apps. If set to `true`, mobile file uploads are permitted.\n\n**Rationale.** The documentation states that `FileSettings.EnableMobileUpload` defaults to `true` and controls whether users can attach files to messages from mobile apps (passage 6).\n\n**Acceptance criteria.**\n- When `FileSettings.EnableMobileUpload` is `false`, file upload requests from mobile app clients are rejected.\n- When `FileSettings.EnableMobileUpload` is `true`, file uploads from mobile apps are accepted.\n\n**Implementation notes.** Identify the client type (mobile app vs. web) in the request headers or user agent and apply the specific mobile upload restriction accordingly.\n"
+  },
+  {
+   "qid": "MM-US-005-q11",
+   "text": "**Title.** File Type Validation and SVG Security\n\n**Description.** The system must validate file types during upload. If SVG previews are enabled, the system must account for the security risks associated with untrusted users.\n\n**Rationale.** Enabling SVGs is not recommended in environments where not all users are trusted (passage 11).\n\n**Acceptance criteria.**\n- Files are validated against allowed types before upload completion.\n- SVG previews are disabled by default (passage 11).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q12",
+   "text": "**Title.** Secure File Transfer\n\n**Description.** All file uploads and downloads must be secured using Transport Layer Security (TLS) encryption.\n\n**Rationale.** The documentation states that Transport Layer Security (TLS) Encryption secures data in transit by encrypting communications (passage 1).\n\n**Acceptance criteria.**\n- Verify that file uploads are performed over a TLS-encrypted connection.\n- Verify that file downloads are performed over a TLS-encrypted connection.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q13",
+   "text": "**Title.** File Attachment and Mobile Upload Controls\n\n**Description.** The system must provide configuration settings to enable or disable file attachments for all clients and specifically for mobile applications.\n\n**Rationale.** The documentation states that FileSettings > EnableFileAttachments can be set to true (default) or false to allow or prevent users from attaching files. Additionally, FileSettings > EnableMobileUpload can be set to true (default) or false to allow or prevent file attachments from mobile apps (passage 12, passage 13).\n\n**Acceptance criteria.**\n- Disabling EnableFileAttachments prevents all file attachments across all clients.\n- Disabling EnableMobileUpload prevents file attachments specifically from mobile apps.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q14",
+   "text": "**Title.** File Type Validation\n\n**Description.** The system must validate the file types of all attachments to ensure they meet allowed criteria.\n\n**Rationale.** To prevent the upload of unauthorized or dangerous file formats.\n\n**Acceptance criteria.**\n- Files are validated against a list of permitted file types\n- Invalid file types are rejected during the upload process\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q15",
+   "text": "**Title.** Respect Mobile Upload Configuration\n\n**Description.** The system must check the 'EnableMobileUpload' configuration setting for requests originating from mobile clients. If the setting is false, the system must prevent file uploads from mobile apps.\n\n**Rationale.** The documentation states that the 'EnableMobileUpload' setting (default true) controls whether users can attach files from mobile apps (passage 13).\n\n**Acceptance criteria.**\n- File upload requests from mobile clients are rejected when 'EnableMobileUpload' is set to false.\n- File upload requests from mobile clients are accepted when 'EnableMobileUpload' is set to true.\n\n**Implementation notes.** Identify the client type from the user agent or API endpoint and check the FileSettings.EnableMobileUpload configuration value.\n"
+  },
+  {
+   "qid": "MM-US-005-q16",
+   "text": "**Title.** Mobile File Upload Configuration Enforcement\n\n**Description.** The system must respect the 'EnableMobileUpload' configuration setting. If set to false, the system must prevent users from attaching files to messages specifically from mobile apps. If set to true, mobile file uploads are allowed.\n\n**Rationale.** The documentation states that the 'EnableMobileUpload' setting defaults to true and when set to false, prevents users from attaching files to messages from mobile apps (passage 13).\n\n**Acceptance criteria.**\n- When 'EnableMobileUpload' is false, file upload requests from mobile user agents are rejected.\n- When 'EnableMobileUpload' is true, file upload requests from mobile user agents are processed.\n- This setting is independent of the general 'EnableFileAttachments' setting.\n\n**Implementation notes.** Identify mobile clients via user agent or API endpoint and check the 'FileSettings.EnableMobileUpload' configuration.\n"
+  },
+  {
+   "qid": "MM-US-005-q17",
+   "text": "**Title.** File Type Validation\n\n**Description.** The system must validate file types during the upload process to ensure only permitted file extensions/MIME types are accepted.\n\n**Rationale.** General security requirement to prevent the upload of unauthorized or dangerous file types.\n\n**Acceptance criteria.**\n- Verify that files with disallowed extensions are rejected.\n- Verify that files with disallowed MIME types are rejected.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q18",
+   "text": "**Title.** Public File Link Security\n\n**Description.** The system must allow administrators to enable or disable the creation of public links to attached files.\n\n**Rationale.** The documentation states that FileSettings > EnablePublicLink can be set to true to allow users to create public links to files attached to messages, or false (default) to prevent it and disable existing links (passage 14).\n\n**Acceptance criteria.**\n- When EnablePublicLink is false, no new public links can be created.\n- When EnablePublicLink is false, attempts to visit existing public links result in an error message.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q19",
+   "text": "**Title.** File Type Validation\n\n**Description.** The system must validate the file type of uploaded attachments against a defined allowlist or blocklist to prevent the upload of executable or dangerous file formats.\n\n**Rationale.** The user story acceptance criteria explicitly state that 'File types are validated'. This is a standard security control to prevent the upload of malicious payloads disguised as documents.\n\n**Acceptance criteria.**\n- Uploading a file with a disallowed extension (e.g., .exe, .sh) is rejected.\n- Uploading a file with an allowed extension (e.g., .pdf, .docx) is accepted.\n- The system checks the file extension and/or MIME type.\n\n**Implementation notes.** Implement server-side validation of file extensions and MIME types. Do not rely solely on client-side validation.\n"
+  },
+  {
+   "qid": "MM-US-005-q20",
+   "text": "**Title.** Public File Link Access Control\n\n**Description.** The system must control the creation and accessibility of public links to attached files.\n\n**Rationale.** The documentation states that setting EnablePublicLink to false prevents users from creating public links and disables all previously created links (passage 14).\n\n**Acceptance criteria.**\n- Users cannot create public links if EnablePublicLink is set to false.\n- If EnablePublicLink is false, attempts to visit existing public links must result in an error message.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q21",
+   "text": "**Title.** File Type Validation\n\n**Description.** The system must validate file types during the upload process to ensure only permitted formats are accepted.\n\n**Rationale.** The user story requires file types to be validated.\n\n**Acceptance criteria.**\n- Verify that files with unauthorized extensions are rejected during upload.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q22",
+   "text": "**Title.** Access Control for File Downloads\n\n**Description.** Download links for file attachments must be restricted to users who have permission to view the message or channel containing the file.\n\n**Rationale.** The documentation states that granular permissions limit access to sensitive files and data to only authorized users (passage 1). File attachments are classified as 'high' sensitivity data in the system context.\n\n**Acceptance criteria.**\n- A user without access to the channel cannot download the file even if they have the direct URL.\n- A user with access to the channel can download the file.\n- Direct messages' files are only accessible to the participants of the DM.\n\n**Implementation notes.** Ensure that the file download endpoint validates the user's session and their membership in the channel or DM before serving the file. Do not rely on obscurity of the file path.\n"
+  },
+  {
+   "qid": "MM-US-005-q23",
+   "text": "**Title.** File Sharing Configuration Enforcement\n\n**Description.** The system must respect the 'Allow file sharing' configuration setting. If set to false, the system must prevent users from attaching files (including images) to messages on all clients and devices, including mobile apps.\n\n**Rationale.** The documentation states that the 'Allow file sharing' setting (FileSettings.EnableFileAttachments) defaults to true. When set to false, it prevents users from attaching files to a message, affecting all clients and devices (passage 12).\n\n**Acceptance criteria.**\n- When FileSettings.EnableFileAttachments is false, file attachment UI elements are hidden or disabled.\n- API requests to upload files are rejected when FileSettings.EnableFileAttachments is false.\n- The restriction applies to web, desktop, and mobile clients.\n\n**Implementation notes.** Check the FileSettings.EnableFileAttachments configuration on the server side before processing any file upload request.\n"
+  },
+  {
+   "qid": "MM-US-005-q24",
+   "text": "**Title.** Encryption of File Storage\n\n**Description.** Files stored as attachments must be protected using encryption-at-rest solutions applied to the server used for local/network storage or S3-compatible storage.\n\n**Rationale.** The documentation states that encryption-at-rest is available for files stored via hardware and software disk encryption solutions applied to the server used for local/network storage or S3-compatible storage (passage 2).\n\n**Acceptance criteria.**\n- File storage backend is configured with encryption-at-rest.\n- Data is encrypted on the storage medium.\n\n**Implementation notes.** Configure the underlying storage system (disk or S3) to use encryption at rest. Mattermost does not offer encryption within the database for files, so storage-level encryption is required.\n"
+  },
+  {
+   "qid": "MM-US-005-q25",
+   "text": "**Title.** Secure File Access via Download Links\n\n**Description.** Access to files via generated download links must be restricted to authorized users through granular permissions.\n\n**Rationale.** Granular permissions limit access to sensitive files and data to only authorized users (passage 1).\n\n**Acceptance criteria.**\n- Download links only function for users with appropriate permissions\n- Unauthorized users cannot access files via generated links\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q26",
+   "text": "**Title.** Encryption of File Storage\n\n**Description.** Files stored on the server for local/network storage or S3-compatible storage must be secured using software or hardware disk encryption solutions.\n\n**Rationale.** The documentation states that encryption-at-rest is available for files stored via hardware and software disk encryption solutions applied to the server used for local/network storage or S3-compatible storage (passage 2).\n\n**Acceptance criteria.**\n- The storage backend for file attachments is configured with disk encryption (e.g., LUKS, BitLocker, TDE, or S3 server-side encryption).\n- Data at rest for file attachments is not readable without the encryption key.\n\n**Implementation notes.** Ensure the underlying storage infrastructure (disk or S3 bucket) has encryption-at-rest enabled. Verify that the encryption keys are managed securely.\n"
+  },
+  {
+   "qid": "MM-US-005-q27",
+   "text": "**Title.** File Attachment and Upload Control\n\n**Description.** The system must provide administrative controls to enable or disable file attachments to messages and file uploads on mobile apps.\n\n**Rationale.** The documentation states that FileSettings > EnableFileAttachments can be set to true (default) or false, and FileSettings > EnableMobileUpload can be set to true (default) or false (passages 5, 6).\n\n**Acceptance criteria.**\n- Verify that disabling EnableFileAttachments prevents users from attaching files to messages on all clients.\n- Verify that disabling EnableMobileUpload prevents users from attaching files to messages from mobile apps.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q28",
+   "text": "**Title.** File Type Validation\n\n**Description.** The system must validate the file type of uploaded attachments to ensure they conform to allowed types and do not pose a security risk. This includes checking file extensions and MIME types against a whitelist of permitted formats.\n\n**Rationale.** The user story acceptance criteria states that 'File types are validated'. While no specific passage details the validation rules, this is a standard security requirement for file upload features to prevent malicious file execution or storage.\n\n**Acceptance criteria.**\n- Files with disallowed extensions or MIME types are rejected.\n- Files with allowed extensions but disallowed MIME types are rejected.\n- The validation occurs before the file is stored.\n\n**Implementation notes.** Implement a whitelist of allowed file extensions and MIME types. Validate both the client-provided MIME type and the server-detected file signature.\n"
+  },
+  {
+   "qid": "MM-US-005-q29",
+   "text": "**Title.** Public File Link Management\n\n**Description.** The system must allow administrators to enable or disable the creation of public links to attached files.\n\n**Rationale.** The documentation states that setting EnablePublicLink to false prevents users from creating public links to files and disables all previously created links (passage 9).\n\n**Acceptance criteria.**\n- Verify that when EnablePublicLink is false, users cannot create new public links.\n- Verify that when EnablePublicLink is false, existing public links return an error message.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q30",
+   "text": "**Title.** File Type Validation\n\n**Description.** The system must validate the file types of all attachments to ensure only permitted formats are uploaded.\n\n**Rationale.** To mitigate risks associated with uploading unauthorized or dangerous file formats.\n\n**Acceptance criteria.**\n- The system rejects files that do not match the allowed file type criteria.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-005-q31",
+   "text": "**Title.** Scan Uploaded Files for Malware\n\n**Description.** The system must scan all uploaded files for malware before making them available for download or preview. Files detected as malicious must be quarantined or deleted, and the user notified.\n\n**Rationale.** The user story acceptance criteria states that 'Files are scanned for malware'. This is a critical security control for a file sharing platform handling sensitive data.\n\n**Acceptance criteria.**\n- All uploaded files are passed through a malware scanning engine.\n- Malicious files are not made available to other users.\n- An alert or log entry is generated when malware is detected.\n\n**Implementation notes.** Integrate with a malware scanning service (e.g., ClamAV). Ensure the scan completes before the file is marked as 'ready' in the database. Handle scan timeouts appropriately.\n"
+  },
+  {
+   "qid": "MM-US-005-q32",
+   "text": "**Title.** Control Public File Link Generation\n\n**Description.** The system must check the FileSettings.EnablePublicLink configuration setting before allowing a user to create a public link to a file. If the setting is false, the system must prevent the creation of new public links and disable access to previously created links.\n\n**Rationale.** The documentation states that the setting FileSettings > EnablePublicLink (default false) prevents users from creating public links to files and disables all previously created links when false (passage 9).\n\n**Acceptance criteria.**\n- When FileSettings.EnablePublicLink is false, the UI does not offer the option to create a public link.\n- When FileSettings.EnablePublicLink is false, API requests to generate public links are rejected.\n- When FileSettings.EnablePublicLink is false, existing public links return an error message when accessed.\n\n**Implementation notes.** Ensure that the check for enabling public links is enforced on the server side for both link creation and link access.\n"
+  },
+  {
+   "qid": "MM-US-005-q33",
+   "text": "**Title.** Access Control for File Downloads\n\n**Description.** Download links for file attachments must be restricted to users who have permission to view the message or channel containing the file.\n\n**Rationale.** The documentation states that granular permissions limit access to sensitive files and data to only authorized users (passage 1). File attachments are classified as high sensitivity data in the system context.\n\n**Acceptance criteria.**\n- A user without access to a private channel cannot download a file attached in that channel.\n- A user with access to a public channel can download files attached in that channel.\n- Direct message attachments are only accessible to the participants of the DM.\n\n**Implementation notes.** Ensure that the file download endpoint checks the user's permissions against the channel or DM where the file was posted. Do not rely on obscurity of the file URL.\n"
+  },
+  {
+   "qid": "MM-US-005-q34",
+   "text": "**Title.** Secure Transport for File Transfers\n\n**Description.** File uploads and downloads must be transmitted over encrypted channels using Transport Layer Security (TLS).\n\n**Rationale.** The documentation states that TLS Encryption secures data in transit by encrypting communications (passage 1).\n\n**Acceptance criteria.**\n- File upload requests are sent over HTTPS.\n- File download requests are served over HTTPS.\n- HTTP requests for files are redirected to HTTPS.\n\n**Implementation notes.** Ensure the web server is configured to enforce TLS 1.2 or higher. Disable insecure ciphers.\n"
+  },
+  {
+   "qid": "MM-US-005-q35",
+   "text": "**Title.** Validate File Types on Upload\n\n**Description.** The system must validate the file type of uploaded attachments against a list of allowed and blocked types to prevent the upload of malicious or unsupported files.\n\n**Rationale.** The user story acceptance criteria require that file types are validated. While specific allowed types are not listed in the provided passages, the blocking of .7z files (passage 12) and the general need to secure file uploads imply a validation mechanism.\n\n**Acceptance criteria.**\n- Files with blocked extensions (e.g., .7z) are rejected.\n- Files with unknown or dangerous extensions are rejected or flagged for review.\n- The validation occurs on the server side, not just the client.\n\n**Implementation notes.** Implement a server-side allowlist or blocklist for file extensions and MIME types. Ensure the validation is consistent across all upload endpoints.\n"
+  },
+  {
+   "qid": "MM-US-005-q36",
+   "text": "**Title.** Secure SVG Previews\n\n**Description.** The system should provide a mechanism to disable SVG file previews to mitigate risks in untrusted environments.\n\n**Rationale.** The documentation warns that enabling SVG previews is not recommended in environments where not all users are trusted (passage 3).\n\n**Acceptance criteria.**\n- Verify that when EnableSVGs is false, SVG file previews are disabled (passage 3).\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

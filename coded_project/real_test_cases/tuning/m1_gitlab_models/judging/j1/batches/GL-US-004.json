@@ -1,0 +1,55 @@
+{
+ "story_id": "GL-US-004",
+ "project": "gitlab",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "GL-US-004-q01",
+   "text": "**Title.** Workspace file operations must enforce authentication for image media\n\n**Description.** Workspace file operations involving image media must require authentication to prevent unauthorized viewing of workspace images.\n\n**Rationale.** The documentation states that image files do not have the same restriction as non-image files by default, and authorization checks for images can be enabled (passage 10).\n\n**Acceptance criteria.**\n- Image files in workspace require authentication to view\n- Configuration option 'Require authentication to view media files' must be enabled for workspace environments\n\n**Implementation notes.** Enable 'Require authentication to view media files' setting for workspace environments\n"
+  },
+  {
+   "qid": "GL-US-004-q02",
+   "text": "**Title.** Workspace Isolation\n\n**Description.** The workspace must run in an isolated environment to prevent unauthorized access and ensure data integrity.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment to ensure security and prevent unauthorized access.\n\n**Acceptance criteria.**\n- Verify that the workspace environment is isolated from other environments.\n- Ensure that data within the workspace cannot be accessed by unauthorized users.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q03",
+   "text": "**Title.** Commit Security\n\n**Description.** Changes committed in the workspace must be securely stored and protected from unauthorized access.\n\n**Rationale.** The user story requires that changes can be committed securely within the workspace.\n\n**Acceptance criteria.**\n- Verify that committed changes are securely stored.\n- Ensure that committed changes cannot be accessed by unauthorized users.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q04",
+   "text": "**Title.** File Editing Security\n\n**Description.** File editing operations within the workspace must be secured to prevent unauthorized modifications and ensure data integrity.\n\n**Rationale.** The user story requires that files can be edited within the workspace, necessitating security measures to protect against unauthorized modifications.\n\n**Acceptance criteria.**\n- Verify that file editing operations are authenticated and authorized.\n- Ensure that changes to files are logged and traceable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q05",
+   "text": "**Title.** Workspace file editing must be restricted to authenticated users\n\n**Description.** Workspace file operations require authentication to prevent unauthorized access to edited files.\n\n**Rationale.** The documentation states that access to uploaded files in issues and merge requests is determined by project visibility and requires authentication for private/internal projects (passage 9).\n\n**Acceptance criteria.**\n- Only authenticated users can edit files in workspaces\n- Unauthenticated attempts to access workspace files return authentication error\n\n**Implementation notes.** Enforce authentication checks for all workspace file operations using project visibility settings\n"
+  },
+  {
+   "qid": "GL-US-004-q06",
+   "text": "**Title.** Workspace file storage must use randomized URLs to prevent URL guessing\n\n**Description.** Workspace file storage must use randomized identifiers in URLs to prevent unauthorized access through URL prediction.\n\n**Rationale.** The documentation states that GitLab generates direct URLs for uploaded files with a random 32-character ID to prevent unauthorized users from guessing the URLs (passage 8).\n\n**Acceptance criteria.**\n- Workspace file URLs contain 32-character random identifiers\n- URL guessing attacks are mitigated through cryptographically secure randomization\n\n**Implementation notes.** Ensure workspace file storage uses randomized 32-character identifiers in storage paths\n"
+  },
+  {
+   "qid": "GL-US-004-q07",
+   "text": "**Title.** Workspace Isolation\n\n**Description.** The workspace must run in an isolated environment to prevent unauthorized access and ensure data protection.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment to ensure security and data protection.\n\n**Acceptance criteria.**\n- Verify that the workspace environment is isolated from other environments.\n- Ensure that data within the workspace cannot be accessed by unauthorized users.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q08",
+   "text": "**Title.** Workspace file deletion must be restricted to maintainers\n\n**Description.** Workspace file deletion operations must be restricted to project maintainers or owners to prevent unauthorized deletion of workspace files.\n\n**Rationale.** The documentation states that only project members with Maintainer or Owner roles can access the GraphQL endpoint to delete uploaded files (passage 11).\n\n**Acceptance criteria.**\n- Only Maintainer/Owner roles can delete workspace files\n- Delete operations return 403 for unauthorized users\n\n**Implementation notes.** Restrict delete endpoints to appropriate user roles\n"
+  },
+  {
+   "qid": "GL-US-004-q09",
+   "text": "**Title.** Workspace file deletion must be restricted to maintainers and owners\n\n**Description.** Workspace file deletion operations must be restricted to users with maintainer or owner roles.\n\n**Rationale.** The documentation states that only project members with Maintainer or Owner role can access the GraphQL endpoint to delete uploaded files (passage 11).\n\n**Acceptance criteria.**\n- Only users with Maintainer or Owner role can delete workspace files\n- Delete operations return permission error for unauthorized users\n\n**Implementation notes.** Implement role-based access control for workspace file deletion using existing GitLab permissions\n"
+  },
+  {
+   "qid": "GL-US-004-q10",
+   "text": "**Title.** Commit Security\n\n**Description.** Changes committed within the workspace must be secured to ensure the integrity and authenticity of the committed data.\n\n**Rationale.** The user story requires that changes can be committed within the workspace, necessitating security measures to protect the integrity and authenticity of the committed data.\n\n**Acceptance criteria.**\n- Verify that commit operations are authenticated and authorized.\n- Ensure that committed changes are logged and traceable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q11",
+   "text": "**Title.** File Editing Security\n\n**Description.** File editing operations within the workspace must be secured to prevent unauthorized modifications.\n\n**Rationale.** The user story requires that files can be edited within the workspace, necessitating security measures to prevent unauthorized changes.\n\n**Acceptance criteria.**\n- Verify that file editing operations require proper authentication and authorization.\n- Ensure that changes to files are logged and auditable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q12",
+   "text": "**Title.** Workspace file editing must be authenticated\n\n**Description.** Workspace file operations require authenticated user sessions to prevent unauthorized access to workspace files.\n\n**Rationale.** The documentation states that access to uploaded files is determined by project visibility and authentication checks (passage 9).\n\n**Acceptance criteria.**\n- Only authenticated project members can access workspace files\n- Unauthenticated requests to workspace file URLs return 401 or 403\n\n**Implementation notes.** Implement authentication middleware for all workspace file endpoints\n"
+  }
+ ]
+}

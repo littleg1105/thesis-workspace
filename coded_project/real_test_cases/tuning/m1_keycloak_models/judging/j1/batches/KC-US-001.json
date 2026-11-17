@@ -1,0 +1,55 @@
+{
+ "story_id": "KC-US-001",
+ "project": "keycloak",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "KC-US-001-q01",
+   "text": "**Title.** Access Token for Protected Resources\n\n**Description.** The access token must be used to access protected resources.\n\n**Rationale.** The user story requires the access token to be used to access protected resources.\n\n**Acceptance criteria.**\n- The access token can be used to access protected resources.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-001-q02",
+   "text": "**Title.** User Redirection for Authentication\n\n**Description.** Users must be redirected to Keycloak for authentication using the Authorization Code flow.\n\n**Rationale.** The documentation states that the Authorization Code flow redirects the user agent to Keycloak for authentication (passage 1).\n\n**Acceptance criteria.**\n- Users are redirected to Keycloak for authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-001-q03",
+   "text": "**Title.** Access Token Used for Resource Access\n\n**Description.** Application must use access tokens to access protected resources on behalf of user\n\n**Rationale.** The acceptance criteria require that access tokens can be used to access protected resources (user story).\n\n**Acceptance criteria.**\n- Access token is presented to resource server\n- Resource server validates token signature and scopes\n- Access token is used instead of user credentials\n- Token scope matches requested resource permissions\n\n**Implementation notes.** Implement token validation and scope checking in resource server\n"
+  },
+  {
+   "qid": "KC-US-001-q04",
+   "text": "**Title.** Access Token for Protected Resources\n\n**Description.** The access token must be used to access protected resources.\n\n**Rationale.** The user story requires the access token to be used to access protected resources.\n\n**Acceptance criteria.**\n- The access token can be used to access protected resources.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-001-q05",
+   "text": "**Title.** ID Token Contains User Identity Claims\n\n**Description.** ID token must contain user identity information including subject identifier\n\n**Rationale.** The Authorization Code flow description states that the ID token contains user identity claims after successful authentication (passage 1).\n\n**Acceptance criteria.**\n- ID token includes 'sub' claim with user identifier\n- ID token contains user-specific claims\n- ID token signature is validated\n- ID token expiration time is enforced\n\n**Implementation notes.** Validate ID token signature and claims before processing\n"
+  },
+  {
+   "qid": "KC-US-001-q06",
+   "text": "**Title.** OIDC Authorization Code Flow Integration\n\n**Description.** Application must redirect users to Keycloak authorization endpoint for authentication\n\n**Rationale.** The documentation states that the authorization endpoint performs authentication of the end-user by redirecting the user agent (passage 11).\n\n**Acceptance criteria.**\n- Application redirects user to /realms/{realm-name}/protocol/openid-connect/auth\n- Keycloak processes authentication request and redirects back with authorization code\n- Application receives authorization code via redirect URI\n\n**Implementation notes.** Use OpenID Connect Authorization Code flow with PKCE for public clients\n"
+  },
+  {
+   "qid": "KC-US-001-q07",
+   "text": "**Title.** ID Token Claims Validation\n\n**Description.** ID token must contain user identity claims\n\n**Rationale.** The flow creates an ID token containing user identity information after authentication (passage 1).\n\n**Acceptance criteria.**\n- ID token includes user identity claims\n- Claims are validated by application before use\n- ID token signature is verified using Keycloak's public keys\n\n**Implementation notes.** Verify ID token signature and claims per OIDC specification\n"
+  },
+  {
+   "qid": "KC-US-001-q08",
+   "text": "**Title.** Valid Redirect URIs\n\n**Description.** The application must use valid and specific redirect URIs to prevent open redirects and unauthorized entry.\n\n**Rationale.** The documentation recommends using valid and specific redirect URIs to prevent security risks (passage 6).\n\n**Acceptance criteria.**\n- The application uses valid and specific redirect URIs.\n\n**Implementation notes.** Ensure that redirect URIs are as specific as possible and use HTTPS in production.\n"
+  },
+  {
+   "qid": "KC-US-001-q09",
+   "text": "**Title.** Secure Redirect URIs\n\n**Description.** The application must use valid and secure redirect URIs for the authorization code flow.\n\n**Rationale.** The documentation recommends using valid and secure redirect URIs to prevent open redirects and unauthorized entry (passage 6).\n\n**Acceptance criteria.**\n- The application uses valid and secure redirect URIs.\n\n**Implementation notes.** Ensure that redirect URIs are as specific as possible and use HTTPS in production.\n"
+  },
+  {
+   "qid": "KC-US-001-q10",
+   "text": "**Title.** Authorization Code Exchange for Tokens\n\n**Description.** Application must exchange authorization code for ID token and access token\n\n**Rationale.** The documentation states that after successful authentication, an authorization code is created and the user agent is redirected back to the application, which then uses the code to obtain tokens (passage 1).\n\n**Acceptance criteria.**\n- Application receives authorization code via redirect\n- Application exchanges code for access token, refresh token, and ID token\n- ID token contains user identity claims\n- Access token can access protected resources\n\n**Implementation notes.** Implement token endpoint exchange as described in passage 12\n"
+  },
+  {
+   "qid": "KC-US-001-q11",
+   "text": "**Title.** Secure Token Exchange\n\n**Description.** Authorization code must be exchanged for tokens using client credentials\n\n**Rationale.** The token endpoint exchanges authorization codes for Access Tokens, Refresh Tokens and ID Tokens (passage 12).\n\n**Acceptance criteria.**\n- Application exchanges authorization code at /token endpoint\n- Tokens are returned only after successful client authentication\n- Token endpoint validates client credentials before issuing tokens\n\n**Implementation notes.** Use client_id and client_secret in token request (passage 8)\n"
+  },
+  {
+   "qid": "KC-US-001-q12",
+   "text": "**Title.** User Redirection for Authentication\n\n**Description.** Users must be redirected to Keycloak for authentication using the authorization code flow.\n\n**Rationale.** The documentation states that the Authorization Code flow redirects the user agent to Keycloak for authentication (passage 1).\n\n**Acceptance criteria.**\n- Users are redirected to Keycloak for authentication.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

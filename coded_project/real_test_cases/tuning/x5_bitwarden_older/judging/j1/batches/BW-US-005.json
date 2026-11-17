@@ -1,0 +1,151 @@
+{
+ "story_id": "BW-US-005",
+ "project": "bitwarden",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "BW-US-005-q01",
+   "text": "**Title.** Support for Custom Fields in Vault Items\n\n**Description.** The system must allow users to add custom fields to vault items. These custom fields must be treated with the same security controls as standard fields, including client-side encryption before storage.\n\n**Rationale.** The user story acceptance criteria state that custom fields can be added. The system context lists 'Custom fields support' under vault_management. No specific passage describes the security handling of custom fields, so this is a general requirement based on the story and system context.\n\n**Acceptance criteria.**\n- Users can create, edit, and delete custom fields on vault items.\n- Custom field values are encrypted before being sent to the server.\n- Custom fields are decrypted only on the client side.\n\n**Implementation notes.** Ensure that the data model for vault items supports a flexible structure for custom fields (e.g., key-value pairs) and that the encryption routine covers all parts of the item, including custom fields.\n"
+  },
+  {
+   "qid": "BW-US-005-q02",
+   "text": "**Title.** Vault Item Organization and Customization\n\n**Description.** The system must support organizing items into folders and adding custom fields to items.\n\n**Rationale.** The user story requires support for folder organization and custom fields.\n\n**Acceptance criteria.**\n- Verify that users can create and assign items to folders.\n- Verify that users can add custom fields to stored items.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q03",
+   "text": "**Title.** Client-Side Encryption for Vault Items\n\n**Description.** All vault items, including passwords, notes, and card details, must be encrypted before being stored.\n\n**Rationale.** To ensure the zero-knowledge architecture where the server never has plaintext access to sensitive credentials.\n\n**Acceptance criteria.**\n- Verify that items are encrypted prior to transmission to the server.\n- Verify that the server does not have access to the plaintext content of vault items.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q04",
+   "text": "**Title.** Client-Side Decryption\n\n**Description.** Decryption of stored vault items must occur exclusively on the client device.\n\n**Rationale.** To maintain the security of the vault by ensuring plaintext data is only available on the user's device.\n\n**Acceptance criteria.**\n- Verify that decryption processes are performed on the client-side.\n- Verify that the server does not perform decryption of vault items.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q05",
+   "text": "**Title.** Client-Side Encryption and Decryption\n\n**Description.** All vault items, including passwords, notes, and card details, must be encrypted before being sent to the server and decrypted only on the client device.\n\n**Rationale.** The documentation states that client-side storage is required to support synced credentials across multiple devices (passage 1).\n\n**Acceptance criteria.**\n- Verify that plaintext credentials are never transmitted to the server.\n- Verify that decryption of vault items occurs exclusively on the client-side.\n- Verify that the server only stores encrypted data.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q06",
+   "text": "**Title.** Secure Storage of Folder Metadata\n\n**Description.** Folder organization data, including folder names and item-to-folder associations, must be protected. If folder names are considered sensitive, they must be encrypted client-side. Item-to-folder associations must be integrity-protected to prevent tampering.\n\n**Rationale.** The user story requires items to be organized in folders. While folder names may be less sensitive than passwords, they are part of the vault structure. The system context lists 'User preferences' and 'Sync metadata' as medium sensitivity. To maintain the zero-knowledge principle, any user-specific metadata that could reveal vault structure should be protected. Passage 10 indicates that all vault data is stored with the same encryption and security.\n\n**Acceptance criteria.**\n- Verify that folder names are encrypted if they contain sensitive information.\n- Verify that the integrity of folder-item associations is maintained during sync.\n- Verify that unauthorized users cannot modify folder structures via API.\n\n**Implementation notes.** Determine if folder names are encrypted or stored in plaintext based on the specific implementation of the vault sync protocol. Ensure integrity checks are in place.\n"
+  },
+  {
+   "qid": "BW-US-005-q07",
+   "text": "**Title.** Secure Storage of Vault Encryption Keys\n\n**Description.** The symmetric encryption keys used to decrypt vault items must be stored in an encrypted form on the server. The server must not store the user's master password or the plaintext symmetric key.\n\n**Rationale.** Passage 16 states that the response contains 'Key' (the user's symmetric encryption key) encrypted with the user's master password, and 'PrivateKey' encrypted with the user's symmetric encryption key. This confirms that the server stores encrypted keys, not plaintext keys or passwords.\n\n**Acceptance criteria.**\n- Verify that the 'Key' field in the user record is encrypted with the master password.\n- Verify that the 'PrivateKey' field in the user record is encrypted with the symmetric key.\n- Verify that no plaintext master passwords are stored in the database.\n\n**Implementation notes.** Ensure that the 'Key' property in the token response is the encrypted symmetric key, and 'PrivateKey' is the encrypted RSA private key.\n"
+  },
+  {
+   "qid": "BW-US-005-q08",
+   "text": "**Title.** Client-Side Credential Storage\n\n**Description.** Credentials must be stored in persistent storage embedded in the authenticator, client, or client device.\n\n**Rationale.** The documentation states that client-side storage is required to support synced credentials across multiple devices (passage 1).\n\n**Acceptance criteria.**\n- Verify that credentials can be stored in persistent storage on the client device or authenticator.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q09",
+   "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The decryption of the user's vault must be performed exclusively on the client side.\n\n**Rationale.** The documentation states that the User Key is the symmetric encryption key used to decrypt the user's vault and that the client is responsible for storing resulting data to allow the user to authenticate and decrypt their vault (passage 11, 12).\n\n**Acceptance criteria.**\n- Verify that plaintext vault data is never present on the server.\n- Verify that the symmetric encryption key (User Key) is used for decryption on the client device.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q10",
+   "text": "**Title.** Folder Organization for Vault Items\n\n**Description.** The system must allow users to organize vault items into folders. Folder metadata and associations must be protected to prevent unauthorized access or modification.\n\n**Rationale.** The user story acceptance criteria state that 'Items can be organized in folders'. The system context lists 'Folder organization' under vault_management. Access control must ensure users can only manage folders they own or have permission to access.\n\n**Acceptance criteria.**\n- Users can create, rename, and delete folders.\n- Users can move items between folders.\n- Users cannot access or modify folders they do not have permission to view.\n\n**Implementation notes.** Implement role-based access control checks for folder operations. Ensure that folder IDs are validated and that users cannot reference folders they do not own via API calls.\n"
+  },
+  {
+   "qid": "BW-US-005-q11",
+   "text": "**Title.** Secure Key Management for Decryption\n\n**Description.** The User Key and Private Key used for vault decryption must be securely managed. The User Key is stored encrypted with the master password or device key, and the Private Key is stored encrypted with the User Key.\n\n**Rationale.** Passage 12 states that the User Key is used to decrypt the vault and is stored in account state. Passage 13 describes how the Private Key and User Key are provided in the token response, encrypted for the specific device or master password.\n\n**Acceptance criteria.**\n- User Key is encrypted with the master password (or device key for trusted devices) before storage.\n- Private Key is encrypted with the User Key before storage.\n- Keys are not stored in plaintext on the server or client.\n\n**Implementation notes.** Implement key derivation using PBKDF2-SHA256 with 600,000 iterations for master password-based key derivation. Use RSA-2048 for asymmetric operations where applicable.\n"
+  },
+  {
+   "qid": "BW-US-005-q12",
+   "text": "**Title.** Client-Side Decryption Only\n\n**Description.** Decryption of vault items must occur exclusively on the client device. The server must not provide decryption services or hold the keys necessary to decrypt vault items.\n\n**Rationale.** The user story acceptance criteria explicitly state that decryption happens client-side only. Passage 12 describes how the client uses the User Key to decrypt the vault, confirming the client-side nature of the operation.\n\n**Acceptance criteria.**\n- No API endpoint exists that accepts encrypted data and returns decrypted data.\n- Server logs do not contain decrypted vault contents.\n- Client application performs decryption using local keys.\n\n**Implementation notes.** Ensure that the `userKey` is stored securely in client state and used for local decryption operations only.\n"
+  },
+  {
+   "qid": "BW-US-005-q13",
+   "text": "**Title.** Folder Organization Integrity\n\n**Description.** Vault items must be able to be organized into folders. The folder structure and the association of items to folders must be maintained securely, ensuring that access to a folder does not expose items outside of it without proper authorization.\n\n**Rationale.** The user story requires items to be organized in folders. While the documentation does not detail folder security, general access control principles apply to ensure that organizational structures do not leak data or allow unauthorized access to items in other folders.\n\n**Acceptance criteria.**\n- Verify that users can create, rename, and delete folders.\n- Verify that items can be moved between folders.\n- Verify that access to a folder does not grant access to items in other folders without explicit permission.\n\n**Implementation notes.** Ensure that folder IDs are validated on the server side to prevent IDOR (Insecure Direct Object Reference) attacks when moving items between folders.\n"
+  },
+  {
+   "qid": "BW-US-005-q14",
+   "text": "**Title.** Encryption of Stored Items\n\n**Description.** All stored vault items, including passwords, notes, and card details, must be encrypted before being sent to the server.\n\n**Rationale.** The user story requires that items are encrypted before storage to ensure security in a zero-knowledge architecture.\n\n**Acceptance criteria.**\n- Verify that all vault items are encrypted before transmission to the server.\n- Verify that the server only stores encrypted data for vault items.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q15",
+   "text": "**Title.** Client-Side Decryption Only\n\n**Description.** Decryption of vault items must occur exclusively on the client device. The server must not perform decryption operations on vault data. Decryption keys must not be transmitted to the server in plaintext.\n\n**Rationale.** Passage 17 details how the client handles decryption using the User Key and Private Key stored in account state. It explicitly states that the Device Key 'never leaves the device'. This supports the requirement that decryption is a client-side operation.\n\n**Acceptance criteria.**\n- Verify that no server-side endpoints accept decryption requests for vault items.\n- Verify that the client application performs decryption locally using stored keys.\n- Verify that network traffic does not contain plaintext vault data after decryption.\n\n**Implementation notes.** Ensure that the 'User Key' and 'Private Key' are only used in client-side memory and not sent to the server for decryption purposes.\n"
+  },
+  {
+   "qid": "BW-US-005-q16",
+   "text": "**Title.** Folder Organization for Vault Items\n\n**Description.** The system must allow users to organize vault items into folders. Folder metadata and the association between items and folders must be protected to prevent unauthorized access or modification.\n\n**Rationale.** The user story acceptance criteria state that items can be organized in folders. The system context lists 'Folder organization' under vault_management. No specific passage describes the security handling of folders, so this is a general requirement based on the story and system context.\n\n**Acceptance criteria.**\n- Users can create, rename, and delete folders.\n- Users can move items between folders.\n- Folder access is restricted to the owner of the vault.\n\n**Implementation notes.** Ensure that folder IDs are validated on the server side to prevent users from accessing folders they do not own. The association between items and folders should be stored securely.\n"
+  },
+  {
+   "qid": "BW-US-005-q17",
+   "text": "**Title.** Encryption of Custom Fields\n\n**Description.** Custom fields added to vault items must be encrypted using the same mechanism as standard vault fields (passwords, notes, etc.) before storage. The server must not store custom field values in plaintext.\n\n**Rationale.** The user story requires custom fields to be added. Since the system context states that vault management includes custom fields support and the overall architecture is zero-knowledge, custom fields must be treated as sensitive vault data and encrypted client-side. Passage 10 implies that all vault data (including passkeys which have metadata) is stored with the same encryption.\n\n**Acceptance criteria.**\n- Verify that custom field names and values are encrypted before transmission.\n- Verify that the server database stores custom fields in encrypted form.\n- Verify that custom fields are decrypted only on the client side.\n\n**Implementation notes.** Ensure the encryption routine for vault items includes all custom field data structures.\n"
+  },
+  {
+   "qid": "BW-US-005-q18",
+   "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The system must ensure that vault decryption occurs exclusively on the client side. The server must not have access to plaintext vault data or the keys required to decrypt it. The token response must include a UserDecryptionOptions object that describes how the user will decrypt their vault, including properties such as HasMasterPassword and TrustedDeviceOption details.\n\n**Rationale.** The documentation states that the token response contains an instance of UserDecryptionOptions which describes how a user will be able to decrypt their vault (passage 2). The system context confirms a zero-knowledge architecture where the server never has plaintext access.\n\n**Acceptance criteria.**\n- Server logs do not contain plaintext vault items or decryption keys.\n- API responses for authentication include the UserDecryptionOptions object.\n- Decryption logic is implemented in the client application, not the server.\n\n**Implementation notes.** Ensure the UserDecryptionOptions object is correctly populated based on the user's configuration (e.g., HasMasterPassword, TrustedDeviceOption) before sending the token response.\n"
+  },
+  {
+   "qid": "BW-US-005-q19",
+   "text": "**Title.** Encryption of Vault Items\n\n**Description.** All items stored in the vault, including passwords, notes, and card details, must be encrypted.\n\n**Rationale.** The documentation states that passkeys are stored alongside and in the same way as passwords, using the same encryption and security (passage 10).\n\n**Acceptance criteria.**\n- Verify that all vault items are encrypted before being sent to the server.\n- Verify that no plaintext credentials or sensitive data are stored in the database.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q20",
+   "text": "**Title.** Vault Item Organization and Customization\n\n**Description.** The system must support the organization of vault items into folders and allow the addition of custom fields to items.\n\n**Rationale.** This is a functional requirement specified in the user story to enable user-defined organization and data structure.\n\n**Acceptance criteria.**\n- Verify that users can create and manage folders for item organization.\n- Verify that users can add custom fields to stored credentials or notes.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q21",
+   "text": "**Title.** Client-Side Decryption\n\n**Description.** Decryption of vault items must occur exclusively on the client side.\n\n**Rationale.** The user story requires that decryption happens client-side only to maintain security.\n\n**Acceptance criteria.**\n- Verify that the server does not have access to the plaintext content of vault items.\n- Verify that decryption logic is executed within the client application.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q22",
+   "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The decryption of the user's vault must be performed exclusively on the client side.\n\n**Rationale.** The documentation indicates that the client is responsible for using information from the token response to decrypt the vault (passage 11) and that the User Key is used to decrypt the user's vault (passage 12).\n\n**Acceptance criteria.**\n- Verify that plaintext vault data is never present on the server.\n- Verify that the decryption process occurs within the client application environment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q23",
+   "text": "**Title.** Custom Field Encryption\n\n**Description.** Custom fields added to vault items must be encrypted using the same mechanism as standard vault fields before storage and transmission.\n\n**Rationale.** The user story requires custom fields to be added. Since the system uses a zero-knowledge architecture, all data within the vault, including custom fields, must be encrypted client-side to maintain confidentiality.\n\n**Acceptance criteria.**\n- Custom field values are encrypted before being sent to the server.\n- Custom field names and values are not visible in server logs or database dumps.\n\n**Implementation notes.** Ensure that the encryption routine for vault items includes all custom fields in the encryption payload.\n"
+  },
+  {
+   "qid": "BW-US-005-q24",
+   "text": "**Title.** Client-Side Decryption\n\n**Description.** Decryption of vault items must occur exclusively on the client device.\n\n**Rationale.** To maintain the security of the vault by ensuring plaintext data is never exposed to the server.\n\n**Acceptance criteria.**\n- Verify that decryption processes are performed on the client-side application.\n- Verify that the server does not perform decryption of vault items.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q25",
+   "text": "**Title.** Secure Storage of Custom Fields\n\n**Description.** Custom fields added to vault items must be treated with the same level of security as standard fields. They must be encrypted on the client side before storage and decrypted on the client side upon retrieval.\n\n**Rationale.** The user story requires support for custom fields. Since the system uses a zero-knowledge architecture, any data stored in the vault, including custom fields, must be encrypted to maintain confidentiality.\n\n**Acceptance criteria.**\n- Verify that custom field values are encrypted before being sent to the server.\n- Verify that custom field values are decrypted only on the client side.\n\n**Implementation notes.** Ensure the encryption logic applies to all item properties, including dynamic custom fields, not just predefined types like passwords or notes.\n"
+  },
+  {
+   "qid": "BW-US-005-q26",
+   "text": "**Title.** Client-side decryption of vault items\n\n**Description.** Decryption of vault items must occur exclusively on the client device.\n\n**Rationale.** The user story requires that decryption happens client-side only to maintain security.\n\n**Acceptance criteria.**\n- Verify that plaintext data is never present in the server's memory or database.\n- Verify that decryption logic is executed within the client application.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q27",
+   "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The decryption of the user's vault must be performed exclusively on the client side.\n\n**Rationale.** The documentation indicates that the user key is used to decrypt the user's vault and that the client is responsible for storing resulting data to allow the user to authenticate and decrypt their vault (passage 11, 12).\n\n**Acceptance criteria.**\n- Verify that plaintext vault data is never present in the server's memory or database.\n- Confirm that the decryption process occurs within the client application environment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q28",
+   "text": "**Title.** Client-side encryption for vault items\n\n**Description.** All vault items, including passwords, notes, and card details, must be encrypted before being stored on the server.\n\n**Rationale.** The documentation states that passkeys are stored alongside and in the same way as passwords, using the same encryption and security (passage 10).\n\n**Acceptance criteria.**\n- Verify that items are encrypted before transmission to the server.\n- Verify that the server does not have access to plaintext vault items.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q29",
+   "text": "**Title.** Encryption of Stored Items\n\n**Description.** All stored vault items, including passwords, notes, and card details, must be encrypted before being sent to the server.\n\n**Rationale.** The user story requires items to be encrypted before storage to ensure security.\n\n**Acceptance criteria.**\n- Verify that all vault items are encrypted prior to transmission to the server.\n- Ensure that the server only receives encrypted blobs for vault items.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q30",
+   "text": "**Title.** Secure Client-Side Key Management\n\n**Description.** The client must securely manage symmetric encryption keys used for vault decryption.\n\n**Rationale.** The documentation states that the User Key is the symmetric encryption key used to decrypt the user's vault (passage 12).\n\n**Acceptance criteria.**\n- Verify that the User Key is stored in the account state on the client.\n- Verify that the User Key is derived or decrypted using the appropriate strategy (e.g., masterKey or deviceKey).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q31",
+   "text": "**Title.** Custom Field Encryption\n\n**Description.** Custom fields added to vault items must be encrypted using the same mechanism as standard vault fields before storage and transmission.\n\n**Rationale.** The acceptance criteria state that custom fields can be added. The system context indicates that all vault data is encrypted. Custom fields are part of the vault item data and must be protected with the same level of security.\n\n**Acceptance criteria.**\n- Custom field values are encrypted before storage.\n- Custom field names and values are not transmitted in plaintext.\n- Custom fields are decrypted client-side only.\n\n**Implementation notes.** Treat custom fields as part of the vault item payload for encryption purposes.\n"
+  },
+  {
+   "qid": "BW-US-005-q32",
+   "text": "**Title.** Client-Side Decryption of Vault Items\n\n**Description.** Decryption of vault items must occur exclusively on the client device. The server must not perform any decryption operations on vault data.\n\n**Rationale.** The system context specifies a zero-knowledge architecture. Passage 17 details that the User Key is used to decrypt the vault on the client side, and the Private Key is stored encrypted in the account state, implying client-side handling.\n\n**Acceptance criteria.**\n- Decryption logic is implemented only in client applications (browser, desktop, mobile).\n- Server-side code does not contain decryption routines for vault items.\n- Plaintext vault data is never present in server memory or logs.\n\n**Implementation notes.** Ensure that the User Key is only available in the client's secure memory during the decryption process.\n"
+  },
+  {
+   "qid": "BW-US-005-q33",
+   "text": "**Title.** Secure Storage of Encryption Keys\n\n**Description.** The user's symmetric encryption key (User Key) and RSA private key must be stored in an encrypted state on the server. The User Key must be encrypted with the user's master password or a trusted device key, and the Private Key must be encrypted with the User Key.\n\n**Rationale.** Passage 16 states that the response contains `PrivateKey` (encrypted with the user's symmetric encryption key) and `Key` (encrypted with the user's master password). Passage 17 confirms these are stored in the account state on the client, implying the server stores the encrypted versions.\n\n**Acceptance criteria.**\n- The `Key` field in the database is encrypted with the master password-derived key.\n- The `PrivateKey` field in the database is encrypted with the User Key.\n- The server does not store the User Key or Private Key in plaintext.\n\n**Implementation notes.** Ensure that the encryption of the `Key` and `PrivateKey` fields uses the correct hierarchy: Master Password -> User Key -> Private Key.\n"
+  },
+  {
+   "qid": "BW-US-005-q34",
+   "text": "**Title.** Client-Side Decryption\n\n**Description.** Decryption of vault items must occur exclusively on the client side.\n\n**Rationale.** The user story requires that decryption happens client-side only to maintain security.\n\n**Acceptance criteria.**\n- Verify that the server never receives the plaintext version of vault items.\n- Verify that decryption keys are used only within the client environment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q35",
+   "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The system must ensure that vault decryption occurs exclusively on the client side. The server must not possess the plaintext decryption keys required to decrypt vault items.\n\n**Rationale.** The documentation states that the `UserDecryptionOptions` object contains properties describing how a user will be able to decrypt their vault, including `EncryptedUserKey` which is the user's symmetric encryption key encrypted with a public key (passage 2). This implies the server stores encrypted keys, not plaintext ones, supporting the zero-knowledge architecture where decryption is client-side.\n\n**Acceptance criteria.**\n- Server logs do not contain plaintext vault encryption keys.\n- API responses for vault items return encrypted data only.\n- Decryption logic is present in client code but not in server code.\n\n**Implementation notes.** Ensure that the `EncryptedUserKey` and `EncryptedPrivateKey` fields in `UserDecryptionOptions` are the only key material returned by the server, and that they remain encrypted at rest and in transit.\n"
+  },
+  {
+   "qid": "BW-US-005-q36",
+   "text": "**Title.** Secure Handling of Custom Fields\n\n**Description.** Custom fields added to vault items must be treated with the same security controls as standard fields. They must be encrypted client-side before storage and decrypted client-side upon retrieval.\n\n**Rationale.** The user story acceptance criteria allow for custom fields. To maintain the zero-knowledge architecture, all data within the vault, including custom fields, must be protected by the same encryption standards.\n\n**Acceptance criteria.**\n- Custom field values are encrypted before transmission.\n- Custom field values are not stored in plaintext on the server.\n- Custom field values are decrypted only on the client side.\n\n**Implementation notes.** Ensure the client-side encryption routine includes all custom field key-value pairs in the encryption payload.\n"
+  }
+ ]
+}

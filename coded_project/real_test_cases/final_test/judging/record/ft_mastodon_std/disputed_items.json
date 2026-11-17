@@ -1,0 +1,43 @@
+{
+ "n_items": 6,
+ "stories": [
+  {
+   "story_id": "MT-FT-002",
+   "project": "mastodon",
+   "n_items": 5,
+   "items": [
+    {
+     "qid": "MT-FT-002-q02",
+     "text": "**Title.** Identity mapping and email trust verification\n\n**Description.** When connecting to a company identity provider, the system MUST map the provider's unique identifier to the local `Account`. The system MUST NOT automatically trust the email address provided in the identity statement unless a specific configuration flag (e.g., `TRUST_IDP_EMAIL`) is enabled. If email trust is not enabled, the system MUST treat the email as an unverified attribute for communication purposes only.\n\n**Rationale.** OWASP ASVS V2.7.6 — Account takeover via unverified email. If an identity provider allows users to change their email without re-verifying, and the Mastodon instance trusts that email blindly, an attacker could hijack an existing account.\n\n**Acceptance criteria.**\n- Users logging in via IDP are matched by a stable identifier, not just email\n- Email addresses from the IDP are marked as 'unverified' by default in the local database\n- The system allows administrators to explicitly enable email trust via a secure configuration\n\n**Implementation notes.** Implement a check during the account creation/linking phase that verifies the 'email_verified' claim from the IDP before setting the local email status to verified.\n"
+    },
+    {
+     "qid": "MT-FT-002-q10",
+     "text": "**Title.** Configure IdP Certificate for Verification\n\n**Description.** The system must be configured with the identity provider's public certificate or its fingerprint to verify the authenticity of login statements.\n\n**Rationale.** The user story requires the IdP's public certificate or fingerprint to be configured. Passage 8 lists SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT as configuration variables, indicating these are the mechanisms for storing the IdP's trust anchor.\n\n**Acceptance criteria.**\n- SAML_IDP_CERT or SAML_IDP_CERT_FINGERPRINT is configured with the correct IdP credentials.\n- The system successfully verifies signatures using the configured certificate/fingerprint.\n\n**Implementation notes.** Set SAML_IDP_CERT to the PEM-encoded certificate or SAML_IDP_CERT_FINGERPRINT to the SHA-1/SHA-256 fingerprint of the IdP's signing certificate.\n"
+    },
+    {
+     "qid": "MT-FT-002-q15",
+     "text": "**Title.** Encryption of sensitive login statement fields\n\n**Description.** Sensitive fields in the login statement (e.g., email address, user identifier) MUST be encrypted when transmitted between the identity provider and the Mastodon server. This can be achieved by using HTTPS for all federation traffic and/or by encrypting specific fields within the ActivityPub object using JWE (JSON Web Encryption). The server MUST verify the integrity and authenticity of the encrypted payload before decryption. Decryption MUST only occur in memory and the plaintext MUST be cleared from memory as soon as possible.\n\n**Rationale.** OWASP ASVS V9.1.1 — Sensitive data must be encrypted in transit. While HTTPS protects data in transit, additional encryption of specific fields can provide defense-in-depth against potential TLS termination issues or man-in-the-middle attacks at intermediate proxies.\n\n**Acceptance criteria.**\n- Login statements containing sensitive fields are encrypted using JWE or equivalent.\n- The server rejects login statements with invalid or tampered encryption.\n- Plaintext sensitive data is not logged or stored in persistent storage.\n\n**Implementation notes.** Implement JWE support in the `SignedRequest` class or a related module. Use AES-256-GCM for symmetric encryption or RSA-OAEP for asymmetric encryption. Ensure that the encryption key is securely managed and rotated regularly.\n"
+    },
+    {
+     "qid": "MT-FT-002-q23",
+     "text": "**Title.** Private key protection and log sanitization\n\n**Description.** The server's private signing key MUST be stored in a secure environment variable or a hardware security module (HSM) and MUST NEVER be written to logs, error messages, or exception traces. The `SignedRequest` class and any related authentication middleware MUST sanitize any error output to ensure the private key material is not exposed. Additionally, the key MUST be loaded into memory only when needed and MUST be zeroed out after use if possible (though difficult in Ruby, it should not be persisted to disk or temporary files).\n\n**Rationale.** OWASP ASVS V6.1.1 — Private keys must be protected from disclosure. Exposure of the private key allows an attacker to forge valid signatures for any user, leading to complete account takeover.\n\n**Acceptance criteria.**\n- The private key is not present in any log file (stdout, stderr, or log files)\n- Exception traces do not include the private key content\n- The private key is not stored in the database or in plain text configuration files\n- Access to the private key is restricted to the application process only\n\n**Implementation notes.** Use `Rails.application.credentials` or environment variables for key storage. Implement a custom `Logger` filter that redacts any string matching the private key pattern (e.g., `-----BEGIN PRIVATE KEY-----`).\n"
+    },
+    {
+     "qid": "MT-FT-002-q24",
+     "text": "**Title.** Configure IdP Certificate for Verification\n\n**Description.** The system must be configured with the identity provider's public certificate or its fingerprint to verify the origin of login statements.\n\n**Rationale.** The user story requires the IdP's public certificate or fingerprint to be configured. Passage 8 lists SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT as configuration variables for this purpose.\n\n**Acceptance criteria.**\n- SAML_IDP_CERT or SAML_IDP_CERT_FINGERPRINT is set to a valid value.\n- The system successfully verifies assertions signed by the IdP using the configured certificate/fingerprint.\n\n**Implementation notes.** Set SAML_IDP_CERT to the PEM-encoded certificate or SAML_IDP_CERT_FINGERPRINT to the SHA-1/SHA-256 fingerprint of the IdP certificate.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MT-FT-005",
+   "project": "mastodon",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MT-FT-005-q06",
+     "text": "**Title.** Verify origin of incoming cut-off notices\n\n**Description.** The system must verify the cryptographic signature of incoming cut-off notices (Block activities) to ensure they originate from the claimed remote actor before processing. If the signature is invalid or the origin cannot be verified, the notice must be rejected and no changes made to local user visibility or permissions.\n\n**Rationale.** The user story requires that the sender of each notice is verified as its real origin before anything changes. Passage 4 describes the Block activity structure but does not explicitly detail signature verification, though it is a core part of ActivityPub federation security. Without verification, an attacker could spoof a cut-off notice to hide legitimate content or disrupt user interactions.\n\n**Acceptance criteria.**\n- Incoming Block activities with valid signatures from known remote actors are processed.\n- Incoming Block activities with invalid or missing signatures are rejected and logged.\n- No local user data is modified if signature verification fails.\n\n**Implementation notes.** Use the ActivityPub signature verification mechanism to validate the HTTP signature of the incoming request. Ensure the public key used for verification matches the remote actor's registered key.\n"
+    }
+   ]
+  }
+ ]
+}

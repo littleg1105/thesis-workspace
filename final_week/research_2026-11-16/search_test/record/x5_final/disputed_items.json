@@ -1,0 +1,122 @@
+{
+ "n_items": 17,
+ "stories": [
+  {
+   "story_id": "BW-US-001",
+   "project": "bitwarden",
+   "n_items": 4,
+   "items": [
+    {
+     "qid": "BW-US-001-q07",
+     "text": "**Title.** Zero-Knowledge Master Password Storage\n\n**Description.** The system must never store the user's master password in plaintext. Only the derived key hash (serverAuthorizationMasterKeyHash) and KDF parameters may be stored.\n\n**Rationale.** The system context states that master passwords are never stored in plaintext and that the architecture is zero-knowledge. Passage 2 notes that the serverAuthorizationMasterKeyHash is derived from the master key and sent to the server for authentication, implying the password itself is not stored.\n\n**Acceptance criteria.**\n- The database does not contain the user's master password in plaintext or reversible encryption.\n- The server stores a hash of the master key (serverAuthorizationMasterKeyHash) for authentication verification.\n- The master password is only processed in client-side memory and never transmitted to the server in plaintext.\n\n**Implementation notes.** Verify that the registration endpoint does not accept or log the master password. Ensure the server only receives the derived hash for verification purposes if applicable, or relies on client-side verification.\n"
+    },
+    {
+     "qid": "BW-US-001-q16",
+     "text": "**Title.** Master Password KDF Configuration\n\n**Description.** The system must derive the master key from the user's master password using PBKDF2-SHA256 with 600,000 iterations and a unique salt per user.\n\n**Rationale.** The documentation states that the master key is derived through a key derivation function and that the KDF settings are part of the authentication data (passage 2). The system context specifies PBKDF2-SHA256 with 600,000 iterations for key derivation.\n\n**Acceptance criteria.**\n- The server stores the KDF type, iteration count, and salt for each user.\n- The master key derivation uses PBKDF2-SHA256.\n- The iteration count is set to 600,000.\n- A unique salt is generated for each user account.\n\n**Implementation notes.** Ensure the KDF parameters are stored in the user profile and returned to the client during registration or login to allow correct key derivation.\n"
+    },
+    {
+     "qid": "BW-US-001-q20",
+     "text": "**Title.** Master Password KDF Configuration\n\n**Description.** The system must derive the master key from the user's master password using PBKDF2-SHA256 with 600,000 iterations and a unique salt. The KDF type and iteration count must be stored in the user's account record.\n\n**Rationale.** The documentation states that the master key is derived through a key derivation function and that the response contains 'Kdf' and 'KdfIterations' properties (passage 3). The system context specifies PBKDF2-SHA256 with 600,000 iterations for key derivation.\n\n**Acceptance criteria.**\n- The master key is derived using PBKDF2-SHA256.\n- The KDF iteration count is set to 600,000.\n- A unique salt is generated and stored for each user.\n- The KDF type and iteration count are persisted in the user profile.\n\n**Implementation notes.** Ensure the salt is cryptographically random and stored alongside the KDF parameters. Do not store the master password or the derived master key in plaintext.\n"
+    },
+    {
+     "qid": "BW-US-001-q31",
+     "text": "**Title.** Email Verification Requirement\n\n**Description.** The system must send an email verification link to the user's provided email address upon account creation. The account should be marked as unverified until the user clicks the link.\n\n**Rationale.** The acceptance criteria state that email verification is sent. This is a standard security practice to ensure the user owns the email address.\n\n**Acceptance criteria.**\n- An email with a unique verification token is sent to the provided email address\n- The user account is flagged as 'email_verified: false' until the link is clicked\n- The verification token expires after a reasonable time (e.g., 24 hours)\n\n**Implementation notes.** Generate a cryptographically secure random token for the verification link. Store the token hash in the database, not the plaintext token.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-US-003",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-US-003-q06",
+     "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** Biometric unlock must function without network access. The decryption process triggered by biometric authentication must rely solely on locally stored keys and data, ensuring the vault can be decrypted offline.\n\n**Rationale.** The user story acceptance criteria explicitly state 'Biometric unlock works without network access'. The system context describes a zero-knowledge architecture where the server never has plaintext access, implying local decryption capabilities.\n\n**Acceptance criteria.**\n- Vault unlocks successfully with biometric scan while device is in airplane mode\n- No network requests are made during the biometric unlock process\n- Decryption keys required for vault access are available locally\n\n**Implementation notes.** Ensure the local key derivation or retrieval logic does not depend on API calls to the Identity server or Vault server.\n"
+    },
+    {
+     "qid": "BW-US-003-q19",
+     "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** Biometric unlock must function without network access by using locally stored decryption keys to decrypt the vault symmetric key.\n\n**Rationale.** The user story explicitly requires biometric unlock to work without network access. The documentation states that client-side storage is required for synced credentials and that the server never has plaintext access, implying local decryption capability is necessary for offline use.\n\n**Acceptance criteria.**\n- Vault can be unlocked via biometrics with network connectivity disabled.\n- No API calls are required to perform the biometric unlock operation.\n\n**Implementation notes.** Ensure the local vault cache is encrypted with a key derivable from the biometric-protected key.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-US-004",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-US-004-q02",
+     "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system shall support the registration of WebAuthn and FIDO2 authenticators, including roaming authenticators via CTAP2 and platform authenticators via native APIs.\n\n**Rationale.** The documentation states that FIDO2 consists of WebAuthn and CTAP2, where CTAP2 is a protocol for communicating with external roaming authenticators and WebAuthn allows for the creation and use of passkeys (passage 1). Passkeys are defined as any passwordless FIDO2 credential (passage 4).\n\n**Acceptance criteria.**\n- User can successfully register a hardware security key (roaming authenticator).\n- User can successfully register a platform authenticator using native APIs.\n- The system correctly handles the FIDO2/WebAuthn registration process.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "BW-US-004-q05",
+     "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system shall allow users to register WebAuthn/FIDO2 devices as a second-factor authentication method.\n\n**Rationale.** The user story requires WebAuthn/FIDO2 registration. The documentation describes WebAuthn as a web standard for passkeys (passage 1) and mentions a WebAuthn implementation for 2FA (passage 3).\n\n**Acceptance criteria.**\n- User can register a WebAuthn/FIDO2 device.\n- The system supports interaction between the browser and platform authenticators or roaming authenticators (passage 1).\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-US-005",
+   "project": "bitwarden",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "BW-US-005-q06",
+     "text": "**Title.** Secure Storage of Folder Metadata\n\n**Description.** Folder organization data, including folder names and item-to-folder associations, must be protected. If folder names are considered sensitive, they must be encrypted client-side. Item-to-folder associations must be integrity-protected to prevent tampering.\n\n**Rationale.** The user story requires items to be organized in folders. While folder names may be less sensitive than passwords, they are part of the vault structure. The system context lists 'User preferences' and 'Sync metadata' as medium sensitivity. To maintain the zero-knowledge principle, any user-specific metadata that could reveal vault structure should be protected. Passage 10 indicates that all vault data is stored with the same encryption and security.\n\n**Acceptance criteria.**\n- Verify that folder names are encrypted if they contain sensitive information.\n- Verify that the integrity of folder-item associations is maintained during sync.\n- Verify that unauthorized users cannot modify folder structures via API.\n\n**Implementation notes.** Determine if folder names are encrypted or stored in plaintext based on the specific implementation of the vault sync protocol. Ensure integrity checks are in place.\n"
+    },
+    {
+     "qid": "BW-US-005-q17",
+     "text": "**Title.** Encryption of Custom Fields\n\n**Description.** Custom fields added to vault items must be encrypted using the same mechanism as standard vault fields (passwords, notes, etc.) before storage. The server must not store custom field values in plaintext.\n\n**Rationale.** The user story requires custom fields to be added. Since the system context states that vault management includes custom fields support and the overall architecture is zero-knowledge, custom fields must be treated as sensitive vault data and encrypted client-side. Passage 10 implies that all vault data (including passkeys which have metadata) is stored with the same encryption.\n\n**Acceptance criteria.**\n- Verify that custom field names and values are encrypted before transmission.\n- Verify that the server database stores custom fields in encrypted form.\n- Verify that custom fields are decrypted only on the client side.\n\n**Implementation notes.** Ensure the encryption routine for vault items includes all custom field data structures.\n"
+    },
+    {
+     "qid": "BW-US-005-q35",
+     "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The system must ensure that vault decryption occurs exclusively on the client side. The server must not possess the plaintext decryption keys required to decrypt vault items.\n\n**Rationale.** The documentation states that the `UserDecryptionOptions` object contains properties describing how a user will be able to decrypt their vault, including `EncryptedUserKey` which is the user's symmetric encryption key encrypted with a public key (passage 2). This implies the server stores encrypted keys, not plaintext ones, supporting the zero-knowledge architecture where decryption is client-side.\n\n**Acceptance criteria.**\n- Server logs do not contain plaintext vault encryption keys.\n- API responses for vault items return encrypted data only.\n- Decryption logic is present in client code but not in server code.\n\n**Implementation notes.** Ensure that the `EncryptedUserKey` and `EncryptedPrivateKey` fields in `UserDecryptionOptions` are the only key material returned by the server, and that they remain encrypted at rest and in transit.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-US-006",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-US-006-q27",
+     "text": "**Title.** Unique Encryption Key Per File\n\n**Description.** Each file attachment must have a unique encryption key. The content-encryption-key used for the file must be distinct from other files and securely managed.\n\n**Rationale.** The documentation states that a content-encryption-key is usually used for attachments (passage 1). The user story acceptance criteria explicitly require that each file has a unique encryption key to prevent cross-file decryption attacks.\n\n**Acceptance criteria.**\n- Two different file attachments do not share the same content-encryption-key.\n- The key is derived or generated in a way that ensures uniqueness per file instance.\n\n**Implementation notes.** Generate a new random symmetric key for each file upload. Encrypt this key with the user's vault key or organization key as appropriate for the context.\n"
+    },
+    {
+     "qid": "BW-US-006-q32",
+     "text": "**Title.** Enforce File Size Limits\n\n**Description.** The system must enforce maximum file size limits for uploads to prevent resource exhaustion and denial of service attacks. The limit should be configurable but strictly enforced on both client and server sides.\n\n**Rationale.** The user story acceptance criteria require that file size limits are enforced. General security best practices dictate limiting upload sizes to mitigate DoS risks, especially given the note that entire files must be loaded into RAM for decryption.\n\n**Acceptance criteria.**\n- Uploads exceeding the defined size limit are rejected with a clear error message.\n- The server validates the file size before processing or storing the attachment.\n\n**Implementation notes.** Configure the ASP.NET Core request size limit and add explicit validation in the API controller to reject oversized payloads early.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-US-007",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-US-007-q14",
+     "text": "**Title.** Revocation of collection access\n\n**Description.** The system shall allow organization admins to revoke access to collection items, immediately removing the user's ability to view or use the shared credentials. Revocation must be effective across all devices and clients.\n\n**Rationale.** The user story acceptance criteria explicitly require that access can be revoked. The documentation notes that authorization logic must support a range of authorization logic based on role, resource, and relationships (passage 2).\n\n**Acceptance criteria.**\n- Revoking collection access immediately prevents the user from accessing shared items\n- Revocation is propagated to all client devices within a defined time window\n- Revoked users cannot access items through any API endpoint\n- Revocation events are logged in the audit trail\n\n**Implementation notes.** Implement revocation by removing the user's collection membership or changing their role. Ensure that authorization checks are performed on every request, not cached in a way that would delay revocation. Consider using real-time sync mechanisms to notify clients of access changes.\n"
+    },
+    {
+     "qid": "BW-US-007-q18",
+     "text": "**Title.** Revocation of Collection Access\n\n**Description.** The system must allow organization admins to revoke access to collections for specific users or groups. Upon revocation, the user must no longer be able to access the shared items or their associated encryption keys.\n\n**Rationale.** The user story acceptance criteria states that 'Access can be revoked'. The documentation implies that authorization is dynamic based on current roles and relationships (passage 4, passage 5), so revoking a relationship should immediately deny access.\n\n**Acceptance criteria.**\n- When a user is removed from a collection, subsequent API requests to access items in that collection are denied.\n- The user's client syncs the removal and removes the items from the local vault.\n- The wrapped encryption keys for the revoked user are invalidated or removed from the server.\n- Revocation is logged in the audit trail.\n\n**Implementation notes.** Ensure that the authorization handler checks the current state of the user's collection membership on every request. Implement a mechanism to invalidate cached authorization decisions if membership changes.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-US-008",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-US-008-q09",
+     "text": "**Title.** Secure Storage of API Secrets\n\n**Description.** API secrets (client_secret) must be stored securely in the database, preferably hashed, to prevent exposure in case of a data breach. The system must never store API secrets in plaintext.\n\n**Rationale.** The system context indicates that API tokens are high-sensitivity data. Storing secrets in plaintext is a critical security risk. While the documentation mentions matching the secret, it does not specify storage format, so a general best practice is applied.\n\n**Acceptance criteria.**\n- API secrets are not stored in plaintext in the database.\n- API secrets are hashed using a strong one-way hashing algorithm.\n- Database backups do not expose plaintext API secrets.\n\n**Implementation notes.** Use a strong hashing algorithm (e.g., SHA-256 or bcrypt) for storing API secrets. Ensure the comparison logic uses constant-time comparison to prevent timing attacks.\n"
+    },
+    {
+     "qid": "BW-US-008-q10",
+     "text": "**Title.** API Token Expiration Configuration\n\n**Description.** The system must support configurable expiration for API tokens, allowing tokens to be issued with specific validity periods.\n\n**Rationale.** The user story acceptance criteria requires that tokens have configurable expiration. No specific passage describes expiration configuration, so this is a general requirement.\n\n**Acceptance criteria.**\n- API tokens can be issued with custom expiration times\n- Expired tokens are rejected by the API\n- Default expiration is applied when not specified\n- Expiration is enforced on token validation\n\n**Implementation notes.** Implement token expiration in the JWT generation process. Store expiration metadata and validate on each request.\n"
+    }
+   ]
+  }
+ ]
+}

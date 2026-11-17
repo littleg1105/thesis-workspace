@@ -1,0 +1,4610 @@
+{
+ "KC-US-001-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Auth endpoint /realms/{realm-name}/protocol/openid-connect/auth and token endpoint exchange code for Access, Refresh, ID tokens",
+   "why": "partials-available-endpoints.md:31 and oidc-layers.md:20-26 say the same about both endpoints and the three tokens.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Auth endpoint /realms/{realm-name}/protocol/openid-connect/auth and token endpoint paths",
+   "why": "partials-available-endpoints.md:31 and 38 give both paths; oidc-layers.md:20-24 gives the flow and three tokens.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q02": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands (MUST validate, avoid wildcards); CVEs and attack vectors repeat the system description. No product name is claimed as existing or working in a stated way.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Exact redirect URI matching is a demand. Attack vectors and CVEs come from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General TLS and logging demands; asset and attack-vector names come from the system description. No project-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General TLS demands. Keycloak enforcing HTTPS is a demand, not a claim. token_interception is from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Standard JWT/JWKS/OIDC claims (iss, aud, exp, nbf). RS256 from system description. Discovery endpoint exists (partials-available-endpoints.md:17) but only asked for.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Standard JWT claims and JWKS. 'Keycloak discovery endpoint' only a general pointer; .well-known/openid-configuration exists in docs (mod-auth-openidc.md:49).",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Production web apps use only HTTPS redirect URIs; 127.0.0.1 allowed for native apps",
+   "why": "oidc-layers.md:425-453 says always use https, do not allow http, and gives the http://127.0.0.1 special URI for native apps.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs causes open redirects; https in production; 127.0.0.1 for native apps",
+   "why": "oidc-layers.md:428-453 supports each point.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Exceptions http://127.0.0.1 for native apps and urn:ietf:wg:oauth:2.0:oob",
+   "why": "oidc-layers.md:447-461 lists both special redirect URIs and the https rule for production web apps.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Exceptions http://127.0.0.1 for native apps and urn:ietf:wg:oauth:2.0:oob",
+   "why": "oidc-layers.md:447-461 documents both special redirect URIs.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for all redirect URIs; do not allow http",
+   "why": "oidc-layers.md:425-444 states this almost word for word, including open redirects and unauthorized entry.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: in production web apps always use https for redirect URIs, do not allow http",
+   "why": "oidc-layers.md:440-441 says exactly this. Admin Console is in the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ROPC involves more than Keycloak in handling credentials; code flow avoids it",
+   "why": "oidc-layers.md:67-98 lists 'Involving more than Keycloak in handling of credentials' under security concerns of the password grant.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation on ROPC highlights involving more than Keycloak in handling credentials (passage 3)",
+   "why": "oidc-layers.md:96 'Involving more than Keycloak in handling of credentials'. Rest is general.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs can cause open redirects; use https in production",
+   "why": "oidc-layers.md:425-444 says the same, including the https rule for production web apps.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs can cause open redirects and unauthorized entry; use https in production",
+   "why": "oidc-layers.md:428-441 says the same, including 'always use https' and 'Do not allow redirects to http'.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ROPC (Direct Grant) increases vulnerable surface area for credential leaks and exposes credentials to the application",
+   "why": "oidc-layers.md:67-98: Direct Grant name, 'User credentials are exposed to the application', 'Increased vulnerable surface area'; prefers Authorization code.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: Direct Grant involves more than Keycloak in credential handling, exposes credentials to application",
+   "why": "oidc-layers.md:69-98 says these points; Direct Grant name supported.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Production web apps use only HTTPS redirect URIs, exception http://127.0.0.1 for native apps",
+   "why": "oidc-layers.md:425-453 states the https rule and the 127.0.0.1 native-app exception.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prod web apps use https redirect URIs; http://127.0.0.1 allowed for native apps",
+   "why": "oidc-layers.md:440-453 says both. Wildcard bypass is in the system description (CVE-2023-6927).",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q12": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256 signing and JWT format repeat the system description. Only demands on signing; no further product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256 and JWT formats repeat the system description. The requirement only asks for signing.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ROPC exposes credentials to the application and increases vulnerable surface area for leaks",
+   "why": "oidc-layers.md:67-98 lists both points for Resource Owner Password Credentials (Direct Grant).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: ROPC exposes credentials to application and increases vulnerable surface area",
+   "why": "oidc-layers.md:84-98 lists both points; Direct Grant name at line 69.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q14": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Standard OIDC token validation and JWKS use. RS256 from system description. No named product part claimed beyond what the story and description give.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Standard OIDC claims, JWKS and RS256 (RS256 is from the system description). No product name checked beyond the story.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q15": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Token endpoint /realms/{realm-name}/protocol/openid-connect/token exchanges code, with client credentials, for three tokens",
+   "why": "partials-available-endpoints.md:41-46 and oidc-layers.md:20-26 (code used 'along with its credentials'). Single-use and secret handling are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Token endpoint /realms/{realm-name}/protocol/openid-connect/token exchanges code, with client credentials, for tokens",
+   "why": "partials-available-endpoints.md:38-46 gives the path and the exchange; oidc-layers.md:22-24 says code is used with its credentials.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q16": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Client secret handling demands; client_secrets criticality comes from the system description. No claim about a product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands on client secret storage. 'client_secrets critical' and credential_theft come from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint authenticates by redirecting the user agent; token endpoint exchanges code for tokens",
+   "why": "partials-available-endpoints.md:31-46 and oidc-layers.md:20-26 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint redirects user agent; token endpoint exchanges code for Access, Refresh and ID Token",
+   "why": "partials-available-endpoints.md:31-46 and oidc-layers.md:20-24 say the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q18": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General token storage advice for web apps with a backend. No product name or product behaviour claimed beyond the story.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The documentation states the application obtains an Access Token (passage 1)",
+   "why": "oidc-layers.md:22-24 says the application uses the code with its credentials to obtain an Access Token. Rest is general advice.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q19": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands on code exchange and redirect URI validation. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands: protect code and redirects, validate redirect URIs. The threat model is from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q20": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: ID token has identity claims, access token for resources. No product-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: ID token has identity claims, access token for protected resources. No new product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint /realms/{realm-name}/protocol/openid-connect/auth performs authentication by redirect",
+   "why": "partials-available-endpoints.md:31-34 gives the same path and text. Other parameters are standard OIDC.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint /realms/{realm-name}/protocol/openid-connect/auth authenticates users by redirect",
+   "why": "partials-available-endpoints.md:31-35 gives the same path and behaviour. Request parameters are OIDC standard.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q22": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Token endpoint /realms/{realm-name}/protocol/openid-connect/token exchanges code for access, refresh and ID tokens",
+   "why": "partials-available-endpoints.md:44-47 and oidc-layers.md:20-25 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization and token endpoint paths; result is Access, Refresh and ID Token",
+   "why": "partials-available-endpoints.md:31-45 gives both paths; oidc-layers.md:20-26 lists the three tokens.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q23": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Client credentials, one-time code and secret storage are general OAuth demands. The rationale sentence about credentials matches oidc-layers.md:23-25.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The application uses the authorization code with its credentials to obtain tokens",
+   "why": "oidc-layers.md:20-26 says the same. client_secret and client_assertion are OAuth standard parameters.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q24": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Validate redirect_uri against the realm's production status. If the realm is marked as production, reject http://",
+   "why": "Docs (oidc-layers.md:440) say use https in production, but no realm production flag or warning log exists in docs. I did not search the repo for it.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Validate the scheme of the redirect_uri parameter against the realm's production status. If the realm is marked as production",
+   "why": "No realm production mark in docs; grep of the server Java code found none. The product does not show this setting.",
+   "doubt": true
+  }
+ },
+ "KC-US-001-q25": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint redirects for authentication; token endpoint exchanges code for tokens",
+   "why": "Same support as q22: partials-available-endpoints.md:31-47. Credentials per oidc-layers.md:23-25.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint redirects and token endpoint exchanges code; exchange needs application credentials",
+   "why": "partials-available-endpoints.md:31-45 and oidc-layers.md:20-26 (code used with its credentials).",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q26": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General OIDC demand: signed JWT, signature check, identity claims. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic JWT signature checks. No product part is named beyond the story and system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q27": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "HTTPS, single-use code, no logging, PKCE for public clients. All general OAuth practice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General OAuth 2.0 demands: HTTPS, single use code, no logging, PKCE for public clients (standard name). No product name is claimed.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q28": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Auth and token endpoint paths; code flow creates authorization code then exchanges it for tokens",
+   "why": "partials-available-endpoints.md:31-47 and oidc-layers.md:20-25 support both paths and the flow.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "/auth and /token endpoints redirect the user agent and exchange the code for tokens",
+   "why": "Both paths and behaviours are in partials-available-endpoints.md:31-45; tokens in oidc-layers.md:20-26.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q29": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Resource Owner Password Credentials flow involves more than Keycloak in handling credentials, adds vulnerable surface area",
+   "why": "oidc-layers.md:96-98 lists both concerns and exposure of credentials to the application (line 81).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Resource Owner Password Credentials (Direct Grant) exposes user credentials to the application",
+   "why": "oidc-layers.md:67-90 says Direct Grant exposes credentials, involves more than Keycloak, and prefers Authorization code.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q30": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For native apps use IP literal 127.0.0.1, not localhost; production web apps use https redirect URIs",
+   "why": "oidc-layers.md:440-453 says the same, including any port for 127.0.0.1.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Production web apps use https redirect URIs; 127.0.0.1 allows any port for native apps",
+   "why": "oidc-layers.md:440-452 says https in production, 127.0.0.1 allows any port, localhost not recommended.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q31": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs say production web apps must use https for all redirect URIs and not allow http",
+   "why": "oidc-layers.md:440-441 matches. Other parts are demands. 'Production realm' is used as a target, not a stated feature.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for all redirect URIs",
+   "why": "oidc-layers.md:440-441 says it. The production realm and localhost exception are the requirement's own demands. RFC 8252 is a standard.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q32": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint /realms/{realm-name}/protocol/openid-connect/auth authenticates the user by redirection",
+   "why": "partials-available-endpoints.md:31-34 gives the same path and text.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization endpoint /realms/{realm-name}/protocol/openid-connect/auth authenticates by redirecting the user agent",
+   "why": "partials-available-endpoints.md:31-35 says the same thing with the same path.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q33": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: in production for web apps always use https for redirect URIs; Admin Console Valid Redirect URIs",
+   "why": "oidc-layers.md:440-441 matches. Valid Redirect URIs is a documented field (mod-auth-mellon.md:341). Admin console is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Always use https for all redirect URIs in production; Valid Redirect URIs setting",
+   "why": "oidc-layers.md:440 says https for all redirect URIs in production; mod-auth-mellon.md:341 shows the Valid Redirect URIs field.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q34": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Token endpoint path used to exchange authorization code with client credentials for three tokens",
+   "why": "partials-available-endpoints.md:44-47 and oidc-layers.md:23-25 support the path and the flow. PKCE is a standard.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Token endpoint /realms/{realm-name}/protocol/openid-connect/token exchanges code with client credentials",
+   "why": "partials-available-endpoints.md:41 gives the path and the code exchange; oidc-layers.md:20-26 says the app uses code with its credentials.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q35": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands for a sensitive code. Threat model and data classes come from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands (TLS, no logging, server-side callback). Threat model names come from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-001-q36": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak exposes public keys for token verification (JWKS/certs endpoint); ID tokens signed RS256",
+   "why": "partials-available-endpoints.md:94-98: certs endpoint returns realm public keys as JWK. RS256 is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use the JWKS endpoint to fetch Keycloak's public keys",
+   "why": "Docs: certs endpoint returns realm public keys as JWK (partials-available-endpoints.md:94); server-hostname.md:227 names the JWKS URI endpoint. RS256 is from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: in production for web applications always use https for all redirect URIs, no http.",
+   "why": "oidc-layers.md:440 says the same. 'Production realm' marker is a requested new feature, not a present-state claim; slight doubt.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for https enforcement and a production flag as new work. Docs oidc-layers.md:440 back the rationale. No named product part is claimed as existing.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs could result in open redirects and unauthorized entry.",
+   "why": "oidc-layers.md:428-437 states this. Other sentences are general demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to validate redirect URIs. Rationale matches oidc-layers.md:428-436. No named part.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "http://127.0.0.1 is a special redirect URI for native apps, any port; localhost not recommended.",
+   "why": "oidc-layers.md:447-453 says all of this, including RFC 8252.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "http://127.0.0.1 is a special redirect URI for native apps, any port; localhost not recommended",
+   "why": "oidc-layers.md:447-453 says the same, including RFC 8252 and any port.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Redirect URIs should be as specific as possible, especially for public clients.",
+   "why": "oidc-layers.md:428-430 states it. Rest is requested behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General strict-matching demand. Rationale on specific URIs and public clients matches oidc-layers.md:428-430.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications, always use https for all redirect URIs; no http.",
+   "why": "oidc-layers.md:440-441. Loopback exception matches line 447. SR-003 is another requirement, not a product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for https enforcement and a log event. SR-003 is only a reference to another requirement. Docs oidc-layers.md:440 back the rationale.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Redirect URIs should be as specific as possible, especially for public clients.",
+   "why": "oidc-layers.md:428-430 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for specific redirect URIs. Docs oidc-layers.md:428-430 agree. No named part.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "127.0.0.1 allows any port; urn:ietf:wg:oauth:2.0:oob is for when no web server can start.",
+   "why": "oidc-layers.md:447-465: oob page shows the code, user can copy it manually.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "http://127.0.0.1 allows any port; urn:ietf:wg:oauth:2.0:oob used when no web server can start",
+   "why": "oidc-layers.md:447-461 give both URIs, any port, and the code shown on a page for manual copy.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for all redirect URIs, no http.",
+   "why": "oidc-layers.md:440-441. 'Production mode' is a requested distinction, not a claim; slight doubt.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for https enforcement in production. Docs oidc-layers.md:440 back the rationale. No named product part.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for all redirect URIs.",
+   "why": "oidc-layers.md:440-441 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General https demand. Rationale matches oidc-layers.md:440-441.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for all redirect URIs.",
+   "why": "oidc-layers.md:440-441 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General https demand. Rationale matches oidc-layers.md:440-441.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Non-specific redirect URIs allow open redirects (spoof links) and unauthorized entry without user knowledge.",
+   "why": "oidc-layers.md:430-437 describes both risks the same way.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General validation demand. Spoof links and unauthorized entry match oidc-layers.md:432-436.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "127.0.0.1 is useful for native apps, web server on a random port; localhost not recommended.",
+   "why": "oidc-layers.md:447-453 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "http://127.0.0.1 is useful for native apps, random-port web server; localhost not recommended",
+   "why": "oidc-layers.md:447-453 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs could result in open redirects and unauthorized entry.",
+   "why": "oidc-layers.md:428-437 states this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General validation demand during authorization. Rationale matches oidc-layers.md:428-436.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q14": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "oob URI: Keycloak displays the code in the page title and in a box on the page.",
+   "why": "oidc-layers.md:461-463 says exactly this. Template and view are requested new work.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak displays the code in the page title and a box for urn:ietf:wg:oauth:2.0:oob",
+   "why": "oidc-layers.md:457-461 says the same, including no web server or no browser.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q15": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Redirect URIs should be as specific as possible to avoid open redirects and unauthorized entry.",
+   "why": "oidc-layers.md:428-437 supports it.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General validation demand. Rationale matches oidc-layers.md:428-430.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q16": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for all redirect URIs.",
+   "why": "oidc-layers.md:440-441 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General https demand. Rationale matches oidc-layers.md:440-441.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: incorrect redirect URI configuration can let attackers redirect users without their knowledge.",
+   "why": "oidc-layers.md:433-437 says this. 'redirect_uri' is a standard OAuth parameter; wildcard rule repeats the story.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "redirect_uri is an OIDC standard parameter. Rationale matches oidc-layers.md:434-436 and the story criterion. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q18": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Redirect URIs should be as specific as possible, especially for public clients; else open redirects.",
+   "why": "oidc-layers.md:428-437 supports it. Wildcard and logging items are requested behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for wildcard care and a log or confirm step. Public clients and open redirects match oidc-layers.md:428-432. No named part claimed.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q19": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Special redirect URI 'urn:ietf:wg:oauth:2.0:oob' shows a page with the code in title and body",
+   "why": "oidc-layers.md:457-463 says the same: page with code in title and in a box, for clients with no web server or browser.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "urn:ietf:wg:oauth:2.0:oob displays a page with the code in the title and body.",
+   "why": "oidc-layers.md:457-462 says this, including the no-web-server and no-browser case.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q20": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands: validate redirect URI against the client's allowed list. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand to validate redirect URIs against the client allowed list. No named product part.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q21": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for multiple URIs per client, from the story. Storage as a list is the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Multiple URIs per client is the story's own criterion. The rest is generic design with no named product part.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q22": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says redirect URIs should be as specific as possible to avoid open redirects and unauthorized entry",
+   "why": "oidc-layers.md:427-437 states exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says redirect URIs should be as specific as possible to avoid open redirects.",
+   "why": "oidc-layers.md:428-433 says this.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q23": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says redirect URIs should be as specific as possible, especially for public clients",
+   "why": "oidc-layers.md:427-430 says this, including the public client remark.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Redirect URIs should be as specific as possible, especially for public clients, to prevent open redirects.",
+   "why": "oidc-layers.md:428-433 supports it.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says specific redirect URIs matter especially for client-side (public) applications",
+   "why": "oidc-layers.md:427-430 says the same. Warnings and risk flags are the requirement's own demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Redirect URIs should be as specific as possible, especially for public clients.",
+   "why": "oidc-layers.md:428-429 says this. Warnings and flags are requested work.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q25": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "127.0.0.1 is for native applications, web server on a random port",
+   "why": "oidc-layers.md:447-453 says the redirect URI http://127.0.0.1 allows any port for native applications.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Redirect URIs should be as specific as possible; 127.0.0.1 for native apps allows a random port.",
+   "why": "oidc-layers.md:428 and 447-452 support both.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q26": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says use https for all redirect URIs in production web applications, not http",
+   "why": "oidc-layers.md:439-441 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for redirect URIs; no redirects to http.",
+   "why": "oidc-layers.md:440-441 supports it.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q27": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation stresses valid redirect URIs to prevent unauthorized entry",
+   "why": "oidc-layers.md:426-437 supports it. Error names invalid_request and unauthorized_client are OAuth standard names; the rest is the requirement's own demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation emphasizes valid redirect URIs to prevent unauthorized entry.",
+   "why": "oidc-layers.md:427-436 supports it. invalid_request and unauthorized_client are OAuth standard names. Other points are the requirement's own choices.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q28": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production web applications, all redirect URIs use https, no redirects to http",
+   "why": "oidc-layers.md:439-441 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications all redirect URIs should use https, not http.",
+   "why": "oidc-layers.md:440-441 supports it.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q29": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says redirect URIs should be as specific as possible to avoid open redirects",
+   "why": "oidc-layers.md:427-437 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says redirect URIs should be as specific as possible to avoid open redirects and unauthorized entry.",
+   "why": "oidc-layers.md:428-438 says this.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q30": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Non-specific redirect URIs cause open redirects, spoof links and unauthorized entry",
+   "why": "oidc-layers.md:429-437 lists open redirects (spoof links) and unauthorized entry. Rest is requirement.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs can cause open redirects, spoof links and unauthorized entry.",
+   "why": "oidc-layers.md:427-438 says the same. The example wildcard is advice.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q31": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation mentions that redirect URIs should be specific",
+   "why": "oidc-layers.md:428 supports it. The 'implying wildcards' part is only interpretation. Wildcard demand comes from the story.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The documentation mentions that redirect URIs should be specific.",
+   "why": "oidc-layers.md:428 supports this. Docs allow wildcards only at the URL end (con-basic-settings.adoc:29), but the subdomain wildcard is requested work, so I read it as a target.",
+   "doubt": true
+  }
+ },
+ "KC-US-002-q32": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "http://127.0.0.1 for native apps, any port; localhost not recommended per RFC 8252",
+   "why": "oidc-layers.md:447-453 says all of this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "http://127.0.0.1 is a special redirect URI for native apps, any port; localhost not recommended per RFC 8252.",
+   "why": "oidc-layers.md:447-453 says this, including RFC 8252 section 8.3.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q33": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production web applications, redirect URIs must use https, no redirects to http",
+   "why": "oidc-layers.md:439-441 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production web applications all redirect URIs must use https; no redirects to http.",
+   "why": "oidc-layers.md:440-441 supports it.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q34": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says always use https for redirect URIs in production web applications",
+   "why": "oidc-layers.md:439-441 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "In production for web applications always use https for all redirect URIs; do not allow http.",
+   "why": "oidc-layers.md:440-441 says exactly this.",
+   "doubt": false
+  }
+ },
+ "KC-US-002-q35": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Demands are the requirement's own choice. 'invalid_redirect_uri' exists in repo (Errors.java:54) but is asked for, not claimed. 'Documentation implies' is unchecked.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation implies valid redirect URIs are required for the flow.",
+   "why": "oidc-layers.md:427 says be sure to use valid redirect uris. Error code invalid_redirect_uri exists in Errors.java:54. Claim is weak.",
+   "doubt": true
+  }
+ },
+ "KC-US-002-q36": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs causes open redirects and unauthorized entry",
+   "why": "oidc-layers.md:429-437 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Failing to use specific redirect URIs can result in open redirects and unauthorized entry.",
+   "why": "oidc-layers.md:428-438 says the same: open redirects, spoof links, unauthorized entry.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Certificate endpoint /realms/{realm-name}/protocol/openid-connect/certs returns public keys; KID used for lookup and caching",
+   "why": "partials-available-endpoints.md:94-99 and partials-recommendations.md:18-24 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Public key looked up and cached via certificate endpoint with KID in the JWS",
+   "why": "oidc-layers.md:414-422 and partials-available-endpoints.md:94-99 back every claim, including the certs path.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Certificate endpoint returns the realm's enabled public keys as JWK; one or more keys can be enabled",
+   "why": "partials-available-endpoints.md:94-100 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "certs endpoint returns the realm's enabled public keys as JWK; one or more keys can be enabled",
+   "why": "partials-available-endpoints.md:94-99 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Introspection (RFC 7662)",
+   "why": "specifications.md:162 lists it as supported; introspection endpoint at partials-available-endpoints.md:108.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Introspection (RFC 7662)",
+   "why": "specifications.md:162 lists RFC 7662 as supported. Rate limiting is a new demand.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands about expired tokens. No named part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand that expired tokens are rejected. No product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand; 'exp' is a standard JWT claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to reject expired tokens. 'exp' is a standard JWT claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint /token/introspect can only be invoked by confidential clients",
+   "why": "partials-available-endpoints.md:108-113 says this; path matches.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint can only be invoked by confidential clients",
+   "why": "partials-available-endpoints.md:108-111 says the same. Status 401/403 is the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint retrieves the active state of a token",
+   "why": "partials-available-endpoints.md:110. 'exp' and clock skew are standard JWT terms.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection retrieves the active state; tokens are JWS (passages 8, 17)",
+   "why": "partials-available-endpoints.md:108-110 and oidc-layers.md:414-419 back the rationale. exp and clock skew are general.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Access tokens are JWT/JWS, locally validated with the issuing realm's public key, found via certificate endpoint and KID",
+   "why": "partials-recommendations.md:14-24 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Access tokens are JWS-signed JWTs, validated locally with the realm public key and KID",
+   "why": "oidc-layers.md:410-422 and partials-available-endpoints.md:96-97 say the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Certificate endpoint at /certs returns the realm's enabled public keys as JWK",
+   "why": "partials-available-endpoints.md:94-100. Open access is a requested behaviour; the docs link the OIDC Discovery spec.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "certs endpoint returns realm public keys as JWK; accessible without authentication",
+   "why": "Docs lines 94-99 back the path and keys. OIDCLoginProtocolService.java:200-206 certs() has no auth check.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Revocation endpoint /revoke supports refresh and access tokens; revoking a refresh token also revokes user consent",
+   "why": "partials-available-endpoints.md:142-149 says all of this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoke endpoint /realms/{realm-name}/protocol/openid-connect/revoke supports access and refresh tokens",
+   "why": "partials-available-endpoints.md:140-147: both token types; revoking refresh token revokes consent.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint retrieves the active state; only confidential clients may call it",
+   "why": "partials-available-endpoints.md:108-113.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint retrieves active state; restricted to confidential clients",
+   "why": "partials-available-endpoints.md:108-111 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "OAuth 2.0 Token Revocation (RFC 7009) is supported",
+   "why": "specifications.md:163 lists it as supported.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "OAuth 2.0 Token Revocation (RFC 7009) is supported",
+   "why": "specifications.md:163 lists RFC 7009 as supported.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Access tokens are JWTs signed with RS256; Keycloak validates JWT assertions by signature and claims",
+   "why": "System description gives RS256. jwt-authorization-grant.md:160-172 covers assertion signature validation. 'JWKS endpoint' is a standard term.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak validates JWT assertions based on signature and claims (passage 3)",
+   "why": "jwt-authorization-grant.md:60-61 says this. RS256 is from the system description. 'Metadata endpoint' wording is loose.",
+   "doubt": true
+  }
+ },
+ "KC-US-003-q14": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand about expired tokens.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand that expired tokens are rejected. No product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q15": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint only for confidential clients; Accept header application/json or application/jwt",
+   "why": "partials-available-endpoints.md:108-127 backs endpoint, confidential clients and both Accept values.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint only for confidential clients; Accept application/json or application/jwt",
+   "why": "partials-available-endpoints.md:108-127 backs path, confidential clients and Accept header. The 'as per RFC 7662' phrase is loose but harmless.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q16": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Accept: application/jwt adds the 'jwt' claim if enabled in client advanced settings",
+   "why": "partials-available-endpoints.md:118-127 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Accept: application/jwt adds the 'jwt' claim if enabled in client advanced settings",
+   "why": "partials-available-endpoints.md:118-127 says this, plus the path and confidential clients.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint at /token/introspect, for confidential clients, returns the active state",
+   "why": "partials-available-endpoints.md:108-113.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Endpoint at /realms/{realm-name}/protocol/openid-connect/token/introspect, confidential clients",
+   "why": "partials-available-endpoints.md:108-111 gives the path, the active state and confidential clients.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q18": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint only for confidential clients; returns active state",
+   "why": "partials-available-endpoints.md:108-113. client_secret_basic/post are standard OIDC names given as examples.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint can only be invoked by confidential clients",
+   "why": "partials-available-endpoints.md:108-111 says the same. client_secret_basic/post are standard OAuth method names.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q19": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Certs endpoint returns the public keys enabled by the realm, encoded as JWK",
+   "why": "partials-available-endpoints.md lines 92-98 say the same, including that one or more keys can be enabled.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Certificate endpoint /realms/{realm-name}/protocol/openid-connect/certs returns enabled realm public keys as JWK",
+   "why": "partials-available-endpoints.md:94-100 gives the same path and text. RS256 is from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q20": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands and the standard 'exp' claim. The introspection endpoint comes from the story.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General 'exp' claim rejection; introspection endpoint comes from the story.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q21": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to reject expired tokens. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general expired-token rejection and introspection inactive status from the story.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q22": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The token endpoint is used to obtain new access tokens when they expire",
+   "why": "partials-available-endpoints.md line 46-47 says this. Other parts are standard 'exp', 'active' or own choices.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General expiry rules. 'database or cache' is a demand and cache layer is in the system description. 401 is own choice. Passage 4 reference is generic.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q23": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md line 163 lists RFC 7009 as supported.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md:163 lists it as supported.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoke endpoint /realms/{realm-name}/protocol/openid-connect/revoke; revoking a refresh token revokes consent",
+   "why": "partials-available-endpoints.md lines 140-147 give the path, both token types and the consent effect.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "/realms/{realm-name}/protocol/openid-connect/revoke endpoint; revoking a refresh token revokes user consent",
+   "why": "partials-available-endpoints.md:140-148 says both.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q25": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspect endpoint returns active state; Accept: application/jwt gives a jwt claim; confidential clients",
+   "why": "partials-available-endpoints.md lines 108-123 say all three.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint; Accept: application/jwt returns a jwt claim",
+   "why": "partials-available-endpoints.md:108-123 gives path, confidential clients and the application/jwt header with jwt claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q26": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md line 163. Cluster consistency and caching are demands, and 'revocation list if supported' is a hedge.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md:163. Other points are demands or hedged ('if supported'). Cluster consistency is a demand.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q27": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint retrieves the active state of a token, for confidential clients",
+   "why": "partials-available-endpoints.md lines 108-112 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint retrieves the active state of a token, for confidential clients",
+   "why": "partials-available-endpoints.md:110-112 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q28": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Introspection (RFC 7662)",
+   "why": "specifications.md line 162 lists RFC 7662 as supported. Other parts are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Introspection (RFC 7662)",
+   "why": "specifications.md:162 lists RFC 7662 as supported; endpoint exists in partials-available-endpoints.md:108.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q29": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md line 163. The rest are demands or general advice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md:163. Revocation lists are hedged with 'if supported', so not a claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q30": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspect path /realms/{realm-name}/protocol/openid-connect/token/introspect, for confidential clients",
+   "why": "partials-available-endpoints.md lines 108-112.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint at /realms/{realm-name}/protocol/openid-connect/token/introspect, for confidential clients",
+   "why": "partials-available-endpoints.md:108-112 matches path, active state and confidential clients.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q31": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md line 163.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports OAuth 2.0 Token Revocation (RFC 7009)",
+   "why": "specifications.md:163 lists RFC 7009 as supported.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q32": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Certificate endpoint returns the public keys enabled by the realm as JWK",
+   "why": "partials-available-endpoints.md lines 92-98.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Certificate endpoint returns public keys in JWK format",
+   "why": "partials-available-endpoints.md:94-100 says the certificate endpoint returns realm public keys as JWK.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q33": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint can only be invoked by confidential clients, at the stated path",
+   "why": "partials-available-endpoints.md lines 108-112. Client secret or certificate and RFC 7662 are general or demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Introspection endpoint /realms/{realm-name}/protocol/openid-connect/token/introspect can only be invoked by confidential clients",
+   "why": "partials-available-endpoints.md:108-112 gives the same path and the confidential-client limit.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q34": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Tokens are obtained via the token endpoint",
+   "why": "partials-available-endpoints.md lines 44-47. Clock skew values are its own choice. Weak claim, so it could be G.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General 'exp' rejection and introspection active false. Skew values are own choice. No product name beyond story.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q35": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The introspection endpoint retrieves the active state of a token",
+   "why": "partials-available-endpoints.md lines 108-110. 'exp' and clock skew are standard or own choices.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general expiry rules, 'exp' claim and introspection from the story. Clock skew value is its own choice.",
+   "doubt": false
+  }
+ },
+ "KC-US-003-q36": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256 and JWT come from the system description. JWKS is a standard name. Caching keys is a demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256 JWT access tokens come from the system description; JWKS is a standard term. No other product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for TOTP enrollment from the account console. Names come from the story or system description. RFC 6238 is a standard.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TOTP and RFC 6238 are standard. Account console and otp_totp come from the system description. Rest are demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Retrieved ID can be used to remove the advanced authentication method like OTP",
+   "why": "server-bootstrap-admin-recovery.md lines 123-143 say this: delete users/{userId}/credentials/{credentialId} removes OTP. Passage cited is the same text.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The retrieved ID can be used to remove the advanced authentication method like OTP",
+   "why": "server-bootstrap-admin-recovery.md lines 141-142 say exactly this. Passage reference is only a label.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for MFA by role or risk. Repeats the story. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: conditional MFA by role or risk. No named product part.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "WebAuthn, FIDO2, Touch ID, YubiKey, resident credentials and W3C Level 2 are standard or third-party names. Account console is from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "W3C WebAuthn, resident credentials, Touch ID, YubiKey are standard or general names. Account console is from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: MFA by role or risk. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: MFA by role or risk. Only demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Backup codes and MFA methods come from the story and system description. Everything else is demanded behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "backup_codes is from the system description. Single-use and display-once are demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party for WebAuthn Level 2",
+   "why": "specifications.md line 218 says Keycloak acts as a WebAuthn Relying Party for Level 2. Other text is demanded behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak supports WebAuthn Level 2 and acts as a Relying Party (RP)",
+   "why": "specifications.md line 218 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: backup codes for recovery. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: backup codes for recovery. No claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Backup codes from the system description. Passage 6 claim (OTP removed to regain access) is supported in server-bootstrap-admin-recovery.md. Counts and hashing are its own choices.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage 6 describes a scenario where an OTP credential is removed to regain access",
+   "why": "server-bootstrap-admin-recovery.md lines 123-141 describe removing the OTP credential to regain realm access. Other text is demands.",
+   "doubt": true
+  }
+ },
+ "KC-US-004-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Backup codes from the system description. Hashed storage, one-time use and notice of low count are demanded behaviour. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Backup codes from the system description. Hashing, one-time use and low-code notice are demands, not claims.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party for Level 2 specification",
+   "why": "specifications.md line 218 states the same text.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party for the Level 2 specification",
+   "why": "specifications.md line 218 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q12": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: MFA by role or risk. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: MFA by role or risk. Only demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q13": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TOTP, RFC 6238, 30 seconds and 6 digits are standard or its own choices. Account console is from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RFC 6238, 30-second step, 6 digits are standard or the requirement's own choice. Account console is from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q14": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Rationale repeats the system description (backup_codes is an mfa_method). No other product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "backup_codes comes from the system description. The rest is a demand.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q15": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: TOTP enrollment. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story: TOTP enrollment. No project-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q16": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Standard and third-party names only. Storing keys in the user's credential store is demanded behaviour, not a named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "WebAuthn, account console and credential store are standard terms or from the system description. Everything else is a demand.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party for Level 2 specification",
+   "why": "specifications.md line 218 states the same text.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party for Web Authentication Level 2",
+   "why": "specifications.md line 218 says the same, with the same specification title.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q18": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "All sentences demand behaviour; AES-256 and SHA-256 are standards. Weak point: WebAuthn private keys are never held by a server, but no product claim.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands (encrypt, hash, restrict). AES-256, SHA-256 are standard names; credentials and database come from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q19": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands, no named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for role or risk based MFA. Repeats the story. No product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q20": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Names come from story and system description; TOTP and RFC 6238 are standards; settings are its own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TOTP, account console and otp_totp come from story and system description. RFC 6238 is a standard. Values are own choice.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q21": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "backup_codes is from the system description; storage and hashing are demands, not claims.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Backup codes and database come from the story and description. Hashing and single use are demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q22": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story; no named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: MFA by role or risk. No product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q23": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "WebAuthn, FIDO2, W3C are standards; account console is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "WebAuthn, FIDO2, Touch ID, YubiKey are standard or third-party names. Account console is in the description.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q24": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Same as q20: only story, description and standard names.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Same as q20: only story and description names, plus RFC 6238 standard.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q25": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "mfa_enabled and mfa_methods repeat the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats mfa_methods from the system description. No other product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q26": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak's authentication flows and conditions implement role-based MFA triggers.",
+   "why": "Repo: services/.../authentication/authenticators/conditional/ConditionalRoleAuthenticator.java exists. RBAC names come from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Leverage Keycloak's authentication flows and conditions to implement role-based MFA triggers",
+   "why": "Docs mention authentication flow (oidc-layers.md:87). Repository has ConditionalRoleAuthenticatorFactory in services AuthenticatorFactory list, line 27. Conditions exist in code only.",
+   "doubt": true
+  }
+ },
+ "KC-US-004-q27": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand, no named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story. No product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q28": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak's authentication flows and conditions implement role-based and risk-based MFA triggers.",
+   "why": "Repo: ConditionalRoleAuthenticator in services/.../authenticators/conditional. Realm and client roles are in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Leverage Keycloak's authentication flows and conditions to implement role-based and risk-based MFA triggers",
+   "why": "Same as q26: ConditionalRoleAuthenticatorFactory exists in repository (AuthenticatorFactory file, line 27). Realm and client roles come from the description.",
+   "doubt": true
+  }
+ },
+ "KC-US-004-q29": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party; supports WebAuthn Level 2 specification.",
+   "why": "specifications.md:218 says both, in the same words.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party; supports WebAuthn Level 2",
+   "why": "specifications.md:218 says Keycloak acts as a WebAuthn Relying Party for Level 2.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q30": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "backup_codes is from the system description; hashing and rate limits are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Backup codes come from story and description. Hashing, rate limit and one-time use are demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q31": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party.",
+   "why": "specifications.md:218 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak acts as a WebAuthn Relying Party (RP)",
+   "why": "specifications.md:218 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q32": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand, no named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story. No product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q33": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation mentions retrieving credential representations.",
+   "why": "server-bootstrap-admin-recovery.md:135 names CredentialRepresentation objects. Other items are demands; the 'passage 6' link is loose.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Credential representations can be retrieved by admins",
+   "why": "server-bootstrap-admin-recovery.md:133-137 shows admin command returning CredentialRepresentation objects of a user. Database and credentials come from the description. AES-256 and SHA-256 are standards.",
+   "doubt": true
+  }
+ },
+ "KC-US-004-q34": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats mfa_methods of the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats mfa_methods from the description and the story.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q35": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats mfa_methods of the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats mfa_methods from the description and the story.",
+   "doubt": false
+  }
+ },
+ "KC-US-004-q36": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story; no named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story about backup codes. No product name.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bind Credential can come from file-based or Java KeyStore-based vault",
+   "why": "server-vault.md lines 8 and 26 say both vaults and LDAP Bind Credential use.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bind Credential retrievable from file-based vault or Java KeyStore-based vault",
+   "why": "server-vault.md lines 8 and 26 support both vault types for the LDAP Bind Credential.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q02": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for protection of PII and admin-only access. 'LDAP attribute mappers' matches system description 'ldap_mappings'. Mapper class exists in repo.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "LDAP attribute mappers are configurable by administrators in Admin Console",
+   "why": "Repo: UserAttributeLDAPStorageMapper.java exists. Other text is demands. Weak claim, so doubt.",
+   "doubt": true
+  }
+ },
+ "KC-US-005-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Underscores in realm and secret names are doubled with REALM_UNDERSCORE_KEY; sso__realm_ldap__credential",
+   "why": "server-vault.md lines 95-116 give the same rule and the same example file name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "REALM_UNDERSCORE_KEY resolver doubles underscores in realm and secret names, e.g. sso__realm_ldap__credential",
+   "why": "server-vault.md lines 73, 93-95, 106-115 say this with the same example.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak LDAP provider has built-in LDAP filter escaping",
+   "why": "Repo federation/ldap EscapeStrategy.java escapes *, (, ), backslash and NUL; used by NamedParameterCondition.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak LDAP provider has built-in LDAP filter escaping",
+   "why": "Repo: federation/ldap query conditions call escapeValue, e.g. EqualCondition.java:44.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TLS, StartTLS and LDAPS are standard names. The statement that docs lack LDAP TLS detail is true (only truststore note). StartTLS code exists in LDAPConfig.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for TLS, StartTLS or LDAPS and certificate trust. Standard names and demands only. Doc remark about missing TLS detail is true.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for LDAPS or StartTLS and certificate validation. No product name is claimed as existing.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for LDAPS or StartTLS and certificate validation. These are standard names and demands. Repo has isStartTls but no claim needs it.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vaults can supply the LDAP Bind Credential; file-based or KeyStore vault",
+   "why": "server-vault.md lines 8 and 26 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bind Credential from file-based or Java KeyStore-based vault",
+   "why": "server-vault.md lines 8 and 26 support both vault types and the LDAP Bind Credential use.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Admin Console Bind Credential accepts vault placeholder like ${vault.ldapBc}",
+   "why": "server-vault.md lines 148-151 give this exact example.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bind Credential configurable in Admin Console with vault placeholder like ${vault.ldapBc}",
+   "why": "server-vault.md lines 123-151 give this example with ${vault.ldapBc} for the Bind Credential.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for secure transmission. No product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for encrypted transmission. No product-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands: generic errors, rate limiting, secure bind. No product-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands: generic errors, rate limiting, secure bind. No named product part is claimed.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q11": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General input validation demand. 'Keycloak's LDAP mappers' matches 'ldap_mappings' in the system description.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak's LDAP mappers handle attributes mapped to user profiles",
+   "why": "Repo: UserAttributeLDAPStorageMapper.java exists in federation/ldap mappers. Rest are demands. Weak claim, so doubt.",
+   "doubt": true
+  }
+ },
+ "KC-US-005-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault placeholder ${vault.alias} used for LDAP Bind Credential",
+   "why": "server-vault.md lines 59 and 150 show the same ${vault.<name>} syntax for Bind Credential.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault placeholder ${vault.alias} in LDAP configuration; Bind Credential from vault",
+   "why": "server-vault.md lines 26, 148-151 and placeholder form ${vault.realm-name_alias} at line 88 support this.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q13": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Use Keycloak's LDAP group mappers to map specific LDAP groups to specific Keycloak roles",
+   "why": "Repo has group-ldap-mapper (maps to Keycloak groups, GroupModel) and a separate role-ldap-mapper for roles. Docs say nothing. Not proven absent.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Use Keycloak's LDAP group mappers to map specific LDAP groups to specific Keycloak roles.",
+   "why": "Group mapper (group-ldap-mapper) maps LDAP groups to Keycloak groups (GroupLDAPStorageMapperFactory.java:120). Roles use the role mapper. Story itself says roles.",
+   "doubt": true
+  }
+ },
+ "KC-US-005-q14": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak has an LDAP Role Mapper that maps LDAP groups to roles",
+   "why": "Repo RoleLDAPStorageMapperFactory PROVIDER_ID role-ldap-mapper; RoleLDAPStorageMapper uses RoleModel. Docs silent.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Configure the LDAP Role Mapper to map LDAP groups to Keycloak roles",
+   "why": "Repo: RoleLDAPStorageMapperFactory.java:50 role-ldap-mapper; help text line 233 maps LDAP roles to Keycloak realm or client roles.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q15": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for TLS on LDAP traffic. No product-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for TLS between Keycloak and LDAP. No product-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q16": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault expression ${vault.name} as Bind Credential in Admin Console LDAP federation",
+   "why": "server-vault.md lines 148-151 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault expression as Bind Credential value in Admin Console for LDAP User federation",
+   "why": "server-vault.md lines 148-151 give exactly this use with ${vault.ldapBc}.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q17": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Protection of PII per sensitivity. Only repeats the system description. No product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands on PII protection. Terms come from the system description. No product name is claimed.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q18": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use ${vault.secretname} in Admin Console; file or KeyStore vault for Bind Credential",
+   "why": "server-vault.md lines 8, 26 and 148-151 support both vault types and the placeholder form.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bind Credential retrievable from file-based or Java KeyStore-based vault; ${vault.secretname} placeholder in Admin Console",
+   "why": "server-vault.md lines 8, 26, 150 say the same: two vault types, LDAP Bind Credential, ${vault.ldapBc} in Admin Console.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q19": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Configure the LDAP group mapper in Keycloak to map specific LDAP groups to Keycloak roles.",
+   "why": "ldap.adoc:152 says the Group Mapper maps LDAP groups to Keycloak groups. Role Mapper (ldap.adoc:146) maps roles.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Configure the LDAP group mapper in Keycloak to map specific LDAP groups to Keycloak roles.",
+   "why": "GroupLDAPStorageMapper (group-ldap-mapper) maps to Keycloak groups. Role mapping is role-ldap-mapper. Docs say nothing on it.",
+   "doubt": true
+  }
+ },
+ "KC-US-005-q20": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands: encrypted LDAP traffic, no credentials in logs. No product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic demand: encrypted LDAP traffic, no credentials in logs. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Java KeyStore vault is password-encrypted; --vault-pass gives the password at runtime.",
+   "why": "server-vault.md:16 and :80-81 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "--vault-pass runtime option gives the password for the KeyStore-based vault",
+   "why": "server-vault.md lines 58 and 81 show --vault-pass as a runtime option.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q22": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vaults (file-based, Java KeyStore) supply the LDAP Bind Credential in LDAP User Federation.",
+   "why": "server-vault.md:8-26 and :150.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault secrets can supply the LDAP Bind Credential; file-based or KeyStore vault",
+   "why": "server-vault.md lines 8 and 26 support it.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q23": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only LDAPS/StartTLS standard names and a general demand for encrypted transport.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic demand for LDAPS or StartTLS on the LDAP link. Standard names only.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault secret ${vault.ldapBc} used in LDAP User Federation settings; file-based or KeyStore-based vault.",
+   "why": "server-vault.md:8, :26, :150 give the same placeholder and vault types.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault gives the LDAP Bind Credential using ${vault.<secretname>} in LDAP User Federation",
+   "why": "server-vault.md lines 26, 59, 150 support it.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q25": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault (file-based or KeyStore-based) supplies LDAP bind credential via ${vault.ldapBc} placeholder.",
+   "why": "server-vault.md:8, :26, :150.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault secrets can supply the LDAP Bind Credential via ${vault.ldapBc}; file or KeyStore vault",
+   "why": "server-vault.md lines 8, 26, 150 support it.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q26": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a demand for TLS/SSL on LDAP traffic. No product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic TLS/SSL demand for LDAP traffic. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q27": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The Java KeyStore-based vault is encrypted using a password.",
+   "why": "server-vault.md:15-17 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Java KeyStore-based vault is encrypted using a password",
+   "why": "server-vault.md lines 15-17 say this.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q28": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault SPI has file-based and KeyStore-based vaults; ${vault.<secretname>} used for LDAP bind credential.",
+   "why": "server-vault.md:8, :26, :150; Vault SPI also in server-spi VaultProvider.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Use the Keycloak Vault SPI ... to store the LDAP bind DN and password.",
+   "why": "server-vault.md:26 backs only the Bind Credential from vaults. No support that the bind DN can come from a vault.",
+   "doubt": true
+  }
+ },
+ "KC-US-005-q29": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Configure the LDAP group mapper to ensure that only authorized groups are mapped to sensitive roles.",
+   "why": "ldap.adoc:152: Group Mapper maps LDAP groups into Keycloak groups, not roles. Role Mapper does roles. Criteria only repeat the story.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Configure the LDAP group mapper to ensure that only authorized groups are mapped to sensitive roles.",
+   "why": "GroupLDAPStorageMapper maps groups, role-ldap-mapper maps roles. Group mapper is not the role mapping tool. Docs have no text on it.",
+   "doubt": true
+  }
+ },
+ "KC-US-005-q30": {
+  "judge1": {
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "Configure the LDAP User Federation provider to use 'Use SSL' or 'Start TLS' options.",
+   "why": "No 'Use SSL' option in admin UI messages or docs. Docs use an ldaps:// URL (ldap.adoc:95); UI label is 'Enable StartTLS'.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Configure the LDAP User Federation provider to use 'Use SSL' or 'Start TLS' options.",
+   "why": "Admin UI has 'Enable StartTLS' only (messages_en.properties:215). No 'Use SSL' option found. Not in docs.",
+   "doubt": true
+  }
+ },
+ "KC-US-005-q31": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vaults store secrets such as the LDAP bind credential; bind password field masked in the Administration Console.",
+   "why": "server-vault.md:26; LdapSettingsConnection.tsx:249 uses PasswordControl (masked, reveal option).",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vaults store LDAP bind credential; credentials classed critical in system context",
+   "why": "server-vault.md line 26 supports vault use. System description gives critical class. Bind password field is secret in LDAPStorageProviderFactory.java:159.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q32": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a demand for encrypted LDAP communication (LDAPS is a standard name).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic request for encrypted LDAP communication. LDAPS is a standard name.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q33": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault enabled by build option --vault=file or --vault=keystore; ${vault.ldapBc} placeholder for LDAP bind credential.",
+   "why": "server-vault.md:33-41 and :150.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault enabled by build option --vault=file or --vault=keystore; ${vault.<name>} in Admin Console",
+   "why": "server-vault.md lines 36-41 and 150 support all of it.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q34": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a demand for encrypted LDAP communication (LDAPS, STARTTLS standard names).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for encrypted LDAP transport (LDAPS or STARTTLS, standard names). No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q35": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Vault syntax ${vault.ldapBc} can be used for the Bind Credential in LDAP User federation in the Admin Console.",
+   "why": "server-vault.md:150 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use ${vault.ldapBc} syntax for the Bind Credential in Admin Console LDAP federation",
+   "why": "server-vault.md lines 135-150 say exactly this.",
+   "doubt": false
+  }
+ },
+ "KC-US-005-q36": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to validate LDAP settings and filters. Host, port, base DN and search filter are generic LDAP terms.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General input validation demands for LDAP parameters. No product name stated as existing.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats story: client ID and secret generated at registration. No product name beyond the story.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats story criterion 1. No named product part.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q02": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Per-client token lifetime is a story criterion. No new product name or claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats story criterion 4 and states a general need. No named product part.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Policy SPI limits who can register clients; Trusted Hosts, Consent Required policies",
+   "why": "client-registration.md lines 236-300: policies for anonymous and authenticated requests, Trusted Hosts Policy, Consent Required Policy all documented.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Policy SPI limits who can register clients; Trusted Hosts and Consent Required policies exist",
+   "why": "client-registration.md:~268-300 describes the SPI, anonymous and authenticated policies, Trusted Hosts and Consent Required. Logging and per-realm are demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Requires HTTPS, HSTS, rejection over HTTP: demands only. Passage 4 example with http and client_secret exists (oidc-layers.md:120-128). token_interception is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General HTTPS, HSTS and TLS demands. token_interception is from the system description. The passage 4 example is an unchecked detail.",
+   "doubt": true
+  }
+ },
+ "KC-US-006-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client must be configured to enable the JWT Authorization Grant capability",
+   "why": "jwt-authorization-grant.md:106-111: Capability config, 'Enable the JWT Authorization Grant capability' per client.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For JWT Authorization Grant the client must be configured to enable the capability",
+   "why": "jwt-authorization-grant.md:106-111 says so.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration CLI config file holds tokens and secrets; --no-config option avoids storing them",
+   "why": "client-registration-cli.md:~309-322: do not make config file visible to other users; --no-config option exists.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Config file holds access tokens and secrets; --no-config option avoids storing secrets",
+   "why": "client-registration-cli.md:314-321 states both. Permission 600 is the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration access token rotation is enabled by default; can be disabled via Client Policies",
+   "why": "client-registration.md:91-95 says exactly this: token valid once, new token in response, disable via Client Policies.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "By default registration access token rotation is enabled; token valid once; can be disabled via Client Policies",
+   "why": "client-registration.md:91-95 says the same, including Client Policies.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats story criteria on client ID and secret, confidential versus public. No product-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: client ID and secret generated on registration. Confidential-client secret is a demand.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to protect secrets and tokens. Rationale repeats the documented warning on config files (client-registration-cli.md:~311) but names no product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation warns config files with tokens and secrets must be private; client secrets are used for authentication",
+   "why": "client-registration-cli.md:314-317 and 140 (--secret option), client-registration.md:157 support both.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Demands CSPRNG and hashed storage; SecureRandom and BCrypt are standard names. Critical sensitivity of client secrets is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands (secure random, hashed storage). SecureRandom and BCrypt are standard names. Critical sensitivity comes from the system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration needs bearer, initial access or registration access token; anonymous only via Client Registration Policies",
+   "why": "client-registration.md:30-35 says this almost word for word.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration needs a bearer, initial access or registration access token; anonymous only via Client Registration Policies",
+   "why": "client-registration.md:29-34 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation mentions unchecking Standard Flow Enabled during client setup",
+   "why": "client-registration-cli.md:101 'Uncheck Standard Flow Enabled'. Other statements are demands (store, validate, reject).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage 3 mentions unchecking Standard Flow Enabled",
+   "why": "client-registration-cli.md:101 says 'Uncheck Standard Flow Enabled'. Other sentences are demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT Authorization Grant must be enabled in the client configuration",
+   "why": "jwt-authorization-grant.md:106-111 Capability config. grant_type is a standard OAuth parameter; rest are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT Authorization Grant must be enabled in the client configuration",
+   "why": "jwt-authorization-grant.md:106-111: enable the JWT Authorization Grant capability in Capability config. Rejection and admin UI parts are demands.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q14": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to protect client secrets and tokens. No product part named; documentation warning on config files is generic here.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation warns config files with access tokens and secrets must stay private",
+   "why": "client-registration-cli.md:314-317 has this warning.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q15": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Secret generated for confidential clients: story concept. Rationale (confidential clients needed for some grants) agrees with jwt-authorization-grant.md:106, no product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Confidential clients are required for certain grant types",
+   "why": "jwt-authorization-grant.md:106: only confidential clients can request a JWT authorization grant. Secret generation is the requirement's own demand.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q16": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Using an Initial Access Token, the response includes a Registration Access Token valid only for that client",
+   "why": "client-registration-cli.md:370-373 says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "With an Initial Access Token the response includes a Registration Access Token valid only for that client",
+   "why": "client-registration-cli.md:369-372 states exactly this.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Allowed Registration Web Origins policy sets realm-wide permitted web origins; per-client origins for bearer tokens",
+   "why": "client-registration.md:~100-117 (CORS section) documents both the per-client origin and the Allowed Registration Web Origins policy.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Allowed Registration Web Origins' policy is realm-wide; origins are set per client for bearer tokens",
+   "why": "client-registration.md:105-117 says the same: per-client for bearer tokens, the Allowed Registration Web Origins policy for anonymous or realm-wide.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q18": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TLS and no secret logging are demands. client_id, client_secret are standard OAuth parameters; client secrets are critical data in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general TLS and log-redaction demands. Passage 4 reference is an unchecked example detail. No named product part is claimed.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q19": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands (hashed storage, secure RNG, SHA-256 as example). Client secrets as critical come from the system description. No product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for secure random secrets, hashed or encrypted storage, one-time display. SHA-256 is a standard name; client secrets come from the system description. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q20": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bearer, Initial Access or Registration Access Token; /realms/<realm>/clients-registrations/ endpoints; Client Registration Policies for anonymous",
+   "why": "client-registration.md lines 15, 30-36 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration needs Bearer, Initial Access or Registration Access Token, unless anonymous via Client Registration Policies; /realms/<realm>/clients-registrations/*",
+   "why": "client-registration.md lines 15 and 30-35 support the endpoint path and the token types and the policy exception.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Allowed Registration Web Origins' policy; origins set via client, initial access token or realm-wide",
+   "why": "client-registration.md lines 105-117 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Permitted web origins set on client, at initial access token creation, or in 'Allowed Registration Web Origins' policy",
+   "why": "client-registration.md lines 106-118 name all three places and the policy.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q22": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story: per-client token lifetimes. No product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats story criterion 4 (token lifetimes per client). No product name or claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q23": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Policy SPI; Trusted Hosts and Consent Required policies limit anonymous registration",
+   "why": "client-registration.md lines 253-300 describe these policies and the SPI.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Policy SPI limits who can register; Trusted Hosts and Consent Required policies",
+   "why": "client-registration.md lines 256-300 describe the SPI and both policies; Trusted Hosts default has no host, so anonymous is de-facto disabled.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration access token rotation is on by default; token valid once; new token in response",
+   "why": "client-registration.md lines 91-95; rotation can be disabled with Client Policies.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration access token rotation is enabled by default; token valid once, new token in response",
+   "why": "client-registration.md lines 91-95 say this and that rotation can be disabled with Client Policies.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q25": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Creating a client returns a registration access token for GET, PUT and DELETE on the client",
+   "why": "client-registration.md lines 82-89 and 128-147.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client creation response includes a registration access token to retrieve, update or delete the client",
+   "why": "client-registration.md lines 84-90 say the same; rotation default at lines 91-95.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q26": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration needs a bearer, initial access or registration access token unless anonymous allowed by policy",
+   "why": "client-registration.md lines 30-36; line 268-271 for management with registration access token.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Service needs a bearer, initial access or registration access token",
+   "why": "client-registration.md lines 30-35 say the same, with anonymous registration only via policies.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q27": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration Access Token from anonymous registration is subject to the Anonymous Policy such as Trusted Hosts",
+   "why": "client-registration.md lines 268-278 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration Access Token from anonymous registration is subject to Anonymous Policy, such as Trusted Hosts",
+   "why": "client-registration.md lines 268-278 say the same, with Trusted Hosts and Consent Required examples.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q28": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration Access Token issued when an Initial Access Token is used",
+   "why": "client-registration.md lines 30-36, 53-89; client-registration-cli.md line 370.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration Access Token is issued when an Initial Access Token is used",
+   "why": "client-registration-cli.md line 370 says the response to an Initial Access Token request includes a new Registration Access Token; client-registration.md line 31 lists the token types.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q29": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands. SecureRandom and bcrypt are standard names. Critical secrets come from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for secure generation and hashed storage. SecureRandom and bcrypt are standard names; story and system description already cover client secrets. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q30": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration CLI config holds tokens and secrets; --config and --no-config options; default under home directory",
+   "why": "client-registration-cli.md lines 305-322 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The --no-config option avoids storing secrets in files; --config selects another file for parallel sessions",
+   "why": "client-registration-cli.md lines 306-321: default config under home directory, --config for parallel sessions, --no-config, file holds tokens and secrets.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q31": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Policies limit who registers; registration token from anonymous registration is subject to Anonymous Policy",
+   "why": "client-registration.md lines 253-278.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Operations using a Registration Access Token from anonymous registration are subject to the Anonymous Policy",
+   "why": "client-registration.md lines 268-276 say the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q32": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Policy SPI limits who can register; policies exist for anonymous and authenticated requests",
+   "why": "client-registration.md lines 256-266.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client Registration Policy SPI limits who can register new clients and under which conditions",
+   "why": "client-registration.md lines 256-261 say this; line 311 says some policies also apply to authenticated requests.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q33": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Limit access token expiration' and 'Max allowed assertion expiration' exist",
+   "why": "Names are in jwt-authorization-grant.md lines 138-150. They belong to the JWT grant IdP, not per-client lifetimes; the item only mentions them.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs mention 'Limit access token expiration' and 'Max allowed assertion expiration'",
+   "why": "Both names exist in jwt-authorization-grant.md lines 138 and 147. Rest is requested behaviour. Names belong to JWT grant, not per-client lifetime, so slight doubt.",
+   "doubt": true
+  }
+ },
+ "KC-US-006-q34": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Registration through a user-agent needs configured permitted web origins",
+   "why": "client-registration.md lines 105-108 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "When clients register through the user-agent, permitted web origins must be configured",
+   "why": "client-registration.md lines 106-108 state this (CORS section).",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q35": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Per-client grant types come from the story. grant_type and token endpoint are OAuth standard names. Only demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for per-client allowed grant types and a grant_type check. grant_type is an OAuth standard name; story criterion 3 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-006-q36": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Max allowed assertion expiration' defaults to 5 minutes; 'Limit access token expiration' limits access token to assertion expiry",
+   "why": "jwt-authorization-grant.md lines 138-150 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Max allowed assertion expiration' defaults to 5 minutes; 'Limit access token expiration' limits token to assertion expiry",
+   "why": "jwt-authorization-grant.md lines 138-150 say the same: default 5 minutes, and limit applies only if assertion expiry is shorter.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats RS256 for access and ID tokens from the system description. No other product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for RS256 or stronger for access and ID tokens. This repeats the system description and the story. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Recommended value for 'Use JWKS URL' is On",
+   "why": "jwt-authorization-grant.md:164-166 says the same. Option belongs to IdP assertion validation, a slight purpose mismatch.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Recommended value for 'Use JWKS URL' is On",
+   "why": "jwt-authorization-grant.md lines 164-167 say the recommended value is On. The option is for IdP assertions, a slight case difference.",
+   "doubt": true
+  }
+ },
+ "KC-US-007-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only RS256 from the system description and a general demand. No other product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for RS256 or stronger and rejection of weaker algorithms. Repeats the story and system description; no product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "A JWKS endpoint URL obtains keys that validate the assertion signature",
+   "why": "jwt-authorization-grant.md:164-166 says this. Realm certs endpoint exists in partials-available-endpoints.md:92-94.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: a JWKS endpoint URL can obtain keys that validate the assertion signature",
+   "why": "jwt-authorization-grant.md lines 164-166 say the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage shows an example header using ES256",
+   "why": "jwt-authorization-grant.md:239 has an alg ES256 header. HS256 and key type items are demands. Support-for-EC inference is mild.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Realm signing key type set to RSA or EC; options allowing HS256 exist; doc example header uses ES256",
+   "why": "Docs show the ES256 header (jwt-authorization-grant.md line 239). Code has rsa-generated, ecdsa-generated, hmac-generated providers. No doc line for 'key type'.",
+   "doubt": true
+  }
+ },
+ "KC-US-007-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' option obtains keys to validate assertion signatures",
+   "why": "jwt-authorization-grant.md:164-166. JWKS/certs endpoint exists in partials-available-endpoints.md:92-97. Other sentences are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' option obtains keys to validate assertion signatures",
+   "why": "jwt-authorization-grant.md line 164 says the same. The certs endpoint (partials-available-endpoints.md line 94) publishes realm keys as JWK.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q07": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General key rotation demand. No product name or present behaviour is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for key rotation with old and new keys in JWKS. Names no product part; JWKS comes from the story.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signature verified with keys associated to the identity provider",
+   "why": "jwt-authorization-grant.md:101-102 says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signature verified with keys associated to the identity provider in Keycloak",
+   "why": "jwt-authorization-grant.md line 101 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Public key looked up and cached via certificate endpoint with KID in JWS",
+   "why": "oidc-layers.md:419-422 says this. Certs endpoint in partials-available-endpoints.md:92.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Public key looked up and cached via the certificate endpoint with the KID in the JWS",
+   "why": "oidc-layers.md lines 417-420 say the same; the certs endpoint returns the realm public keys as JWK.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' on: keys from URL; off: manual PEM or JWKS keys",
+   "why": "jwt-authorization-grant.md:164-180 matches, including the recommended value On and PEM or JWKS format.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' on: keys fetched from URL; off: admin gives public key in PEM or JWKS format",
+   "why": "jwt-authorization-grant.md lines 164-179 say the same, including recommended value On.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q11": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only RS256 and a general demand. No project-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for RS256 or stronger signing. RS256 is a standard name and the story says the same. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT should be signed and signature verified with identity provider keys",
+   "why": "jwt-authorization-grant.md:101-102. The JWT authorization grant is documented there.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak verifies signature of incoming JWT assertions in the JWT authorization grant using IdP keys",
+   "why": "jwt-authorization-grant.md line 101 states this.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Public keys looked up and cached via certificate endpoint with KID",
+   "why": "oidc-layers.md:410-422 says it, including introspection overload. Certs endpoint serves JWK keys (partials-available-endpoints.md:92-97).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Public keys can be looked up and cached via the certificate endpoint with the KID embedded in the JWS",
+   "why": "oidc-layers.md lines 410-420 say it. The certificate endpoint /certs returns JWK keys (partials-available-endpoints.md line 94).",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q14": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signature verified with keys associated to the identity provider",
+   "why": "jwt-authorization-grant.md:101-102 supports it for the JWT authorization grant.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Signature of incoming JWT assertions verified with the identity provider keys in the JWT authorization grant",
+   "why": "jwt-authorization-grant.md line 101: the JWT should be signed and verified with the keys associated to the identity provider.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q15": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "OIDC IdP signatures on JWTs to token endpoint are always validated",
+   "why": "jwt-authorization-grant.md:101-102 and 183-189 (WARNING). 'Validate Signatures' is ignored for the grant, as the item says.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signature verified with keys of the configured Identity Provider; OIDC signatures always validated",
+   "why": "jwt-authorization-grant.md line 101 and lines 183-186 say the same, including the Validate Signatures option being ignored.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q16": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "jwt-bearer grant ignores the 'Validate Signatures' flag; signatures always validated",
+   "why": "jwt-authorization-grant.md:40 has the grant type URN. Lines 183-189 say Validate Signatures is ignored for this grant.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT Authorization Grant always validates signatures; 'Validate Signatures' flag is ignored; jwt-bearer grant type",
+   "why": "jwt-authorization-grant.md lines 183-188 give the always-validated warning and the ignored option; line 40 gives the grant type URN.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "If 'Use JWKS URL' is enabled, JWKS endpoint URL obtains validating keys",
+   "why": "jwt-authorization-grant.md:164-170 matches, including recommended On. Caching and failure handling are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' enabled: system downloads keys from the JWKS URL; recommended value On",
+   "why": "jwt-authorization-grant.md lines 164-170 say the same: JWKS endpoint used to obtain keys, recommended On, JWKS URL required.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q18": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General rotation demand. JWKS or manual configuration is a choice, not a claim about present behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for key rotation without downtime. Names no product part; JWKS and manual configuration are general words.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q19": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256 signing comes from the system description and the story. No other product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats system context: access and id tokens use RS256. No new project-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q20": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Signatures always validated for JWT Authorization Grant; 'Validate Signatures' option is ignored for this grant.",
+   "why": "jwt-authorization-grant.md lines 183-189 say the same. The jwt-bearer grant type is at line 40.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Validate Signatures' for OIDC IdPs ignored for JWT Authorization Grant; grant_type jwt-bearer",
+   "why": "jwt-authorization-grant.md lines 40, 183-189 support the grant type and the ignored option.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Public keys served at /realms/{realm}/protocol/openid-connect/certs (certificate endpoint, JWK).",
+   "why": "partials-available-endpoints.md lines 94-96 show the path. oidc-layers.md lines 416-421 cover local validation and KID.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWKS available at /realms/{realm}/protocol/openid-connect/certs; local validation with realm public key",
+   "why": "partials-available-endpoints.md lines 92-97 and oidc-layers.md line 416 support both.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q22": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Ensure that the 'Validate Signatures' option is enforced for all token validation paths, not just specific grant types.",
+   "why": "The docs (jwt-authorization-grant.md 183-189) say this IdP option only covers tokens from an OIDC IdP at user login. It is not a general token setting.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Ensure that the 'Validate Signatures' option is enforced for all token validation paths, not just specific grant types.",
+   "why": "jwt-authorization-grant.md lines 183-189: the option is only for tokens from the OIDC IdP during user login, not general token validation.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q23": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signature verified with the keys associated to the identity provider in Keycloak.",
+   "why": "jwt-authorization-grant.md lines 101-102 say the same. Keys by JWKS or manual are documented at lines 164-180.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signed and signature verified with keys associated to the identity provider in Keycloak",
+   "why": "jwt-authorization-grant.md lines 101-102 say the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Assertion signature algorithm': if not specified any signature is valid.",
+   "why": "jwt-authorization-grant.md lines 141-142 give the same text. Weak-algorithm advice is the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Assertion signature algorithm': 'If not specified any signature is valid'",
+   "why": "jwt-authorization-grant.md lines 141-142 quote this exactly.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q25": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Signature of incoming JWT assertions verified with keys associated to the identity provider.",
+   "why": "jwt-authorization-grant.md lines 101-102 say the same thing.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Signature verified with keys associated to the identity provider",
+   "why": "jwt-authorization-grant.md lines 101-102 say the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q26": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' option; the recommended value is On.",
+   "why": "jwt-authorization-grant.md lines 164-168 say the same, including that keys are then fetched from the JWKS URL.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' option exists for Identity Providers; recommended value is On",
+   "why": "jwt-authorization-grant.md lines 164-167 say the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q27": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signature should be verified with keys associated with the identity provider; local validation with the public key.",
+   "why": "jwt-authorization-grant.md lines 101-102 and oidc-layers.md lines 416-421 support the claims. Introspection and user-info endpoints are in the docs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JWT signature should be verified with keys associated with the identity provider; local validation with public key",
+   "why": "jwt-authorization-grant.md line 101 and oidc-layers.md line 416 say this.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q28": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "With an OIDC Identity Provider, signatures on JWTs sent to the token endpoint are always validated.",
+   "why": "jwt-authorization-grant.md lines 183-186 and 101-102 say this. The requirement asks for the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For OIDC IdP, signatures on JWT tokens sent to the token endpoint are always validated",
+   "why": "jwt-authorization-grant.md lines 183-186 and line 101 support both quoted passages.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q29": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Key rotation and JWKS behaviour are only asked for. The KID remark matches oidc-layers.md line 421. No unsupported name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General key rotation demand. JWKS endpoint and signing keys come from the story. No product-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q30": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Validating public key id' is a fixed kid; leave it empty to validate with the configured public key.",
+   "why": "jwt-authorization-grant.md lines 172-176 say the same. JWKS and kid use is documented.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Validating public key id' option allows a fixed 'kid' or empty to validate with configured public key",
+   "why": "jwt-authorization-grant.md lines 172-176 say this. Option is tied to fixed-key case, not JWKS, so small doubt.",
+   "doubt": true
+  }
+ },
+ "KC-US-007-q31": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only generic rotation demands and the JWKS endpoint from the story. No unsupported project name or default.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Key rotation with JWKS exposing old and new keys is a general demand. JWKS comes from the story. No product name claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q32": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For JWT Authorization Grant with OIDC IdP, signatures always validated; 'Validate Signatures' does not disable this.",
+   "why": "jwt-authorization-grant.md lines 183-189 and 101-102 support both rationale passages.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "With OIDC IdP, 'Validate Signatures' is ignored for JWT Authorization Grant; signatures always validated",
+   "why": "jwt-authorization-grant.md lines 183-189 state this. Passage 2 claim matches line 101.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q33": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "A JWKS URL can obtain the keys that validate the assertion signature; recommended 'Use JWKS URL' is On.",
+   "why": "jwt-authorization-grant.md lines 164-170 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Use JWKS URL' obtains keys that validate assertion signature; recommended value is On",
+   "why": "jwt-authorization-grant.md lines 164-167 state this, including recommended On.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q34": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "If 'Use JWKS URL' is disabled, keys are provided manually; validating public key in PEM or JWKS format.",
+   "why": "jwt-authorization-grant.md lines 164-166 and 178-180 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "If 'Use JWKS URL' is disabled, a validating public key in PEM or JWKS format is provided manually",
+   "why": "jwt-authorization-grant.md lines 164-181 say the same: keys provided manually, Validating public key in PEM or JWKS.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q35": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256 for access and ID tokens comes from the system description. No other product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats system context signing RS256 for access and id tokens. No new project-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-007-q36": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand for strong algorithms plus the RS256 fact from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats system description (RS256 signing) and story. No product name or claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for a concurrent session limit. It names no product part and states no current behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for administrator-set limits on concurrent sessions and refusal of new sessions at the limit. This is the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q02": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for concurrent session limits. No product name or present behaviour is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for limits on concurrent sessions, as in the story. No project-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: user and client sessions are destroyed when they reach their expiration time.",
+   "why": "server-caching.md lines 237-238 say sessions are destroyed due to reaching their expiration time.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions are destroyed due to reaching their expiration time",
+   "why": "server-caching.md:235-237 states this.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The loginFailures distributed cache tracks failed logins, needed for Brute Force Protection in multi-node setups.",
+   "why": "server-caching.md lines 294-296 say exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`loginFailures` distributed cache tracks failed login attempts, needed for Brute Force Protection in multi-node setup",
+   "why": "server-caching.md:294-296 says exactly this.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: user and client sessions are destroyed due to reaching their expiration time.",
+   "why": "server-caching.md line 237 supports it. The acceptance criterion is a demand, not a claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions are destroyed due to reaching their expiration time",
+   "why": "server-caching.md:235-237 states this.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks that administrators can configure session expiration. No product name or present behaviour is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks that administrators set expiration times for user and client sessions. Repeats the story. No project-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: user and client sessions are destroyed due to reaching their expiration time.",
+   "why": "server-caching.md lines 236-238 support it.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions are destroyed on reaching expiration time",
+   "why": "server-caching.md:235-237 states this.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: authentication, user and client sessions are destroyed when they reach their expiration time.",
+   "why": "server-caching.md lines 202 and 237 support it. Idle and absolute timeout are requested, with no product setting name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authentication, user and client sessions are automatically destroyed on reaching expiration time",
+   "why": "server-caching.md:201-202 and 235-237. Idle and absolute timeouts exist in timeouts.adoc (SSO Session Idle, SSO Session Max).",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q09": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "Configure the `max-entries` attribute for the `sessions` and `clientSessions` caches in the Infinispan configuration.",
+   "why": "Default 10000 is supported (server-caching.md:256). But the documented option is --cache-embedded-<name>-max-count (server-caching.md:~353). `max-entries` is not found.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "Configure the `max-entries` attribute for the `sessions` and `clientSessions` caches in the Infinispan configuration.",
+   "why": "10000 default is supported (server-caching.md:256), but `max-entries` is in no docs or code. Docs use `--cache-embedded-${CACHE_NAME}-max-count` (line 358).",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: the user session tracks active users and their state.",
+   "why": "server-caching.md lines 222-224 say this. The limit itself is only requested.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for a per-user session limit. The remark that user sessions track active users matches server-caching.md:221-225. No unsupported claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q11": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for concurrent session limits. No product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for concurrent session limits, as the story does. No project-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Caches sessions, clientSessions, offlineSessions, offlineClientSessions store user, client and offline sessions.",
+   "why": "server-caching.md lines 244-279 list these caches for these purposes.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`sessions`, `clientSessions`, `offlineSessions`, `offlineClientSessions` caches hold user, client and offline sessions",
+   "why": "server-caching.md:244-245 and 277-280 list these caches for these session types.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: user and client sessions are destroyed due to reaching their expiration time.",
+   "why": "server-caching.md line 237 supports it.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions are destroyed due to reaching their expiration time",
+   "why": "server-caching.md:235-237 states this.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q14": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: user and client sessions are automatically destroyed when they reach their expiration time.",
+   "why": "server-caching.md lines 236-238 support it.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions are automatically destroyed on reaching expiration time",
+   "why": "server-caching.md:235-237 states exactly this.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q15": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for limits. The note that the documentation does not detail the mechanism is true (no concurrent limit in the docs). The rest is demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for a per-user limit with oldest session ended or login denied: own choice. Only generic words. No named part of the product claimed.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q16": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Session timeouts are set in the realm settings; sessions are destroyed at expiration.",
+   "why": "repos docs timeouts.adoc:6 says session timeouts are in Realm settings, Sessions tab. server-caching.md:202,237 support destruction.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Administrators set session timeouts in realm settings; sessions destroyed on expiration",
+   "why": "server-caching.md:235-237 for expiry; repo timeouts.adoc:6 says Sessions tab in Realm settings. Extra effects are requirement choices.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Logout endpoint /realms/{realm-name}/protocol/openid-connect/logout logs out the user; direct invocation is non-standard legacy.",
+   "why": "partials-available-endpoints.md lines 62-80 say all of this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "logout endpoint /realms/{realm-name}/protocol/openid-connect/logout; direct invocation is non-standard legacy format",
+   "why": "repos docs/guides/securing-apps/partials/oidc/available-endpoints.adoc:58-67 gives the path, user agent redirect, refresh token plus client credentials, and legacy warning.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q18": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Volatile sessions lose sessions on full restart and use more memory; persistent-user-sessions feature disabled.",
+   "why": "server-caching.md lines 322-344 say this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "volatile sessions: cache is source of truth; session loss on restart; `persistent-user-sessions` feature",
+   "why": "server-caching.md:325-347 says the same: side effects (lost sessions, memory) and disabling `persistent-user-sessions` enables volatile sessions.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q19": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "iterates through the 'session' and 'clientSession' caches",
+   "why": "server-caching.md:240-244 names the caches `sessions` and `clientSessions`. Singular forms are different names.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "iterates through the 'session' and 'clientSession' caches",
+   "why": "Docs name the caches sessions and clientSessions (server-caching.md 241-244). Singular session and clientSession do not match.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q20": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "offline user sessions and offline client sessions exist",
+   "why": "server-caching.md:264-271 describes offline user and client sessions; the destroy-on-logout statement is at lines 232-234.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Offline user sessions and offline client sessions exist; sessions destroyed on logout, revocation, expiration",
+   "why": "server-caching.md 235-237 and 268-272 (offline user session and offline client session).",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q21": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for a concurrent session limit, which the story requires. No named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for concurrent session limits. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q22": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User sessions track active users; client sessions track applications the user is authenticated with",
+   "why": "server-caching.md:225-231 says exactly this. Admin console and admin REST API are documented (partials-available-endpoints.md).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User sessions track active users; client sessions track the applications the user is authenticated with",
+   "why": "server-caching.md 225-230 says this. Admin REST API appears in partials-available-endpoints.md line 88.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q23": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Sessions destroyed on logout, token revocation or expiration",
+   "why": "server-caching.md:232-234 says the same. Database and cache storage is at lines 236-246.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions destroyed on logout, token revocation, or expiration time",
+   "why": "server-caching.md 235-237 says exactly this.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Logout endpoint logs out the active user session; sessions destroyed on logout or token revocation",
+   "why": "partials-available-endpoints.md:64-71 and server-caching.md:232-234 support both. Admin console and REST API are documented.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Logout endpoint causes the active user session to be logged out; sessions destroyed on logout or token revocation",
+   "why": "partials-available-endpoints.md 68-72 and server-caching.md 235-237. Admin REST API is named in docs line 88.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q25": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Requests global logout. The rationale statement on destruction at logout or revocation is true (server-caching.md:232), but no named part is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage 4 describes destruction of sessions upon logout or revocation",
+   "why": "server-caching.md 235-237 says sessions are destroyed on logout or token revocation. Rest is requested behaviour.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q26": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Logout endpoint /realms/{realm-name}/protocol/openid-connect/logout; direct use with refresh token is legacy, not recommended",
+   "why": "partials-available-endpoints.md:64-90 says the same, including the non-standard legacy warning.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Logout endpoint /realms/{realm-name}/protocol/openid-connect/logout; direct invocation with refresh token is legacy, not recommended",
+   "why": "partials-available-endpoints.md 64-90 gives the path and the legacy warning.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q27": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for a concurrent session limit. No named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for concurrent session limits, repeating the story. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q28": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for configurable session expiration. The doc statement in the rationale is true (server-caching.md:232-234). No named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation states sessions are destroyed due to reaching their expiration time",
+   "why": "server-caching.md 235-237 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q29": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for concurrent session limits. No named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for concurrent session limits, repeating the story. No product claim.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q30": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Sessions stored in database by default, loaded on-demand to caches; volatile sessions lost on restart",
+   "why": "server-caching.md:236-239 and 320-335 (volatile user sessions, losing sessions when all nodes restart).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Session data stored in database by default, loaded on demand, or volatile; volatile sessions lost on restart",
+   "why": "server-caching.md 238-240 and 320-336: database by default, volatile option, losing sessions when all nodes restart.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q31": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for a concurrent session limit. No named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand for concurrent session limits, as in the story. No named product part.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q32": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for session expiration. The doc statement is true (server-caching.md:232-234). No named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions are destroyed on reaching their expiration time",
+   "why": "server-caching.md 235-237 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q33": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Admin console is in the system description; the doc statement on logout and revocation is true (server-caching.md:232). The API endpoint is a new request.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "User and client sessions are destroyed on logout or token revocation (passage 3)",
+   "why": "server-caching.md 235-237 supports it. Admin console session view is in the story and system description.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q34": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Names no part of the product. The repo has UserSessionLimitsAuthenticatorFactory with a terminate-oldest option, so the behaviour is not contradicted. Rationale on tracking is true.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation does not explicitly detail a limit feature; it describes tracking of active users and their state",
+   "why": "server-caching.md 225-227 describes tracking; grep for concurrent/session limit finds no such feature. Limit and eviction are the requirement's own choice.",
+   "doubt": true
+  }
+ },
+ "KC-US-008-q35": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for configurable session expiration. The doc statement is true (server-caching.md:232-234). No named part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation states sessions are destroyed on reaching expiration time",
+   "why": "server-caching.md line 235-237 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-US-008-q36": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Session data stored in database by default and loaded on-demand to caches sessions and clientSessions",
+   "why": "server-caching.md:236-244; persistent-user-sessions is default (Profile.java Type.DEFAULT) and is named at server-caching.md:341.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Session data stored in database by default, loaded on-demand into caches sessions and clientSessions; persistent-user-sessions feature",
+   "why": "server-caching.md lines 238-246 and 341-344: DB by default, caches sessions and clientSessions, feature persistent-user-sessions. Default-enabled follows from volatile mode needing it disabled.",
+   "doubt": false
+  }
+ }
+}

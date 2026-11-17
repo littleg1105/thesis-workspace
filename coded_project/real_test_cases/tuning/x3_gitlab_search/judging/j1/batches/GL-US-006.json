@@ -1,0 +1,151 @@
+{
+ "story_id": "GL-US-006",
+ "project": "gitlab",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "GL-US-006-q01",
+   "text": "**Title.** Token Usage Logging\n\n**Description.** The system shall log the usage of API tokens.\n\n**Rationale.** General security requirement for auditability and monitoring.\n\n**Acceptance criteria.**\n- API requests made using tokens are recorded in the system logs.\n- Logs include sufficient information to identify which token was used.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q02",
+   "text": "**Title.** Personal Access Token Creation and Scope Configuration\n\n**Description.** The system shall allow users to create personal access tokens with configurable scopes.\n\n**Rationale.** The user story requires the ability to generate tokens and configure their scopes.\n\n**Acceptance criteria.**\n- A user can successfully generate a personal access token.\n- A user can select specific scopes during the token creation process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q03",
+   "text": "**Title.** API Token Revocation Mechanism\n\n**Description.** The system must allow users and administrators to revoke API tokens, immediately invalidating them to prevent further unauthorized access.\n\n**Rationale.** While not explicitly detailed in the provided passages, the ability to control access via tokens implies the necessity of revocation to maintain security posture, especially in the context of the 'Protecting Sensitive Information' concepts mentioned in passage 1.\n\n**Acceptance criteria.**\n- Users can revoke their own active API tokens.\n- Administrators can revoke any API token on the instance.\n- Revoked tokens are immediately rejected by the API.\n\n**Implementation notes.** Implement a revocation list or check token status against the database on every API request.\n"
+  },
+  {
+   "qid": "GL-US-006-q04",
+   "text": "**Title.** Secure Token Storage\n\n**Description.** The system must securely store OAuth tokens.\n\n**Rationale.** The documentation includes password and OAuth token storage in its general information (passage 4).\n\n**Acceptance criteria.**\n- OAuth tokens are stored using secure cryptographic methods.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q05",
+   "text": "**Title.** Personal Access Token Revocation\n\n**Description.** The system must provide a mechanism for users and administrators to revoke personal access tokens. Revocation must be immediate, rendering the token invalid for all subsequent API requests. The system must support revoking tokens via the API as described in the documentation.\n\n**Rationale.** The user story requires that tokens can be revoked. The documentation states that tokens should be revoked or rotated after assessing scope and potential impact during a security incident (passage 2). Immediate revocation is critical to mitigate the risk of exposed credentials.\n\n**Acceptance criteria.**\n- Users can revoke their own personal access tokens.\n- Administrators can revoke any personal access token on the instance.\n- Once revoked, the token is immediately rejected by the API authentication layer.\n- The revocation action is recorded in the audit log.\n\n**Implementation notes.** Implement a revocation flag or deletion of the token hash in the database. Ensure the authentication middleware checks this status on every request. Use the API endpoint referenced in the documentation for revocation.\n"
+  },
+  {
+   "qid": "GL-US-006-q06",
+   "text": "**Title.** API Token Authentication Configuration\n\n**Description.** The system must support the creation of API tokens for programmatic access, allowing users to configure specific scopes to limit the permissions granted to the token.\n\n**Rationale.** The documentation states that securing APIs starts with the proper configuration of authentication for users and jobs calling the API endpoints, and recommends configuring access tokens to control access (passage 1).\n\n**Acceptance criteria.**\n- Users can generate new API tokens via the UI or API.\n- Users can select specific scopes (e.g., read_repository, api) when creating a token.\n- Tokens are only valid for the scopes explicitly granted.\n\n**Implementation notes.** Ensure token generation uses cryptographically secure random number generators. Store token hashes, not plaintext, in the database.\n"
+  },
+  {
+   "qid": "GL-US-006-q07",
+   "text": "**Title.** Personal Access Token Creation and Scope Configuration\n\n**Description.** The system must allow developers to create personal access tokens and configure specific scopes (permissions) for each token. The token creation process must enforce authentication of the user creating the token.\n\n**Rationale.** The user story requires that personal access tokens can be created and token scopes can be configured. Passage 7 mentions personal access tokens as a type of credential that can be exposed, implying their existence and management. Passage 13 states that GitLab recommends configuring access tokens to control access to APIs.\n\n**Acceptance criteria.**\n- A user can create a new personal access token via the UI or API.\n- The user can select specific scopes (e.g., read_repository, api) during token creation.\n- The system rejects token creation if the user is not authenticated.\n- The generated token is displayed only once upon creation.\n\n**Implementation notes.** Ensure token generation uses a cryptographically secure random number generator. Store only the hash of the token in the database, not the plaintext token.\n"
+  },
+  {
+   "qid": "GL-US-006-q08",
+   "text": "**Title.** API Authentication via Access Tokens\n\n**Description.** The system shall support authentication for API calls using access tokens, including OAuth 2.0 tokens.\n\n**Rationale.** The documentation recommends configuring access tokens and OAuth 2.0 tokens to control access for users and jobs calling API endpoints (passage 1).\n\n**Acceptance criteria.**\n- Users can authenticate via REST and GraphQL APIs using access tokens.\n- OAuth 2.0 tokens are supported for API authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q09",
+   "text": "**Title.** Personal Access Token Creation and Scope Configuration\n\n**Description.** The system must allow developers to create personal access tokens and configure specific permission scopes for each token. The token generation process must ensure that the token value is displayed only once at creation time and cannot be retrieved later.\n\n**Rationale.** The user story requires that personal access tokens can be created and scopes configured. Secure token generation is fundamental to API authentication.\n\n**Acceptance criteria.**\n- Users can create a new personal access token via the UI or API.\n- Users can select specific scopes (e.g., read_repository, api) during creation.\n- The token value is shown only once and is not retrievable via API or UI after creation.\n- Tokens without explicit scopes are rejected or default to least privilege.\n\n**Implementation notes.** Ensure token generation uses a cryptographically secure random number generator. Store only the hash of the token in the database.\n"
+  },
+  {
+   "qid": "GL-US-006-q10",
+   "text": "**Title.** Token Revocation\n\n**Description.** The system shall provide functionality to revoke personal access tokens.\n\n**Rationale.** The documentation states that users should revoke personal access tokens when responding to credential exposure (passage 2).\n\n**Acceptance criteria.**\n- A user or administrator can revoke an existing personal access token.\n- Once revoked, the token can no longer be used for authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q11",
+   "text": "**Title.** Token Revocation Capability\n\n**Description.** The system must allow users and administrators to revoke API tokens. Revoked tokens must immediately cease to be valid for authentication.\n\n**Rationale.** The user story requires that tokens can be revoked. This is a standard security control to mitigate the risk of token leakage or compromise.\n\n**Acceptance criteria.**\n- Users can revoke their own active tokens\n- Administrators can revoke tokens belonging to any user\n- A revoked token is rejected immediately upon next use\n- The token status is updated to 'revoked' in the user's token list\n\n**Implementation notes.** Implement a revocation endpoint that marks the token as inactive in the database and invalidates any cached session or token state.\n"
+  },
+  {
+   "qid": "GL-US-006-q12",
+   "text": "**Title.** Token Usage Auditing\n\n**Description.** The system shall log audit events related to token activities, including creation and deletion.\n\n**Rationale.** The documentation states that for credential exposure, one should review audit logs for events related to tokens (passage 2) and look for audit events related to the creation or deletion of personal access tokens (passage 4).\n\n**Acceptance criteria.**\n- Creation of a personal access token is recorded in the audit logs.\n- Deletion/revocation of a personal access token is recorded in the audit logs.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q13",
+   "text": "**Title.** Personal Access Token Configuration and Scopes\n\n**Description.** The system must allow users to create personal access tokens with configurable scopes to control access levels.\n\n**Rationale.** GitLab recommends configuring access tokens to control access to API endpoints (passage 13).\n\n**Acceptance criteria.**\n- A user can successfully generate a personal access token.\n- A user can select specific scopes during the token creation process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q14",
+   "text": "**Title.** Audit Logging of Token Usage and Management\n\n**Description.** The system must log all significant events related to personal access tokens, including creation, revocation, and usage. Audit logs must include the timestamp, the user or token identifier, the action performed, and the IP address of the request. These logs must be available for review to identify unauthorized activity.\n\n**Rationale.** The user story requires that token usage is logged. The documentation advises reviewing GitLab audit logs to identify unauthorized activity associated with exposed tokens, specifically looking for events related to tokens and changes to code (passage 2, passage 3). Logging is essential for incident response and forensic analysis.\n\n**Acceptance criteria.**\n- Token creation events are logged with the user ID and scopes granted.\n- Token revocation events are logged with the user ID and token ID.\n- API requests authenticated via personal access tokens are logged (or sampled) with the token ID and endpoint accessed.\n- Audit logs are accessible to administrators and group owners with appropriate permissions.\n\n**Implementation notes.** Integrate with the existing GitLab audit event system. Ensure that token-related events are categorized correctly to allow filtering by event type as suggested in the documentation.\n"
+  },
+  {
+   "qid": "GL-US-006-q15",
+   "text": "**Title.** Token Scope Configuration\n\n**Description.** The system must allow users to configure specific scopes (permissions) for each API token. Tokens should only grant the minimum necessary permissions required for the intended programmatic task.\n\n**Rationale.** The documentation emphasizes controlling access via tokens (passage 1). General security best practices require least privilege for API tokens to limit the impact of a compromised token.\n\n**Acceptance criteria.**\n- Users can select specific scopes (e.g., read_repository, write_repository, api) when creating a token\n- Tokens without explicit scopes are denied or granted minimal default permissions\n- The UI clearly displays the permissions associated with each scope\n\n**Implementation notes.** Implement a scope selection interface during token creation. Validate that the requesting user has permission to grant the requested scopes.\n"
+  },
+  {
+   "qid": "GL-US-006-q16",
+   "text": "**Title.** Detection of Suspicious Token Activity\n\n**Description.** The system must support the review of audit events to detect suspicious behavior associated with personal access tokens, such as the creation of new users, tokens, or modifications to project settings. This supports incident response for compromised accounts.\n\n**Rationale.** The documentation states that adversaries may attempt to create tokens or user accounts to maintain persistence, and administrators should look for audit events related to these activities (passage 3, passage 4).\n\n**Acceptance criteria.**\n- Audit logs capture events for token creation, deletion, and modification.\n- Audit logs capture events for user account creation and modification.\n- Administrators can filter audit logs by token ID or user ID to investigate incidents.\n\n**Implementation notes.** Ensure the audit event types include specific categories for 'token' and 'user' actions. Provide UI or API filters for these event types.\n"
+  },
+  {
+   "qid": "GL-US-006-q17",
+   "text": "**Title.** Token Revocation\n\n**Description.** The system must provide functionality to revoke personal access tokens.\n\n**Rationale.** The user story requires token revocation. The documentation states that you should revoke a personal access token (passage 2).\n\n**Acceptance criteria.**\n- A user or administrator can revoke an existing personal access token.\n- Once revoked, the token can no longer be used for authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q18",
+   "text": "**Title.** Secure Storage of API Tokens\n\n**Description.** Personal access tokens must be stored securely in the database. The system must not store tokens in plaintext. Only the hash of the token should be persisted to verify authentication.\n\n**Rationale.** Passage 13 discusses securing APIs and mentions that personal access tokens are not supported by FIPS, implying a need for strong cryptographic handling. General security best practices for critical data (tokens) require hashing. Passage 7 lists tokens as critical credentials that, if exposed, lead to security incidents.\n\n**Acceptance criteria.**\n- Database records for tokens contain only a hash (e.g., SHA-256) of the token, not the plaintext token.\n- The plaintext token is never logged in application logs or error messages.\n- The token hash is used to verify the token presented in the Authorization header.\n\n**Implementation notes.** Use a one-way cryptographic hash function for storing token identifiers. Ensure the hash is salted if the token format allows for it, or use a unique random identifier that maps to the hash.\n"
+  },
+  {
+   "qid": "GL-US-006-q19",
+   "text": "**Title.** API Token Usage Logging\n\n**Description.** The system must log all API requests authenticated via personal access tokens, including the token identifier, user identity, timestamp, and action performed.\n\n**Rationale.** The user story acceptance criteria require that token usage is logged. This is necessary for auditing, forensic analysis, and detecting unauthorized access attempts.\n\n**Acceptance criteria.**\n- Every API request using a personal access token generates a log entry.\n- Log entries include the token ID (or hash), user ID, timestamp, and HTTP method/path.\n- Logs are protected from tampering and accessible to security administrators.\n\n**Implementation notes.** Integrate token authentication with the application's audit logging system. Ensure sensitive data like the full token value is never logged, only a unique identifier or hash.\n"
+  },
+  {
+   "qid": "GL-US-006-q20",
+   "text": "**Title.** Personal Access Token Management\n\n**Description.** The system shall allow users to create personal access tokens with configurable scopes.\n\n**Rationale.** The user story requires the ability to create personal access tokens and configure their scopes.\n\n**Acceptance criteria.**\n- A user can successfully generate a new personal access token.\n- A user can select specific scopes during the token creation process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q21",
+   "text": "**Title.** Token Exposure Detection and Response Support\n\n**Description.** The system must provide mechanisms to detect potential token exposure, such as through secret detection in repositories. When exposure is suspected, the system must support rapid revocation and provide tools to investigate the scope of the compromised token.\n\n**Rationale.** The documentation describes scenarios where personal access tokens are exposed to the public internet and outlines the need to determine the type and scope of the token and identify the owner (passage 2).\n\n**Acceptance criteria.**\n- Secret detection tools flag potential personal access tokens in code repositories.\n- Administrators can view the scope and permissions of a specific token to assess impact.\n- The system supports rapid revocation of tokens identified as compromised.\n\n**Implementation notes.** Integrate with GitLab's secret detection features. Ensure the API allows retrieval of token details (scope, owner) for investigation purposes.\n"
+  },
+  {
+   "qid": "GL-US-006-q22",
+   "text": "**Title.** Token Revocation\n\n**Description.** The system shall provide functionality to revoke personal access tokens.\n\n**Rationale.** The documentation states that personal access tokens can be revoked (passage 2) and the user story requires revocation capabilities.\n\n**Acceptance criteria.**\n- A user or administrator can revoke an existing personal access token.\n- Once revoked, the token can no longer be used for authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q23",
+   "text": "**Title.** Secure Storage of API Tokens\n\n**Description.** Personal access tokens must be stored securely in the database. Only the hash of the token should be stored, not the plain text token. Access to the token storage must be restricted to authorized system components.\n\n**Rationale.** Passage 13 recommends configuring access tokens to control access and mentions securing APIs. General security best practices for critical data (as per system context data_sensitivity: critical) require secure storage. Passage 7 highlights the risk of credential exposure, implying the need for secure storage to prevent such incidents.\n\n**Acceptance criteria.**\n- Plain text tokens are not stored in the database.\n- Token hashes are stored using a strong hashing algorithm.\n- Database access to token tables is restricted to the application service account.\n- Backup files containing token data are encrypted.\n\n**Implementation notes.** Use a salted hashing algorithm (e.g., bcrypt or Argon2) for token storage. Ensure database backups are encrypted at rest.\n"
+  },
+  {
+   "qid": "GL-US-006-q24",
+   "text": "**Title.** API Token Usage Auditing\n\n**Description.** The system shall log activities associated with personal access tokens to audit logs.\n\n**Rationale.** The documentation states that when responding to credential exposure, you should review GitLab audit logs to identify unauthorized activity associated with the exposed token, including token-related events (passage 7, passage 8).\n\n**Acceptance criteria.**\n- Token creation and revocation events are recorded in the audit logs.\n- API requests made using a personal access token are traceable in audit logs.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q25",
+   "text": "**Title.** API Token Scope Configuration\n\n**Description.** The system shall allow users to configure scopes for generated API tokens to limit their permissions.\n\n**Rationale.** The user story requires that token scopes can be configured to ensure granular access control.\n\n**Acceptance criteria.**\n- When creating a token, the user can select specific scopes.\n- The token only performs actions permitted by its configured scopes.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q26",
+   "text": "**Title.** API Authentication via Access Tokens\n\n**Description.** The system shall support authentication for API calls using access tokens, including OAuth 2.0 tokens.\n\n**Rationale.** The documentation recommends configuring access tokens and OAuth 2.0 tokens to control access for users and jobs calling API endpoints (passage 1).\n\n**Acceptance criteria.**\n- Users can authenticate to the API using access tokens.\n- The system supports OAuth 2.0 tokens for API access.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q27",
+   "text": "**Title.** API Token Revocation\n\n**Description.** The system must provide a mechanism for users and administrators to revoke personal access tokens, immediately invalidating them for future API requests.\n\n**Rationale.** The user story acceptance criteria explicitly require that tokens can be revoked. This is a standard security control to mitigate the risk of compromised or unused tokens.\n\n**Acceptance criteria.**\n- Users can revoke their own personal access tokens.\n- Administrators can revoke tokens belonging to any user.\n- Revoked tokens are immediately rejected by the API authentication layer.\n\n**Implementation notes.** Implement a revocation flag or deletion mechanism in the token storage. Ensure the authentication check queries the current status of the token on every request or uses a short-lived cache with immediate invalidation on revocation.\n"
+  },
+  {
+   "qid": "GL-US-006-q28",
+   "text": "**Title.** Token Usage Logging and Audit Trail\n\n**Description.** The system must log the usage of personal access tokens. The logs must include the timestamp, the user ID associated with the token, the IP address of the request, and the specific API endpoint accessed. These logs must be available for review to identify unauthorized activity.\n\n**Rationale.** The user story requires that token usage is logged. Passage 8 states that administrators should 'Review GitLab audit logs to identify any unauthorized activity associated with the exposed token' and look for events related to 'Tokens.' Passage 9 also lists 'Creation or deletion of personal... access tokens' as audit events to review for suspicious behavior.\n\n**Acceptance criteria.**\n- Every successful API request authenticated via a personal access token generates an audit log entry.\n- The log entry contains the token ID (or hash), user ID, timestamp, and source IP.\n- Administrators can query the audit logs to filter by token ID.\n- Logs are retained for a period sufficient for forensic analysis.\n\n**Implementation notes.** Integrate the token authentication middleware with the central audit logging service. Ensure that the log entries are immutable and protected from tampering by non-administrative users.\n"
+  },
+  {
+   "qid": "GL-US-006-q29",
+   "text": "**Title.** Token Scope Configuration\n\n**Description.** The system shall allow users to configure scopes for generated API tokens.\n\n**Rationale.** The user story requires that token scopes can be configured to limit access.\n\n**Acceptance criteria.**\n- Users can select specific permissions/scopes during token creation.\n- The token only grants access to the selected scopes.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q30",
+   "text": "**Title.** Personal Access Token Revocation\n\n**Description.** The system must provide functionality to revoke personal access tokens.\n\n**Rationale.** The documentation states that personal access tokens can be revoked (passage 7).\n\n**Acceptance criteria.**\n- A user or administrator can revoke an existing personal access token.\n- Once revoked, the token can no longer be used to authenticate.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q31",
+   "text": "**Title.** Personal Access Token Revocation\n\n**Description.** The system must allow users and administrators to revoke personal access tokens. Revoked tokens must immediately cease to be valid for authentication and API access.\n\n**Rationale.** The user story requires that tokens can be revoked. Passage 7 explicitly states that tokens should be revoked or rotated after assessing scope and impact during security incidents. Passage 9 mentions creation or deletion of personal access tokens as an audit event.\n\n**Acceptance criteria.**\n- A user can revoke their own personal access tokens.\n- An administrator can revoke any personal access token on the instance.\n- Once revoked, the token is rejected for all API requests.\n- Revocation is recorded in the audit log.\n\n**Implementation notes.** Ensure revocation is atomic and immediate. Update the token status in the database and invalidate any cached sessions associated with the token.\n"
+  },
+  {
+   "qid": "GL-US-006-q32",
+   "text": "**Title.** Personal Access Token Management\n\n**Description.** The system shall allow users to create personal access tokens with configurable scopes and provide the ability to revoke them.\n\n**Rationale.** The documentation mentions personal access tokens as sensitive authentication information that can be revoked (passage 7).\n\n**Acceptance criteria.**\n- Users can generate a new personal access token.\n- Users can select specific scopes for the token during creation.\n- Users can revoke an existing personal access token.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q33",
+   "text": "**Title.** API Token Usage Auditing\n\n**Description.** The system shall log activities associated with API tokens, including token creation and deletion.\n\n**Rationale.** The documentation states that for personal access tokens, one can retrieve details and that audit events related to token creation or deletion should be reviewed (passage 7, passage 9).\n\n**Acceptance criteria.**\n- Creation of a personal access token is recorded in audit logs.\n- Deletion of a personal access token is recorded in audit logs.\n- Audit logs allow identification of token-related activities.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-006-q34",
+   "text": "**Title.** Access Token Expiration\n\n**Description.** The system must implement access token expiration.\n\n**Rationale.** The user story involves API tokens. The documentation states that access tokens expire after two hours (passage 10).\n\n**Acceptance criteria.**\n- Access tokens automatically expire after the defined duration.\n- The system supports the use of refresh tokens to generate new access tokens after expiration.\n\n**Implementation notes.** The expiration setting is set using the access_token_expires_in configuration from Doorkeeper (passage 10).\n"
+  },
+  {
+   "qid": "GL-US-006-q35",
+   "text": "**Title.** Personal Access Token Creation and Scope Configuration\n\n**Description.** The system must allow developers to create personal access tokens and configure specific scopes to limit the permissions granted to the token. The token creation process must enforce the principle of least privilege by requiring explicit scope selection.\n\n**Rationale.** The user story requires that personal access tokens can be created and token scopes can be configured. Limiting token scopes reduces the potential impact of a compromised token.\n\n**Acceptance criteria.**\n- A user can create a new personal access token via the UI or API.\n- The user must select one or more scopes (e.g., read_repository, api) during creation.\n- The created token only has access to resources permitted by its assigned scopes.\n\n**Implementation notes.** Ensure the token generation endpoint validates scope parameters against a whitelist of allowed scopes. Store the scope bitmask or list in the database associated with the token hash.\n"
+  },
+  {
+   "qid": "GL-US-006-q36",
+   "text": "**Title.** Token Revocation Capability\n\n**Description.** The system must provide a mechanism for users and administrators to revoke personal access tokens. Revoked tokens must be immediately invalidated and unable to authenticate any further API requests.\n\n**Rationale.** The user story requires that tokens can be revoked. Passage 7 states that in the event of credential exposure, one should 'Revoke or rotate the token after you have assessed its scope and potential impact.' This confirms the existence and necessity of a revocation mechanism for security incident response.\n\n**Acceptance criteria.**\n- A user can revoke their own personal access tokens.\n- An administrator can revoke any personal access token on the instance.\n- Once a token is revoked, any subsequent API request using that token returns a 401 Unauthorized error.\n- The revocation action is recorded in the audit log.\n\n**Implementation notes.** Implement a 'revoked' flag or status in the token database record. The authentication middleware must check this status before accepting the token. Ensure the check is performed on every request.\n"
+  }
+ ]
+}

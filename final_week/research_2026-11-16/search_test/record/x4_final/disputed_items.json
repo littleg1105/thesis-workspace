@@ -1,0 +1,190 @@
+{
+ "n_items": 34,
+ "stories": [
+  {
+   "story_id": "KC-US-001",
+   "project": "keycloak",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "KC-US-001-q18",
+     "text": "**Title.** Protect Access Token in Memory\n\n**Description.** The Access Token must be stored securely in server-side memory or a secure session store. It must not be stored in client-side storage (e.g., localStorage, cookies) if the application is a web application with a backend.\n\n**Rationale.** The acceptance criteria state that the Access token can be used to access protected resources. The documentation states that the application obtains an Access Token (passage 1).\n\n**Acceptance criteria.**\n- The Access Token is not exposed to the browser or client-side JavaScript.\n- The Access Token is stored in a secure, server-side session or memory.\n- The Access Token is transmitted only over HTTPS to protected resources.\n\n**Implementation notes.** Store the Access Token in the server-side session. Use HTTPS for all API calls that include the Access Token.\n"
+    },
+    {
+     "qid": "KC-US-001-q23",
+     "text": "**Title.** Secure Token Exchange via Confidential Client Credentials\n\n**Description.** When exchanging the authorization code for tokens, the application must authenticate itself to the token endpoint using client credentials (client secret or private key) if it is a confidential client. The authorization code must be used only once.\n\n**Rationale.** The documentation states that the application uses the authorization code along with its credentials to obtain an Access Token, Refresh Token and ID Token from Keycloak (passage 1).\n\n**Acceptance criteria.**\n- The token request includes valid client authentication (client_secret or client_assertion).\n- The authorization code is not reused; a second attempt with the same code fails.\n- Client secrets are stored securely and not exposed in client-side code or logs.\n\n**Implementation notes.** For confidential clients, ensure the client secret is transmitted securely (HTTPS) and stored in a secure vault or environment variable, not in source code.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-US-002",
+   "project": "keycloak",
+   "n_items": 15,
+   "items": [
+    {
+     "qid": "KC-US-002-q01",
+     "text": "**Title.** Enforce HTTPS for Production Redirect URIs\n\n**Description.** The system must reject or flag any redirect URI configured for a client that uses the HTTP protocol in production environments. Only HTTPS URIs are permitted for web application clients to prevent token interception and man-in-the-middle attacks.\n\n**Rationale.** The documentation states that in production for web applications, administrators must always use 'https' for all redirect URIs and must not allow redirects to http (passage 8, passage 10).\n\n**Acceptance criteria.**\n- Configuration of a redirect URI starting with 'http://' for a web client in a production realm is rejected or triggers a critical warning.\n- Configuration of a redirect URI starting with 'https://' is accepted.\n- The admin console displays a clear error message if an HTTP URI is attempted in a production context.\n\n**Implementation notes.** Implement validation logic in the client configuration API and Admin Console that checks the scheme of the redirect URI. If the realm is marked as production, enforce the https scheme. Allow http only for localhost/127.0.0.1 as per native app exceptions.\n"
+    },
+    {
+     "qid": "KC-US-002-q02",
+     "text": "**Title.** Secure Redirect URI Validation\n\n**Description.** The system must validate redirect URIs during the authorization process to prevent open redirects and unauthorized entry. Redirect URIs must be as specific as possible.\n\n**Rationale.** The documentation states that failing to use specific redirect URIs could result in open redirects and unauthorized entry (passage 8, passage 10).\n\n**Acceptance criteria.**\n- The system rejects redirect URIs that do not match the configured allowed URIs.\n- The system prevents open redirect attacks by validating the URI.\n- The system prevents unauthorized entry by ensuring the redirect URI is correctly configured.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-002-q04",
+     "text": "**Title.** Prevent Open Redirects via Specific URI Configuration\n\n**Description.** Redirect URIs must be configured to be as specific as possible. The system must validate that the redirect URI matches the configured pattern exactly, preventing attackers from using wildcard or loose matching to redirect users to malicious sites.\n\n**Rationale.** The documentation states that redirect URIs should be as specific as possible, especially for public clients, to prevent open redirects and unauthorized entry (passage 4).\n\n**Acceptance criteria.**\n- A redirect URI that does not exactly match a configured allowed URI (accounting for allowed wildcards) is rejected during the authorization flow.\n- An attacker cannot craft a URL that bypasses the configured redirect URI validation to redirect to an external domain.\n\n**Implementation notes.** Implement strict string matching for redirect URIs. Avoid using overly broad wildcards that could match unintended domains.\n"
+    },
+    {
+     "qid": "KC-US-002-q05",
+     "text": "**Title.** Enforce HTTPS for Web Application Redirect URIs\n\n**Description.** The system must reject any redirect URI configuration for web applications that uses the HTTP protocol. Only HTTPS URIs are permitted for redirect URIs in production environments for web applications.\n\n**Rationale.** The documentation states that in production for web applications, administrators must always use 'https' for all redirect URIs and must not allow redirects to http (passage 8, passage 10). This prevents interception of authorization codes and tokens during the redirect phase.\n\n**Acceptance criteria.**\n- Attempting to save a client configuration with an HTTP redirect URI for a web application fails with a validation error.\n- Attempting to save a client configuration with an HTTPS redirect URI for a web application succeeds.\n- The system logs a security event when an HTTP redirect URI is rejected.\n\n**Implementation notes.** Validate the scheme of the redirect URI during client configuration save operations. If the client type is identified as a web application (confidential or public web), enforce the 'https' scheme. Allow 'http' only for the specific native application loopback exception defined in SR-003.\n"
+    },
+    {
+     "qid": "KC-US-002-q06",
+     "text": "**Title.** Specific Redirect URI Configuration\n\n**Description.** Redirect URIs configured for clients should be as specific as possible to minimize security risks.\n\n**Rationale.** The documentation recommends that redirect URIs should be as specific as possible, especially for client-side (public clients) applications (passage 8, passage 10).\n\n**Acceptance criteria.**\n- The system allows administrators to define specific redirect URIs.\n- The system supports the configuration of specific URIs to mitigate open redirect risks.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-002-q08",
+     "text": "**Title.** Enforce HTTPS for Production Redirect URIs\n\n**Description.** The system must reject or flag redirect URIs that use the HTTP protocol for web applications in production environments. Only HTTPS URIs should be permitted for standard web client configurations to prevent token interception.\n\n**Rationale.** The documentation states that in production for web applications, one should always use https for all redirect URIs and not allow redirects to http (passage 8, passage 10).\n\n**Acceptance criteria.**\n- Admin console displays a warning or error when an HTTP redirect URI is configured for a web client in production mode.\n- Authorization requests with HTTP redirect URIs are rejected if the client is configured for production web usage.\n- HTTPS redirect URIs are accepted without restriction.\n\n**Implementation notes.** Validate the scheme of the redirect URI during client configuration and during the authorization request processing. Distinguish between development and production environments if applicable.\n"
+    },
+    {
+     "qid": "KC-US-002-q09",
+     "text": "**Title.** Secure Redirect URI Protocol Enforcement\n\n**Description.** For web applications in production, the system must only allow redirects to URIs using the https protocol.\n\n**Rationale.** The documentation states that in production for web applications, always use https for all redirect URIs and do not allow redirects to http (passage 4).\n\n**Acceptance criteria.**\n- The system rejects any redirect URI using the http protocol for production web applications.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-002-q10",
+     "text": "**Title.** Enforce HTTPS for Production Redirect URIs\n\n**Description.** For web applications in production, all configured redirect URIs must use the HTTPS protocol.\n\n**Rationale.** The documentation states that in production for web applications, always use https for all redirect URIs and do not allow redirects to http (passage 8, passage 10).\n\n**Acceptance criteria.**\n- The system prevents the configuration of http redirect URIs for web applications in production environments.\n- All redirect URIs for production web applications use the https scheme.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-002-q11",
+     "text": "**Title.** Strict Redirect URI Validation\n\n**Description.** The system must validate redirect URIs against the configured allowed list for the client during the authorization process to prevent open redirects and unauthorized entry.\n\n**Rationale.** Failing to use specific redirect URIs can result in open redirects, allowing attackers to create spoof links, or unauthorized entry where users are redirected without their knowledge (passage 8, passage 10).\n\n**Acceptance criteria.**\n- The system rejects authorization requests containing redirect URIs not present in the client configuration.\n- The system prevents redirecting to unauthorized domains via wildcard bypasses.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-002-q13",
+     "text": "**Title.** Secure Redirect URI Validation\n\n**Description.** The system must validate redirect URIs against the configured allowed list to prevent open redirects and unauthorized entry.\n\n**Rationale.** The documentation states that failing to use specific redirect URIs could result in open redirects and unauthorized entry (passage 8, passage 10).\n\n**Acceptance criteria.**\n- The system rejects authorization requests where the redirect URI does not match the configured allowed URIs.\n- The system prevents open redirect attacks by strictly validating the destination.\n- The system prevents unauthorized entry by ensuring users are not redirected to unconfigured URIs.\n\n**Implementation notes.** Validation should be performed during the authorization request phase.\n"
+    },
+    {
+     "qid": "KC-US-002-q15",
+     "text": "**Title.** Redirect URI Specificity and Validation\n\n**Description.** The system must validate redirect URIs against the configured list to prevent open redirects and unauthorized entry.\n\n**Rationale.** The documentation states that redirect URIs should be as specific as possible to avoid open redirects and unauthorized entry (passage 4).\n\n**Acceptance criteria.**\n- The system rejects authorization requests where the redirect URI does not match the configured allowed URIs.\n- The system prevents redirecting to unconfigured or overly broad URIs that could lead to open redirects.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-002-q16",
+     "text": "**Title.** Secure Redirect URI Protocol Enforcement\n\n**Description.** For web applications in production, the system must only allow redirects to URIs using the https protocol.\n\n**Rationale.** The documentation states that in production for web applications, always use https for all redirect URIs and do not allow redirects to http (passage 4).\n\n**Acceptance criteria.**\n- The system rejects any redirect URI using the http protocol for production web applications.\n- The system accepts redirect URIs using the https protocol.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-002-q17",
+     "text": "**Title.** Validate Redirect URIs During Authorization\n\n**Description.** The system must strictly validate the 'redirect_uri' parameter provided in the authorization request against the list of allowed redirect URIs configured for the client. If the URI does not match exactly (or according to the defined wildcard rules), the authorization request must be rejected.\n\n**Rationale.** The user story acceptance criteria state that invalid redirect URIs are rejected during authorization. The documentation highlights that incorrect configuration can lead to unauthorized entry where attackers redirect users without their knowledge (passage 4).\n\n**Acceptance criteria.**\n- An authorization request with a 'redirect_uri' not in the client's allowed list is rejected with an error.\n- An authorization request with a 'redirect_uri' matching an allowed wildcard pattern is accepted.\n\n**Implementation notes.** Perform exact string matching or secure pattern matching against the stored redirect URIs. Do not rely on client-side validation.\n"
+    },
+    {
+     "qid": "KC-US-002-q18",
+     "text": "**Title.** Restrict Wildcard Usage in Redirect URIs\n\n**Description.** The system must validate redirect URIs to prevent open redirect vulnerabilities. Wildcards should be used with caution, especially for public clients, to ensure they do not allow unauthorized domains to receive tokens.\n\n**Rationale.** The documentation states that redirect URIs should be as specific as possible, especially for client-side (public) applications, because failing to do so could result in open redirects and unauthorized entry (passage 4).\n\n**Acceptance criteria.**\n- A redirect URI with a broad wildcard (e.g., 'https://*.example.com') is accepted only if it matches the specific security policy for the client type.\n- The system logs a warning or requires explicit confirmation when a wildcard redirect URI is configured for a public client.\n\n**Implementation notes.** Implement strict validation logic for wildcard patterns. Consider restricting wildcards to specific subdomain patterns or requiring additional verification for public clients.\n"
+    },
+    {
+     "qid": "KC-US-002-q35",
+     "text": "**Title.** Reject Invalid Redirect URIs During Authorization\n\n**Description.** The system must validate the redirect URI provided in the authorization request against the list of allowed redirect URIs configured for the client. If the URI does not match, the request must be rejected with an error.\n\n**Rationale.** The user story acceptance criteria states that invalid redirect URIs are rejected during authorization. The documentation implies that valid redirect URIs are required for the flow to work correctly (passage 2).\n\n**Acceptance criteria.**\n- An authorization request with a redirect_uri not in the client's configured list results in an 'invalid_redirect_uri' error.\n- The error response does not leak information about which URIs are valid.\n- Valid redirect URIs result in a successful redirect after authentication.\n\n**Implementation notes.** Ensure the redirect URI validation is performed early in the authorization request processing pipeline. Use constant-time comparison if possible to prevent timing attacks, though exact match is standard.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-US-003",
+   "project": "keycloak",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "KC-US-003-q22",
+     "text": "**Title.** Rejection of Expired Tokens\n\n**Description.** The system must reject any access token or refresh token that has passed its expiration time. Both local validation (via JWT 'exp' claim) and introspection (via server-side check) must enforce this rule. Expired tokens must not be accepted for any API request.\n\n**Rationale.** The user story acceptance criteria explicitly state that 'Expired tokens are rejected'. While the documentation does not explicitly detail the expiration logic, it is a fundamental requirement of OAuth 2.0 and OpenID Connect token management. The token endpoint is used to obtain new access tokens when they expire (passage 4), implying that expired tokens are invalid.\n\n**Acceptance criteria.**\n- Local validation rejects a token where the current time is greater than the 'exp' claim.\n- Introspection endpoint returns 'active: false' for a token where the current time is greater than the 'exp' claim.\n- API requests with expired tokens are denied with a 401 Unauthorized status.\n\n**Implementation notes.** Ensure that the JWT validation logic checks the 'exp' claim against the current server time. Ensure that the introspection logic checks the token's expiration timestamp in the database or cache. Use a consistent time source across all services.\n"
+    },
+    {
+     "qid": "KC-US-003-q34",
+     "text": "**Title.** Rejection of Expired Tokens\n\n**Description.** The system must ensure that access tokens with an expiration time ('exp' claim) in the past are rejected during both local validation and introspection processes.\n\n**Rationale.** The user story requires that expired tokens are rejected. While the documentation does not explicitly detail the expiration logic, it is a fundamental requirement of JWT and OAuth 2.0 token management implied by the use of 'exp' claims in tokens obtained via the token endpoint (passage 4).\n\n**Acceptance criteria.**\n- Local validation fails for tokens where 'exp' < current time\n- Introspection endpoint returns 'active': false for tokens where 'exp' < current time\n- Resource servers deny API requests presenting expired tokens\n\n**Implementation notes.** Implement clock skew tolerance (e.g., 30-60 seconds) to handle minor time differences between servers, but strictly reject tokens significantly past expiration.\n"
+    },
+    {
+     "qid": "KC-US-003-q35",
+     "text": "**Title.** Rejection of Expired Tokens\n\n**Description.** The system must reject any access token or refresh token that has exceeded its expiration time. Both local validation and introspection mechanisms must check the expiration claim (exp) and return an error or inactive status for expired tokens.\n\n**Rationale.** The user story requires that expired tokens are rejected. While the documentation does not explicitly detail the expiration logic, it is a fundamental requirement of JWT and OAuth 2.0 token management. The introspection endpoint retrieves the 'active state', which implies checking validity including expiration (passage 8).\n\n**Acceptance criteria.**\n- Local validation logic checks the 'exp' claim and rejects tokens where the current time is greater than the expiration time.\n- The introspection endpoint returns 'active: false' for tokens that are expired.\n- Resource servers deny API requests when an expired token is presented.\n\n**Implementation notes.** Ensure clock synchronization between Keycloak and resource servers to prevent false rejections or acceptances due to time skew. Implement a small clock skew tolerance (e.g., 30 seconds) if necessary.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-US-004",
+   "project": "keycloak",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "KC-US-004-q09",
+     "text": "**Title.** Backup Codes for Account Recovery\n\n**Description.** The system must provide users with one-time backup codes that can be used to regain access to their account if they lose access to their primary MFA methods.\n\n**Rationale.** The user story requires backup codes to be available for account recovery. The system context lists 'backup_codes' as an MFA method. Passage 6 describes a scenario where an OTP credential is removed to regain access, implying the need for alternative recovery mechanisms like backup codes.\n\n**Acceptance criteria.**\n- A user can generate a set of one-time backup codes during MFA enrollment.\n- The system displays the backup codes to the user for safekeeping.\n- A user can use a valid backup code to authenticate if they cannot access their primary MFA method.\n- Each backup code can only be used once.\n- The system notifies the user when the number of remaining backup codes is low.\n\n**Implementation notes.** Generate a set of 10-20 unique, cryptographically random backup codes. Store them hashed in the database. Invalidate a code immediately after use.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-US-005",
+   "project": "keycloak",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "KC-US-005-q02",
+     "text": "**Title.** Secure Synchronization of User Attributes\n\n**Description.** The system must securely handle the synchronization of user attributes from LDAP, ensuring that sensitive PII is protected and that only authorized administrators can view or modify these mappings.\n\n**Rationale.** The user story requires user attributes to be synchronized. PII is classified as high sensitivity in the system context. Access to this data must be restricted to prevent data exfiltration by insider threats.\n\n**Acceptance criteria.**\n- LDAP attribute mappings are configurable by administrators with appropriate roles.\n- Sensitive PII fields are not exposed in logs or error messages.\n- Access to view LDAP user details is restricted to administrators.\n\n**Implementation notes.** Ensure that LDAP attribute mappers respect data classification. Mask sensitive fields in the Admin Console if not explicitly required for debugging.\n"
+    },
+    {
+     "qid": "KC-US-005-q11",
+     "text": "**Title.** Validation of LDAP User Attributes\n\n**Description.** The system must validate and sanitize user attributes synchronized from LDAP to prevent injection attacks or data corruption when mapping attributes to Keycloak user profiles.\n\n**Rationale.** User attributes are synchronized from LDAP (User Story Acceptance Criteria). Malicious or malformed data in LDAP attributes could lead to security issues if not properly handled. General security requirements dictate input validation for external data sources.\n\n**Acceptance criteria.**\n- LDAP attributes mapped to Keycloak user fields are validated against expected formats.\n- Malformed LDAP attributes do not cause application errors or security vulnerabilities.\n- Special characters in LDAP attributes are properly encoded when stored or displayed.\n\n**Implementation notes.** Ensure Keycloak's LDAP mappers correctly handle special characters and validate data types for mapped attributes.\n"
+    },
+    {
+     "qid": "KC-US-005-q28",
+     "text": "**Title.** Secure Storage of LDAP Bind Credentials\n\n**Description.** The system must support storing LDAP bind credentials in a secure vault to prevent exposure in plaintext configuration files or logs. The documentation states that secrets stored in the vaults can be used to obtain the LDAP Bind Credential when using LDAP-based User Federation (passage 2).\n\n**Rationale.** LDAP bind credentials are critical assets. Storing them in a vault ensures they are not exposed in plain text in the database or configuration files, mitigating the risk of credential extraction by insiders or attackers with database access.\n\n**Acceptance criteria.**\n- LDAP bind credentials can be configured using a vault placeholder (e.g., ${vault.ldapBc}).\n- Plaintext LDAP bind credentials are not stored in the database when a vault is configured.\n- Vault-based credentials are not logged in application logs.\n\n**Implementation notes.** Use the Keycloak Vault SPI (file-based or KeyStore-based) to store the LDAP bind DN and password. Reference the secret in the LDAP User Federation configuration using the ${vault.<secretname>} syntax.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-US-006",
+   "project": "keycloak",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "KC-US-006-q09",
+     "text": "**Title.** Protection of Client Credentials and Tokens\n\n**Description.** Sensitive information including client secrets and access tokens must be protected from unauthorized access.\n\n**Rationale.** The documentation warns that configuration files containing access tokens and secrets should be kept private and not made visible to other users (passage 5).\n\n**Acceptance criteria.**\n- Client secrets and access tokens are not exposed in insecure ways during the registration process.\n- The system supports the use of client secrets for authentication (passage 3).\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-006-q14",
+     "text": "**Title.** Protection of Client Credentials and Tokens\n\n**Description.** The system must ensure that client secrets and access tokens are handled securely and not exposed to unauthorized users.\n\n**Rationale.** The documentation warns that configuration files containing access tokens and secrets should be kept private and not made visible to other users on the system (passage 5).\n\n**Acceptance criteria.**\n- Client secrets are generated and provided securely during registration.\n- Access tokens are protected from unauthorized access.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-006-q15",
+     "text": "**Title.** Client Secret Generation and Management\n\n**Description.** The system must generate a client secret for confidential clients.\n\n**Rationale.** Confidential clients are required for certain grant types (passage 1).\n\n**Acceptance criteria.**\n- A client secret is automatically generated when a client is configured as confidential.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-US-008",
+   "project": "keycloak",
+   "n_items": 7,
+   "items": [
+    {
+     "qid": "KC-US-008-q10",
+     "text": "**Title.** Concurrent Session Limits\n\n**Description.** The system shall allow administrators to enforce a limit on the number of concurrent active sessions per user, preventing a single user from maintaining more than the specified number of simultaneous sessions across applications.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced. While the passages do not explicitly detail a 'limit' feature, passage 4 describes the tracking of active users and their state, which is the prerequisite for enforcing such limits.\n\n**Acceptance criteria.**\n- Administrators can configure a maximum number of concurrent sessions per user.\n- If a user exceeds the limit, the oldest session is terminated or the new login is denied.\n- The system accurately tracks the count of active sessions per user.\n\n**Implementation notes.** Implement logic to count active sessions per user ID during the authentication process and enforce the configured limit.\n"
+    },
+    {
+     "qid": "KC-US-008-q25",
+     "text": "**Title.** Global Session Termination\n\n**Description.** The system shall allow administrators to terminate all active sessions for a specific user or for all users in a realm, effectively logging out all affected users from all applications.\n\n**Rationale.** The user story requires that sessions can be terminated globally. Passage 4 describes the destruction of sessions upon logout or revocation, which can be applied broadly to enforce incident response.\n\n**Acceptance criteria.**\n- An administrator can trigger a global logout for a specific user.\n- An administrator can trigger a global logout for all users in a realm.\n- All associated tokens for the targeted sessions are invalidated.\n\n**Implementation notes.** Implement a bulk operation that iterates through session stores to invalidate entries.\n"
+    },
+    {
+     "qid": "KC-US-008-q28",
+     "text": "**Title.** Session Timeout Configuration\n\n**Description.** The system must allow configuration of expiration times for sessions.\n\n**Rationale.** The documentation states that sessions are destroyed due to reaching their expiration time (passage 1).\n\n**Acceptance criteria.**\n- Administrator can define an expiration time for user sessions.\n- Administrator can define an expiration time for client sessions.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-008-q32",
+     "text": "**Title.** Session Expiration\n\n**Description.** The system must support session expiration to ensure sessions are destroyed after a defined period.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 4).\n\n**Acceptance criteria.**\n- Verify that sessions are destroyed automatically upon reaching their expiration time.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "KC-US-008-q33",
+     "text": "**Title.** Individual Session Termination\n\n**Description.** The system shall allow administrators to terminate a specific user session or client session individually via the admin console.\n\n**Rationale.** The user story requires sessions to be terminated individually. Passage 3 states that user and client sessions are automatically destroyed when the user performs a logout or the client performs a token revocation, implying the mechanism exists for targeted termination.\n\n**Acceptance criteria.**\n- Admin can select a specific session and terminate it.\n- The terminated session is no longer valid for authentication.\n- The session is removed from the active session list.\n\n**Implementation notes.** Implement an API endpoint that triggers the session destruction logic described in passage 3 for the specific session ID.\n"
+    },
+    {
+     "qid": "KC-US-008-q34",
+     "text": "**Title.** Concurrent Session Limit Enforcement\n\n**Description.** The system shall enforce a configurable limit on the number of concurrent active sessions per user, terminating the oldest session when the limit is exceeded.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced. While the documentation does not explicitly detail a 'limit' feature, it describes the tracking of active users and their state (passage 1), which provides the mechanism to count and manage concurrent sessions.\n\n**Acceptance criteria.**\n- Administrators can define a maximum number of concurrent sessions per user.\n- When a user exceeds the limit, the oldest active session is automatically terminated.\n- The user is notified or the application handles the session invalidation gracefully.\n\n**Implementation notes.** Implement logic in the session creation process to check the count of existing active sessions for the user and evict the oldest if the limit is breached.\n"
+    },
+    {
+     "qid": "KC-US-008-q35",
+     "text": "**Title.** Session Expiration and Timeouts\n\n**Description.** The system must support session expiration based on configurable time limits.\n\n**Rationale.** The documentation states that user and client sessions are destroyed due to reaching their expiration time (passage 3).\n\n**Acceptance criteria.**\n- Sessions are automatically destroyed upon reaching their expiration time.\n- Expiration times can be configured by an administrator.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  }
+ ]
+}

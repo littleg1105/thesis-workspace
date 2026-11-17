@@ -1,0 +1,72 @@
+{
+ "n_items": 8,
+ "stories": [
+  {
+   "story_id": "KC-FT-001-B",
+   "project": "keycloak",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "KC-FT-001-B-q11",
+     "text": "**Title.** Audit logging of Apache client authentication events\n\n**Description.** All authentication and authorization events related to the Apache client MUST be logged. This includes successful logins, failed logins, token issuances, and token revocations. The logs MUST include the client ID, user ID (if available), IP address, timestamp, and result (success/failure). The logs MUST be protected from tampering and retained for a period compliant with organizational policies (e.g., 1 year).\n\n**Rationale.** OWASP ASVS V7.2.1 — Audit logging is essential for detecting and investigating security incidents. The threat model identifies 'insider_threat' and 'admin_abuse' as potential risks, making detailed audit trails critical for accountability.\n\n**Acceptance criteria.**\n- A successful login via the Apache client generates an audit log entry\n- A failed login attempt via the Apache client generates an audit log entry\n- The audit log includes the client ID, user ID, IP address, and timestamp\n- Audit logs are stored in a tamper-evident format or protected by access controls\n\n**Implementation notes.** Enable Keycloak's audit logging feature. Configure the audit logger to capture all events for the Apache client. Ensure the log storage is secure and access-controlled.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-FT-002-B",
+   "project": "keycloak",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "KC-FT-002-B-q02",
+     "text": "**Title.** Container image built from verified Dockerfile with minimal base\n\n**Description.** The production container image MUST be built from the Dockerfile located at `quarkus/container/Dockerfile` (referenced in `DockerKeycloakDistribution.java:129`). The base image MUST be a minimal, non-root user image (e.g., `eclipse-temurin:21-jre-alpine` or equivalent) to reduce attack surface. The build process MUST NOT include source code, build tools, or debug symbols in the final image. The `DockerKeycloakDistribution` test utility MUST verify that the built image does not contain the `tar.gz` distribution artifacts mentioned in the comment at `DockerKeycloakDistribution.java:116`, ensuring only the necessary runtime files are present.\n\n**Rationale.** OWASP ASVS V14.1.1 — Container images must be minimal and free of unnecessary components to reduce the attack surface. Including build tools or source code in production images can lead to information disclosure or privilege escalation if the container is compromised.\n\n**Acceptance criteria.**\n- The final container image runs as a non-root user (UID != 0)\n- The image size is less than 500MB\n- No source code or build tools (e.g., Maven, Gradle) are present in the final image\n- The `DockerKeycloakDistribution` test passes, confirming the image is built from the correct Dockerfile\n\n**Implementation notes.** Use a multi-stage Dockerfile to separate build and runtime stages. Ensure the final stage only copies the necessary JAR files and configuration. Use `docker-scan` or `trivy` to scan the image for vulnerabilities before deployment.\n"
+    },
+    {
+     "qid": "KC-FT-002-B-q11",
+     "text": "**Title.** Secrets injected via environment variables, not baked into image\n\n**Description.** All secrets (database passwords, signing keys, client secrets) MUST be injected into the container via environment variables or a secrets manager (e.g., AWS Secrets Manager, HashiCorp Vault) at runtime. Secrets MUST NOT be baked into the Docker image layers. The `DockerKeycloakDistribution` test MUST verify that no secrets are present in the image layers by scanning for known secret patterns.\n\n**Rationale.** OWASP ASVS V6.1.1 — Secrets in image layers are exposed to anyone with access to the image registry. Injecting secrets at runtime ensures they are not persisted in the image and can be rotated without rebuilding the image.\n\n**Acceptance criteria.**\n- No secrets are present in the Docker image layers (verified by scanning)\n- Database passwords and signing keys are injected via environment variables at runtime\n- The `DockerKeycloakDistribution` test includes a secret-scanning step\n\n**Implementation notes.** Use `docker run --env-file` or a secrets manager integration to inject secrets. Add a CI step that scans the image for secrets using tools like Trivy or Snyk. Update `DockerKeycloakDistribution` to include a secret-scanning assertion.\n"
+    },
+    {
+     "qid": "KC-FT-002-B-q12",
+     "text": "**Title.** Container image scanned for vulnerabilities before deployment\n\n**Description.** The container image MUST be scanned for known vulnerabilities (e.g., CVEs) before deployment. The scan MUST be performed using a trusted tool (e.g., Trivy, Grype) and MUST fail the deployment if any critical or high-severity vulnerabilities are found. The scan results MUST be logged and stored for audit purposes. The `DockerKeycloakDistribution` test MUST include a vulnerability scan step.\n\n**Rationale.** OWASP ASVS V14.1.5 — container images can contain vulnerable dependencies. Scanning for known vulnerabilities ensures that the image is secure before deployment.\n\n**Acceptance criteria.**\n- The CI/CD pipeline includes a vulnerability scan step\n- The deployment fails if any critical or high-severity vulnerabilities are found\n- The scan results are logged and stored for audit purposes\n\n**Implementation notes.** Integrate a vulnerability scanner into the CI/CD pipeline. Use a policy that fails the build if any critical or high-severity vulnerabilities are found.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-FT-005-B",
+   "project": "keycloak",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "KC-FT-005-B-q10",
+     "text": "**Title.** Prevention of secret leakage in configuration maps\n\n**Description.** When using `rep.getConfig().put()` to store configuration parameters, the system MUST ensure that any value identified as a 'secret' (e.g., database passwords, client secrets) is automatically scrubbed or masked before being written to non-secure logs or diagnostic outputs. The logic used in `StripSecretsUtilsTest` must be applied to all production configuration maps to prevent the accidental persistence of credentials in plain text.\n\n**Rationale.** OWASP ASVS V8.3.1 — Sensitive data must be protected from unauthorized disclosure. The existence of `StripSecretsUtilsTest` indicates a requirement to ensure that `configParam` values do not leak sensitive information during configuration inspection or error reporting.\n\n**Acceptance criteria.**\n- Calling `rep.getConfig().get()` for a sensitive key returns a masked value in all log-level outputs\n- Automated tests verify that `StripSecretsUtils` correctly identifies and removes credentials from the configuration map\n- No plain-text database credentials appear in the `RunFailure.FailedRunDetails` output\n\n**Implementation notes.** Extend the logic tested in `StripSecretsUtilsTest.java` to the core configuration management service to ensure all `rep.getConfig()` calls are subject to secret scrubbing.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-TR-001",
+   "project": "keycloak",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "KC-TR-001-q04",
+     "text": "**Title.** Restrict log-mdc-enabled to trusted operator configuration\n\n**Description.** The `log-mdc-enabled` flag MUST be treated as a security-sensitive configuration. It MUST NOT be changeable via the Admin Console API or any user-facing endpoint. Changes to `log-mdc-enabled` or `log-mdc-keys` MUST require a server restart and MUST be logged as a configuration change event in the audit log. The default value MUST be false to minimize attack surface.\n\n**Rationale.** OWASP ASVS V14.1.5 — Configuration changes must be controlled. Allowing dynamic changes to logging context could be used to exfiltrate data or obscure audit trails. The documentation indicates this is a startup parameter (`--log-mdc-enabled=true`), implying it is not dynamically adjustable.\n\n**Acceptance criteria.**\n- Attempting to change `log-mdc-enabled` via Admin Console API returns 403 or 405\n- Changing `log-mdc-enabled` in the startup command requires a restart to take effect\n- Audit log records any change to `log-mdc-enabled` or `log-mdc-keys` with the operator's identity\n\n**Implementation notes.** Ensure the logging configuration is loaded only at startup. Do not expose MDC settings in the Admin Console's logging configuration UI. Add an audit event for configuration changes.\n"
+    },
+    {
+     "qid": "KC-TR-001-q12",
+     "text": "**Title.** Category-specific log levels must not expose PII in debug mode\n\n**Description.** When category-specific log levels are set to DEBUG or TRACE (e.g., `org.keycloak:debug`), the logging framework MUST ensure that PII and sensitive data are masked. For example, if `org.keycloak.services:debug` is set, the system MUST mask user emails and tokens in the log output. The `log-level` property MUST be validated to prevent accidental exposure of sensitive data in verbose logs. Operators MUST be warned if they set a category to DEBUG that is known to log PII.\n\n**Rationale.** OWASP ASVS V7.4.1 — Log files must not contain sensitive data. Verbose logging in specific categories can expose PII if not properly filtered. Warning operators about sensitive categories helps prevent misconfiguration.\n\n**Acceptance criteria.**\n- Setting `log-level=org.keycloak:debug` does not result in raw PII appearing in the log\n- A WARN message is logged if a category known to log PII is set to DEBUG\n- The logging framework applies PII masking to all categories, including those set to DEBUG\n\n**Implementation notes.** Implement a list of categories known to log PII. When a category is set to DEBUG or TRACE, log a WARN message and apply PII masking. Ensure that the logging framework applies masking globally, not just for specific categories.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "KC-TR-002",
+   "project": "keycloak",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "KC-TR-002-q02",
+     "text": "**Title.** Decoupling of LOG_LEVEL for stdout vs persistent storage\n\n**Description.** The system MUST support independent log level configurations for standard output (screen) and persistent log files. While LOG_LEVEL (defined in LoggingOptions.java:57) controls the general logging threshold, the implementation MUST allow the screen output (captured via stdout in DockerKeycloakDistribution.java) to be set to a higher severity level (e.g., WARN or ERROR) than the persistent log file (e.g., INFO or DEBUG).\n\n**Rationale.** OWASP ASVS V7.1.1 — Logging must be sufficient for incident response. By allowing the screen to be 'quiet' while the file remains 'detailed', we prevent operator fatigue and screen clutter without sacrificing the forensic audit trail required for security investigations.\n\n**Acceptance criteria.**\n- When LOG_LEVEL is set to INFO, the persistent log file contains INFO-level messages\n- The stdout stream (as seen in DockerKeycloakDistribution.java) can be configured to suppress INFO messages and only show WARN/ERROR\n- Changing the screen output level does not modify the threshold used for file-based logging\n\n**Implementation notes.** Utilize Quarkus logging configuration properties to differentiate between 'quarkus.log.console.level' and 'quarkus.log.file.level'.\n"
+    }
+   ]
+  }
+ ]
+}

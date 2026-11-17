@@ -1,0 +1,34 @@
+{
+  "id": "KC-FT-003",
+  "kind": "standard",
+  "title": "Switch on one optional capability in a prebuilt server image",
+  "story": "As a platform operator, I want to switch on one optional capability of our login server at a chosen version in a prebuilt image, so that all other capabilities we already switched on stay exactly as they are.",
+  "acceptance_criteria": [
+    "Only the one requested optional capability changes state, and every other capability keeps the state it had before the change.",
+    "The capability is turned on at an explicit, reviewed version, so a later upgrade cannot silently change its behaviour.",
+    "Experimental or preview capabilities are switched on only after a documented review, because they may carry weaker security guarantees.",
+    "The capability that is switched on is recorded in the build configuration so the running server and the image always match.",
+    "Capabilities that are not needed stay switched off, which keeps the attack surface of the server small."
+  ],
+  "barebones_story": "As an admin, I want to turn on one extra option in our server image.",
+  "fact_sheet": {
+    "source_files": ["server-features.md"],
+    "identifiers": [
+      "--feature-rolling-updates=v2",
+      "--feature-token-exchange=enabled",
+      "rolling-updates:v2",
+      "token-exchange",
+      "enabled",
+      "disabled"
+    ],
+    "generic_terms": [],
+    "facts": [
+      "A single feature can be switched with a build option in the form --feature-<name> set to enabled, disabled or a version.",
+      "The possible values for a single feature are enabled, disabled, or a specific version of the feature to enable.",
+      "A specific feature version such as rolling-updates:v2 can be selected by giving v2 as the value.",
+      "Several single features can be set in one build command, for example rolling-updates at v2 and token-exchange as enabled.",
+      "The single-option mechanism changes one feature without overriding the whole feature list in a pre-built image.",
+      "The mechanism is useful when updating long feature lists is cumbersome."
+    ]
+  }
+}

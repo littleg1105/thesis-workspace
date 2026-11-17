@@ -1,0 +1,79 @@
+{
+ "method": "Component labels (path and title rules) as a soft filter, reranker score-gap cut, and an optional one-call LLM grader, to remove same-word passages about another component before generation.",
+ "recipe": "1. Label (no LLM). For each file, take path tokens (folders, file stem) and the h1 and h2 titles. Lowercase, split on - _ /, drop stop words and words found in more than 30% of files. Make a vocabulary of labels (for example server, adapter, operator, admin-api). Section label = file label plus title words that match the vocabulary. Print it in the passage header: [component: x | file | title].\n2. Story match. Count vocabulary words in title + sentence + criteria (weight sentence x2, because it is not in the query now). Take the top 1 or 2 labels.\n3. Soft filter. Subtract 0.1 from the reranker score (apply to a rank-normalised score) for passages whose label is outside the story labels. Never delete. Move the 0.4 cosine cut AFTER the reranker or drop it.\n4. Gap cut (b). Sort the reranker scores. Cut at the largest gap, but keep at least 3 and at most 8 passages. If no gap above 1 logit, keep all.\n5. Grader (c), only if needed. One call to the 27B model via ollama (python 0.6.3), temperature 0, JSON output: for each passage id, \"Does it describe the same component and the same feature as the story? same / other-component / unrelated\". Rubric: same component AND feature = keep. Always keep the top 2. Never drop a passage that holds an exact name found in the story.\nPackages: sentence-transformers 6.3.0, cross-encoder/ms-marco-MiniLM-L-6-v2, all-mpnet-base-v2.",
+ "evidence_for": [
+  {
+   "claim": "One distracting passage (high score, no answer) cuts accuracy sharply, up to 25 percent relative to gold-only. Supports the need to remove same-topic passages. It does not test component labels.",
+   "number": "up to -25% (0.24 absolute) with one distractor",
+   "setting": "Open-domain QA over Wikipedia, several LLMs, one to a few passages",
+   "url": "https://arxiv.org/pdf/2401.14887",
+   "year": "2024",
+   "independent": "yes"
+  },
+  {
+   "claim": "LLMs given passages about different entities with the same name often give ambiguous answers or merge facts of different entities. This is the same fault as the truststore case. The abstract gives no numbers.",
+   "number": "no number in abstract",
+   "setting": "Wikipedia disambiguation pages, QA with retrieved documents",
+   "url": "https://arxiv.org/abs/2404.12447",
+   "year": "2024",
+   "independent": "yes"
+  },
+  {
+   "claim": "A largest-gap cut on sorted scores matches or beats fixed k and uses up to 10 times fewer tokens, with no extra LLM call. Supports option (b) in general, but on similarity scores, not on a reranker of product docs.",
+   "number": "matches or beats fixed k; up to 10x fewer tokens; about 70% of relevant passages retrieved",
+   "setting": "Factoid and aggregation QA, five long-context LLMs, two embedders",
+   "url": "https://arxiv.org/abs/2506.08479",
+   "year": "2025",
+   "independent": "unknown"
+  },
+  {
+   "claim": "A small LLM pruner dropped about 68% of chunks and kept about 96% of needed recall (1 question in 25 loses a needed chunk). I read the page. It is a vendor post, model not named, set size not given.",
+   "number": "68% dropped, about 96% recall kept",
+   "setting": "Production support questions on technical documentation, small cheap hosted LLM",
+   "url": "https://kapa.ai/blog/how-we-prune-rag-context",
+   "year": "2026",
+   "independent": "no: vendor or authors"
+  }
+ ],
+ "evidence_against": [
+  {
+   "claim": "The same vendor post says a fixed rerank cutoff fails: scores are an ordering, not calibrated across queries, and a reranker scores each chunk alone. Anchor documents also failed. This hits option (b) and the 0.4 cut. Pruning adds about 0.7 s per query.",
+   "number": "about 4% of questions lose a needed chunk even with the best method; +0.7 s latency",
+   "setting": "Production technical documentation Q&A",
+   "url": "https://kapa.ai/blog/how-we-prune-rag-context",
+   "year": "2026",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "RAG accuracy stays below retrieval recall, and irrelevant passages can mislead the LLM. Cleaning the input does not guarantee a correct answer. Also the search found no study of component labels on product docs, so option (a) has no direct support.",
+   "number": "no number checked; no direct study found",
+   "setting": "Long-context RAG, two retrievers",
+   "url": "https://arxiv.org/pdf/2410.05983",
+   "year": "2024",
+   "independent": "yes"
+  },
+  {
+   "claim": "A wrong or strict filter removes needed items. Filtered vector search loses recall when the filter is selective (a two-value AND filter fell to 39.7% recall in one test). These tests cover index methods, not wrong labels, so label errors are untested. Soft penalty avoids this.",
+   "number": "recall 39.7% for a strict AND filter; 90.8% for a broad filter",
+   "setting": "Filtered approximate vector search benchmark (index engine, not RAG)",
+   "url": "https://qdrant.tech/blog/pre-filtering-vs-post-filtering/",
+   "year": "2024",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "Small open LLMs often give ill-formed output on listwise prompts, and no direct test of 7B to 27B graders on same-name distractors was found. Gains for LLM filtering (MAIN-RAG, 2 to 11% accuracy) are the authors' own and used no named model in the abstract.",
+   "number": "2-11% accuracy claimed by authors; no failure analysis",
+   "setting": "Four QA benchmarks, multi-agent LLM filter",
+   "url": "https://arxiv.org/abs/2501.00332",
+   "year": "2025",
+   "independent": "no: vendor or authors"
+  }
+ ],
+ "conditions_for_gain_here": "1. Same-word distractors from another component must be common in the top 30. Script: for each story, mark each top-5 passage by its label versus the label of the answer-key sources; the share of off-component passages should be at least 25%.\n2. Labels must be right. Script: label 50 sections by hand; path-rule labels must agree on at least 85%.\n3. Needed passages must sit in the story component. Script: for each answer-key name, check that its source section label is in the story labels; at least 90%.\n4. Off-component passages must score ABOVE needed ones often enough. Script: count stories where an off-component passage outranks the best needed passage.\n5. Gap must exist. Script: share of stories where the largest reranker gap falls between needed and unneeded passages; at least 60%.\n6. The main loss (87, 46, 31 of 100 names in passages) must not be a recall problem. Filtering cannot add names.",
+ "expected_effect_here": "Small to moderate. It attacks the fault 'a third to a half of the text comes from pages the key does not name' and the wrong-fact case (truststore). It does not attack the largest fault, the lost names (46 and 31 of 100), which come from truncation at 384 word pieces, the query without the story sentence, and the 0.4 cut before the reranker. Labels in headers may also help the LLM keep components apart, a cheap benefit with no source found. Removing passages frees tokens only if the freed room is refilled with better passages, so fix recall first.",
+ "new_risks": "Wrong labels push needed passages down (lost names). A gap cut can drop the second needed passage when the scores are close. An LLM grader of the same family can keep the same distractor and drop a needed one (about 4% needed-chunk loss in the vendor result). Grader call on a 27B model with a 16,384 token context adds seconds per story, and memory pressure if the generator and grader load together on one Mac. Labels need upkeep for each new product. New dependency: none for (a) and (b); one more LLM prompt for (c).",
+ "kill_test": "No LLM. On the 15 labelled stories, take the current top 5 and apply (a)+(b). Count (i) answer-key names kept in the passages and (ii) off-component passages removed. Drop the method if names kept fall by more than 2 of 100 (compare 87, 46, 31), or if fewer than 30% of off-component passages are removed, or if hand label agreement is below 85%.",
+ "verdict": "build after the cheap steps",
+ "confidence": "low",
+ "notes": "Looked for and did not find: any study of component or path labels on product documentation; any test of a 7B to 27B local model as a batch passage grader on same-name distractors; any independent replication of the 68% and 96% vendor figures; any study of a reranker score gap cut on technical docs. Claims of the survey: the 68% and 96% figures are confirmed in the vendor post (kapa.ai) but it gives no set size or model name, so treat as an anecdote. The claim 'one hard distractor costs 6 to 11 points also for 70B' I could not confirm; I found only the Power of Noise result (up to 25% relative drop) and its abstract does not name the models. The claim that (a)+(b) remove most distractors with no LLM call is a hypothesis with no source. I did not read the full Adaptive-k and MAIN-RAG papers, only abstracts. Recommended order: first fix recall (query with story sentence, longer chunks or window split for sections over 384 word pieces, cut after the reranker), then add labels in headers as a soft signal, test with the kill test, and add the grader only if the gap stays."
+}

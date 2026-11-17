@@ -1,0 +1,24 @@
+{
+  "id": "KC-NF-001",
+  "kind": "new_feature",
+  "title": "Limit how often one application can swap tokens",
+  "story": "As a platform security lead, I want to cap how many times per minute one application can ask to swap an access token for a new one, so that a stolen application secret cannot be used to mint tokens without limit.",
+  "acceptance_criteria": [
+    "An administrator can set a maximum number of token swap requests per minute for each application.",
+    "Requests above the maximum are refused with a clear error and are not served.",
+    "Each refused request is recorded so that the security team can review it later.",
+    "Applications without a special limit use one default limit that an administrator can change."
+  ],
+  "not_in_documentation": "I searched the documentation for rate limit, throttle, throttling, quota, requests per minute and too many requests, and I found no description of a request limit for token exchange or any other endpoint.",
+  "fact_sheet": {
+    "source_files": ["token-exchange.md"],
+    "identifiers": ["initial-client", "requester-client", "target-client"],
+    "generic_terms": ["token exchange", "access token", "audience"],
+    "facts": [
+      "Standard token exchange lets a client exchange an existing token created for one client for a new token issued to the client that sent the exchange request.",
+      "Both clients in a standard token exchange must be in the same realm.",
+      "In the example flow, the requester-client sends the exchange request with the original token as the subject token and receives a requested token.",
+      "A token may need to be exchanged when it has too few permissions or scopes, or when the target client is not its audience."
+    ]
+  }
+}

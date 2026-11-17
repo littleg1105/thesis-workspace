@@ -1,0 +1,166 @@
+{
+ "n_items": 21,
+ "stories": [
+  {
+   "story_id": "BW-FT-002",
+   "project": "bitwarden",
+   "n_items": 4,
+   "items": [
+    {
+     "qid": "BW-FT-002-q12",
+     "text": "**Title.** Secure key derivation using the prf client extension\n\n**Description.** When using passkeys for account decryption, the client MUST utilize the `prf` client extension to derive a cryptographically secure key. The `prf` extension MUST be used to generate a secret that is unique to each credential. This secret MUST be hashed with a salt provided by the relying party to produce a 32-byte value. This value MUST be used to encrypt/decrypt the user's symmetric key, ensuring that the decryption capability is tied to the possession of the passkey and is not accessible via the master password alone if configured for passkey-only decryption.\n\n**Rationale.** OWASP ASVS V6.2.1 — Cryptographic keys must be derived using strong, industry-standard algorithms. Using the `prf` extension ensures that the decryption key is cryptographically bound to the WebAuthn assertion, preventing attackers from using a stolen master password to decrypt data if the user has enforced passkey-based decryption.\n\n**Acceptance criteria.**\n- The 32-byte value produced by the `prf` extension is used as the basis for symmetric key derivation\n- The salt used in the hashing process is provided by the Bitwarden relying party and is not user-controlled\n- Decryption fails if the `prf` output does not match the expected derivation path\n\n**Implementation notes.** Implement the `prf` extension logic according to the W3C WebAuthn specification. Ensure the salt is handled as sensitive metadata.\n"
+    },
+    {
+     "qid": "BW-FT-002-q13",
+     "text": "**Title.** Centralize passkey request handling in trusted FIDO2 Client\n\n**Description.** Every passkey request from a web page must be routed to and processed by the FIDO2 Client component within the extension's Background Script. No other component in the extension or on the page should handle passkey logic directly.\n\n**Rationale.** The documentation states that the 'Background Script' interacts with the 'FIDO2 Client' which then interacts with the 'FIDO2 Authenticator' (passage 3). This centralization ensures a single trusted point of entry for passkey operations.\n\n**Acceptance criteria.**\n- Verify that the FIDO2 Client is the only component that initiates interactions with the FIDO2 Authenticator.\n- Verify that the Page Script and Content Script do not contain FIDO2 protocol logic.\n- Verify that all WebAuthn API calls from the page are intercepted and forwarded to the FIDO2 Client.\n\n**Implementation notes.** The FIDO2 Client should validate the request parameters before passing them to the FIDO2 Authenticator. It should also handle the response formatting.\n"
+    },
+    {
+     "qid": "BW-FT-002-q20",
+     "text": "**Title.** Centralize passkey request handling in trusted FIDO2 Client\n\n**Description.** Every passkey request from a web page must be checked and handled by a single trusted component (the FIDO2 Client) that runs inside the browser extension's background script, ensuring no other component processes passkey logic.\n\n**Rationale.** The documentation states that the 'Background Script' interacts with the 'FIDO2 Client', which then interacts with the 'FIDO2 Authenticator' (passage 3). Centralizing this logic in the background script prevents untrusted or less-trusted components from manipulating passkey operations.\n\n**Acceptance criteria.**\n- Verify that the FIDO2 Client is the only component in the extension that processes WebAuthn API calls from the page.\n- Verify that the FIDO2 Client runs in the background script context, isolated from the page context.\n- Verify that no other extension components (e.g., content scripts) directly handle passkey assertion or creation logic.\n\n**Implementation notes.** Ensure the FIDO2 Client is implemented in the background script and that all WebAuthn API calls from the page are routed to it via the messenger chain.\n"
+    },
+    {
+     "qid": "BW-FT-002-q21",
+     "text": "**Title.** Ensure safe fallback to browser-native passkey support\n\n**Description.** If the add-on does not handle a passkey request (e.g., the user's account is not configured for passkey-based decryption, or the add-on is not installed), the request MUST be passed safely to the browser's native passkey support without being modified or intercepted. The add-on MUST NOT alter the WebAuthn challenge or any other parameters of the request. The fallback mechanism MUST be transparent to the user and MUST NOT introduce any additional security risks. The add-on MUST log the fallback event for audit purposes, but MUST NOT log any sensitive data.\n\n**Rationale.** OWASP ASVS V1.2.1 — The system must handle errors and fallbacks securely. If the add-on fails to handle a passkey request, it must not interfere with the browser's native passkey support. Altering the WebAuthn challenge or other parameters could lead to authentication failures or security vulnerabilities. Ensuring a safe fallback mechanism ensures that the user can still authenticate using their passkey, even if the add-on is not involved.\n\n**Acceptance criteria.**\n- Passkey requests not handled by the add-on are passed to the browser's native passkey support\n- The WebAuthn challenge and other parameters are not modified by the add-on\n- The fallback mechanism is transparent to the user\n- The fallback event is logged for audit purposes without logging sensitive data\n\n**Implementation notes.** Implement the fallback mechanism in the trusted background component. Ensure that the add-on does not intercept or modify WebAuthn requests that it does not handle. Use the browser's native WebAuthn API to ensure that the fallback is secure and transparent.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-003",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-FT-003-q15",
+     "text": "**Title.** Prevention of credential leakage in logs\n\n**Description.** The client application MUST NOT write any sensitive credential data, including session tokens, access tokens, or the error messages containing 'Invalid token.' to any persistent logs or console outputs. Any logging related to authentication failures must be sanitized to ensure no part of the credential or the specific reason for token invalidity (as seen in `ProviderServiceTests.cs:64`) is exposed to unauthorized observers.\n\n**Rationale.** OWASP ASVS V7.1.1 — Sensitive information must not be written to logs. Exposing specific error messages like 'Invalid token.' or logging the tokens themselves provides attackers with side-channel information or direct access to active sessions.\n\n**Acceptance criteria.**\n- Automated log scanning confirms no strings matching the session token pattern exist in logs\n- Authentication failure logs do not contain the specific 'Invalid token.' string from `ProviderServiceTests.cs:64` in a way that reveals user context\n- Console output is suppressed in production builds\n\n**Implementation notes.** Implement a centralized logging wrapper that automatically redacts patterns matching known token formats.\n"
+    },
+    {
+     "qid": "BW-FT-003-q17",
+     "text": "**Title.** Prevention of credential leakage in logs\n\n**Description.** The client application MUST NOT write any sensitive credential data, including session tokens, access tokens, or the error message 'Invalid token.' to any persistent or system logs. Any logging mechanism triggered during the authentication flow (e.g., during `PatchGroupCommandTests.cs` style logging operations) MUST explicitly redact or omit all identity-related tokens and secrets.\n\n**Rationale.** OWASP ASVS V7.1.1 — Sensitive information must not be written to logs. Logging 'Invalid token.' or actual token values provides attackers with side-channel information or direct access to credentials if log files are compromised.\n\n**Acceptance criteria.**\n- Automated log scanning confirms no session or access tokens appear in application logs\n- The string 'Invalid token.' is not found in any production log files following a failed login attempt\n- Log levels (INFO/DEBUG) do not inadvertently capture `UserDecryptionOptions` properties\n\n**Implementation notes.** Implement a centralized logging wrapper that uses a deny-list of sensitive keys (token, password, secret, key) to automatically mask values.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-004",
+   "project": "bitwarden",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "BW-FT-004-q01",
+     "text": "**Title.** Performance considerations for authorization handlers\n\n**Description.** Authorization handlers MUST be optimized to avoid excessive database calls, especially in bulk read operations. Handlers should cache necessary data (e.g., user roles, collection relationships) where appropriate to prevent performance degradation and potential denial-of-service attacks.\n\n**Rationale.** OWASP ASVS V4.1.4 — Access control mechanisms should not introduce significant performance overhead. The documentation notes that database calls within authorization handlers can be a performance bottleneck, which can be exploited for DoS attacks.\n\n**Acceptance criteria.**\n- Authorization handlers do not make more than one database call per resource in bulk operations.\n- Caching mechanisms are used for frequently accessed authorization data (e.g., user roles).\n- Performance tests confirm that authorization checks do not exceed a defined latency threshold.\n\n**Implementation notes.** Implement caching for user roles and collection relationships using `ExtendedCacheServiceCollectionExtensions`. Monitor database query logs to identify and optimize slow authorization handlers.\n"
+    },
+    {
+     "qid": "BW-FT-004-q02",
+     "text": "**Title.** Mandatory use of ASP.NET Core resource-based authorization\n\n**Description.** All new server-side authorization logic MUST utilize ASP.NET Core resource-based authorization as defined in the design decision document '0022-server-authorization.md'. Developers MUST implement `IAuthorizationHandler` classes for specific resources rather than using inline permission checks or legacy patterns. The use of the `AuthorizeOrThrowAsync` extension method is MANDATORY for all authorization checks to ensure consistent error handling (throwing `NotFoundException` on failure).\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control must be enforced consistently. The project documentation explicitly identifies dispersed authorization logic as a security risk. Centralizing logic via resource-based authorization prevents bypasses caused by inconsistent implementation patterns across different teams or modules.\n\n**Acceptance criteria.**\n- Code review confirms no new inline `if (user.Role == ...)` checks exist in controllers or services for authorization decisions\n- All new authorization logic is implemented in classes implementing `IAuthorizationHandler`\n- All authorization checks use `AuthorizeOrThrowAsync` or equivalent pattern that throws `NotFoundException` on failure\n- The design decision document '0022-server-authorization.md' is linked in the project's main security guide\n\n**Implementation notes.** Update the developer onboarding guide to explicitly link to '0022-server-authorization.md'. Add a linter rule or code review checklist item that flags direct role checks in non-authorization-handler code.\n"
+    },
+    {
+     "qid": "BW-FT-004-q09",
+     "text": "**Title.** Centralized enforcement via IAuthorizationService\n\n**Description.** All authorization checks for server-side resources MUST be performed using the fixed IAuthorizationService interface. Developers MUST NOT implement custom, ad-hoc permission checks within business logic layers. Instead, they MUST use IAuthorizationService to invoke the appropriate IAuthorizationHandler for the specific resource and operation being requested, ensuring a consistent enforcement pattern across the Bitwarden Server.\n\n**Rationale.** OWASP ASVS V4.1.1 — Authorization must be centralized and consistent. Using the fixed IAuthorizationService interface prevents 'fragmented authorization' where different developers implement different logic for the same resource, leading to security bypasses.\n\n**Acceptance criteria.**\n- Code review confirms no direct database-based permission checks exist in the service layer\n- All resource-based access requests utilize the IAuthorizationService interface\n- A single IAuthorizationService call is sufficient to trigger the relevant IAuthorizationHandler\n\n**Implementation notes.** Leverage the standard ASP.NET Core dependency injection to provide IAuthorizationService to controllers and services. Avoid bypassing this by performing manual checks.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-005",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-FT-005-q11",
+     "text": "**Title.** Cryptographic separation of MasterPasswordAuthenticationData and Passkey derivation\n\n**Description.** The system MUST maintain a strict logical and cryptographic separation between the legacy authentication flow using `MasterPasswordAuthenticationData` and the new passwordless flow. For passwordless flows leveraging the `prf` extension, the client MUST derive a unique 32-byte value from the WebAuthn assertion using the provided salt. This derived key MUST NOT be used for the `serverAuthorizationMasterKeyHash` calculation, which is reserved for master password-based authentication.\n\n**Rationale.** OWASP ASVS V2.1.1 — Authentication mechanisms must be distinct. Mixing the derivation logic of `MasterPasswordAuthenticationData` with passkey-derived keys could lead to cross-protocol attacks where a weakness in one derivation path compromises the other.\n\n**Acceptance criteria.**\n- The key derivation path for `MasterPasswordAuthenticationData` uses PBKDF2-SHA256 with 600,000 iterations and is distinct from the `prf` extension output\n- A passkey-derived key cannot be used to satisfy the `serverAuthorizationMasterKeyHash` requirement\n- The `prf` extension salt is unique per user/credential and is not reused for master password salts\n\n**Implementation notes.** Ensure that the `MasterPasswordAuthenticationData` object is only instantiated during password-based flows and that the `prf` extension logic is encapsulated within the WebAuthn/Passkey handler.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-006",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-FT-006-q04",
+     "text": "**Title.** Authorization enforcement and permission model\n\n**Description.** The system must implement an authorization model where access is granted if at least one rule approves the action and denied if no rule approves it.\n\n**Rationale.** Authorization is the process of determining who can access or modify a resource (passage 11).\n\n**Acceptance criteria.**\n- Access is granted if at least one rule approves the action, and it is denied when no rule approves it.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-003-B",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-FT-003-B-q01",
+     "text": "**Title.** Secure Token Response Storage\n\n**Description.** The client application must securely store the data returned from the token response to enable subsequent authentication and vault decryption.\n\n**Rationale.** The documentation states that when a token request is verified and sent back to the client, the client is responsible for storing the resulting data in state properly, so that the user can authenticate and their vault can be decrypted (passage 11).\n\n**Acceptance criteria.**\n- Verify that token response data is stored in a manner that allows the client to perform authentication.\n- Verify that stored data is sufficient to facilitate vault decryption.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "BW-FT-003-B-q08",
+     "text": "**Title.** Secure Token Response Storage\n\n**Description.** The client application must store the resulting data from a successful token response in a secure state to enable authentication and vault decryption.\n\n**Rationale.** The documentation states that when a token request is verified and sent back to the client, the client is responsible for storing the resulting data in state properly, so that the user can authenticate and their vault can be decrypted (passage 11).\n\n**Acceptance criteria.**\n- Verify that token response data is stored in a secure state after a successful login.\n- Verify that the stored data is sufficient to allow subsequent vault decryption.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-004-B",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-FT-004-B-q07",
+     "text": "**Title.** BulkSecretAuthorizationHandler must be covered by comprehensive unit tests\n\n**Description.** The BulkSecretAuthorizationHandler MUST be covered by comprehensive unit tests that verify all authorization scenarios, including successful authorization, denial due to insufficient role, and denial due to missing organization membership. The tests MUST be located in the Bit.Commercial.Core.Test project and MUST use the Bit.Core.SecretsManager.AuthorizationRequirements namespace to define test cases. This ensures that the authorization logic is correct and that regressions are detected early.\n\n**Rationale.** OWASP ASVS V1.3.1 — Security controls must be tested. Unit tests for authorization handlers are critical to ensure that access control is implemented correctly and that changes do not introduce vulnerabilities.\n\n**Acceptance criteria.**\n- Unit tests exist for all authorization scenarios in BulkSecretAuthorizationHandler\n- Tests are located in Bit.Commercial.Core.Test and use the Bit.Core.SecretsManager.AuthorizationRequirements namespace\n- Tests pass in CI/CD pipeline and are required for code merge\n\n**Implementation notes.** Ensure that the test project references the correct namespaces and that the tests are isolated from external dependencies. Use mocking to simulate different user roles and organization memberships.\n"
+    },
+    {
+     "qid": "BW-FT-004-B-q10",
+     "text": "**Title.** Enforce 2FA for Secrets Manager access if organization policy mandates\n\n**Description.** The authorization logic in the BulkSecretAuthorizationHandler MUST check if the user's organization has a policy mandating Two-Factor Authentication (2FA). If the policy is active and the user's current session does not have a valid 2FA verification token, the handler MUST deny access to the Secrets Manager endpoints. This ensures that even if a session token is stolen, the attacker cannot access secrets without the second factor.\n\n**Rationale.** OWASP ASVS V2.4.1 — Multi-factor authentication should be enforced for sensitive operations. The Secrets Manager is a high-value target. Enforcing 2FA at the authorization layer provides defense-in-depth against session hijacking.\n\n**Acceptance criteria.**\n- If an organization policy requires 2FA, a user with a valid session but no 2FA verification receives a 403 Forbidden when accessing Secrets Manager.\n- If the user completes 2FA, the session is updated, and subsequent requests to the Secrets Manager are authorized.\n- The policy check is performed on every request to the Secrets Manager, not just at login.\n\n**Implementation notes.** Integrate with the existing 2FA verification service. The BulkSecretAuthorizationHandler should check the session's 2FA status against the organization's policy settings. Cache the policy check result for a short duration (e.g., 5 minutes) to reduce database load, but ensure it is invalidated on policy change.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-006-B",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-FT-006-B-q07",
+     "text": "**Title.** Enforce RBAC hierarchy for sharing permissions\n\n**Description.** The sharing feature MUST enforce strict Role-Based Access Control (RBAC) checks before allowing any item to be shared. The system MUST verify that the initiating user holds a role (Owner, Admin, Manager, or User) that permits sharing within the specific Organization or Collection context. Users with the 'User' role MUST NOT be able to share items to external parties or other organizations unless explicitly granted a 'CanShare' permission flag by an Admin. The permission check MUST occur server-side before any encryption or network transmission of the sharing payload.\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control must be enforced at the server level. In a zero-knowledge architecture, the server cannot decrypt the vault, so it must rely on metadata (roles, collection membership) to prevent unauthorized sharing actions that could lead to data exfiltration or privilege escalation.\n\n**Acceptance criteria.**\n- A user with the 'User' role attempting to share an item to an external email address receives a 403 Forbidden response\n- A user with the 'Admin' role can share items within their Organization but not to external parties without explicit policy override\n- The permission check logic is unit-tested to ensure 'Manager' role cannot modify sharing permissions of 'Owner' items\n\n**Implementation notes.** Implement a centralized `IPermissionService` that resolves the user's effective permissions based on their Organization role and Collection membership. Do not rely on client-side checks. Log all denied sharing attempts with the user ID, target item ID, and reason for denial.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-NF-002",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-NF-002-q08",
+     "text": "**Title.** New device email must include deviceType, deviceName, and timestamp\n\n**Description.** When a new device sign-in is detected, the system MUST send an email to the account owner. The email body MUST explicitly contain: 1) The `deviceType` (e.g., 'Chrome', 'iOS', 'Android'), 2) The `deviceName` provided by the client, and 3) The timestamp of the sign-in event in the user's local timezone. The email MUST NOT contain sensitive data such as the `deviceIdentifier`, IP address, or any vault contents. The `deviceName` MUST be sanitized to prevent HTML injection or XSS if the email client renders HTML.\n\n**Rationale.** OWASP ASVS V5.3.1 — Input validation and output encoding. The `deviceName` is user-controlled input. If not sanitized, it could be used for phishing or XSS attacks within the email client. Including specific device details helps the user verify the legitimacy of the sign-in.\n\n**Acceptance criteria.**\n- The email body contains the string value of `deviceType`.\n- The email body contains the string value of `deviceName`.\n- The email body contains the sign-in timestamp.\n- If `deviceName` contains `<script>alert('xss')</script>`, the email displays it as plain text, not executable code.\n- The email does NOT contain the `deviceIdentifier` or IP address.\n\n**Implementation notes.** Use a templating engine that auto-escapes HTML entities for user-provided fields like `deviceName`. Ensure the email template is static and does not allow dynamic code execution.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-TR-001",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-TR-001-q07",
+     "text": "**Title.** Secure device identification for skipping sign-in checks\n\n**Description.** The system must securely identify the device to ensure the 'skip sign-in' preference is only applied to the specific trusted device.\n\n**Rationale.** To prevent an attacker from using a different device to bypass the extra sign-in check, the trust must be bound to the specific device. The documentation mentions client-side storage is a common mode for synced credentials (passage 24).\n\n**Acceptance criteria.**\n- The skip sign-in preference is cryptographically or uniquely bound to the specific device.\n- A different device attempting to log in with the same user credentials is still prompted for the extra sign-in check.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-TR-002",
+   "project": "bitwarden",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "BW-TR-002-q03",
+     "text": "**Title.** Protect client-side credential storage from unauthorized access\n\n**Description.** Since the account label is derived from client-side stored credentials (`userName`), the system MUST ensure that the client-side storage is protected. The `userName` and associated metadata MUST be encrypted at rest on the client device using the user's master password-derived key. Access to the label data MUST be restricted to the authenticated user session. The system MUST NOT store `userName` in plaintext in local storage (e.g., localStorage, cookies) without encryption.\n\n**Rationale.** OWASP ASVS V6.1.1 — Sensitive data must be encrypted at rest. Client-side credentials are a critical attack surface. If `userName` is stored in plaintext, an attacker with physical access or a local XSS vulnerability could enumerate user accounts and potentially target specific credentials.\n\n**Acceptance criteria.**\n- Local storage inspection shows no plaintext `userName` values\n- Access to the credential list requires successful authentication and decryption of the vault\n- The encryption key for client-side storage is derived from the master password and never stored in plaintext\n\n**Implementation notes.** Use the existing Bitwarden client-side encryption architecture (AES-256-CBC) to protect all credential metadata, including `userName`. Ensure that the decryption process is only triggered after successful master password or biometric authentication. Implement memory protection to prevent `userName` from being written to swap files or logs.\n"
+    },
+    {
+     "qid": "BW-TR-002-q05",
+     "text": "**Title.** Sanitization of userName for UI display\n\n**Description.** The `userName` field, used as the human-readable account label, MUST be treated as untrusted input. Before being rendered in the user interface to identify a saved login, the `userName` MUST be contextually encoded to prevent Cross-Site Scripting (XSS). The system MUST NOT allow the injection of HTML tags or JavaScript execution via the `userName` field.\n\n**Rationale.** OWASP ASVS V5.3.3 — User-supplied data must be encoded before being rendered in the browser. Since `userName` is intended to be a 'human-readable name' for the user account, an attacker could attempt to inject malicious scripts to steal session tokens when the label is displayed.\n\n**Acceptance criteria.**\n- Inputting '<script>alert(1)</script>' as `userName` results in literal text being displayed in the UI, not an alert box\n- The UI rendering engine applies HTML entity encoding to all characters in `userName`\n- Automated XSS scanners confirm no script execution via the account label field\n\n**Implementation notes.** Use a standard library for HTML encoding (e.g., in ASP.NET Core, use @Html.Encode or the built-in Razor encoding). Ensure encoding happens at the point of rendering, not just at the point of storage.\n"
+    },
+    {
+     "qid": "BW-TR-002-q10",
+     "text": "**Title.** Sanitization of userName for UI display\n\n**Description.** The `userName` field, used as the human-readable account label, MUST be treated as untrusted input. Before being rendered in the user interface to identify a saved login, the `userName` MUST be contextually encoded to prevent Cross-Site Scripting (XSS) attacks. The system MUST NOT allow the injection of HTML tags or JavaScript execution vectors within the `userName` string.\n\n**Rationale.** OWASP ASVS V5.3.3 — User-supplied data must be encoded before being rendered in the browser. Since `userName` is intended to be a 'human-readable name' for the user account, an attacker could attempt to inject malicious scripts that execute when the user views their list of saved logins.\n\n**Acceptance criteria.**\n- When `userName` contains `<script>alert(1)</script>`, the UI renders the literal string and does not execute the script\n- All `userName` values are HTML-entity encoded before being injected into the DOM\n- The application passes an automated XSS scanner check for the login selection screen\n\n**Implementation notes.** Use standard ASP.NET Core HTML encoding utilities. Ensure that the client-side framework (e.g., if using a JS frontend) also applies strict encoding when binding the `userName` property to the UI component.\n"
+    }
+   ]
+  }
+ ]
+}

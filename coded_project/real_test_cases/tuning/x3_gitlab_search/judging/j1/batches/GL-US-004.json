@@ -1,0 +1,151 @@
+{
+ "story_id": "GL-US-004",
+ "project": "gitlab",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "GL-US-004-q01",
+   "text": "**Title.** Secure File Editing and Commit Operations\n\n**Description.** File editing and commit operations within the workspace must be authenticated and authorized. Commits must be attributed to the authenticated user and validated for integrity.\n\n**Rationale.** File operations modify source code, which is critical data. Unauthorized or tampered commits could introduce vulnerabilities or malicious code into the repository.\n\n**Acceptance criteria.**\n- All file edits and commits require valid user authentication.\n- Commits are signed or verified to ensure integrity and non-repudiation.\n- File paths are validated to prevent directory traversal attacks.\n\n**Implementation notes.** Use Git's built-in authentication mechanisms. Validate file paths against the workspace root to prevent path traversal. Ensure commit metadata includes the authenticated user's identity.\n"
+  },
+  {
+   "qid": "GL-US-004-q02",
+   "text": "**Title.** Secure File Upload and Storage\n\n**Description.** Files edited in the workspace and committed to the repository must be stored securely. Direct URLs to these files should use random identifiers to prevent unauthorized guessing of file locations.\n\n**Rationale.** The documentation states that GitLab generates direct URLs for uploaded files with a random 32-character ID to prevent unauthorized users from guessing the URLs (passage 8). This security measure should apply to files managed through workspaces.\n\n**Acceptance criteria.**\n- File URLs contain a random, unguessable identifier.\n- File storage is encrypted at rest.\n- File access logs are recorded.\n\n**Implementation notes.** Use cryptographically secure random number generation for file identifiers. Ensure file storage backend enforces encryption and access controls.\n"
+  },
+  {
+   "qid": "GL-US-004-q03",
+   "text": "**Title.** File Edit and Commit Authorization\n\n**Description.** Access to edit files and commit changes within a workspace must be restricted to authorized users based on their project permissions.\n\n**Rationale.** The user story involves editing and committing files, which requires strict access control to prevent unauthorized code modification.\n\n**Acceptance criteria.**\n- Verify that a user without sufficient permissions cannot edit files in a workspace.\n- Verify that a user cannot commit changes to a repository through a workspace if they lack commit permissions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q04",
+   "text": "**Title.** Access Control for Workspace Creation\n\n**Description.** Only users with appropriate permissions on the project (e.g., Developer or higher) may create workspaces. Access control checks must be enforced server-side before workspace creation.\n\n**Rationale.** Workspace creation involves resource allocation and potential code execution. Unauthorized creation could lead to resource exhaustion or unauthorized code execution.\n\n**Acceptance criteria.**\n- Users without Developer or higher role cannot create workspaces.\n- Server-side validation rejects workspace creation requests from unauthorized users.\n- Audit logs record workspace creation attempts and outcomes.\n\n**Implementation notes.** Integrate with GitLab's existing role-based access control system. Verify user permissions against the project before provisioning the workspace.\n"
+  },
+  {
+   "qid": "GL-US-004-q05",
+   "text": "**Title.** Secure File URL Generation\n\n**Description.** Direct URLs for files within the workspace must use a random, unguessable identifier to prevent unauthorized access via URL enumeration.\n\n**Rationale.** The documentation states that GitLab generates direct URLs for uploaded files with a random 32-character ID to prevent unauthorized users from guessing the URLs (passage 8). This mechanism should be applied to workspace file access to ensure security through obscurity as a defense-in-depth measure.\n\n**Acceptance criteria.**\n- File URLs contain a random identifier of at least 32 characters.\n- Guessing or enumerating file URLs does not grant access to unauthorized files.\n- URLs are not predictable based on filename or user ID.\n\n**Implementation notes.** Use a cryptographically secure random number generator to create the file identifier. Store the mapping between the identifier and the actual file path securely.\n"
+  },
+  {
+   "qid": "GL-US-004-q06",
+   "text": "**Title.** Protection of Workspace Secrets\n\n**Description.** If the workspace uses environment variables or secrets for CI/CD or authentication, these must not be exposed in the workspace file system, logs, or error messages. Secrets should be injected securely and cleared after use.\n\n**Rationale.** The system context lists 'CI/CD secrets and variables' as critical data sensitivity. Workspaces often interact with CI/CD pipelines. While no passage specifically mentions workspace secrets, the general principle of protecting critical data applies.\n\n**Acceptance criteria.**\n- Secrets are not written to disk in the workspace directory.\n- Secrets are not included in error messages or logs generated by the workspace.\n- Secrets are available only to the specific process that needs them.\n\n**Implementation notes.** Use a secure secret management system to inject secrets into the workspace environment. Ensure that the workspace's file system is ephemeral or cleaned up after the session ends.\n"
+  },
+  {
+   "qid": "GL-US-004-q07",
+   "text": "**Title.** Access Control for Workspace Files\n\n**Description.** Access to files within the workspace must be restricted based on the user's permissions and project visibility.\n\n**Rationale.** For private and internal projects, GitLab ensures only authenticated project members can access non-image file uploads (passage 9).\n\n**Acceptance criteria.**\n- Verify that only authenticated project members can access files in private/internal projects.\n- Verify that unauthorized users cannot access workspace files through direct URLs.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q08",
+   "text": "**Title.** Secure File Uploads in Workspace\n\n**Description.** The system must implement protections for user file uploads within the workspace environment.\n\n**Rationale.** The documentation mentions protecting and removing user file uploads (passage 1).\n\n**Acceptance criteria.**\n- Verify that uploaded files are subject to protection mechanisms.\n- Verify that uploaded files can be removed according to security protocols.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q09",
+   "text": "**Title.** Protection of Workspace Secrets\n\n**Description.** Any secrets (e.g., API keys, database credentials) required by the workspace must be injected securely and not stored in the workspace file system or environment variables in a readable format after initialization. Secrets must be masked in logs and error messages.\n\n**Rationale.** Workspaces often require access to external services. Given the high sensitivity of CI/CD secrets and variables, preventing secret leakage through logs, file system persistence, or environment exposure is critical.\n\n**Acceptance criteria.**\n- Secrets are not visible in the workspace's file system after initialization.\n- Secrets are masked in any log output generated by the workspace.\n- Secrets are not exposed in the workspace's environment variables if the process is inspected by other users.\n\n**Implementation notes.** Use a secrets manager or secure environment variable injection mechanism that clears secrets from memory or file system after use. Implement log filtering to redact known secret patterns.\n"
+  },
+  {
+   "qid": "GL-US-004-q10",
+   "text": "**Title.** Workspace Access Control\n\n**Description.** Access to create, edit, and commit files within a workspace must be restricted based on project membership and permissions.\n\n**Rationale.** The documentation references security considerations for project membership (passage 1).\n\n**Acceptance criteria.**\n- Verify that only authorized users with appropriate project membership can access a specific workspace.\n- Verify that file editing and committing capabilities are restricted to users with the correct permissions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q11",
+   "text": "**Title.** Secure File Editing and Committing\n\n**Description.** File edits and commits within the workspace must be validated to prevent injection attacks, and the resulting commits must be associated with the authenticated user.\n\n**Rationale.** Since developers edit files directly, there is a risk of malicious content being introduced. Commits must be traceable to the user to maintain audit integrity.\n\n**Acceptance criteria.**\n- File content is sanitized or validated before being written to the repository.\n- Commits created in the workspace include the authenticated user's identity.\n- Large file uploads or binary files are handled securely to prevent buffer overflows or DoS.\n\n**Implementation notes.** Use Git's native commit signing if available, or ensure the commit metadata is tamper-proof.\n"
+  },
+  {
+   "qid": "GL-US-004-q12",
+   "text": "**Title.** Secure File Upload and Management\n\n**Description.** The system must implement protections for user file uploads within the workspace.\n\n**Rationale.** The documentation mentions protecting and removing user file uploads (passage 1).\n\n**Acceptance criteria.**\n- Verify that uploaded files in the workspace are subject to protection mechanisms.\n- Verify that the system can remove user file uploads as required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q13",
+   "text": "**Title.** Secure Commit Operations\n\n**Description.** When changes are committed from a workspace, the commit process must ensure integrity and authenticity. Commits should be attributed to the correct user and protected against tampering.\n\n**Rationale.** The user story states that 'Changes can be committed'. Commit operations are critical for source code integrity and must be secure.\n\n**Acceptance criteria.**\n- Commits are signed or verified to ensure authenticity.\n- Commit metadata (author, timestamp) is accurate and tamper-proof.\n- Commit history is immutable once created.\n\n**Implementation notes.** Use Git's built-in signing mechanisms or integrate with GitLab's commit verification features. Ensure commit metadata is stored securely.\n"
+  },
+  {
+   "qid": "GL-US-004-q14",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace execution environment must be isolated from other users and the host system to prevent unauthorized access or interference.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment.\n\n**Acceptance criteria.**\n- Verify that processes running within a workspace cannot access files or resources of other workspaces.\n- Verify that workspace processes are restricted from accessing the underlying host system resources unless explicitly permitted.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q15",
+   "text": "**Title.** Input Validation for File Edits\n\n**Description.** File content edited in the workspace must be validated to prevent injection attacks or malicious code execution when the file is committed or processed.\n\n**Rationale.** The user story allows 'Files can be edited'. User-generated content is a common vector for attacks. The system context includes 'Secret detection' and 'Vulnerability scanning' as security features, which should apply to workspace content.\n\n**Acceptance criteria.**\n- File content is scanned for known secrets before commit.\n- File content is validated against project-specific rules (e.g., file size limits).\n- Malicious patterns in file content are flagged or blocked.\n\n**Implementation notes.** Integrate GitLab's secret detection and vulnerability scanning tools into the workspace commit workflow. Apply file size and type restrictions.\n"
+  },
+  {
+   "qid": "GL-US-004-q16",
+   "text": "**Title.** Audit Logging of Workspace Activities\n\n**Description.** All significant actions within the workspace (creation, file edits, commits, deletions) must be logged for audit purposes.\n\n**Rationale.** To maintain accountability and support incident response, it is necessary to track who did what in the workspace. This aligns with general security best practices for critical DevOps platforms.\n\n**Acceptance criteria.**\n- Logs include user ID, timestamp, and action type.\n- Logs are stored securely and are tamper-evident.\n- Logs are accessible to security administrators.\n\n**Implementation notes.** Integrate with GitLab's existing audit logging infrastructure.\n"
+  },
+  {
+   "qid": "GL-US-004-q17",
+   "text": "**Title.** Secure File Access Control\n\n**Description.** Access to files within the workspace must be restricted based on user authorization and project visibility.\n\n**Rationale.** For private and internal projects, GitLab ensures only authenticated project members can access non-image file uploads (passage 9).\n\n**Acceptance criteria.**\n- Verify that only authenticated project members can access files in private or internal projects.\n- Verify that file access follows the project or group visibility settings.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q18",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace environment must be isolated from other users and the host system to prevent unauthorized access or interference.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment to ensure security and stability.\n\n**Acceptance criteria.**\n- Verify that processes running in the workspace cannot access files or resources of other workspaces.\n- Verify that the workspace environment is logically or physically separated from the host system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q19",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace execution environment must be isolated from other users, projects, and the host system to prevent unauthorized access or interference.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment to ensure security and stability.\n\n**Acceptance criteria.**\n- Verify that processes running in one workspace cannot access files or memory of another workspace.\n- Verify that workspace processes cannot access the underlying host system resources without explicit permission.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q20",
+   "text": "**Title.** Secure Handling of Secrets in Workspace\n\n**Description.** CI/CD secrets and environment variables must not be exposed to the workspace environment unless explicitly configured and authorized for that specific workspace context.\n\n**Rationale.** The system context lists 'CI/CD secrets and variables' as critical data sensitivity. Workspaces often run scripts or build processes that might inadvertently leak secrets if not properly scoped.\n\n**Acceptance criteria.**\n- Secrets are not visible in the workspace environment variables by default.\n- If secrets are injected, they are masked in logs and output.\n- Access to secrets is logged and auditable.\n\n**Implementation notes.** Use a secrets manager to inject variables only when needed. Ensure that the workspace process does not have access to the underlying secret storage.\n"
+  },
+  {
+   "qid": "GL-US-004-q21",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace environment must be isolated from the host system and other workspaces to prevent unauthorized access to system resources or data leakage between sessions.\n\n**Rationale.** The user story explicitly requires that the workspace runs in an isolated environment. Given the critical security profile of GitLab (source code hosting), isolation is necessary to prevent privilege escalation or data exfiltration.\n\n**Acceptance criteria.**\n- Workspace processes cannot access host filesystem outside of designated workspace directories.\n- Network access from the workspace is restricted or monitored.\n- Resources (CPU, Memory) are limited per workspace to prevent denial of service.\n\n**Implementation notes.** Use containerization (e.g., Docker) or microVMs with strict seccomp profiles and network policies.\n"
+  },
+  {
+   "qid": "GL-US-004-q22",
+   "text": "**Title.** Workspace Data Cleanup\n\n**Description.** Upon workspace termination or expiration, all temporary files and data associated with the workspace must be securely deleted to prevent data leakage.\n\n**Rationale.** The documentation states that users should delete uploaded files when they contain sensitive information, and that deleted files return a 404 error (passage 11). Workspaces contain temporary copies of source code, which is critical data. Secure deletion is necessary to prevent residual data exposure.\n\n**Acceptance criteria.**\n- Workspace files are deleted from storage upon workspace termination.\n- Direct URLs to deleted workspace files return a 404 error.\n- No residual data remains in temporary storage areas.\n\n**Implementation notes.** Implement a cleanup job that runs when a workspace is closed or expires. Use secure deletion methods for files containing sensitive data.\n"
+  },
+  {
+   "qid": "GL-US-004-q23",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace execution environment must be isolated from other users, projects, and the host system to prevent unauthorized access or interference.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment.\n\n**Acceptance criteria.**\n- Verify that processes running in one workspace cannot access files or memory of another workspace.\n- Verify that the workspace environment is restricted from accessing the underlying host system resources unless explicitly permitted.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q24",
+   "text": "**Title.** Access Control for Workspace Creation\n\n**Description.** Only users with appropriate permissions (e.g., Developer or higher) on the project should be able to create workspaces and edit files within them.\n\n**Rationale.** The system context defines role-based access control (Owner, Maintainer, Developer, Reporter, Guest). Editing source code is a critical action that must be restricted to authorized roles to prevent unauthorized code modification.\n\n**Acceptance criteria.**\n- Users with Guest or Reporter roles cannot create workspaces.\n- Users with Developer role can create workspaces and commit changes.\n- API endpoints for workspace creation enforce role-based access checks.\n\n**Implementation notes.** Verify the user's project membership and role before allowing workspace creation or file modification operations.\n"
+  },
+  {
+   "qid": "GL-US-004-q25",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace environment must be isolated from other users and the host system to prevent unauthorized access or interference.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment.\n\n**Acceptance criteria.**\n- Verify that processes running in the workspace cannot access files or resources of other workspaces.\n- Verify that the workspace environment is logically or physically separated from the underlying host system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q26",
+   "text": "**Title.** Secure File Uploads in Workspace\n\n**Description.** The system must implement protections for user file uploads within the workspace environment.\n\n**Rationale.** The documentation mentions protecting and removing user file uploads (passage 1).\n\n**Acceptance criteria.**\n- Verify that uploaded files are subject to security protections.\n- Verify that the system can remove user file uploads as required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q27",
+   "text": "**Title.** Isolated Workspace Environment\n\n**Description.** The workspace environment where files are edited and changes are committed must be isolated from the host system and other workspaces to prevent unauthorized access or data leakage.\n\n**Rationale.** The user story explicitly requires that the 'Workspace runs in isolated environment'. Isolation is a fundamental security control to contain potential vulnerabilities or malicious code execution within the workspace.\n\n**Acceptance criteria.**\n- Workspace processes cannot access host filesystem outside designated directories.\n- Workspace network access is restricted or monitored.\n- Data from one workspace is not accessible to another workspace.\n\n**Implementation notes.** Use containerization or sandboxing technologies to enforce isolation. Ensure resource limits are applied to prevent denial of service.\n"
+  },
+  {
+   "qid": "GL-US-004-q28",
+   "text": "**Title.** Isolated Workspace Environment\n\n**Description.** The workspace must execute in an isolated environment that prevents access to the host system or other workspaces. File system, network, and process boundaries must be enforced to contain any malicious code or accidental damage.\n\n**Rationale.** The user story explicitly requires that the workspace runs in an isolated environment. Since no documentation passages describe workspace isolation, this is a general security requirement for executing user-controlled code/files.\n\n**Acceptance criteria.**\n- Workspace processes cannot read or write files outside the designated workspace directory.\n- Workspace processes cannot access the host network or other workspaces' networks.\n- Workspace processes are restricted to a specific set of system calls or resources.\n\n**Implementation notes.** Use containerization (e.g., Docker) or sandboxing technologies to enforce isolation. Ensure the workspace container has no privileged access and minimal capabilities.\n"
+  },
+  {
+   "qid": "GL-US-004-q29",
+   "text": "**Title.** File Edit and Commit Authorization\n\n**Description.** Access to edit files and commit changes within a workspace must be restricted to authorized users based on their permissions.\n\n**Rationale.** The user story involves editing files and committing changes, which requires controlled access to prevent unauthorized modifications.\n\n**Acceptance criteria.**\n- Verify that only users with appropriate permissions can edit files in a workspace.\n- Verify that only authorized users can commit changes to the repository via the workspace.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q30",
+   "text": "**Title.** Access Control for Workspace Creation\n\n**Description.** Only authenticated users with appropriate permissions (e.g., Developer or higher) on the specific project or repository can create a workspace. The system must verify the user's role before allowing workspace creation.\n\n**Rationale.** Creating a workspace implies the ability to modify code. Access control must align with GitLab's role-based access control model (Owner, Maintainer, Developer, Reporter, Guest) to prevent unauthorized users from initiating code modification environments.\n\n**Acceptance criteria.**\n- A user with 'Guest' or 'Reporter' role cannot create a workspace for a project.\n- A user with 'Developer' role can create a workspace for a project they have access to.\n- The system logs the user identity and timestamp when a workspace is created.\n\n**Implementation notes.** Integrate with GitLab's existing authorization framework to check project membership and role before provisioning the workspace resources.\n"
+  },
+  {
+   "qid": "GL-US-004-q31",
+   "text": "**Title.** Secure Handling of Secrets in Workspace\n\n**Description.** CI/CD secrets and environment variables must not be exposed in the workspace environment unless explicitly required and authorized, and must be masked in logs.\n\n**Rationale.** Workspaces often interact with CI/CD pipelines or deployment configurations. The system context lists 'CI/CD secrets and variables' as critical data sensitivity. Preventing secret leakage is essential.\n\n**Acceptance criteria.**\n- Secrets are not visible in workspace shell history or environment dumps.\n- Logs from workspace operations mask secret values.\n- Secrets are injected securely (e.g., via file mounts or secure env vars) and not hardcoded.\n\n**Implementation notes.** Use secure secret injection mechanisms. Ensure that any logging framework redacts known secret patterns.\n"
+  },
+  {
+   "qid": "GL-US-004-q32",
+   "text": "**Title.** Secure File Deletion in Workspace\n\n**Description.** The system must provide mechanisms to permanently delete files containing sensitive information so they are no longer accessible.\n\n**Rationale.** Users should delete uploaded files when they contain sensitive or confidential information, making the direct URL return a 404 error (passage 11).\n\n**Acceptance criteria.**\n- Verify that deleting a file via the API results in a 404 error when attempting to access its URL.\n- Verify that only authorized users (e.g., Maintainers or Owners) can perform file deletion via GraphQL.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q33",
+   "text": "**Title.** Secure File Resource Identification\n\n**Description.** Files managed within the workspace should use randomized identifiers in their URLs to prevent unauthorized guessing.\n\n**Rationale.** GitLab generates direct URLs for uploaded files with a random 32-character ID to prevent unauthorized users from guessing the URLs (passage 8).\n\n**Acceptance criteria.**\n- Verify that files created or uploaded via the workspace use a 32-character random ID in their URL path.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q34",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace environment must be isolated from other users and the host system to prevent unauthorized access or interference.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment.\n\n**Acceptance criteria.**\n- Verify that processes running within the workspace cannot access files or resources of other workspaces.\n- Verify that the workspace environment is logically or physically separated from the underlying host system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q35",
+   "text": "**Title.** File Edit and Commit Authorization\n\n**Description.** Access to edit files and commit changes within a workspace must be restricted to authorized users based on their permissions.\n\n**Rationale.** The user story involves editing files and committing changes, which requires controlled access to prevent unauthorized modifications.\n\n**Acceptance criteria.**\n- Verify that a user without appropriate permissions cannot edit files in a workspace.\n- Verify that a user cannot commit changes to a repository through a workspace if they lack commit permissions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-004-q36",
+   "text": "**Title.** Workspace Environment Isolation\n\n**Description.** The workspace environment must be isolated from other users and the host system to prevent unauthorized access or interference.\n\n**Rationale.** The user story requires that the workspace runs in an isolated environment to ensure security and stability.\n\n**Acceptance criteria.**\n- Verify that processes running in the workspace cannot access files or resources belonging to other users.\n- Verify that the workspace environment is logically or physically separated from the main GitLab application environment.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

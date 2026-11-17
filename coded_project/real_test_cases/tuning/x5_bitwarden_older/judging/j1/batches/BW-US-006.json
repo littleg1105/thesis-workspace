@@ -1,0 +1,151 @@
+{
+ "story_id": "BW-US-006",
+ "project": "bitwarden",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "BW-US-006-q01",
+   "text": "**Title.** Enforce File Size Limits\n\n**Description.** The system must enforce maximum file size limits for attachments to prevent resource exhaustion and ensure consistent performance.\n\n**Rationale.** The user story acceptance criteria explicitly state that file size limits are enforced. While the documentation does not specify the exact limit, it is a standard security and availability control for file upload features.\n\n**Acceptance criteria.**\n- Uploads exceeding the defined maximum size are rejected.\n- The client provides clear feedback when a file exceeds the size limit.\n- The server validates the file size before processing the upload.\n\n**Implementation notes.** Define a maximum file size (e.g., 500MB or as per product spec). Implement checks in both the client (pre-upload) and server (during upload) to enforce this limit.\n"
+  },
+  {
+   "qid": "BW-US-006-q02",
+   "text": "**Title.** File size enforcement\n\n**Description.** The system must enforce file size limits during the upload process.\n\n**Rationale.** Requirement derived from user story acceptance criteria.\n\n**Acceptance criteria.**\n- Uploads exceeding the defined size limit are rejected.\n- The system provides feedback when a file is too large.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q03",
+   "text": "**Title.** Mandatory Content-Encryption-Key for File Attachments\n\n**Description.** When encrypting files for new purposes, a content-encryption-key MUST be used.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 7). Content-encryption-keys are per-item keys that encrypt a single piece of data and decouple the data from upstream keys (passage 3).\n\n**Acceptance criteria.**\n- Verification that a unique content-encryption-key is generated for every file upload.\n- Verification that the file is encrypted using the generated content-encryption-key before upload.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q04",
+   "text": "**Title.** File Size Enforcement\n\n**Description.** The system must enforce file size limits during the upload process.\n\n**Rationale.** The user story requires that file size limits are enforced.\n\n**Acceptance criteria.**\n- Files exceeding the defined maximum size are rejected before upload completes.\n- The system provides an error message when a file size limit is exceeded.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q05",
+   "text": "**Title.** File Encryption using Content-Encryption-Keys\n\n**Description.** All uploaded files must be encrypted using a content-encryption-key.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 7). Content-encryption-keys are per-item keys that encrypt a single piece of data (passage 3).\n\n**Acceptance criteria.**\n- Each uploaded file is associated with a unique content-encryption-key.\n- The file is encrypted before it is uploaded to the server.\n\n**Implementation notes.** A content-encryption-key is created with the data and re-created when the data changes (passage 3).\n"
+  },
+  {
+   "qid": "BW-US-006-q06",
+   "text": "**Title.** Secure File Download and Decryption\n\n**Description.** Files must be downloadable and decryptable by authorized users. The decryption process must occur on the client side using the stored encryption key.\n\n**Rationale.** The user story acceptance criteria require that files can be downloaded and decrypted. The documentation states that with the current encryption scheme, the entire file must be downloaded and loaded into RAM for decryption (passage 1).\n\n**Acceptance criteria.**\n- Authorized users can download the encrypted file from the server.\n- The client successfully decrypts the file using the stored content-encryption-key.\n- Decryption fails if the key is missing or corrupted.\n\n**Implementation notes.** Implement a download endpoint that serves the encrypted file. The client must fetch the file, retrieve the encrypted key from the vault item, decrypt the key, and then decrypt the file content in memory.\n"
+  },
+  {
+   "qid": "BW-US-006-q07",
+   "text": "**Title.** File Encryption using Content-Encryption-Keys\n\n**Description.** When encrypting files for new purposes, a content-encryption-key MUST be used.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 7).\n\n**Acceptance criteria.**\n- Each uploaded file is encrypted with a unique content-encryption-key.\n- The file is encrypted before it is uploaded to the server.\n\n**Implementation notes.** A content-encryption-key is a per-item key that encrypts a single piece of data and is re-created when the data changes (passage 3).\n"
+  },
+  {
+   "qid": "BW-US-006-q08",
+   "text": "**Title.** Secure Decryption and Download\n\n**Description.** Files must be downloadable and decryptable by authorized users. The decryption process must occur on the client side using the appropriate keys. The system must ensure that only users with access to the vault item can retrieve the decryption keys.\n\n**Rationale.** The user story acceptance criteria require that files can be downloaded and decrypted. The documentation notes that with the current encryption scheme, the entire file must be downloaded and loaded into RAM for decryption (passage 1). Access control must ensure only authorized parties can obtain the encrypted file and the keys to decrypt it.\n\n**Acceptance criteria.**\n- Verify that a user with access to the vault item can download and decrypt the file.\n- Verify that a user without access to the vault item cannot download the file or its keys.\n- Verify that the decryption process occurs locally on the client device.\n\n**Implementation notes.** Ensure the API endpoint for downloading files checks the user's permissions on the specific vault item. Return the encrypted file and the encrypted key material only if the user has read access.\n"
+  },
+  {
+   "qid": "BW-US-006-q09",
+   "text": "**Title.** File size limit enforcement\n\n**Description.** The system must enforce limits on the size of files that can be uploaded.\n\n**Rationale.** General security requirement to prevent resource exhaustion and ensure system stability.\n\n**Acceptance criteria.**\n- Uploads exceeding the defined size limit are rejected by the system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q10",
+   "text": "**Title.** Key Wrapping for Sharing\n\n**Description.** The content-encryption-key for a file must be wrapped (encrypted) with the appropriate symmetric key (e.g., the vault item's cipher key or user's symmetric key) to allow authorized access. Only the wrapped key should be stored or shared.\n\n**Rationale.** Passage 4 explains that key wrapping is used to implement sharing mechanisms, allowing a single key to be shared instead of a set of keys. Passage 8 notes that EncStrings are currently used to protect keys with other symmetric keys. This ensures that only users with the correct decryption hierarchy can access the file's content-encryption-key.\n\n**Acceptance criteria.**\n- Verify that the content-encryption-key is encrypted (wrapped) before being stored in the database.\n- Verify that the wrapped key can be decrypted by the user's symmetric key or the vault item's cipher key.\n- Verify that the plaintext content-encryption-key is not stored in the database.\n\n**Implementation notes.** Use the SDK's high-level functions for key wrapping as shown in the provided examples.\n"
+  },
+  {
+   "qid": "BW-US-006-q11",
+   "text": "**Title.** Client-Side File Encryption Before Upload\n\n**Description.** Files must be encrypted on the client side before being uploaded to the server. The encryption must use the EncArrayBuffer format, which is an EncString encoded slightly differently for binary data. A content-encryption-key MUST be used for encrypting files for new purposes.\n\n**Rationale.** The documentation states that existing attachments are protected using an EncArrayBuffer and that a content-encryption-key MUST be used when encrypting files for new purposes (passage 1). This ensures the server never has plaintext access, maintaining the zero-knowledge architecture.\n\n**Acceptance criteria.**\n- File data is encrypted in the client application before any network transmission occurs.\n- The encrypted file payload uses the EncArrayBuffer format.\n- A unique content-encryption-key is generated and used for the encryption process.\n\n**Implementation notes.** Use the existing crypto library to generate a content-encryption-key and encrypt the file buffer into an EncArrayBuffer. Do not send plaintext file data over the network.\n"
+  },
+  {
+   "qid": "BW-US-006-q12",
+   "text": "**Title.** Mandatory content encryption key for file uploads\n\n**Description.** When encrypting files for new purposes, a content-encryption-key MUST be used.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 1).\n\n**Acceptance criteria.**\n- Verify that every uploaded file is encrypted using a content-encryption-key.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q13",
+   "text": "**Title.** Unique Content-Encryption-Key Per File\n\n**Description.** Each file attachment must be encrypted using a unique, randomly sampled content-encryption-key. This key must be re-created whenever the file data changes.\n\n**Rationale.** Passage 3 states that a content-encryption-key is a per-item key that encrypts a single piece of data and is re-created when the data changes. Passage 7 explicitly states that when encrypting files for new purposes, a content-encryption-key MUST be used.\n\n**Acceptance criteria.**\n- Verify that two different files attached to the same vault item have different content-encryption-keys.\n- Verify that updating a file attachment generates a new content-encryption-key.\n- Verify that the content-encryption-key is not derived from the file content or a predictable source.\n\n**Implementation notes.** The content-encryption-key decouples the data from upstream keys, allowing key rotation without re-uploading the entire file (Passage 3).\n"
+  },
+  {
+   "qid": "BW-US-006-q14",
+   "text": "**Title.** Secure Decryption and Download\n\n**Description.** Files must be downloadable and decryptable only by authorized users who possess the correct decryption keys. The decryption process must occur on the client side.\n\n**Rationale.** The user story acceptance criteria state that files can be downloaded and decrypted. Passage 7 notes that with the current encryption scheme, the entire file must be downloaded and loaded into RAM for decryption. This implies the client handles the decryption after download.\n\n**Acceptance criteria.**\n- Verify that a user with access to the vault item can download and decrypt the file.\n- Verify that a user without access cannot decrypt the file even if they obtain the encrypted blob.\n- Verify that the decryption process does not log plaintext file contents.\n\n**Implementation notes.** Ensure the client retrieves the wrapped content-encryption-key, unwraps it, and uses it to decrypt the downloaded file blob.\n"
+  },
+  {
+   "qid": "BW-US-006-q15",
+   "text": "**Title.** File Size Enforcement\n\n**Description.** The system must enforce file size limits for all file attachments.\n\n**Rationale.** The user story requires that file size limits are enforced.\n\n**Acceptance criteria.**\n- Uploads exceeding the defined maximum file size are rejected.\n- The system provides feedback when a file exceeds the size limit.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q16",
+   "text": "**Title.** File size limit enforcement\n\n**Description.** The system must enforce limits on the size of files that can be uploaded.\n\n**Rationale.** General security requirement to prevent resource exhaustion and ensure system stability.\n\n**Acceptance criteria.**\n- System rejects file uploads that exceed the defined maximum size limit.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q17",
+   "text": "**Title.** Secure file decryption and loading\n\n**Description.** The system must support the decryption and downloading of attached files.\n\n**Rationale.** Necessary to fulfill the user requirement of accessing stored sensitive documents.\n\n**Acceptance criteria.**\n- Verify that a user can successfully download and decrypt an uploaded file.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q18",
+   "text": "**Title.** File Size Enforcement\n\n**Description.** The system must enforce file size limits for all file attachments.\n\n**Rationale.** The user story requires that file size limits are enforced.\n\n**Acceptance criteria.**\n- Files exceeding the defined maximum size are rejected during upload.\n- The system provides feedback when a file is rejected due to size.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q19",
+   "text": "**Title.** Per-file encryption using content-encryption-keys\n\n**Description.** Each file attachment must be encrypted using a unique content-encryption-key.\n\n**Rationale.** The documentation states that a content-encryption-key is a per-item key that encrypts a single piece of data and is re-created when the data changes (passage 3). For new purposes, a content-encryption-key MUST be used when encrypting files (passage 7).\n\n**Acceptance criteria.**\n- Every uploaded file is associated with a unique content-encryption-key.\n- The file content is encrypted using the generated content-encryption-key before upload.\n\n**Implementation notes.** When encrypting files for new purposes, a content-encryption-key MUST be used (passage 7).\n"
+  },
+  {
+   "qid": "BW-US-006-q20",
+   "text": "**Title.** File Size Enforcement\n\n**Description.** The system must enforce file size limits for all file attachments.\n\n**Rationale.** The user story requires that file size limits are enforced.\n\n**Acceptance criteria.**\n- Files exceeding the defined maximum size are rejected during the upload process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q21",
+   "text": "**Title.** File Encryption using Content-Encryption-Keys\n\n**Description.** All files attached to vault items must be encrypted using a content-encryption-key.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 7). Content-encryption-keys are per-item keys that encrypt a single piece of data (passage 3).\n\n**Acceptance criteria.**\n- Each uploaded file is encrypted with a unique content-encryption-key.\n- The encryption occurs before the file is uploaded to the server.\n\n**Implementation notes.** A content-encryption-key is created with the data and re-created when the data changes (passage 3).\n"
+  },
+  {
+   "qid": "BW-US-006-q22",
+   "text": "**Title.** Secure Decryption and Download\n\n**Description.** Files must be downloadable and decryptable only by authorized users. The decryption process must occur on the client side using the user's keys, and the server must not be able to decrypt the files.\n\n**Rationale.** The user story requires that files can be downloaded and decrypted. Passage 7 notes that with the current scheme, the entire file must be downloaded and loaded into RAM for decryption. This implies the client handles the decryption. The zero-knowledge architecture ensures the server cannot decrypt the data.\n\n**Acceptance criteria.**\n- Verify that a user with access to the vault item can download and decrypt the file.\n- Verify that a user without access to the vault item cannot download or decrypt the file.\n- Verify that the server does not have the keys to decrypt the file content.\n\n**Implementation notes.** Ensure that the API endpoint for downloading files checks the user's access permissions to the parent vault item before serving the encrypted blob.\n"
+  },
+  {
+   "qid": "BW-US-006-q23",
+   "text": "**Title.** File Encryption using Content-Encryption-Keys\n\n**Description.** All files attached to vault items must be encrypted using a content-encryption-key.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 7). A content-encryption-key is a per-item key that encrypts a single piece of data (passage 3).\n\n**Acceptance criteria.**\n- Each uploaded file is associated with a unique content-encryption-key.\n- Files are encrypted before they are uploaded to the server.\n\n**Implementation notes.** A new, randomly sampled key should be created for each file (passage 3).\n"
+  },
+  {
+   "qid": "BW-US-006-q24",
+   "text": "**Title.** Use Content-Encryption-Keys for File Attachments\n\n**Description.** Each file attachment must be encrypted using a unique, randomly sampled content-encryption-key. This key must be created when the file is encrypted and re-created if the file content changes.\n\n**Rationale.** The documentation states that content-encryption-keys are per-item keys that encrypt a single piece of data and are currently used for file attachments (passage 3). It further states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 7).\n\n**Acceptance criteria.**\n- A new, unique content-encryption-key is generated for every file upload.\n- The file content is encrypted with this specific key before transmission.\n- If a file is updated, a new content-encryption-key is generated and the file is re-encrypted.\n\n**Implementation notes.** Use the SDK's cryptographic primitives to generate the content-encryption-key. Do not reuse keys across different files or items.\n"
+  },
+  {
+   "qid": "BW-US-006-q25",
+   "text": "**Title.** Secure Decryption of Downloaded Files\n\n**Description.** When a user downloads a file attachment, the client must decrypt the file using the corresponding content-encryption-key. The decryption process must occur locally on the user's device.\n\n**Rationale.** The user story acceptance criteria state that files can be downloaded and decrypted. Passage 7 notes that the entire file must be downloaded and loaded into RAM for decryption, confirming the client-side decryption model.\n\n**Acceptance criteria.**\n- The client retrieves the encrypted file and the wrapped content-encryption-key.\n- The client unwraps the content-encryption-key and decrypts the file locally.\n- The decrypted file is not stored in plaintext on the server.\n\n**Implementation notes.** Ensure the client has the necessary keys to unwrap the content-encryption-key before attempting decryption.\n"
+  },
+  {
+   "qid": "BW-US-006-q26",
+   "text": "**Title.** File Size Limit Enforcement\n\n**Description.** The system must enforce file size limits for attachments to prevent denial of service attacks and resource exhaustion.\n\n**Rationale.** The user story acceptance criteria require file size limits to be enforced. No specific passage defines the limit, so this is a general requirement based on the story.\n\n**Acceptance criteria.**\n- Verify that uploading a file exceeding the maximum allowed size is rejected.\n- Verify that the error message clearly indicates the size limit violation.\n- Verify that the server does not process or store files exceeding the limit.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q27",
+   "text": "**Title.** Unique Encryption Key Per File\n\n**Description.** Each file attachment must have a unique encryption key. The content-encryption-key used for the file must be distinct from other files and securely managed.\n\n**Rationale.** The documentation states that a content-encryption-key is usually used for attachments (passage 1). The user story acceptance criteria explicitly require that each file has a unique encryption key to prevent cross-file decryption attacks.\n\n**Acceptance criteria.**\n- Two different file attachments do not share the same content-encryption-key.\n- The key is derived or generated in a way that ensures uniqueness per file instance.\n\n**Implementation notes.** Generate a new random symmetric key for each file upload. Encrypt this key with the user's vault key or organization key as appropriate for the context.\n"
+  },
+  {
+   "qid": "BW-US-006-q28",
+   "text": "**Title.** Encrypt File Content Before Upload\n\n**Description.** Files must be encrypted on the client side before being uploaded to the server. The server should never have access to the plaintext file content.\n\n**Rationale.** The system context describes a zero-knowledge architecture where the server never has plaintext access. Passage 7 notes that with the current encryption scheme, the entire file must be downloaded and loaded into RAM for decryption, implying the server stores only the encrypted blob.\n\n**Acceptance criteria.**\n- The file is encrypted in the client application before the HTTP request is made.\n- The server receives only the encrypted file data.\n- The server does not store or process the plaintext file content.\n\n**Implementation notes.** Ensure the encryption process completes locally. Verify that the upload payload contains only the encrypted binary data and metadata.\n"
+  },
+  {
+   "qid": "BW-US-006-q29",
+   "text": "**Title.** Protect Content-Encryption-Key with User Key\n\n**Description.** The content-encryption-key for the file must be protected (wrapped) using the user's symmetric encryption key or a higher-level key in the hierarchy, ensuring only authorized users can decrypt the file.\n\n**Rationale.** Passage 4 states that key wrapping is used for implementing sharing mechanisms and decoupling keys. Passage 8 indicates that EncStrings or high-level SDK functions are used to protect keys with other symmetric keys. The user key is the primary symmetric key for the vault.\n\n**Acceptance criteria.**\n- The content-encryption-key is encrypted using the user's symmetric key (or a derived key).\n- The encrypted content-encryption-key is stored alongside the file metadata.\n- Only users with the correct decryption key can retrieve the plaintext content-encryption-key.\n\n**Implementation notes.** Use the SDK's high-level functions for key wrapping as described in the documentation. Ensure the wrapped key is stored in the vault item's metadata.\n"
+  },
+  {
+   "qid": "BW-US-006-q30",
+   "text": "**Title.** Client-Side File Encryption Before Upload\n\n**Description.** Files must be encrypted on the client side before being uploaded to the server. The encryption must use the EncArrayBuffer format, which is an EncString encoded slightly differently for binary data. A content-encryption-key MUST be used for encrypting files for new purposes.\n\n**Rationale.** The documentation states that existing attachments are protected using an EncArrayBuffer and that a content-encryption-key MUST be used when encrypting files for new purposes (passage 1). This ensures the zero-knowledge architecture is maintained, as the server never has plaintext access to the file contents.\n\n**Acceptance criteria.**\n- Verify that the file content is encrypted in the client before the HTTP request is sent.\n- Verify that the encrypted payload uses the EncArrayBuffer format.\n- Verify that a unique content-encryption-key is generated and used for the encryption process.\n\n**Implementation notes.** Use the existing crypto library to generate a content-encryption-key and encrypt the file buffer into an EncArrayBuffer. Do not send plaintext file data over the network.\n"
+  },
+  {
+   "qid": "BW-US-006-q31",
+   "text": "**Title.** Key Wrapping for Sharing\n\n**Description.** The content-encryption-key for a file must be wrapped (encrypted) with a symmetric key that allows authorized users to decrypt the file. When sharing a vault item, the file's content-encryption-key should be wrapped so that only a single key needs to be shared.\n\n**Rationale.** Passage 4 explains that key wrapping is used for implementing sharing mechanisms. It states that when a set of encrypted items needs to be shared, each content-encryption-key can be wrapped so that only a single key needs to be shared instead of sharing a set of keys. Passage 3 confirms content-encryption-keys are used for file attachments.\n\n**Acceptance criteria.**\n- Verify that the file's content-encryption-key is encrypted (wrapped) before being stored or transmitted.\n- Verify that authorized users can unwrap the key and decrypt the file.\n- Verify that unauthorized users cannot access the wrapped key or the file.\n\n**Implementation notes.** Use the SDK's key wrapping functions to encrypt the content-encryption-key with the user's or organization's symmetric key.\n"
+  },
+  {
+   "qid": "BW-US-006-q32",
+   "text": "**Title.** Enforce File Size Limits\n\n**Description.** The system must enforce maximum file size limits for uploads to prevent resource exhaustion and denial of service attacks. The limit should be configurable but strictly enforced on both client and server sides.\n\n**Rationale.** The user story acceptance criteria require that file size limits are enforced. General security best practices dictate limiting upload sizes to mitigate DoS risks, especially given the note that entire files must be loaded into RAM for decryption.\n\n**Acceptance criteria.**\n- Uploads exceeding the defined size limit are rejected with a clear error message.\n- The server validates the file size before processing or storing the attachment.\n\n**Implementation notes.** Configure the ASP.NET Core request size limit and add explicit validation in the API controller to reject oversized payloads early.\n"
+  },
+  {
+   "qid": "BW-US-006-q33",
+   "text": "**Title.** Mandatory content encryption key for file uploads\n\n**Description.** When encrypting files for new purposes, a content-encryption-key MUST be used.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 1).\n\n**Acceptance criteria.**\n- Verification that every uploaded file is encrypted using a content-encryption-key.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q34",
+   "text": "**Title.** File Size Enforcement\n\n**Description.** The system must enforce file size limits for all file attachments.\n\n**Rationale.** Requirement derived from user story acceptance criteria.\n\n**Acceptance criteria.**\n- Uploads exceeding the defined size limit are rejected.\n- The system provides feedback when a file exceeds the limit.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-006-q35",
+   "text": "**Title.** Protect Content-Encryption-Key with Symmetric Key\n\n**Description.** The content-encryption-key for the file must be protected (wrapped) using a symmetric key, such as the user's vault key or a collection key, to allow authorized decryption.\n\n**Rationale.** The documentation states that key wrapping describes encrypting a symmetric key with another symmetric key, and this is used for implementing sharing mechanisms and decoupling keys (passage 4). Passage 8 confirms that EncStrings or high-level SDK functions are used to protect keys with other symmetric keys.\n\n**Acceptance criteria.**\n- The content-encryption-key is encrypted using a symmetric key accessible to the authorized user.\n- The encrypted content-encryption-key is stored alongside the encrypted file metadata.\n- The user can decrypt the content-encryption-key using their vault credentials.\n\n**Implementation notes.** Use the SDK's high-level functions for key wrapping. Ensure the wrapping key is the appropriate vault or collection key based on the item's sharing context.\n"
+  },
+  {
+   "qid": "BW-US-006-q36",
+   "text": "**Title.** Mandatory content encryption key for file uploads\n\n**Description.** When encrypting files for new purposes, a content-encryption-key MUST be used.\n\n**Rationale.** The documentation states that when encrypting files for new purposes, a content-encryption-key MUST be used (passage 1).\n\n**Acceptance criteria.**\n- Verification that every uploaded file is encrypted using a content-encryption-key.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

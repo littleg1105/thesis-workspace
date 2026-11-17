@@ -1,0 +1,40 @@
+{
+  "id": "BW-FT-002",
+  "kind": "standard",
+  "title": "Review passkey sign-in design of a password manager add-on",
+  "story": "As a security engineer, I want to review how our password manager's browser add-on handles passkey sign-ins on web pages, so that untrusted page code cannot reach the stored credentials.",
+  "acceptance_criteria": [
+    "Code running inside a web page must only talk to the add-on through a narrow, controlled path and never touch stored credentials directly.",
+    "Every passkey request from a page must be checked and handled by one trusted component that runs inside the add-on.",
+    "Stored credentials must be read only by the component that signs passkey challenges, and only after the user has been asked.",
+    "Requests that the add-on does not handle must pass safely to the browser's own passkey support without being changed.",
+    "The design must support only the features it needs, so it carries no extra protocol code that could widen the attack surface."
+  ],
+  "barebones_story": "As a developer, I want to add passkey support to our browser add-on.",
+  "fact_sheet": {
+    "source_files": ["deep-dives/passkeys/implementations/provider/browser-extension.md"],
+    "identifiers": [
+      "FIDO2 Client",
+      "FIDO2 Authenticator",
+      "FIDO2 User Interface",
+      "Page Script",
+      "Content Script",
+      "Background Script",
+      "Custom WebAuthn API",
+      "User Agent WebAuthn API",
+      "Messenger",
+      "Vault"
+    ],
+    "generic_terms": ["FIDO2", "WebAuthn", "CTAP2", "plantuml"],
+    "facts": [
+      "Bitwarden implements a simplified version of the FIDO2 architecture based solely on the WebAuthn API specification.",
+      "The embedded FIDO2 Authenticator is never used in a standalone context, so it does not need to support the full CTAP2 protocol.",
+      "The FIDO2 Client is analogous to the WebAuthn Client in the overview but has a different name because of naming conflicts with the RP implementation.",
+      "The Page Script is injected into the web page and holds the Custom WebAuthn API and a Messenger.",
+      "The Custom WebAuthn API can pass calls on to the native User Agent WebAuthn API.",
+      "The Messenger in the Page Script talks to the Messenger in the Content Script, which sends requests to the Background Script.",
+      "The Background Script calls the FIDO2 Client in the Extension, which calls the FIDO2 Authenticator.",
+      "The FIDO2 Authenticator reads from the Vault and uses the FIDO2 User Interface."
+    ]
+  }
+}

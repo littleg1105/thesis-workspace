@@ -1,0 +1,55 @@
+{
+ "story_id": "MT-US-001",
+ "project": "mastodon",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "MT-US-001-q01",
+   "text": "**Title.** Collect email and password during registration\n\n**Description.** The registration process must collect a valid email address and password from the user.\n\n**Rationale.** The documentation states that registration requires email and password (passage 1).\n\n**Acceptance criteria.**\n- Registration form includes fields for email and password\n- System validates email format before submission\n- Password meets minimum security requirements\n\n**Implementation notes.** Form fields must be implemented in React frontend and validated server-side\n"
+  },
+  {
+   "qid": "MT-US-001-q02",
+   "text": "**Title.** Validate username format and domain\n\n**Description.** The system must validate that usernames follow the format localpart@domain.tld and include the domain.\n\n**Rationale.** The documentation states usernames consist of a local username and domain, and must include the domain when shared externally (passage 4).\n\n**Acceptance criteria.**\n- System validates username contains exactly one @ symbol\n- System requires domain portion in username\n- System rejects usernames without domain when shared externally\n- System allows local-only usernames within same server context\n\n**Implementation notes.** Implement username format validation with domain requirement\n"
+  },
+  {
+   "qid": "MT-US-001-q03",
+   "text": "**Title.** Email Domain Allowlist\n\n**Description.** The system shall allow configuration of an email domain allowlist to restrict registrations to specific domains.\n\n**Rationale.** The documentation states that registrations will not be possible with any emails except those from the specified domains. (passage 12)\n\n**Acceptance criteria.**\n- The system allows configuration of an email domain allowlist.\n- The system restricts registrations to the specified domains.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-001-q04",
+   "text": "**Title.** Username Validation\n\n**Description.** The system shall validate the username during the registration process.\n\n**Rationale.** The user story specifies that username validation is required.\n\n**Acceptance criteria.**\n- The system checks for the uniqueness of the username.\n- The system enforces username format rules.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-001-q05",
+   "text": "**Title.** Allow username sharing without domain when on same server\n\n**Description.** Support username sharing without full domain when communicating within the same Mastodon instance\n\n**Rationale.** The documentation explains that Mastodon allows skipping the domain part when addressing people on the same server (passage 4).\n\n**Acceptance criteria.**\n- Users can mention others using @username format within same server\n- System resolves @username to local accounts correctly\n- Cross-server communication requires full @username@domain format\n\n**Implementation notes.** Implement local username resolution for same-server interactions\n"
+  },
+  {
+   "qid": "MT-US-001-q06",
+   "text": "**Title.** Implement CAPTCHA for new user registration\n\n**Description.** The system must require new users to complete a CAPTCHA challenge during registration to prevent bot accounts.\n\n**Rationale.** The documentation states CAPTCHA is supported to mitigate bot signups and requires hCaptcha integration (passages 13, 14).\n\n**Acceptance criteria.**\n- System displays CAPTCHA during registration\n- CAPTCHA uses hCaptcha provider\n- System verifies CAPTCHA response before account creation\n- Administrators can enable/disable CAPTCHA requirement\n\n**Implementation notes.** Integrate hCaptcha site key and secret key configuration\n"
+  },
+  {
+   "qid": "MT-US-001-q07",
+   "text": "**Title.** Require email verification before account activation\n\n**Description.** New accounts must verify email ownership before becoming active\n\n**Rationale.** The documentation mentions email verification is part of the registration process (passage 1 and 3 imply verification is required for account creation).\n\n**Acceptance criteria.**\n- Account remains inactive until email verification is completed\n- Verification link is sent to the provided email address\n- Account activation occurs only after clicking verification link\n\n**Implementation notes.** Implement email verification workflow with unique tokens\n"
+  },
+  {
+   "qid": "MT-US-001-q08",
+   "text": "**Title.** Email Domain Allowlist\n\n**Description.** The system shall allow configuration of an email domain allowlist to restrict registrations to specific domains.\n\n**Rationale.** The documentation states that registrations will not be possible with any emails except those from the specified domains. (passage 12)\n\n**Acceptance criteria.**\n- The system allows configuration of an email domain allowlist.\n- The system restricts registrations to the specified domains.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-001-q09",
+   "text": "**Title.** CAPTCHA Support for Registration\n\n**Description.** The system shall support CAPTCHA challenges during the registration process to mitigate bot signups.\n\n**Rationale.** The documentation states that using CAPTCHA technology is supported to help mitigate against bots signing up for new accounts (passage 13).\n\n**Acceptance criteria.**\n- The system supports CAPTCHA challenges during registration.\n- New registrations are required to complete a CAPTCHA challenge.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-001-q10",
+   "text": "**Title.** Validate username format and domain\n\n**Description.** Usernames must follow the format @username@domain.tld and be validated during registration.\n\n**Rationale.** The documentation states usernames consist of local username and domain (passage 4).\n\n**Acceptance criteria.**\n- System validates username contains exactly one @ symbol\n- System requires domain part in username for cross-server visibility\n- Username format is enforced server-side and client-side\n\n**Implementation notes.** Username validation must be implemented in React form and Rails model\n"
+  },
+  {
+   "qid": "MT-US-001-q11",
+   "text": "**Title.** Email Domain Allowlist\n\n**Description.** The system shall allow configuration of an email domain allowlist to restrict registrations to specific domains.\n\n**Rationale.** The documentation states that registrations will not be possible with any emails except those from the specified domains (passage 12).\n\n**Acceptance criteria.**\n- The system allows configuration of an email domain allowlist.\n- Registrations are only allowed from email domains listed in the allowlist.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-001-q12",
+   "text": "**Title.** Email Verification for Registration\n\n**Description.** The system shall require email verification for new account registrations.\n\n**Rationale.** The user story specifies that email verification is required for account creation.\n\n**Acceptance criteria.**\n- The system sends a verification email to the provided email address.\n- The system verifies the email address before allowing account creation.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

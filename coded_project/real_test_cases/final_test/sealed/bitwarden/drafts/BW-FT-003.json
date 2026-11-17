@@ -1,0 +1,27 @@
+{
+  "id": "BW-FT-003",
+  "kind": "standard",
+  "title": "Handle server credentials after a successful user login",
+  "story": "As a client app developer, I want to store and use the credentials the server returns after a successful login, so that the user stays signed in and later requests are authorized.",
+  "acceptance_criteria": [
+    "The signed identity data from the server is used to build the profile of the signed-in user in the app.",
+    "The credential that proves identity on later server requests is kept only in the app's managed account data.",
+    "The longer-lived credential is kept so the app can get a new proof of identity without asking the user to log in again.",
+    "Credentials are never written to logs, shared with other accounts or kept outside the place the app designates for them.",
+    "Identity claims received from the server are trusted only after the app checks that the response is genuine."
+  ],
+  "barebones_story": "As a developer, I want to finish the login flow in the client app.",
+  "fact_sheet": {
+    "source_files": ["deep-dives/authentication/index.md"],
+    "identifiers": ["access_token", "refresh_token", "AccountProfile", "AccountTokens"],
+    "generic_terms": ["JWT"],
+    "facts": [
+      "The authentication response contains a JWT access_token that holds user claims.",
+      "The access_token can be provided on later API requests to authenticate the user.",
+      "The response also contains a refresh_token.",
+      "The refresh_token can be used to request a new access_token without prompting the user to authenticate again.",
+      "The claims on the access_token are used to initialize the user's AccountProfile in state.",
+      "The access_token and refresh_token are stored on the AccountTokens in state for use on later API requests."
+    ]
+  }
+}

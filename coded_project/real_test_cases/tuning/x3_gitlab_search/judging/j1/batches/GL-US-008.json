@@ -1,0 +1,151 @@
+{
+ "story_id": "GL-US-008",
+ "project": "gitlab",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "GL-US-008-q01",
+   "text": "**Title.** Least Privilege Principle for Permission Assignment\n\n**Description.** The system must enforce the principle of least privilege when assigning permissions, ensuring that users are granted only the minimum access required to perform their tasks.\n\n**Rationale.** The documentation recommends applying the principle of least privilege for all user accounts and provisioning only the minimum required privileges to limit the impact of compromised accounts (passage 3, 8).\n\n**Acceptance criteria.**\n- The UI warns the administrator if a high-privilege role (e.g., Owner) is assigned to a new member.\n- Default role for new members is the lowest available (e.g., Guest or Minimal Access).\n- Audit logs record the justification or context for permission changes.\n\n**Implementation notes.** Implement UI hints or warnings when assigning elevated roles. Ensure that the default role for new group members is the least privileged role available.\n"
+  },
+  {
+   "qid": "GL-US-008-q02",
+   "text": "**Title.** Support Role Inheritance Across Subgroups\n\n**Description.** The system must implement role inheritance such that permissions granted to a member at a parent group level are automatically applied to all subgroups and projects within that group hierarchy, unless explicitly overridden or restricted.\n\n**Rationale.** The user story requires that role inheritance works across subgroups. While the documentation lists roles and permissions, it does not explicitly detail the inheritance mechanism, so this is a general requirement based on the story's acceptance criteria and standard GitLab behavior implied by the group structure.\n\n**Acceptance criteria.**\n- A member with a role in a parent group has the same effective permissions in all child subgroups.\n- Permissions can be explicitly overridden at the subgroup level to restrict access.\n- The system correctly calculates effective permissions by combining parent and child group roles.\n\n**Implementation notes.** Implement a permission resolution algorithm that traverses the group hierarchy from root to leaf, applying the most restrictive or most permissive rule as defined by the product's permission model.\n"
+  },
+  {
+   "qid": "GL-US-008-q03",
+   "text": "**Title.** Support for custom roles and unique user types\n\n**Description.** The system must support custom roles and specific user types such as Auditor, External, and Service accounts to allow for granular permission restrictions and unique use cases.\n\n**Rationale.** The documentation states that GitLab supports custom roles for unique permission requirements and specific user types like Auditor users, External users, and Service accounts (passage 5).\n\n**Acceptance criteria.**\n- Administrators can create custom roles with specific permission sets.\n- Auditor users have read-only access to groups and projects but not the Admin area.\n- External users have limited access by default and are identifiable as non-organizational.\n\n**Implementation notes.** Ensure custom roles are validated to prevent privilege escalation and that external users are flagged in audit logs.\n"
+  },
+  {
+   "qid": "GL-US-008-q04",
+   "text": "**Title.** Specialized user types for access control\n\n**Description.** The system shall support Auditor users, External users, and Service accounts for specific access requirements.\n\n**Rationale.** The documentation states that GitLab supports Auditor users, External users, and Service accounts (passage 1, passage 4).\n\n**Acceptance criteria.**\n- Auditor users are provided read-only access to all groups and projects except Admin area and settings\n- External users can be configured to provide limited access\n- Service accounts can be added to accommodate automated tasks\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q05",
+   "text": "**Title.** Custom Role Support\n\n**Description.** The system must support the creation of custom roles for unique permission requirements.\n\n**Rationale.** GitLab supports custom roles for unique permission requirements (passage 4, 10).\n\n**Acceptance criteria.**\n- Administrators can create roles with permissions that do not match standard roles\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q06",
+   "text": "**Title.** Custom role support\n\n**Description.** The system shall support the creation of custom roles for unique permission requirements.\n\n**Rationale.** The documentation states that GitLab supports custom roles for unique permission requirements (passage 1).\n\n**Acceptance criteria.**\n- Administrators can define custom roles with specific permissions\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q07",
+   "text": "**Title.** Support Custom Roles for Granular Permission Management\n\n**Description.** The system must support the creation and assignment of custom roles to accommodate unique permission requirements that standard roles do not cover. This allows group owners to restrict permissions more precisely than the default role hierarchy.\n\n**Rationale.** The documentation states that GitLab supports custom roles for unique permission requirements (passage 4, 10). The user story acceptance criteria includes 'Permissions can be restricted', which may require finer granularity than standard roles.\n\n**Acceptance criteria.**\n- A group owner can create a custom role with specific permissions.\n- A group owner can assign a custom role to a group member.\n- A member with a custom role has access only to the permissions defined in that role.\n\n**Implementation notes.** Ensure custom roles are scoped correctly to the group and its subgroups. Validate that custom roles do not inadvertently grant higher privileges than intended.\n"
+  },
+  {
+   "qid": "GL-US-008-q08",
+   "text": "**Title.** Enforce Least Privilege for Group Members\n\n**Description.** The system must allow group owners to assign specific roles to members, and the default assignment should follow the principle of least privilege. Roles available for assignment include Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner.\n\n**Rationale.** The documentation states that administrators should apply the principle of least privilege for all user accounts and lists the specific project-level roles available for assignment (passage 4).\n\n**Acceptance criteria.**\n- Group owners can assign any of the defined roles (Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, Owner) to a member.\n- New members are not automatically assigned the highest privilege role by default.\n- The UI or API validates that the assigned role is within the set of supported roles.\n\n**Implementation notes.** Ensure the role assignment logic checks the current user's permissions to ensure they can assign the requested role. Validate the role string against the known set of roles.\n"
+  },
+  {
+   "qid": "GL-US-008-q09",
+   "text": "**Title.** Role inheritance across subgroups\n\n**Description.** The system shall ensure that roles assigned at the group level are inherited by subgroups, with the most restrictive permission applying when conflicts occur.\n\n**Rationale.** The user story requires that role inheritance works across subgroups. No specific passage describes role inheritance, so this is a general requirement based on the story.\n\n**Acceptance criteria.**\n- Roles assigned at the top-level group are visible and applicable in subgroups.\n- If a subgroup has a more restrictive role, it overrides the inherited role.\n- Permissions are correctly calculated based on the most restrictive role in the hierarchy.\n\n**Implementation notes.** Implement a permission resolution algorithm that traverses the group hierarchy and applies the most restrictive role.\n"
+  },
+  {
+   "qid": "GL-US-008-q10",
+   "text": "**Title.** Privileged Role Identification\n\n**Description.** The system shall distinguish between standard user access and privileged roles.\n\n**Rationale.** The documentation states that Maintainer and Owner roles have privileged functions beyond standard user access (passage 2).\n\n**Acceptance criteria.**\n- The system identifies Maintainer and Owner roles as having privileged functions\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q11",
+   "text": "**Title.** Project Level Role Assignment\n\n**Description.** The system must allow assigning specific roles to users at the project level.\n\n**Rationale.** The documentation states that access can be assigned to specific users through roles including Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner (passage 4, 5).\n\n**Acceptance criteria.**\n- Users can be assigned the Minimal Access role\n- Users can be assigned the Guest role\n- Users can be assigned the Planner role\n- Users can be assigned the Reporter role\n- Users can be assigned the Developer role\n- Users can be assigned the Maintainer role\n- Users can be assigned the Owner role\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q12",
+   "text": "**Title.** Custom Role Support\n\n**Description.** The system shall support the creation of custom roles for unique permission requirements.\n\n**Rationale.** The documentation states that GitLab supports custom roles for unique permission requirements (passage 1).\n\n**Acceptance criteria.**\n- Administrators can define roles with permissions that differ from standard roles\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q13",
+   "text": "**Title.** Role-based access assignment for group members\n\n**Description.** The system shall allow group owners to assign specific roles to members, including Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner, to control access across projects.\n\n**Rationale.** The documentation states that GitLab supports roles at the project level including Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner (passage 1).\n\n**Acceptance criteria.**\n- A group owner can assign any of the defined roles to a member.\n- Assigned roles are reflected in the member's access permissions.\n- Role changes are logged and auditable.\n\n**Implementation notes.** Ensure role assignment UI and API endpoints validate that the actor has sufficient permissions to assign the target role.\n"
+  },
+  {
+   "qid": "GL-US-008-q14",
+   "text": "**Title.** Allow Time-Limited Access for Group Members\n\n**Description.** The system must allow group owners to set an expiration date for a member's access to the group. Once the expiration date is reached, the member's access should be automatically revoked or downgraded to a non-privileged state.\n\n**Rationale.** The user story acceptance criteria states 'Access can be time-limited'. The documentation mentions session durations (passage 7) but not time-limited group membership. This is a general requirement based on the story.\n\n**Acceptance criteria.**\n- A group owner can set an expiration date for a member's group access.\n- After the expiration date, the member no longer has access to the group's resources.\n- The system logs the automatic revocation of access upon expiration.\n\n**Implementation notes.** Implement a background job to check for expired memberships and revoke access. Ensure that the revocation is immediate and consistent across all projects in the group.\n"
+  },
+  {
+   "qid": "GL-US-008-q15",
+   "text": "**Title.** Role-Based Access Control for Group Members\n\n**Description.** The system must allow group owners to assign specific roles to members, restricting their access to only the permissions associated with that role. Supported roles include Guest, Reporter, Developer, Maintainer, and Owner.\n\n**Rationale.** The documentation states that GitLab supports role-based access control with specific roles at the project level, including Guest, Reporter, Developer, Maintainer, and Owner (passage 3, 10). This ensures that members only have the access necessary for their function.\n\n**Acceptance criteria.**\n- A group owner can assign a member to the 'Guest' role.\n- A group owner can assign a member to the 'Maintainer' role.\n- A member with the 'Guest' role cannot perform actions reserved for 'Developer' or higher.\n- A member with the 'Maintainer' role can manage project settings.\n\n**Implementation notes.** Ensure that role assignments are validated against the hierarchy defined in the permissions model. Prevent assignment of roles higher than the assigner's own role unless the assigner is an Owner or Admin.\n"
+  },
+  {
+   "qid": "GL-US-008-q16",
+   "text": "**Title.** Allow Restriction of Permissions via External User Status\n\n**Description.** The system must allow administrators to designate users as 'External Users' to limit their access to projects by default. This helps identify non-organizational users and reduces risk by restricting their permissions.\n\n**Rationale.** The documentation states that External Users provide limited access for users outside the organization, such as contractors, and that setting external users reduces risk by limiting access to projects by default (passage 4, passage 11).\n\n**Acceptance criteria.**\n- Group owners can mark a member as an External User.\n- External Users have restricted default permissions compared to internal users.\n- The system clearly identifies External Users in the member list for audit purposes.\n\n**Implementation notes.** Ensure that the 'External User' flag triggers a permission filter that denies access to sensitive resources unless explicitly granted.\n"
+  },
+  {
+   "qid": "GL-US-008-q17",
+   "text": "**Title.** Project Level Role Assignment\n\n**Description.** The system must allow assigning specific roles to users at the project level to control access.\n\n**Rationale.** The documentation states that access can be assigned to specific users through roles at the project level, including Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner (passage 4, passage 5).\n\n**Acceptance criteria.**\n- Users can be assigned the Minimal Access role\n- Users can be assigned the Guest role\n- Users can be assigned the Planner role\n- Users can be assigned the Reporter role\n- Users can be assigned the Developer role\n- Users can be assigned the Maintainer role\n- Users can be assigned the Owner role\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q18",
+   "text": "**Title.** Role Inheritance in Subgroups\n\n**Description.** The system must support role inheritance for members across the group and subgroup hierarchy.\n\n**Rationale.** The documentation states that 2FA enforcement applies to both direct and inherited members of group and subgroup (passage 11).\n\n**Acceptance criteria.**\n- A member of an ancestor group inherits membership status in descendant subgroups\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q19",
+   "text": "**Title.** Time-Limited Access\n\n**Description.** The system must allow administrators to set time limits on user access.\n\n**Rationale.** General security requirement for managing temporary access.\n\n**Acceptance criteria.**\n- An administrator can specify an expiration date or duration for a user's membership in a group.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q20",
+   "text": "**Title.** Least privilege principle for member provisioning\n\n**Description.** The system must enforce the principle of least privilege when provisioning users, ensuring that members are only granted the minimum permissions necessary for their role.\n\n**Rationale.** The documentation recommends applying the principle of least privilege for all user accounts and provisioning only the minimum required privileges to limit the impact of compromised tokens or accounts (passage 4, passage 9).\n\n**Acceptance criteria.**\n- New members are assigned the lowest appropriate role by default.\n- Elevating a member's role requires explicit action by a group owner or administrator.\n- Audit logs record all changes to member permissions.\n\n**Implementation notes.** Implement default role assignment logic that defaults to the lowest privilege level and requires explicit elevation.\n"
+  },
+  {
+   "qid": "GL-US-008-q21",
+   "text": "**Title.** Support Specialized User Types for Restricted Access\n\n**Description.** The system must support assigning specific user types to group members to restrict access for specific use cases, such as Auditor users for read-only access or External users for limited access to third parties.\n\n**Rationale.** The documentation states that GitLab supports Auditor users for read-only access and External users to limit access for users outside the organization, helping identify non-organizational users (passage 5).\n\n**Acceptance criteria.**\n- Group owners can designate a member as an Auditor user, granting read-only access to projects but excluding Admin area and settings.\n- Group owners can designate a member as an External user, limiting their access scope.\n- The system correctly applies the access restrictions associated with these user types.\n\n**Implementation notes.** Implement logic to check user type flags during permission evaluation. Ensure Auditor users are blocked from sensitive settings pages.\n"
+  },
+  {
+   "qid": "GL-US-008-q22",
+   "text": "**Title.** Project Level Role Assignment\n\n**Description.** The system must allow assigning specific roles to users at the project level to control access.\n\n**Rationale.** The documentation states that access can be assigned to specific users through roles at the project level, including Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner (passage 3, 4, 10).\n\n**Acceptance criteria.**\n- Users can be assigned the Minimal Access role\n- Users can be assigned the Guest role\n- Users can be assigned the Planner role\n- Users can be assigned the Reporter role\n- Users can be assigned the Developer role\n- Users can be assigned the Maintainer role\n- Users can be assigned the Owner role\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q23",
+   "text": "**Title.** Support for external and service account types\n\n**Description.** The system shall support the designation of users as External Users or Service Accounts to limit access for non-organizational users and automated tasks, respectively.\n\n**Rationale.** The documentation states that External Users provide limited access for users outside the organization and Service Accounts accommodate automated tasks without using a license seat (passage 1). It also notes that setting external users reduces risk by limiting access by default (passage 4).\n\n**Acceptance criteria.**\n- Group owners can designate a member as an External User.\n- Group owners can designate a member as a Service Account.\n- External Users have restricted access compared to internal users by default.\n- Service Accounts are identified distinctly in the user list.\n\n**Implementation notes.** Ensure that the 'External User' flag restricts access to sensitive settings and that 'Service Account' users are excluded from seat counting logic.\n"
+  },
+  {
+   "qid": "GL-US-008-q24",
+   "text": "**Title.** Restricted access for external and auditor users\n\n**Description.** The system shall support external users and auditor roles that provide limited or read-only access, respectively, to ensure non-organizational users and third-party auditors have constrained permissions.\n\n**Rationale.** The documentation states that external users provide limited access for users outside the organization, and the auditor role provides read-only access to all groups and projects except the Admin area and settings (passage 4).\n\n**Acceptance criteria.**\n- External users cannot access project settings or sensitive administrative functions.\n- Auditor users can view project content but cannot modify it or access the Admin area.\n- Administrators can identify which users are external or auditors.\n\n**Implementation notes.** Implement distinct permission checks for external and auditor roles to enforce their specific restrictions.\n"
+  },
+  {
+   "qid": "GL-US-008-q25",
+   "text": "**Title.** Role inheritance across subgroups\n\n**Description.** The system shall ensure that roles assigned at the group level are inherited by members in subgroups, with the most restrictive permission applying if conflicts exist.\n\n**Rationale.** The user story requires that role inheritance works across subgroups. While passage 3 discusses 2FA inheritance, it confirms the hierarchical nature of group permissions where the most restrictive requirement applies. General access control principles apply here.\n\n**Acceptance criteria.**\n- A member with a role in a parent group has that role in all subgroups.\n- If a member has different roles in a parent and subgroup, the most restrictive role applies.\n- Inheritance is correctly calculated for nested subgroups.\n\n**Implementation notes.** Implement a permission resolution algorithm that traverses the group hierarchy and applies the most restrictive role. Cache permission calculations to improve performance.\n"
+  },
+  {
+   "qid": "GL-US-008-q26",
+   "text": "**Title.** Role-based access control for group members\n\n**Description.** The system shall allow group owners to assign specific roles to members, including Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner, to control access levels across projects.\n\n**Rationale.** The documentation states that access can be assigned to specific users through roles at the project level, including Minimal Access, Guest, Planner, Reporter, Developer, Maintainer, and Owner (passage 4).\n\n**Acceptance criteria.**\n- A group owner can assign any of the defined roles to a member.\n- Members with different roles have access permissions corresponding to their assigned role.\n- The system prevents assignment of roles that the group owner does not have permission to grant.\n\n**Implementation notes.** Ensure role assignment logic validates the current user's permissions before allowing changes. Use the existing role hierarchy to determine allowed assignments.\n"
+  },
+  {
+   "qid": "GL-US-008-q27",
+   "text": "**Title.** Apply most restrictive 2FA policy in subgroup hierarchies\n\n**Description.** The system shall apply the most restrictive 2FA requirement across all levels of a group hierarchy when a user is a member of multiple groups.\n\n**Rationale.** The documentation states that when a user is a member of multiple groups in a hierarchy, the most restrictive 2FA requirement applies across all levels (passage 12).\n\n**Acceptance criteria.**\n- If a top-level group enforces 2FA, all members of descendant subgroups must use 2FA.\n- If a subgroup enforces 2FA but the top-level group does not, the subgroup's requirement applies to its members.\n- The system correctly identifies and applies the strictest 2FA policy from any group in the user's hierarchy.\n\n**Implementation notes.** When evaluating 2FA requirements for a user, traverse the group hierarchy and select the policy with the highest enforcement level (e.g., enforced > allowed > not required).\n"
+  },
+  {
+   "qid": "GL-US-008-q28",
+   "text": "**Title.** Specialized User Types for Access Control\n\n**Description.** The system shall support Auditor users, External users, and Service accounts for specific access requirements.\n\n**Rationale.** The documentation states that GitLab supports Auditor users for read-only access, External users for limited access, and Service accounts for automated tasks (passage 1, passage 4).\n\n**Acceptance criteria.**\n- Auditor users can be provisioned with read-only access to groups and projects (excluding Admin area and settings)\n- External users can be provisioned with limited access\n- Service accounts can be provisioned for automated tasks\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q29",
+   "text": "**Title.** Role Inheritance and Permission Restriction\n\n**Description.** The system must implement role inheritance across subgroups and allow for the restriction of permissions.\n\n**Rationale.** The user story requires role inheritance across subgroups and the ability to restrict permissions.\n\n**Acceptance criteria.**\n- Permissions assigned at a group level are inherited by its subgroups\n- Permissions can be explicitly restricted or limited for specific users or groups\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q30",
+   "text": "**Title.** Privileged role restriction and review\n\n**Description.** The system shall restrict the assignment of privileged roles (Maintainer, Owner) to authorized administrators or group owners and provide mechanisms to review and export permissions for these roles.\n\n**Rationale.** The documentation states that Maintainer and Owner roles have privileged functions beyond standard user access and require careful review when provisioning users (passage 2). It also mentions that administrators can export permissions and review user identities (passage 2).\n\n**Acceptance criteria.**\n- Only users with sufficient authority can assign Maintainer or Owner roles.\n- Administrators can export a list of users with privileged roles.\n- Administrators can review the identities of users with privileged roles.\n\n**Implementation notes.** Implement permission checks on role assignment endpoints to prevent privilege escalation. Provide an admin UI or API for permission export.\n"
+  },
+  {
+   "qid": "GL-US-008-q31",
+   "text": "**Title.** Specialized User Role Access\n\n**Description.** The system must support specialized user types with specific access limitations.\n\n**Rationale.** The documentation identifies Auditor users, External users, and Service accounts as unique user types (passage 5).\n\n**Acceptance criteria.**\n- Auditor users have read-only access to groups, projects, and resources except the Admin area and project or group settings\n- External users are identified and managed to limit access to projects by default\n- Service accounts are available for automated tasks\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q32",
+   "text": "**Title.** Restrictive Permission Enforcement in Hierarchy\n\n**Description.** The system must allow for the application of the most restrictive settings across a group hierarchy.\n\n**Rationale.** The documentation states that when a user is a member of multiple groups in a hierarchy, the most restrictive requirement applies across all levels (passage 12).\n\n**Acceptance criteria.**\n- If a top-level group has a requirement enabled, all members of descendant subgroups must comply\n- The system must allow subgroups to configure requirements that differ from the top-level group if permitted\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q33",
+   "text": "**Title.** Custom Role Support\n\n**Description.** The system must support the creation of custom roles for unique permission requirements.\n\n**Rationale.** GitLab supports custom roles for unique permission requirements (passage 4).\n\n**Acceptance criteria.**\n- Administrators can define a role with permissions not covered by standard roles.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q34",
+   "text": "**Title.** Time-limited Access\n\n**Description.** The system shall provide the ability to limit the duration of user access.\n\n**Rationale.** The user story requires that access can be time-limited, but the provided documentation does not specify a mechanism for this.\n\n**Acceptance criteria.**\n- Administrators or owners can set an expiration date or duration for a user's membership in a group or project\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q35",
+   "text": "**Title.** Time-Limited Access\n\n**Description.** The system must allow administrators to set time limits on user access.\n\n**Rationale.** The user story requires access to be time-limited.\n\n**Acceptance criteria.**\n- Administrators can define an expiration date or duration for a user's membership in a group\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "GL-US-008-q36",
+   "text": "**Title.** Time-limited Access\n\n**Description.** The system must allow administrators to restrict access for a specific duration.\n\n**Rationale.** General requirement for access control management.\n\n**Acceptance criteria.**\n- An administrator can set an expiration date or duration for a user's membership in a group or project\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

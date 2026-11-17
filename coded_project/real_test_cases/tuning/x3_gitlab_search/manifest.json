@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "study": "tuning",
+  "step": "lab",
+  "run_name": "x3_gitlab_search",
+  "state": "complete",
+  "stop_reason": null,
+  "started_utc": "2026-11-16T20:22:39Z",
+  "ended_utc": "2026-11-16T20:27:37Z",
+  "command_line": [
+    "--project",
+    "gitlab",
+    "--run-name",
+    "x3_gitlab_search",
+    "--versions",
+    "v3_pn_render_fact_hits,s1_word_3000,s1_both_3000",
+    "--stories",
+    "GL-US-001,GL-US-002,GL-US-003,GL-US-004,GL-US-005,GL-US-006,GL-US-008",
+    "--repeats",
+    "3",
+    "--workers",
+    "12",
+    "--max-cost-usd",
+    "1.00",
+    "--max-minutes",
+    "60"
+  ],
+  "options": {
+    "repeats": 3,
+    "workers": 12,
+    "max_cost_usd": 1.0,
+    "max_minutes": 60.0,
+    "max_attempts": 3,
+    "stories": [
+      "GL-US-001",
+      "GL-US-002",
+      "GL-US-003",
+      "GL-US-004",
+      "GL-US-005",
+      "GL-US-006",
+      "GL-US-008"
+    ],
+    "projects": [
+      "gitlab"
+    ],
+    "models": [
+      "qwen3.8:27b",
+      "gemma4:26b"
+    ],
+    "arms": [
+      "B2"
+    ],
+    "versions": [
+      "v3_pn_render_fact_hits",
+      "s1_word_3000",
+      "s1_both_3000"
+    ],
+    "stories_spec": "xproject:gitlab:GL-US-001,GL-US-002,GL-US-003,GL-US-004,GL-US-005,GL-US-006,GL-US-008",
+    "order_seed": 1,
+    "final_check": false,
+    "holdout_used": [],
+    "project": "gitlab"
+  },
+  "configuration": {
+    "config_id": "lab",
+    "source": "prompt versions below scripts/tuning_lib/prompt_versions, with the frozen passages of an outside product",
+    "retry_rule": "same prompt again, 3 attempts at most, waits 1 s and 2 s",
+    "parser": "whole text, outer object, code fence",
+    "request_template": {
+      "temperature": 0.1,
+      "max_completion_tokens": 4096,
+      "reasoning": {
+        "effort": "none"
+      },
+      "provider_fields": [
+        "order",
+        "only",
+        "allow_fallbacks",
+        "require_parameters",
+        "data_collection"
+      ],
+      "response_format": null,
+      "seed": null
+    },
+    "prompt_versions": {
+      "v3_pn_render_fact_hits": {
+        "parent": "v2_passage_notes",
+        "description": "v3_pn_render with both changes: the sentence about the documented fact in the rationale, and the code-search hits for a name of the user story with their neighbour lines.",
+        "passage_changes": [
+          "story_name_hits",
+          "render_markup"
+        ],
+        "template_sha256": {
+          "system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+          "rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "615cc2ba5a20df8ac6f19e43cfcbc1b32a41ff0de033541206a5e41ba31e71ce"
+      },
+      "s1_word_3000": {
+        "parent": "v3_pn_render_fact_hits",
+        "description": "The best prompt with a new search: word search only, no reranker, page fill to 3,000 tokens.",
+        "passage_changes": [
+          "search_word_3000",
+          "story_name_hits",
+          "render_markup",
+          "drop_empty"
+        ],
+        "template_sha256": {
+          "system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+          "rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "45874c66e3953ee74a92ba97b15cb9c1da84f9afd79442e982e72cc9b1389bb1"
+      },
+      "s1_both_3000": {
+        "parent": "v3_pn_render_fact_hits",
+        "description": "The best prompt with a new search: search by meaning and word search merged, reranker, page fill to 3,000 tokens.",
+        "passage_changes": [
+          "search_both_3000",
+          "story_name_hits",
+          "render_markup",
+          "drop_empty"
+        ],
+        "template_sha256": {
+          "system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+          "rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "88011d71ef0ba004cdc68161c56103ed3bffb248d1d8dbcdd64a2d5051004779"
+      }
+    }
+  },
+  "models": {
+    "qwen3.8:27b": {
+      "model_id": "qwen/qwen3.8-27b",
+      "provider_tag": "deepinfra/bf16",
+      "expected_provider_name": "DeepInfra",
+      "top_p": 0.95,
+      "top_k": 20,
+      "extra_sampling": {
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0
+      },
+      "pin_confirmed": true,
+      "providers_seen": [
+        "DeepInfra"
+      ],
+      "response_models_seen": [
+        "qwen/qwen3.8-27b"
+      ]
+    },
+    "gemma4:26b": {
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "provider_tag": "parasail/bf16",
+      "expected_provider_name": "Parasail",
+      "top_p": 0.95,
+      "top_k": 64,
+      "extra_sampling": {},
+      "pin_confirmed": true,
+      "providers_seen": [
+        "Parasail"
+      ],
+      "response_models_seen": [
+        "google/gemma-4-26b-a4b-it"
+      ]
+    }
+  },
+  "jobs": {
+    "planned": 126,
+    "final_ok": 126,
+    "final_failed": 0,
+    "not_final": 0,
+    "records_written": 126,
+    "per_model_arm": {
+      "qwen3.8:27b/s1_word_3000": 21,
+      "qwen3.8:27b/v3_pn_render_fact_hits": 21,
+      "qwen3.8:27b/s1_both_3000": 21,
+      "gemma4:26b/s1_word_3000": 21,
+      "gemma4:26b/v3_pn_render_fact_hits": 21,
+      "gemma4:26b/s1_both_3000": 21
+    }
+  },
+  "cost": {
+    "total_usd": 0.29735863499999987,
+    "cap_usd": 1.0,
+    "estimate_usd": 0.35832852000000004,
+    "max_overshoot_note": "up to one generation per worker"
+  },
+  "tokens": {
+    "prompt": 542715,
+    "completion": 188819,
+    "reasoning": 0
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "httpx": "0.27.2",
+    "pydantic": "2.12.5"
+  },
+  "code": {
+    "git": {
+      "commit": "5a65b6fcf122dfbf07c4b72aef95f04af73bbb6a",
+      "dirty": true,
+      "error": null
+    },
+    "file_sha256": {
+      "scripts/run_tuning.py": "68fae9686b13255a03be1b55fa4538ed8e7621cbef65663a194d8377ecb176b6",
+      "scripts/tuning_lib/__init__.py": "b4b474e94e7148bde30d0a44b346eeca6f0744bcf5e4d622c32bd48720a1d0e2",
+      "scripts/tuning_lib/guard.py": "2220b7947a21784af4dd2e8438fc10a1f3a492789dd5624540edf2af2b1337c2",
+      "scripts/tuning_lib/judging.py": "78d90b90c7ddcfc78a60380edc6e29d5b40c6527edb80a5b5ace381d6d9c5ea1",
+      "scripts/tuning_lib/lab_measures.py": "c67068f6a2fcdeb146c8a89c16629a980ec62c42470ddb073d4e0de9bf668c27",
+      "scripts/tuning_lib/measures.py": "7aa957a12959008f2c40f7a108379204411a274fcfafb657ed9a9203e8ae22d6",
+      "scripts/tuning_lib/openrouter_client.py": "ed5d561e547277f02ad29ac808f1a6d2df317e19e35d68e4ea016ef1fbc6f1e2",
+      "scripts/tuning_lib/pairstats.py": "2ff58e173dcab49a6ad94ce265e02ada65cee626fc2f66281d8b6ccd45790786",
+      "scripts/tuning_lib/parse.py": "651cc09edeee4b78c4adb316ca1a051a51571ff68b20f668f0e06eb51b1076b5",
+      "scripts/tuning_lib/passages.py": "409dbcfdc38791c900e0fc2f1d6d16a45d698fc5a1fd362cc1552c4f314f5e0e",
+      "scripts/tuning_lib/paths.py": "725355baa27e3d5df8af8d59e777296b2d7a9acb219770f131d17282e96953b3",
+      "scripts/tuning_lib/prompts.py": "a4d013e0884a12e93dfa55d9f075341a1c7b2ca287d492a9f2a47f30b604dc9c",
+      "scripts/tuning_lib/records.py": "542a2b18b3922b5c10763d63c0a7a89b37e9960c9c67638a24b084099cb0124a",
+      "scripts/tuning_lib/search.py": "183e41efd23d67ce23bd4a72113268ac55ae7516ec8c4a977b6d18cfbce9677f",
+      "scripts/tuning_lib/xproject.py": "b3c0b58d862f255eede0e191f3bf6cf963014d1f54f0d85c425cca8f0376d7e8",
+      "src/secreqgen/generation/__init__.py": "3acf03ff972a2abc3f84e7779817a7267a48a3f0fb74b83f752146627cb162cc",
+      "src/secreqgen/generation/generator.py": "60441c6781ddac008e030f01ce674d75548c48442bf4db20846a78e9a80d59d0",
+      "src/secreqgen/generation/grounded_citation.py": "7a3b2e197327aa62aa88603eb464b14aedd6673faec828ce870dede98e0665de",
+      "src/secreqgen/generation/llm_client.py": "ed2d4edb48a23f8800b391500d5599f31983c1acc7eb9306372fc9386a85bd80",
+      "src/secreqgen/generation/prompts.py": "53c91b3e197aadccfd3aa674c7cf1d4bab35994bed8e98a090b8e1f9c1ac33e1",
+      "src/secreqgen/generation/schemas.py": "c376019168c1c3cc1d2a17dfd6c62f31f49a8bf6586c8964edfbf8621411f457",
+      "prompt_versions/v3_pn_render_fact_hits/rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+      "prompt_versions/v3_pn_render_fact_hits/system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+      "prompt_versions/v3_pn_render_fact_hits/version.json": "615cc2ba5a20df8ac6f19e43cfcbc1b32a41ff0de033541206a5e41ba31e71ce",
+      "prompt_versions/v3_pn_render_fact_hits/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/s1_word_3000/rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+      "prompt_versions/s1_word_3000/system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+      "prompt_versions/s1_word_3000/version.json": "45874c66e3953ee74a92ba97b15cb9c1da84f9afd79442e982e72cc9b1389bb1",
+      "prompt_versions/s1_word_3000/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/s1_both_3000/rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+      "prompt_versions/s1_both_3000/system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+      "prompt_versions/s1_both_3000/version.json": "88011d71ef0ba004cdc68161c56103ed3bffb248d1d8dbcdd64a2d5051004779",
+      "prompt_versions/s1_both_3000/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "scripts/xproject_run.py": "00a6bbc5e56ab919b2a8f0da74e04b6ff54153bd236636b161e4103d95fa48a6",
+      "scripts/xproject_retrieve.py": "583eb37cb2e792da7039deede5952ed99a094aa662631e110e1f7abdda3274bb"
+    }
+  },
+  "inputs": {
+    "frozen_sha256": {
+      "tuning/_xproject/gitlab/qwen3_8_27b/retrieval_frozen.json": "0e6836dc88be2f25469bfff2bbcf23194e84b10ac3d249a01b4378d1cf831009",
+      "tuning/_xproject/gitlab/gemma4_26b/retrieval_frozen.json": "7fe5e662bdfd10270224eb53792897ee8d70ae8e68c5452b3fe069b489c49045"
+    },
+    "search_frozen_sha256": {
+      "tuning/_search/both_3000/retrieval_frozen_gitlab.json": "69e4277795f874342940547ce1ce7201ba6da251a78a31ba03ac9256df7cb177",
+      "tuning/_search/word_3000/retrieval_frozen_gitlab.json": "a0b9d4eb52e150ee05b822f5d4ea3b621b6abe69386e9b99e49811d26a5f600d"
+    },
+    "user_stories_sha256": "383389eac3d2f26f7d3a4e5faede65e9f4a3ce26893ec456a4a4d6ae738803f4"
+  },
+  "hash_lists": {
+    "before": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T20:22:39Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T20:22:39Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T20:22:39Z"
+      }
+    },
+    "after": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T20:27:37Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T20:27:37Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-16T20:27:37Z"
+      }
+    }
+  },
+  "client": {
+    "headers_sent": [
+      "Authorization",
+      "Content-Type",
+      "X-OpenRouter-Metadata",
+      "X-OpenRouter-Cache"
+    ],
+    "timeout_s": 300.0,
+    "max_transport_retries": 3
+  },
+  "notes": [
+    "outside product gitlab: passages from a frozen file, no stored prompt, no fact sheet"
+  ]
+}

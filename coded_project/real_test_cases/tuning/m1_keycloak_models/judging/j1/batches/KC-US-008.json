@@ -1,0 +1,55 @@
+{
+ "story_id": "KC-US-008",
+ "project": "keycloak",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "KC-US-008-q01",
+   "text": "**Title.** Session Visibility in Admin Console\n\n**Description.** Active sessions must be visible in the admin console.\n\n**Rationale.** The user story requires that active sessions are visible in the admin console.\n\n**Acceptance criteria.**\n- Admin console displays a list of active sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q02",
+   "text": "**Title.** Enforce concurrent session limits\n\n**Description.** Security administrator must be able to enforce concurrent session limits per user.\n\n**Rationale.** The documentation states that concurrent session limits can be enforced through configuration (passage 3).\n\n**Acceptance criteria.**\n- Administrator can set maximum concurrent sessions per user\n- System blocks additional logins when limit is reached\n- Exceeded sessions trigger security alerts\n\n**Implementation notes.** Implement concurrent session tracking using session cache and user attributes\n"
+  },
+  {
+   "qid": "KC-US-008-q03",
+   "text": "**Title.** View active user sessions in admin console\n\n**Description.** Security administrator must be able to view all active user sessions across applications.\n\n**Rationale.** The documentation states that user and client sessions are cached and can be managed (passage 3).\n\n**Acceptance criteria.**\n- Active sessions are visible in admin console UI\n- Session details include user, client, and expiration time\n\n**Implementation notes.** Use existing session cache endpoints in admin console\n"
+  },
+  {
+   "qid": "KC-US-008-q04",
+   "text": "**Title.** Terminate individual user sessions\n\n**Description.** Security administrators must be able to terminate specific user sessions through admin console controls.\n\n**Rationale.** The documentation mentions session destruction during logout and token revocation (passage 3).\n\n**Acceptance criteria.**\n- Admin console provides session termination button for individual sessions\n- Terminated sessions no longer appear in active sessions list\n\n**Implementation notes.** Implement session revocation via existing client session APIs\n"
+  },
+  {
+   "qid": "KC-US-008-q05",
+   "text": "**Title.** Logout in Clustered Environment\n\n**Description.** Logout requests must be handled correctly in a clustered environment.\n\n**Rationale.** The documentation states that logout in a clustered environment requires proper handling of session mappings (passage 8).\n\n**Acceptance criteria.**\n- Logout requests are processed correctly across all nodes in the cluster.\n\n**Implementation notes.** Ensure that the SAML session cache is properly configured for replication within the cluster.\n"
+  },
+  {
+   "qid": "KC-US-008-q06",
+   "text": "**Title.** View active user sessions in admin console\n\n**Description.** Security administrators must be able to view all active user sessions across applications through the admin console interface.\n\n**Rationale.** The documentation states that user sessions are tracked and stored (passage 3).\n\n**Acceptance criteria.**\n- Admin console displays list of active user sessions\n- Sessions show associated user and application information\n\n**Implementation notes.** Use existing session management APIs in Keycloak admin REST interface\n"
+  },
+  {
+   "qid": "KC-US-008-q07",
+   "text": "**Title.** Concurrent Session Limits\n\n**Description.** Concurrent session limits must be enforceable.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced.\n\n**Acceptance criteria.**\n- Admin console allows setting and enforcing concurrent session limits.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q08",
+   "text": "**Title.** Session Termination\n\n**Description.** Sessions must be terminable individually or globally.\n\n**Rationale.** The user story requires that sessions can be terminated individually or globally.\n\n**Acceptance criteria.**\n- Admin console provides an option to terminate individual sessions.\n- Admin console provides an option to terminate all sessions globally.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q09",
+   "text": "**Title.** View active user sessions in admin console\n\n**Description.** Security administrator must be able to view all active user sessions across applications\n\n**Rationale.** The documentation states that user sessions are stored in caches and can be managed (passage 3).\n\n**Acceptance criteria.**\n- Admin console displays list of active user sessions\n- Sessions show application and timestamp information\n\n**Implementation notes.** Use existing session cache infrastructure (passage 3)\n"
+  },
+  {
+   "qid": "KC-US-008-q10",
+   "text": "**Title.** Concurrent Session Limits\n\n**Description.** Concurrent session limits must be enforceable.\n\n**Rationale.** The user story requires that concurrent session limits can be enforced.\n\n**Acceptance criteria.**\n- Admin console provides options to configure concurrent session limits.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-008-q11",
+   "text": "**Title.** Logout in Multi-Cluster Deployments\n\n**Description.** Logout requests must be handled correctly in multi-cluster deployments.\n\n**Rationale.** The documentation states that special handling is needed for logout requests in multi-cluster deployments (passage 9).\n\n**Acceptance criteria.**\n- Logout requests are propagated across all data centers.\n- SAML session cache is replicated across all data centers.\n\n**Implementation notes.** Use a standalone Infinispan/JDG server to replicate the SAML session cache across data centers.\n"
+  },
+  {
+   "qid": "KC-US-008-q12",
+   "text": "**Title.** Terminate all user sessions globally\n\n**Description.** Security administrator must be able to terminate all active user sessions\n\n**Rationale.** The documentation describes global session management capabilities (passage 3, 5).\n\n**Acceptance criteria.**\n- Admin console provides 'Terminate All Sessions' button\n- All sessions are invalidated across cluster nodes\n\n**Implementation notes.** Use cache invalidation across distributed cache (passage 2, 3)\n"
+  }
+ ]
+}

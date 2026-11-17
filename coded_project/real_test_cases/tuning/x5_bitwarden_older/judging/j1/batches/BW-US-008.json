@@ -1,0 +1,151 @@
+{
+ "story_id": "BW-US-008",
+ "project": "bitwarden",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "BW-US-008-q01",
+   "text": "**Title.** Support API Token Revocation\n\n**Description.** The system must provide a mechanism to revoke active API tokens. Once a token is revoked, it must no longer be valid for authentication, even if it has not yet expired.\n\n**Rationale.** The user story acceptance criteria explicitly requires that 'Tokens can be revoked'.\n\n**Acceptance criteria.**\n- A user can revoke their own API token.\n- A revoked token is immediately invalid for subsequent requests.\n- Revocation status is checked during token validation.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q02",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system shall apply rate limiting to API requests to prevent abuse.\n\n**Rationale.** The user story requires that rate limiting is applied.\n\n**Acceptance criteria.**\n- API requests are throttled when they exceed defined thresholds.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q03",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system shall apply rate limiting to API token requests to prevent abuse.\n\n**Rationale.** This is a requirement from the user story to protect the API from brute force or denial of service attacks.\n\n**Acceptance criteria.**\n- The system limits the number of requests to the /connect/token endpoint per client/user\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q04",
+   "text": "**Title.** User API Token Validation\n\n**Description.** The system must validate User API tokens by ensuring the provided client_secret matches the API key for the user ID provided in the client_id.\n\n**Rationale.** The documentation states that for the User client type, the system must ensure that the provided client_secret matches the API key for the user ID provided in the client_id (passage 2).\n\n**Acceptance criteria.**\n- API requests using the User client type are rejected if the client_secret does not match the API key for the specified user ID.\n- API requests using the User client type are accepted if the client_secret matches the API key for the specified user ID.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q05",
+   "text": "**Title.** User API Token Validation\n\n**Description.** The system must validate User API tokens by ensuring the provided client_secret matches the API key for the user ID provided in the client_id.\n\n**Rationale.** The documentation states that for the User client type, the system must ensure that the provided client_secret matches the API key for the user ID provided in the client_id (passage 2).\n\n**Acceptance criteria.**\n- API requests using the User client type are rejected if the client_secret does not match the API key for the specified user ID.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q06",
+   "text": "**Title.** API Token Expiration and Revocation\n\n**Description.** The system shall allow for the configuration of token expiration and provide the ability to revoke tokens.\n\n**Rationale.** This is a requirement from the user story to ensure programmatic access can be managed and secured.\n\n**Acceptance criteria.**\n- Tokens can be configured with a specific expiration time.\n- Revoked tokens are immediately rejected by the system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q07",
+   "text": "**Title.** Validate Personal API Key Against User ID\n\n**Description.** When a user authenticates using a personal API key, the system must verify that the provided client_secret matches the API key associated with the user ID specified in the client_id.\n\n**Rationale.** The documentation states that for User client types, the validation logic is to 'Ensure that the provided client_secret matches the API key for the user ID provided in client_id' (passage 2). This ensures that only the legitimate owner of the API key can use it.\n\n**Acceptance criteria.**\n- Authentication succeeds when a valid API key is provided for the correct user ID.\n- Authentication fails when an invalid API key is provided.\n- Authentication fails when a valid API key is provided for a different user ID.\n\n**Implementation notes.** Implement validation logic in the ClientStore or token request validator to compare the provided secret against the stored API key for the specific user.\n"
+  },
+  {
+   "qid": "BW-US-008-q08",
+   "text": "**Title.** Enforce Rate Limiting on API Token Requests\n\n**Description.** The system must apply rate limiting to requests authenticated via API tokens to prevent abuse and brute-force attacks.\n\n**Rationale.** The user story acceptance criteria explicitly require that rate limiting is applied to API token authentication.\n\n**Acceptance criteria.**\n- Requests exceeding the defined rate limit threshold for a specific API token are rejected with a 429 status code.\n- Rate limiting is applied per API token or per user identity.\n\n**Implementation notes.** Configure rate limiting middleware to track request counts per API token or user ID.\n"
+  },
+  {
+   "qid": "BW-US-008-q09",
+   "text": "**Title.** Secure Storage of API Secrets\n\n**Description.** API secrets (client_secret) must be stored securely in the database, preferably hashed, to prevent exposure in case of a data breach. The system must never store API secrets in plaintext.\n\n**Rationale.** The system context indicates that API tokens are high-sensitivity data. Storing secrets in plaintext is a critical security risk. While the documentation mentions matching the secret, it does not specify storage format, so a general best practice is applied.\n\n**Acceptance criteria.**\n- API secrets are not stored in plaintext in the database.\n- API secrets are hashed using a strong one-way hashing algorithm.\n- Database backups do not expose plaintext API secrets.\n\n**Implementation notes.** Use a strong hashing algorithm (e.g., SHA-256 or bcrypt) for storing API secrets. Ensure the comparison logic uses constant-time comparison to prevent timing attacks.\n"
+  },
+  {
+   "qid": "BW-US-008-q10",
+   "text": "**Title.** API Token Expiration Configuration\n\n**Description.** The system must support configurable expiration for API tokens, allowing tokens to be issued with specific validity periods.\n\n**Rationale.** The user story acceptance criteria requires that tokens have configurable expiration. No specific passage describes expiration configuration, so this is a general requirement.\n\n**Acceptance criteria.**\n- API tokens can be issued with custom expiration times\n- Expired tokens are rejected by the API\n- Default expiration is applied when not specified\n- Expiration is enforced on token validation\n\n**Implementation notes.** Implement token expiration in the JWT generation process. Store expiration metadata and validate on each request.\n"
+  },
+  {
+   "qid": "BW-US-008-q11",
+   "text": "**Title.** API Token Expiration and Revocation\n\n**Description.** The system must support configurable expiration for API tokens and allow users to revoke their API tokens.\n\n**Rationale.** The user story acceptance criteria require that tokens have configurable expiration and can be revoked. No specific passage details the implementation of expiration or revocation, so this is a general requirement based on the story.\n\n**Acceptance criteria.**\n- Users can set an expiration time for their API tokens.\n- Expired API tokens are rejected by the system.\n- Users can revoke their API tokens, and revoked tokens are rejected by the system.\n\n**Implementation notes.** Implement token expiration logic in the token validation process and provide an API endpoint for token revocation.\n"
+  },
+  {
+   "qid": "BW-US-008-q12",
+   "text": "**Title.** Apply Rate Limiting to API Token Requests\n\n**Description.** The system must apply rate limiting to requests authenticated via personal API tokens to prevent abuse, brute-force attacks, or denial of service.\n\n**Rationale.** The user story acceptance criteria explicitly require that 'Rate limiting is applied'. This is a critical control for API endpoints to protect against automated abuse.\n\n**Acceptance criteria.**\n- Requests exceeding the defined rate limit are rejected.\n- Rate limiting is applied per API token or user identity.\n- Appropriate HTTP status codes (e.g., 429) are returned when rate limits are exceeded.\n\n**Implementation notes.** Implement rate limiting middleware that tracks request counts per API token or user ID within a specified time window.\n"
+  },
+  {
+   "qid": "BW-US-008-q13",
+   "text": "**Title.** API Token Request Structure\n\n**Description.** The system must accept API token requests formatted as a `UserApiTokenRequest` subclass of `TokenRequest`. The request must be sent to the `/connect/token` endpoint on the Identity server.\n\n**Rationale.** The documentation states that the `UserApiTokenRequest` is used by the API Login Strategy and that all strategies require POSTing a request to the `/connect/token` endpoint (passages 1, 2).\n\n**Acceptance criteria.**\n- The API endpoint `/connect/token` accepts requests with the `client_credentials` grant type.\n- The request payload includes `client_id` and `client_secret` fields.\n\n**Implementation notes.** Ensure the Identity server is configured to handle the `client_credentials` grant type and map it to the appropriate validator.\n"
+  },
+  {
+   "qid": "BW-US-008-q14",
+   "text": "**Title.** Secure Storage of API Secrets\n\n**Description.** API client secrets must be stored securely in the database, encrypted at rest, and never exposed in API responses or logs.\n\n**Rationale.** The system context indicates that API tokens are high-sensitivity data. The documentation shows that `client_secret` is validated against stored keys (passage 4), implying secure storage is required.\n\n**Acceptance criteria.**\n- API secrets are encrypted at rest in the database\n- API secrets are not included in any API response\n- API secrets are not logged in application or access logs\n- Database access to secrets is restricted to the Identity service\n\n**Implementation notes.** Encrypt API secrets using the server's master key or a dedicated encryption key. Ensure logging middleware filters out secret fields.\n"
+  },
+  {
+   "qid": "BW-US-008-q15",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system shall apply rate limiting to API requests to prevent abuse.\n\n**Rationale.** The user story requires that rate limiting is applied.\n\n**Acceptance criteria.**\n- API requests exceeding a defined threshold are throttled or rejected.\n- Rate limiting is applied per token or per user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q16",
+   "text": "**Title.** API Key Validation via ClientStore\n\n**Description.** The system must validate API token requests by querying the ClientStore to ensure the provided client_secret matches the API key for the user ID specified in the client_id.\n\n**Rationale.** The documentation states that for User client types, the validation logic is to ensure that the provided client_secret matches the API key for the user ID provided in client_id (passage 5).\n\n**Acceptance criteria.**\n- A valid API key and secret pair results in a successful token issuance.\n- An invalid API key or secret results in a rejected token request.\n- The ClientStore is queried for every API token request.\n\n**Implementation notes.** Implement the validation logic in the ClientStore override to check the API key against the user ID in the client_id.\n"
+  },
+  {
+   "qid": "BW-US-008-q17",
+   "text": "**Title.** API Token Validation for User Clients\n\n**Description.** The system must validate User API token requests by ensuring the provided client_secret matches the API key for the user ID provided in the client_id.\n\n**Rationale.** The documentation states that for User client types, the system must ensure that the provided client_secret matches the API key for the user ID provided in the client_id (passage 5).\n\n**Acceptance criteria.**\n- API requests using the User client type are rejected if the client_secret does not match the API key for the specified user ID.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q18",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system must apply rate limiting to API token authentication requests.\n\n**Rationale.** This is a requirement from the user story to prevent brute-force attacks on API credentials.\n\n**Acceptance criteria.**\n- Multiple failed authentication attempts within a short period trigger rate limiting.\n- The API returns an appropriate error code when rate limits are exceeded.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q19",
+   "text": "**Title.** API Login Strategy Authentication\n\n**Description.** The system shall support an API Login Strategy using an API key and secret.\n\n**Rationale.** The documentation states that the API Login Strategy uses authentication with an API key and secret (passage 1).\n\n**Acceptance criteria.**\n- Users can authenticate using an API key and secret via the /connect/token endpoint.\n\n**Implementation notes.** The request should follow the UserApiTokenRequest structure (passage 2).\n"
+  },
+  {
+   "qid": "BW-US-008-q20",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system shall apply rate limiting to API requests to prevent abuse.\n\n**Rationale.** The user story requires that rate limiting is applied.\n\n**Acceptance criteria.**\n- Requests exceeding a defined threshold are throttled or rejected.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q21",
+   "text": "**Title.** User API Token Claims\n\n**Description.** When a User client authenticates via `client_credentials`, the resulting `access_token` must include the user's claims as if they were logging in via the password flow. This ensures the token carries the necessary identity information for API access.\n\n**Rationale.** The documentation states that for User client types, the user’s claims are added to the `access_token` as if the user were logging in via the password flow (passage 3).\n\n**Acceptance criteria.**\n- User API tokens contain standard user claims (e.g., email, premium status).\n- User API tokens contain organization role claims if applicable.\n- The token structure matches that of a password-authenticated session.\n\n**Implementation notes.** Ensure the token generation logic for `client_credentials` with User client type mirrors the claim population logic of the `password` grant type.\n"
+  },
+  {
+   "qid": "BW-US-008-q22",
+   "text": "**Title.** API Client Type Validation\n\n**Description.** The system must validate the client_secret against the specific client type provided in the client_id.\n\n**Rationale.** The documentation specifies different validation logic for User, Organization, Internal, and Installation client types based on the client_id (passage 4).\n\n**Acceptance criteria.**\n- User client_id validation matches the API key for the user ID\n- Organization client_id validation matches the installation key for the organization ID\n- Internal client_id validation matches the InternalIdentityKey in Global Settings\n- Installation client_id validation matches the installation key for the installation ID\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q23",
+   "text": "**Title.** Client Secret Validation\n\n**Description.** The system must validate the `client_secret` against the appropriate stored key based on the client type. For Installation clients, it must match the installation key. For Internal clients, it must match the `InternalIdentityKey`. For Organization clients, it must match the installation key for the organization ID. For User clients, it must match the API key for the user ID.\n\n**Rationale.** The documentation states that different API client types have different validation logic, specifically ensuring the provided `client_secret` matches the corresponding installation key, internal key, or user API key (passage 4).\n\n**Acceptance criteria.**\n- Installation client secrets are validated against the installation key.\n- Internal client secrets are validated against the `InternalIdentityKey`.\n- Organization client secrets are validated against the organization's installation key.\n- User client secrets are validated against the user's API key.\n- Invalid secrets result in authentication failure.\n\n**Implementation notes.** Use the `ClientStore` to retrieve the correct secret for comparison during the `client_credentials` validation process.\n"
+  },
+  {
+   "qid": "BW-US-008-q24",
+   "text": "**Title.** Apply Rate Limiting to API Token Requests\n\n**Description.** The system must apply rate limiting to requests authenticated via API tokens to prevent abuse and brute-force attacks.\n\n**Rationale.** The user story acceptance criteria explicitly requires that 'Rate limiting is applied'.\n\n**Acceptance criteria.**\n- Requests exceeding the defined rate limit are throttled or rejected.\n- Rate limits are applied per user or per token.\n- Appropriate HTTP status codes (e.g., 429) are returned when limits are exceeded.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q25",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system shall apply rate limiting to API requests to prevent abuse.\n\n**Rationale.** This is a requirement from the user story to protect the API from brute force or denial of service attacks.\n\n**Acceptance criteria.**\n- The system limits the number of requests allowed within a specific timeframe.\n- Excessive requests result in a rate-limiting response (e.g., HTTP 429).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q26",
+   "text": "**Title.** Access Token Claims for API Authentication\n\n**Description.** Upon successful API token validation, the system must issue an `access_token` (JWT) containing user claims. For User client types, the user's claims must be added to the `access_token` as if the user were logging in via the password flow.\n\n**Rationale.** The documentation states that for User client types, the user's claims are added to the `access_token` as if the user were logging in via the password flow (passage 5). Passage 6 lists the specific claims included in the JWT for password/SSO flows, which implies these should be present for API flows as well to maintain consistent access control.\n\n**Acceptance criteria.**\n- The issued `access_token` contains the `email` claim.\n- The issued `access_token` contains the `sstamp` claim.\n- The issued `access_token` contains organization role claims (`orgowner`, `orgadmin`, etc.) if applicable.\n\n**Implementation notes.** Ensure the token generation logic for `client_credentials` grant type includes the same user profile claims as the `password` grant type.\n"
+  },
+  {
+   "qid": "BW-US-008-q27",
+   "text": "**Title.** API Token Revocation\n\n**Description.** The system must allow for the manual revocation of API tokens.\n\n**Rationale.** The user story requires that tokens can be revoked.\n\n**Acceptance criteria.**\n- An administrator or user can revoke an existing API token.\n- A revoked token is immediately rejected by the Identity server.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q28",
+   "text": "**Title.** API Token Expiration\n\n**Description.** The system shall support configurable expiration for issued API tokens.\n\n**Rationale.** The user story requires tokens to have configurable expiration.\n\n**Acceptance criteria.**\n- Tokens can be issued with a specific lifespan.\n- Expired tokens are rejected by the API.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q29",
+   "text": "**Title.** API Token Expiration and Revocation\n\n**Description.** API tokens must have configurable expiration times and must be revocable by the user or administrator. Revoked tokens must be immediately invalidated and rejected by the authentication service.\n\n**Rationale.** The user story acceptance criteria require that tokens have configurable expiration and can be revoked. While the documentation does not specify the mechanism, this is a standard security requirement for API tokens to limit the window of compromise.\n\n**Acceptance criteria.**\n- Users can set an expiration time for their API tokens.\n- Users can revoke an active API token.\n- A revoked token is rejected with an authentication error upon use.\n- An expired token is rejected with an authentication error upon use.\n\n**Implementation notes.** Store expiration timestamps and revocation status in the database. Check these fields during token validation.\n"
+  },
+  {
+   "qid": "BW-US-008-q30",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system shall apply rate limiting to API authentication requests to prevent brute-force attacks.\n\n**Rationale.** This is a requirement from the user story to protect the API endpoint.\n\n**Acceptance criteria.**\n- The system limits the number of authentication attempts allowed within a specific timeframe.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q31",
+   "text": "**Title.** Support Configurable Token Expiration\n\n**Description.** The system must support configurable expiration times for personal API keys and access tokens.\n\n**Rationale.** The user story acceptance criteria explicitly require that tokens have configurable expiration.\n\n**Acceptance criteria.**\n- Access tokens issued via API key authentication expire after the configured duration.\n- Expired tokens are rejected during validation.\n\n**Implementation notes.** Configure the token lifetime in the IdentityServer settings or per-client configuration.\n"
+  },
+  {
+   "qid": "BW-US-008-q32",
+   "text": "**Title.** API Token Request Structure Validation\n\n**Description.** The system must validate API token requests using the `client_credentials` grant type, requiring `client_id`, `client_secret`, and `scope` properties. The `scope` must be `api.organization` if the `client_id` starts with \"organization\", otherwise `api`.\n\n**Rationale.** The documentation states that API token requests use the `client_credentials` grant type with specific content properties including `client_id`, `client_secret`, and `scope` with conditional values based on client type (passage 1).\n\n**Acceptance criteria.**\n- Requests missing `client_id` or `client_secret` are rejected\n- Requests with `client_id` starting with \"organization\" require scope `api.organization`\n- Requests with other `client_id` values require scope `api`\n- Invalid scope values are rejected with appropriate error\n\n**Implementation notes.** Implement validation in the `CustomTokenRequestValidator` for `client_credentials` grant type. Check `client_id` prefix to determine required scope.\n"
+  },
+  {
+   "qid": "BW-US-008-q33",
+   "text": "**Title.** Secure Storage of API Client Secrets\n\n**Description.** The system must store API client secrets (installation keys, internal keys, organization keys, user API keys) in an encrypted or hashed form to prevent exposure in case of database compromise.\n\n**Rationale.** The system context indicates critical security profile handling highly sensitive credential data. API keys are listed as high sensitivity data. No specific passage describes storage, so this is a general requirement based on security profile.\n\n**Acceptance criteria.**\n- Client secrets are not stored in plaintext in the database\n- Secrets are hashed or encrypted at rest\n- Database backups do not expose plaintext secrets\n- Secret comparison uses constant-time comparison to prevent timing attacks\n\n**Implementation notes.** Hash client secrets using a strong algorithm (e.g., SHA-256) before storage. Use constant-time comparison during validation.\n"
+  },
+  {
+   "qid": "BW-US-008-q34",
+   "text": "**Title.** API Rate Limiting\n\n**Description.** The system shall apply rate limiting to API requests to prevent abuse.\n\n**Rationale.** The user story requires that rate limiting is applied.\n\n**Acceptance criteria.**\n- API requests exceeding defined thresholds are throttled or rejected.\n- Rate limiting is applied per token or per client.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q35",
+   "text": "**Title.** User API Token Validation\n\n**Description.** The system must validate User API tokens by ensuring the provided client_secret matches the API key for the user ID provided in the client_id.\n\n**Rationale.** The documentation states that for the User client type, the system must ensure that the provided client_secret matches the API key for the user ID provided in the client_id (passage 2).\n\n**Acceptance criteria.**\n- API requests using the User client type are rejected if the client_secret does not match the API key for the specified user ID.\n- API requests using the User client type are accepted if the client_secret matches the API key for the specified user ID.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-008-q36",
+   "text": "**Title.** API Token Scope Enforcement\n\n**Description.** The system must restrict the scope of API token requests based on the client_id prefix.\n\n**Rationale.** The documentation states that for API token requests, the scope is api.organization if the client_id starts with 'organization', and api otherwise (passage 1).\n\n**Acceptance criteria.**\n- A client_id starting with 'organization' is granted the api.organization scope.\n- A client_id not starting with 'organization' is granted the api scope.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

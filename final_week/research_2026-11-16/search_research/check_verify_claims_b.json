@@ -1,0 +1,138 @@
+{
+ "checks": [
+  {
+   "topic": "agentic-docs",
+   "claim": "Semantic search plus grep beat grep alone by 12.5% on average (6.5 to 23.5% by model)",
+   "result": "partly",
+   "what_the_source_says": "Semantic search gives 12.5% higher accuracy on average (6.5 to 23.5% by model) on Cursor's own offline Context Bench; baseline is grep-style tools. No per-model scores; relative or absolute not stated.",
+   "caveat": "Vendor blog, not peer reviewed, benchmark not public. Code repositories, not product documentation. Do not use the number as an expected gain."
+  },
+  {
+   "topic": "agentic-docs",
+   "claim": "Inline grep beat vector in 10 of 10 model/harness pairs on chat-memory QA (86.2 vs 62.9); file delivery reversed 5 of 10",
+   "result": "confirmed",
+   "what_the_source_says": "Table 1: inline grep beat vector in 10 of 10 pairs; Gemini 3.1 Flash-Lite on Chronos 86.2 vs 62.9. File delivery: vector won 5 of 10. 116 LongMemEval-S questions, GPT-4o grader, no significance tests.",
+   "caveat": "Chat-memory data, not documentation. Authors do not claim grep wins in general. Small test, single scores; small gaps are noise."
+  },
+  {
+   "topic": "agentic-docs",
+   "claim": "Deep agentic search scored 46.2% vs 65.2% for semantic search on repository code QA, over twice the cost per correct answer; 41.8% of failures were silent hand-off errors",
+   "result": "confirmed",
+   "what_the_source_says": "Abstract: semantic search 65.2% correct vs 46.2% for deep agentic search, on SWE-QA; correct answers at less than half the cost. 41.8% of the agentic failures were planner to sub-agent hand-off errors, usually silent.",
+   "caveat": "Abstract only; models and sample size not read. Preprint, Aug 2026, under review. Code repositories, not documentation. It is a deep planner design, not simple grep."
+  },
+  {
+   "topic": "distractors",
+   "claim": "One hard distractor lowers answer accuracy by 6 to 11 points on every model (NQ, 3B to 70B); Llama-3.2-3B 82.6 to 71.5, Llama-3.3-70B 81.1 to 75.2",
+   "result": "confirmed",
+   "what_the_source_says": "Table 1, NQ, mean of both prompt orders: Llama-3.2-3B 82.6 to 71.5 (-11.1); Llama-3.3-70B 81.1 to 75.2 (-5.9). Seven models, drops 5.9 to 11.5. Hard distractor means distracting effect above 0.8.",
+   "caveat": "Open-domain Wikipedia questions, hand-picked worst-case distractor. A real documentation set may give smaller or larger harm. Direction is useful, size is not."
+  },
+  {
+   "topic": "distractors",
+   "claim": "Related non-answering passages hurt far more than random ones; random text raised accuracy (gold-only 0.564; one near distractor 0.428; random up to +35%)",
+   "result": "confirmed",
+   "what_the_source_says": "Table 1: Llama2-7B instruct, 4-bit, NQ-open: gold-only 0.5642; one Near distractor 0.4283 (Far 0.4586). Abstract: random documents raise accuracy by up to 35%. Distractors are Contriever top hits without the answer.",
+   "caveat": "Old small model (Llama2-7B), Wikipedia. The random-text gain is a odd result and may not hold for newer models. Do not add random text on purpose."
+  },
+  {
+   "topic": "distractors",
+   "claim": "Provence (430M, local) prunes 62 to 76% of tokens with NQ score 72.3 to 72.6 vs 71.8 full context; LLMLingua2 59.5 at 74%",
+   "result": "partly",
+   "what_the_source_says": "Table 8 (NQ): pruning 62.2 to 77.3%; three Provence settings score 72.3 to 72.6 vs 71.8 full; the 77.3% setting scores 70.6. LLMLingua2 59.5 at 74.0%. Paper gives no 430M size; DeBERTa-large base. LLaMA-2-7B generator.",
+   "caveat": "The 430M size is not in the source. Tested on Wikipedia QA with a 7B model and top-5 passages. Test on your own documents before use."
+  },
+  {
+   "topic": "mac",
+   "claim": "Qwen3-Reranker-4B beats 0.6B and BGE-reranker-v2-m3; 8B not better than 4B on English. MTEB-R 69.76/65.80/57.03/69.02; MTEB-Code 81.20/73.42/41.38",
+   "result": "confirmed",
+   "what_the_source_says": "Blog table: MTEB-R 0.6B 65.80, 4B 69.76, 8B 69.02, BGE-v2-m3 57.03. MTEB-Code 0.6B 73.42, 4B 81.20, 8B 81.22, BGE 41.38.",
+   "caveat": "Scores come from the model maker, on public benchmarks. Not tested on product documentation. 8B equals 4B on code (81.22 vs 81.20)."
+  },
+  {
+   "topic": "mac",
+   "claim": "llama.cpp server supports reranking (/v1/rerank, --reranking); Ollama has no native rerank API; issue 4510 closed with no linked pull request",
+   "result": "partly",
+   "what_the_source_says": "llama.cpp README: /v1/rerank (also /rerank, /v1/reranking), enabled with --rerank or --reranking, off by default, needs a reranker model such as bge-reranker-v2-m3. Ollama claim not checked in this source.",
+   "caveat": "The Ollama part has no source here. Check Ollama's current release notes before relying on it."
+  },
+  {
+   "topic": "negative",
+   "claim": "LLM query expansion lowers quality when the retriever is strong or the query is an exact name (MRR@10 0.430 to 0.292-0.316; symbol router to BM25 0.524)",
+   "result": "confirmed",
+   "what_the_source_says": "Blog: hybrid baseline MRR@10 0.430; expanders 0.292 to 0.316 (-26 to -32%); regex router to BM25 for symbol names 0.524 (+21.8%). 860 queries, 12 repos; LLM runs only on 2 repos.",
+   "caveat": "One company blog on code search, not documentation. LLM conditions are directional only. Baseline drifted between runs (0.438 vs 0.309)."
+  },
+  {
+   "topic": "negative",
+   "claim": "Expansion helps weak retrievers and hurts strong ones across many datasets (11 methods, 12 datasets, 24 retrievers)",
+   "result": "confirmed",
+   "what_the_source_says": "Abstract: 11 expansion techniques, 12 datasets, 24 retrieval models; strong negative correlation between retriever performance and gain from expansion. No coefficient on the abstract page.",
+   "caveat": "General benchmarks, not documentation. It says when expansion helps: weak retrievers or a different data format. Your retriever strength decides."
+  },
+  {
+   "topic": "negative",
+   "claim": "Related but non-answer passages harm the LLM answer; accuracy drop of more than 0.38 (up to -67%)",
+   "result": "confirmed",
+   "what_the_source_says": "Full paper: Llama2-7B, NQ-open, 18 distractors in middle: 0.5642 to 0.1795, a drop of about 0.385 (about 68%; paper says 67%). Setup: 4-bit model, Contriever distractors, 4096-token limit.",
+   "caveat": "Extreme case: 18 distractors, old 7B model. A few distractors cost far less (one near distractor: 0.56 to 0.43)."
+  },
+  {
+   "topic": "packing",
+   "claim": "RAG accuracy peaks at 4k to 16k tokens for open models (8B 4k, DBRX 4k, Mixtral 4k, 70B 8k, 405B 16k); so 3-6k fits a 27B model",
+   "result": "partly",
+   "what_the_source_says": "Table S3, mean of DocsQA, FinanceBench, NQ: 8B 0.547 at 4k (0.150 at 125k); 70B 0.527 at 8k (0.526 at 4k); 405B 0.623 at 16k; DBRX 0.539 at 4k; Mixtral 0.518 at 4k.",
+   "caveat": "The 27B and the 3-6k advice are the agent's guess, not in the paper. 70B 4k and 8k are tied. Models are old; peaks are tested points only."
+  },
+  {
+   "topic": "packing",
+   "claim": "A related passage that does not answer costs far more than a random one (Llama2-7B 0.564 to 0.428 with 1 distractor; 0.180 with 18 in the middle)",
+   "result": "confirmed",
+   "what_the_source_says": "Table 1: gold only 0.5642; one Near distractor 0.4283; 18 distractors in Mid position 0.1795. NQ-open, Llama2-7B instruct, 4-bit. Paper text gives different 18-distractor numbers; the table is the reliable one.",
+   "caveat": "Old small model and Wikipedia. The claim 'matches the measured fault' is the agent's own link, not from the source."
+  },
+  {
+   "topic": "packing",
+   "claim": "Hard negatives, not count alone, cause the decline as passages are added; a stronger retriever makes harm bigger; reordering helps only for long lists",
+   "result": "confirmed",
+   "what_the_source_says": "Accuracy rises then falls with more passages when the retriever is strong (e5 inverted U). Hardness order: e5 > BM25 > random. Reordering gives negligible gain on small sets, better on many passages. Accuracy only in figures.",
+   "caveat": "No exact accuracy numbers in the text. Tested on NQ and PopQA, mostly Gemini and Gemma models. Not documentation data."
+  },
+  {
+   "topic": "preprocess",
+   "claim": "The product's own build turns FreeMarker AsciiDoc into plain AsciiDoc",
+   "result": "confirmed",
+   "what_the_source_says": "GENERATE-DOCS.md: the Maven plugin converts FreeMarker-enabled guides to pure AsciiDoc; mvn clean install -am -pl docs/guides -DskipTests writes docs/guides/target/generated-guides.",
+   "caveat": "A build fact, not a retrieval result. It needs the Keycloak source tree and a Maven build. Output quality for search is untested."
+  },
+  {
+   "topic": "preprocess",
+   "claim": "The option table macro reads option objects and prints name, flag, env var, type, default; same data can be dumped as one record per option; 9 fields per option",
+   "result": "partly",
+   "what_the_source_says": "options.adoc: list macro prints key, CLI flag (keyCli), env var (keyEnv), type or expected values, default. The template reads 13 top-level fields plus 3 nested under deprecated, not 9.",
+   "caveat": "Field count is wrong. The 'dump as one record per option' step is the agent's idea; the template does not do it."
+  },
+  {
+   "topic": "tooling",
+   "claim": "BM25 is a robust zero-shot baseline; reranking and late interaction best on average; dense models often underperform out of domain (18 datasets, 10 systems)",
+   "result": "confirmed",
+   "what_the_source_says": "BEIR abstract: 10 systems, 18 datasets; BM25 is a robust baseline; re-ranking and late-interaction models give the best zero-shot results on average, at high cost; dense and sparse often underperform. Phrase 'out of domain' is not used.",
+   "caveat": "2021 paper with general benchmarks, old dense models. Newer embedders are stronger. Check on your own questions."
+  },
+  {
+   "topic": "tooling",
+   "claim": "RRF of two rankers gives a small steady gain with low parameter sensitivity; weighted fusion can beat it with about 40 labelled queries (+1.4% over ELSER, +18% over BM25, NDCG@10; 5% best-worst)",
+   "result": "confirmed",
+   "what_the_source_says": "RRF (k=20, N=1000): average NDCG@10 +1.4% over ELSER, +18% over BM25. Best vs worst k/N about 5%. Outperforming RRF took about 40 annotated queries, shown on ArguAna.",
+   "caveat": "Elastic vendor test on BEIR with its own ELSER model. The 40-query figure is from one dataset and varies. Gain over a good dense model may differ."
+  },
+  {
+   "topic": "tooling",
+   "claim": "Hybrid (dense plus BM25) plus a reranker cut top-20 retrieval failures from 5.7 to 1.9 percent in a test that included codebases",
+   "result": "partly",
+   "what_the_source_says": "Failure (1 minus recall@20), baseline 5.7%; contextual embeddings plus contextual BM25 2.9%; plus Cohere rerank (top 150 to top 20) 1.9%. Gemini Text 004; domains include codebases, fiction, ArXiv, science.",
+   "caveat": "The gain uses contextual retrieval (an LLM adds context to every chunk), not plain hybrid. Vendor test, averaged over domains, not documentation alone."
+  }
+ ],
+ "notes": "Weakest: the Provence 430M size and 62 to 76% range, the preprocess field count of 9 (source shows 13), and the packing advice for a 27B model (the agent's inference). The Ollama no-rerank claim has no source here. The hybrid plus reranker 5.7 to 1.9 figure needs contextual chunks, so it is not plain hybrid, and the Cursor 12.5% figure is a vendor number with no per-model data."
+}

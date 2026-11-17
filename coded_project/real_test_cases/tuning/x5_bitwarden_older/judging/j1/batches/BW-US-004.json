@@ -1,0 +1,151 @@
+{
+ "story_id": "BW-US-004",
+ "project": "bitwarden",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "BW-US-004-q01",
+   "text": "**Title.** WebAuthn 2FA Registration and Validation\n\n**Description.** The system must support the registration of WebAuthn/FIDO2 devices as a second factor. The '2FA WebAuthn' implementation must support both client-side and server-side storage modes for credentials. The system must validate WebAuthn assertions during the 2FA challenge.\n\n**Rationale.** Passage 2 identifies the '2FA WebAuthn' implementation as a second-factor method. Passage 3 states that this implementation supports both client-side and server-side storage modes. Passage 8 confirms server-side validation of 2FA tokens.\n\n**Acceptance criteria.**\n- Users can register new WebAuthn devices for 2FA.\n- WebAuthn credentials are stored according to the selected modality (client or server).\n- Valid WebAuthn assertions are accepted during login.\n\n**Implementation notes.** Distinguish between the '2FA WebAuthn' implementation and the 'Log in with Passkeys' implementation, as they are separate codebases.\n"
+  },
+  {
+   "qid": "BW-US-004-q02",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system shall support the registration of WebAuthn and FIDO2 authenticators, including roaming authenticators via CTAP2 and platform authenticators via native APIs.\n\n**Rationale.** The documentation states that FIDO2 consists of WebAuthn and CTAP2, where CTAP2 is a protocol for communicating with external roaming authenticators and WebAuthn allows for the creation and use of passkeys (passage 1). Passkeys are defined as any passwordless FIDO2 credential (passage 4).\n\n**Acceptance criteria.**\n- User can successfully register a hardware security key (roaming authenticator).\n- User can successfully register a platform authenticator using native APIs.\n- The system correctly handles the FIDO2/WebAuthn registration process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q03",
+   "text": "**Title.** Enforcement of 2FA during authentication flow\n\n**Description.** The system must divert the normal authentication flow when a user account or organization requires two-factor authentication.\n\n**Rationale.** The documentation states that when a user account requires 2FA, the normal Bitwarden authentication flow is diverted (passage 5).\n\n**Acceptance criteria.**\n- The authentication flow is interrupted if 2FA is enabled.\n- The system identifies if the account or organization requires 2FA.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q04",
+   "text": "**Title.** 2FA Provider Enumeration Prevention\n\n**Description.** The system must not reveal which 2FA providers are enabled for a user until the user has successfully authenticated with their primary credentials (password or passkey). The `TwoFactorProviders` list in the 400 response should only be sent after the primary credential validation has succeeded.\n\n**Rationale.** The documentation states that the 400 response includes `TwoFactorProviders` (passage 2). To prevent user enumeration and 2FA provider enumeration attacks, this information should only be disclosed after the primary credential is verified. This aligns with general security best practices for authentication flows.\n\n**Acceptance criteria.**\n- The `TwoFactorProviders` list is not included in the response if the password is incorrect.\n- The `TwoFactorProviders` list is included in the response if the password is correct but 2FA is required.\n\n**Implementation notes.** Ensure that the timing of the response is consistent regardless of whether the password is correct or incorrect to prevent timing attacks.\n"
+  },
+  {
+   "qid": "BW-US-004-q05",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system shall allow users to register WebAuthn/FIDO2 devices as a second-factor authentication method.\n\n**Rationale.** The user story requires WebAuthn/FIDO2 registration. The documentation describes WebAuthn as a web standard for passkeys (passage 1) and mentions a WebAuthn implementation for 2FA (passage 3).\n\n**Acceptance criteria.**\n- User can register a WebAuthn/FIDO2 device.\n- The system supports interaction between the browser and platform authenticators or roaming authenticators (passage 1).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q06",
+   "text": "**Title.** Enforcement of 2FA during authentication flow\n\n**Description.** The system must divert the normal authentication flow when a user account requires two-factor authentication.\n\n**Rationale.** The documentation states that when a user account requires 2FA, the normal Bitwarden authentication flow is diverted in order to handle the 2FA request (passage 5).\n\n**Acceptance criteria.**\n- Verify that the authentication flow is diverted when 2FA is enabled for an account.\n- Verify that the Identity API returns a 400 status code with error 'invalid_grant' and message 'Two factor required' when 2FA is required (passage 6).\n\n**Implementation notes.** The Identity API should return the required JSON structure including TwoFactorProviders and MasterPasswordPolicy when 2FA is required (passage 6).\n"
+  },
+  {
+   "qid": "BW-US-004-q07",
+   "text": "**Title.** WebAuthn 2FA Registration and Assertion\n\n**Description.** The system must support the registration of WebAuthn/FIDO2 devices as a second factor. The registration process involves attestation, and login involves an assertion to prove ownership of the private key.\n\n**Rationale.** The documentation states that the older WebAuthn implementation is a second-factor authentication method (passage 3). It defines attestation as the process to create a new passkey and assertion as the process to log in (passage 4).\n\n**Acceptance criteria.**\n- User can register a new WebAuthn device.\n- User can authenticate using a registered WebAuthn device during login.\n\n**Implementation notes.** Implement FIDO2 WebAuthn endpoints for registration (attestation) and authentication (assertion).\n"
+  },
+  {
+   "qid": "BW-US-004-q08",
+   "text": "**Title.** TOTP Authenticator Support\n\n**Description.** The system must support TOTP as a two-factor authentication method.\n\n**Rationale.** The system context specifies TOTP as a supported two-factor authentication method.\n\n**Acceptance criteria.**\n- Users can enable TOTP authenticator.\n- The system validates TOTP tokens during the authentication process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q09",
+   "text": "**Title.** Backup codes for 2FA recovery\n\n**Description.** The system must provide backup codes to users when they enable two-factor authentication.\n\n**Rationale.** General security requirement for 2FA setup to prevent account lockout.\n\n**Acceptance criteria.**\n- Upon successful 2FA setup, the user is presented with backup codes.\n- Backup codes can be used to bypass the 2FA requirement if the primary method is unavailable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q10",
+   "text": "**Title.** 2FA Remember Device Token\n\n**Description.** If the user chooses to remember their 2FA response, the server must include a TwoFactorToken in the successful response. This token must be valid for subsequent requests to bypass 2FA for a defined period.\n\n**Rationale.** The documentation states that if the user chose to remember their 2FA entry, the response includes a token in the TwoFactorToken property that can be included on subsequent requests to bypass 2FA (passage 8).\n\n**Acceptance criteria.**\n- When twoFactorRemember is true, the response includes a TwoFactorToken.\n- Subsequent requests with the TwoFactorToken bypass the 2FA challenge.\n- The TwoFactorToken expires after a defined period.\n\n**Implementation notes.** Ensure the TwoFactorToken is securely stored and has an appropriate expiration time.\n"
+  },
+  {
+   "qid": "BW-US-004-q11",
+   "text": "**Title.** Support 2FA 'Remember' Device Bypass\n\n**Description.** If the user selects to 'remember' their 2FA response during the authentication flow, the server must include a 'TwoFactorToken' in the successful response. This token must be accepted on subsequent requests from the same device to bypass the 2FA challenge for a defined period.\n\n**Rationale.** The documentation states that if the user chose to remember their 2FA entry, the response includes a token in the 'TwoFactorToken' property that can be included on subsequent requests to bypass 2FA (passage 8). This balances security with usability for trusted devices.\n\n**Acceptance criteria.**\n- A successful 2FA login with 'twoFactorRemember' set to true returns a 'TwoFactorToken'.\n- A subsequent login request from the same device including the 'TwoFactorToken' bypasses the 2FA challenge.\n- The 'TwoFactorToken' expires or is invalidated upon logout or password change.\n\n**Implementation notes.** Store the 'TwoFactorToken' securely, associated with the device identifier. Ensure the token has a limited lifetime and is scoped to the specific device.\n"
+  },
+  {
+   "qid": "BW-US-004-q12",
+   "text": "**Title.** Enforcement of 2FA during authentication flow\n\n**Description.** The system must divert the normal authentication flow when a user account or organization requires two-factor authentication.\n\n**Rationale.** The documentation states that when a user account requires two-factor authentication (2FA), the normal Bitwarden authentication flow is diverted in order to handle the 2FA request (passage 5).\n\n**Acceptance criteria.**\n- Verify that the authentication flow is diverted if 2FA is required.\n- Verify that the Identity API returns a 400 status code with error 'invalid_grant' and message 'Two factor required' when 2FA is required (passage 6).\n\n**Implementation notes.** The Identity API should return the required JSON structure including TwoFactorProviders and MasterPasswordPolicy when 2FA is required (passage 6).\n"
+  },
+  {
+   "qid": "BW-US-004-q13",
+   "text": "**Title.** WebAuthn/FIDO2 2FA Device Registration\n\n**Description.** The system shall allow users to register WebAuthn/FIDO2 devices as a second-factor authentication method. The registration process must follow the FIDO2 protocol, utilizing WebAuthn for the interface and CTAP2 for communication with external authenticators.\n\n**Rationale.** The user story requires registering WebAuthn/FIDO2 devices. Passage 1 states FIDO2 is broken down into WebAuthn and CTAP2. Passage 3 confirms the older 'WebAuthn' implementation is a second-factor authentication method.\n\n**Acceptance criteria.**\n- User can initiate WebAuthn registration.\n- System communicates with authenticator via CTAP2 protocol.\n- Registered device is stored securely and linked to the user account.\n- Registration fails if the authenticator does not provide a valid attestation or assertion.\n\n**Implementation notes.** Implement WebAuthn API endpoints for registration. Validate the attestation statement to ensure the authenticator is genuine. Distinguish this 2FA WebAuthn flow from the 'Log in with Passkeys' first-factor flow.\n"
+  },
+  {
+   "qid": "BW-US-004-q14",
+   "text": "**Title.** Backup Codes for 2FA\n\n**Description.** The system must provide backup codes to users to ensure account access if 2FA devices are lost.\n\n**Rationale.** General security requirement for 2FA implementations to prevent permanent account lockout.\n\n**Acceptance criteria.**\n- Verify that backup codes are generated and presented to the user during 2FA setup.\n- Verify that backup codes can be used to satisfy 2FA requirements.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q15",
+   "text": "**Title.** 2FA Token Submission and Validation\n\n**Description.** The client must submit the 2FA token, provider, and remember flag in the second authentication request. The server must validate the token against the specified provider before issuing access tokens.\n\n**Rationale.** The documentation states that the client POSTs a new request with twoFactorToken, twoFactorProvider, and twoFactorRemember (passage 7), and the server validates the 2FA response by calling ValidateAsync (passage 8).\n\n**Acceptance criteria.**\n- The second request includes twoFactorToken, twoFactorProvider, and twoFactorRemember.\n- The server validates the token before issuing the access token.\n- Invalid tokens result in authentication failure.\n\n**Implementation notes.** Ensure the server does not issue tokens until the 2FA token is successfully validated.\n"
+  },
+  {
+   "qid": "BW-US-004-q16",
+   "text": "**Title.** Backup Code Generation and Storage\n\n**Description.** The system must generate and provide backup codes to the user when 2FA is enabled. These codes must be stored securely and can be used to regain access if the primary 2FA method is lost.\n\n**Rationale.** The user story acceptance criteria require that backup codes are provided. The system context lists recovery codes as critical data sensitivity.\n\n**Acceptance criteria.**\n- Backup codes are displayed to the user upon enabling 2FA.\n- Backup codes can be used to bypass 2FA if the primary method is unavailable.\n\n**Implementation notes.** Generate cryptographically secure random backup codes and store them hashed in the database.\n"
+  },
+  {
+   "qid": "BW-US-004-q17",
+   "text": "**Title.** Secure Storage of 2FA Secrets\n\n**Description.** All 2FA secrets, including TOTP seeds and WebAuthn public keys, must be stored in the database using encryption. The encryption keys must be managed securely and never stored in plaintext alongside the secrets.\n\n**Rationale.** The system context defines TOTP seeds as critical data. The zero-knowledge architecture implies that sensitive keys must be protected. Passage 4 defines attestation as verifying the provenance of the authenticator, implying the stored keys must be authentic.\n\n**Acceptance criteria.**\n- TOTP seeds are encrypted at rest.\n- WebAuthn public keys are stored securely.\n- Database backups do not contain plaintext 2FA secrets.\n- Access to 2FA secrets is restricted to the authentication service.\n\n**Implementation notes.** Use AES-256 for encrypting secrets at rest. Ensure the encryption key is managed via a secure key management service or environment variable, not hardcoded.\n"
+  },
+  {
+   "qid": "BW-US-004-q18",
+   "text": "**Title.** Require 2FA for New Device Logins\n\n**Description.** The system must enforce 2FA authentication for any login attempt from a device that has not previously been trusted or remembered. If a user attempts to log in from a new device, the 2FA challenge must be presented regardless of previous successful logins from other devices.\n\n**Rationale.** The user story acceptance criteria state '2FA is required on new device logins'. The documentation indicates that 2FA is required if the account requires it (passage 5), and the 'remember' feature (passage 8) implies that non-remembered devices must go through the full 2FA flow.\n\n**Acceptance criteria.**\n- Logging in from a new device identifier triggers the 2FA challenge.\n- Logging in from a device with a valid 'TwoFactorToken' bypasses the 2FA challenge.\n- The device identifier is used to determine if a device is 'new'.\n\n**Implementation notes.** Track device identifiers in the authentication context. If no valid 'TwoFactorToken' exists for the device, enforce the 2FA challenge.\n"
+  },
+  {
+   "qid": "BW-US-004-q19",
+   "text": "**Title.** Enforcement of 2FA during authentication\n\n**Description.** The system must divert the normal authentication flow and require a valid 2FA token if the user account or their organization requires two-factor authentication.\n\n**Rationale.** The documentation states that when an account requires 2FA, the normal authentication flow is diverted (passage 1) and the Identity API must ensure the account does not require 2FA during validation (passage 2). If 2FA is required, the server must return an HTTP 400 with error 'invalid_grant' and 'Two factor required' (passage 2).\n\n**Acceptance criteria.**\n- Authentication requests for accounts requiring 2FA return HTTP 400 with 'invalid_grant' and 'Two factor required'.\n- The response includes a CustomResponse containing TwoFactorProviders and TwoFactorProviders2.\n- The system validates the 2FA response by calling ValidateAsync on the relevant IUserTwoFactorTokenProvider implementation (passage 4).\n\n**Implementation notes.** The second authentication request must include twoFactorToken, twoFactorProvider, and twoFactorRemember in the request body (passage 3).\n"
+  },
+  {
+   "qid": "BW-US-004-q20",
+   "text": "**Title.** Validate TOTP and WebAuthn Tokens\n\n**Description.** The system must validate the two-factor token provided by the client against the specific provider indicated in the request. The server must call the ValidateAsync method on the relevant IUserTwoFactorTokenProvider implementation to verify the token's authenticity and validity.\n\n**Rationale.** The documentation states that the server validates the 2FA response by calling ValidateAsync on the relevant IUserTwoFactorTokenProvider implementation for the twoFactorProvider sent by the client (passage 4). This ensures that only valid, time-sensitive or cryptographically signed tokens are accepted.\n\n**Acceptance criteria.**\n- A valid TOTP token is accepted and results in a successful authentication response.\n- An invalid or expired TOTP token is rejected.\n- A valid WebAuthn/FIDO2 assertion is accepted and results in a successful authentication response.\n- An invalid WebAuthn/FIDO2 assertion is rejected.\n\n**Implementation notes.** Ensure that the IUserTwoFactorTokenProvider implementations for TOTP and WebAuthn correctly implement the ValidateAsync logic, including time-window checks for TOTP and signature verification for WebAuthn.\n"
+  },
+  {
+   "qid": "BW-US-004-q21",
+   "text": "**Title.** 2FA Enforcement on New Device Logins\n\n**Description.** The system must require 2FA authentication for logins from new devices. When a user attempts to authenticate from a device not previously associated with their account, the 2FA flow must be triggered if 2FA is enabled on the account.\n\n**Rationale.** The user story acceptance criteria states that 2FA is required on new device logins. The documentation states that the requesting device is stored and associated with the user as a 'known device' when the token request has been validated (passage 12).\n\n**Acceptance criteria.**\n- First login from a new device triggers the 2FA flow if 2FA is enabled\n- Subsequent logins from the same device may bypass 2FA if a remember token was issued\n- Device association is persisted after successful authentication\n\n**Implementation notes.** Ensure device identification is robust and cannot be easily spoofed to bypass 2FA.\n"
+  },
+  {
+   "qid": "BW-US-004-q22",
+   "text": "**Title.** WebAuthn/FIDO2 2FA Registration and Validation\n\n**Description.** The system must support the registration of WebAuthn/FIDO2 devices as a second factor of authentication. The 2FA 'WebAuthn' implementation must support both client-side and server-side storage modes. During authentication, the system must validate the WebAuthn assertion provided by the user.\n\n**Rationale.** The documentation states that Bitwarden supports passkeys as a second factor of authentication and that the 2FA 'WebAuthn' implementation supports both client-side and server-side storage mode (passages 5, 7). The server must validate the 2FA response using the relevant provider implementation (passage 4).\n\n**Acceptance criteria.**\n- Users can register a new WebAuthn/FIDO2 device as a 2FA method.\n- The system accepts WebAuthn assertions from registered devices during login.\n- The system rejects WebAuthn assertions from unregistered or revoked devices.\n\n**Implementation notes.** Implement FIDO2 challenge-response verification. Ensure that the `rpId` and `origin` are validated to prevent cross-site request forgery in the WebAuthn flow.\n"
+  },
+  {
+   "qid": "BW-US-004-q23",
+   "text": "**Title.** TOTP 2FA Setup and Verification\n\n**Description.** The system shall allow users to enable TOTP two-factor authentication by generating a unique secret key and verifying a valid TOTP code before activation. The TOTP secret must be stored encrypted in the database.\n\n**Rationale.** The user story requires enabling TOTP. The system context lists TOTP as a supported 2FA method. Passage 2 confirms that 2FA validation is part of the authentication flow.\n\n**Acceptance criteria.**\n- User can initiate TOTP setup and receive a QR code or secret key.\n- System rejects activation if the provided TOTP code is invalid or expired.\n- TOTP secret is stored in an encrypted format in the database.\n\n**Implementation notes.** Use standard TOTP algorithm (RFC 6238). Ensure the secret is encrypted using the user's master password or server-side encryption key before storage.\n"
+  },
+  {
+   "qid": "BW-US-004-q24",
+   "text": "**Title.** 2FA Backup Codes\n\n**Description.** The system must provide backup codes to users when 2FA is enabled.\n\n**Rationale.** General security requirement for account recovery when 2FA is enabled.\n\n**Acceptance criteria.**\n- Users are provided with backup codes upon successful 2FA setup.\n- Backup codes can be used to bypass 2FA if the primary method is unavailable.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q25",
+   "text": "**Title.** Backup Code Provisioning\n\n**Description.** The system shall provide backup codes to the user during the 2FA setup process.\n\n**Rationale.** The user story requires that backup codes are provided to ensure account access.\n\n**Acceptance criteria.**\n- Backup codes are generated and displayed to the user upon enabling 2FA\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q26",
+   "text": "**Title.** Enforcement of 2FA for Password Grant Type\n\n**Description.** The system must validate that a valid twoFactorToken is provided if the request requires 2FA.\n\n**Rationale.** The documentation states that for a request to be validated during password token validation, if the request requires 2FA, a valid twoFactorToken must be provided (passage 2).\n\n**Acceptance criteria.**\n- Access tokens are not issued for password grant requests requiring 2FA unless a valid twoFactorToken is present.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q27",
+   "text": "**Title.** 2FA Required Response Handling\n\n**Description.** When a user account requires 2FA, the Identity API must return an HTTP 400 response with Error 'invalid_grant' and ErrorMessage 'Two factor required'. The response must include a CustomResponse containing the list of available 2FA providers (TwoFactorProviders and TwoFactorProviders2).\n\n**Rationale.** The documentation states that if the account requires 2FA, the /connect/token endpoint returns a response with HTTP status code 400, Error value of invalid_grant, and ErrorMessage of 'Two factor required', including a CustomResponse with TwoFactorProviders and TwoFactorProviders2 (passage 2).\n\n**Acceptance criteria.**\n- HTTP 400 is returned when 2FA is required\n- Error field contains 'invalid_grant'\n- ErrorMessage field contains 'Two factor required'\n- CustomResponse includes TwoFactorProviders and TwoFactorProviders2 arrays\n\n**Implementation notes.** Ensure the CustomResponse JSON structure matches the documented format exactly.\n"
+  },
+  {
+   "qid": "BW-US-004-q28",
+   "text": "**Title.** Provision of backup codes for 2FA\n\n**Description.** The system must provide backup codes to the user during the 2FA setup process to prevent account lockout.\n\n**Rationale.** General security requirement for 2FA setup to ensure account recovery.\n\n**Acceptance criteria.**\n- Backup codes are generated and displayed to the user upon successful 2FA enablement.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q29",
+   "text": "**Title.** 2FA Request Parameters\n\n**Description.** Authentication requests for 2FA must include the generated token, the provider used, and the user's preference to remember the 2FA response.\n\n**Rationale.** The documentation states that a new authentication request must include twoFactorToken, twoFactorProvider, and twoFactorRemember (passage 7).\n\n**Acceptance criteria.**\n- Verify that the POST request to /connect/token contains twoFactorToken, twoFactorProvider, and twoFactorRemember.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q30",
+   "text": "**Title.** Support for WebAuthn/FIDO2 as second factor\n\n**Description.** The system must support WebAuthn/FIDO2 as a second-factor authentication method.\n\n**Rationale.** The documentation states that Bitwarden supports passkeys as a second factor of authentication (2FA) and has a WebAuthn implementation (passage 5, passage 6).\n\n**Acceptance criteria.**\n- Users can register and use WebAuthn/FIDO2 devices as a second factor.\n- The WebAuthn implementation is available as a second-factor authentication method (passage 6).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q31",
+   "text": "**Title.** 2FA Authentication Request Parameters\n\n**Description.** Authentication requests for users with 2FA must include the twoFactorToken, twoFactorTokenProvider, and twoFactorRemember properties.\n\n**Rationale.** The documentation states that authentication requests include twoFactorToken, twoFactorTokenProvider, and twoFactorRemember (passage 10).\n\n**Acceptance criteria.**\n- The client sends the generated 2FA token in the request body.\n- The client sends the provider used for 2FA in the request body.\n- The client sends the 'remember' preference in the request body.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q32",
+   "text": "**Title.** Enforcement of 2FA on New Devices\n\n**Description.** The system must enforce 2FA authentication for logins from new or unrecognized devices. If a user has 2FA enabled, the authentication flow must be diverted to require the 2FA factor before issuing tokens.\n\n**Rationale.** Passage 5 states that when a user account requires 2FA, the normal authentication flow is diverted to handle the 2FA request. Passage 12 confirms that the password validator checks if the request requires 2FA and validates the token if present.\n\n**Acceptance criteria.**\n- Login from a new device triggers the 2FA challenge.\n- Access tokens are not issued until the 2FA factor is validated.\n- The diversion logic applies to all login strategies requiring 2FA.\n\n**Implementation notes.** Ensure the ResourceOwnerPasswordValidator correctly identifies when 2FA is mandatory for the account or organization.\n"
+  },
+  {
+   "qid": "BW-US-004-q33",
+   "text": "**Title.** Two-Factor Authentication Enforcement during Token Issuance\n\n**Description.** The system must ensure that if 2FA is enabled, a valid twoFactorToken is provided during the validation of password grant type requests.\n\n**Rationale.** The documentation states that for a password token request to be validated, the request must not require 2FA, or if it does, a valid twoFactorToken must be provided (passage 2).\n\n**Acceptance criteria.**\n- A password grant request fails if 2FA is required but no valid twoFactorToken is present.\n- A password grant request succeeds if a valid twoFactorToken is provided when 2FA is required.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-004-q34",
+   "text": "**Title.** Provide Backup Codes for 2FA\n\n**Description.** When a user enables 2FA, the system must generate and provide a set of one-time backup codes. These codes must be usable as a second factor if the primary 2FA method is unavailable.\n\n**Rationale.** The user story acceptance criteria explicitly state that 'Backup codes are provided'. While the provided passages do not detail the backup code mechanism, this is a standard security requirement for 2FA to prevent account lockout.\n\n**Acceptance criteria.**\n- Upon enabling 2FA, a list of backup codes is displayed to the user.\n- A backup code can be used to authenticate if the primary 2FA method fails.\n- Each backup code can only be used once.\n- The user is warned to store the codes securely.\n\n**Implementation notes.** Generate cryptographically random backup codes. Store them hashed in the database. Validate them against the stored hashes during the 2FA process.\n"
+  },
+  {
+   "qid": "BW-US-004-q35",
+   "text": "**Title.** Enforcement of 2FA on New Device Logins\n\n**Description.** The system shall require 2FA verification for login attempts from new devices or unrecognized sessions if the user has enabled 2FA. The authentication flow must validate the 2FA token before issuing an access token.\n\n**Rationale.** The acceptance criteria state that 2FA is required on new device logins. Passage 2 states that for the password grant type, the request must not require 2FA, or if it does, a valid twoFactorToken must be provided.\n\n**Acceptance criteria.**\n- Login from a new device triggers a 2FA challenge if 2FA is enabled.\n- Access token is not issued until a valid 2FA token is provided.\n- Existing trusted devices may be exempted based on session management policies.\n\n**Implementation notes.** Integrate 2FA validation into the ResourceOwnerPasswordValidator logic. Track device trust status to determine when 2FA is mandatory.\n"
+  },
+  {
+   "qid": "BW-US-004-q36",
+   "text": "**Title.** 2FA Enforcement on New Device Logins\n\n**Description.** The system must require a valid twoFactorToken if 2FA is enabled for the user account.\n\n**Rationale.** The documentation states that for a request to be validated, if it requires 2FA, a valid twoFactorToken must be provided (passage 2).\n\n**Acceptance criteria.**\n- Login attempts from new devices trigger a 2FA challenge\n- Access is denied if a valid twoFactorToken is not provided when 2FA is required\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

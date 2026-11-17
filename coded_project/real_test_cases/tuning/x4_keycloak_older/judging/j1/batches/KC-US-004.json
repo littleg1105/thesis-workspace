@@ -1,0 +1,151 @@
+{
+ "story_id": "KC-US-004",
+ "project": "keycloak",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "KC-US-004-q01",
+   "text": "**Title.** TOTP Authenticator Enrollment\n\n**Description.** The system must allow users to enroll Time-based One-Time Password (TOTP) authenticators as a second factor for multi-factor authentication.\n\n**Rationale.** The user story requires users to be able to enroll TOTP authenticators. The system context lists 'otp_totp' as a supported authentication method and 'totp' as an MFA method.\n\n**Acceptance criteria.**\n- A user can initiate TOTP enrollment from the account console.\n- The system generates a unique secret key for the TOTP authenticator.\n- The user can verify the TOTP setup by entering a valid code.\n- Once verified, the TOTP method is marked as active for the user.\n\n**Implementation notes.** Use standard RFC 6238 compliant TOTP implementation. Ensure the secret is securely stored and not exposed in logs.\n"
+  },
+  {
+   "qid": "KC-US-004-q02",
+   "text": "**Title.** MFA Method Management for Recovery\n\n**Description.** The system must allow for the removal of advanced authentication methods (such as OTP) to regain access to a realm.\n\n**Rationale.** The documentation states that the retrieved ID can be used to remove the advanced authentication method like OTP (passage 6).\n\n**Acceptance criteria.**\n- An administrator can delete an existing OTP credential for a user to facilitate recovery.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q03",
+   "text": "**Title.** Conditional MFA Enforcement\n\n**Description.** The system shall allow administrators to enforce MFA based on specific conditions such as user roles or risk levels.\n\n**Rationale.** The user story requires MFA to be required conditionally based on role or risk.\n\n**Acceptance criteria.**\n- An administrator can configure a policy that requires MFA for a specific role.\n- MFA can be triggered based on risk assessment factors.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q04",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system must allow users to register WebAuthn/FIDO2 security keys or devices as a second factor for multi-factor authentication.\n\n**Rationale.** The user story explicitly requires WebAuthn/FIDO2 devices to be registered. The system context lists 'webauthn' as a supported authentication method and MFA method.\n\n**Acceptance criteria.**\n- User can initiate WebAuthn registration from the account console.\n- System supports both platform authenticators (e.g., Touch ID) and roaming authenticators (e.g., YubiKey).\n- User can verify the WebAuthn setup by performing a challenge-response operation.\n- WebAuthn credential is stored securely and associated with the user profile.\n\n**Implementation notes.** Implement WebAuthn according to W3C Web Authentication Level 2. Support both 'resident' and 'non-resident' credentials where appropriate.\n"
+  },
+  {
+   "qid": "KC-US-004-q05",
+   "text": "**Title.** Conditional MFA enforcement\n\n**Description.** The system must allow administrators to enforce MFA based on user roles or risk factors.\n\n**Rationale.** The user story requires MFA to be required conditionally based on role or risk.\n\n**Acceptance criteria.**\n- MFA is triggered when a user possesses a specific role.\n- MFA is triggered based on defined risk conditions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q06",
+   "text": "**Title.** Backup Codes for Account Recovery\n\n**Description.** The system must provide one-time backup codes to users who have enrolled in multi-factor authentication, allowing account recovery if primary MFA methods are unavailable.\n\n**Rationale.** The user story requires backup codes for account recovery. The system context lists 'backup_codes' as a supported MFA method.\n\n**Acceptance criteria.**\n- Users are presented with a set of backup codes upon successful MFA enrollment.\n- Backup codes are displayed only once and cannot be retrieved later.\n- A backup code can be used to authenticate if TOTP or WebAuthn is unavailable.\n- Each backup code is single-use and is invalidated after use.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q07",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system must support the registration of WebAuthn/FIDO2 devices as a second factor for multi-factor authentication.\n\n**Rationale.** The user story requires WebAuthn/FIDO2 device registration. Passage 14 states that Keycloak supports 'Web Authentication: An API for accessing Public Key Credentials Level 2' and acts as a WebAuthn Relying Party (RP).\n\n**Acceptance criteria.**\n- Users can initiate WebAuthn registration from the account console.\n- The system generates a challenge for the WebAuthn authenticator.\n- The system verifies the attestation or assertion during registration.\n- Successful registration stores the public key credential for the user.\n\n**Implementation notes.** Keycloak acts as a WebAuthn Relying Party (RP) for the WebAuthn Level 2 specification (passage 14).\n"
+  },
+  {
+   "qid": "KC-US-004-q08",
+   "text": "**Title.** Backup codes for account recovery\n\n**Description.** The system must provide backup codes to allow users to recover access to their accounts.\n\n**Rationale.** The user story requires backup codes for account recovery.\n\n**Acceptance criteria.**\n- Backup codes are generated and made available to the user for account recovery.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q09",
+   "text": "**Title.** Backup Codes for Account Recovery\n\n**Description.** The system must provide users with one-time backup codes that can be used to regain access to their account if they lose access to their primary MFA methods.\n\n**Rationale.** The user story requires backup codes to be available for account recovery. The system context lists 'backup_codes' as an MFA method. Passage 6 describes a scenario where an OTP credential is removed to regain access, implying the need for alternative recovery mechanisms like backup codes.\n\n**Acceptance criteria.**\n- A user can generate a set of one-time backup codes during MFA enrollment.\n- The system displays the backup codes to the user for safekeeping.\n- A user can use a valid backup code to authenticate if they cannot access their primary MFA method.\n- Each backup code can only be used once.\n- The system notifies the user when the number of remaining backup codes is low.\n\n**Implementation notes.** Generate a set of 10-20 unique, cryptographically random backup codes. Store them hashed in the database. Invalidate a code immediately after use.\n"
+  },
+  {
+   "qid": "KC-US-004-q10",
+   "text": "**Title.** Backup Code Generation and Recovery\n\n**Description.** The system shall provide users with a set of one-time backup codes for account recovery in case they lose access to their primary MFA device.\n\n**Rationale.** The user story requires that backup codes are available for account recovery. The system context lists 'backup_codes' as an MFA method.\n\n**Acceptance criteria.**\n- When a user enrolls in MFA, the system generates a set of unique backup codes.\n- The backup codes are displayed to the user only once and can be downloaded or copied.\n- A user can use a backup code to authenticate if they cannot access their primary MFA device.\n- Each backup code can only be used once.\n- The system notifies the user when the number of remaining backup codes is low.\n\n**Implementation notes.** Backup codes should be generated using a cryptographically secure random number generator and stored hashed in the database.\n"
+  },
+  {
+   "qid": "KC-US-004-q11",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system must act as a WebAuthn's Relying Party (RP) to allow registration of WebAuthn/FIDO2 devices.\n\n**Rationale.** The documentation states that Keycloak acts as a WebAuthn’s Relying Party (RP) for the Web Authentication: An API for accessing Public Key Credentials Level 2 specification (passage 14).\n\n**Acceptance criteria.**\n- Users can register a WebAuthn/FIDO2 device.\n- The system correctly functions as a Relying Party for WebAuthn.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q12",
+   "text": "**Title.** Conditional MFA enforcement\n\n**Description.** The system must allow administrators to enforce MFA based on user roles or risk factors.\n\n**Rationale.** The user story requires MFA to be required conditionally based on role or risk.\n\n**Acceptance criteria.**\n- An administrator can configure a policy that triggers MFA for a specific role.\n- MFA can be triggered based on risk assessment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q13",
+   "text": "**Title.** TOTP Authenticator Enrollment\n\n**Description.** The system must allow users to enroll Time-based One-Time Password (TOTP) authenticators as a second factor for multi-factor authentication.\n\n**Rationale.** The user story explicitly requires users to be able to enroll TOTP authenticators. The system context lists 'otp_totp' as a supported authentication method and 'totp' as an MFA method.\n\n**Acceptance criteria.**\n- User can initiate TOTP enrollment from the account console.\n- System generates a unique secret key for the TOTP authenticator.\n- User can verify the TOTP setup by entering a valid code.\n- Successful enrollment marks the user as having an active TOTP credential.\n\n**Implementation notes.** Use standard TOTP algorithm (RFC 6238) with a 30-second time step and 6-digit codes. Ensure the secret is securely stored and never exposed in logs.\n"
+  },
+  {
+   "qid": "KC-US-004-q14",
+   "text": "**Title.** Backup codes for account recovery\n\n**Description.** The system must provide backup codes to allow users to recover accounts when MFA methods are unavailable.\n\n**Rationale.** The system context specifies that backup_codes is an available mfa_method.\n\n**Acceptance criteria.**\n- Users can generate and access backup codes for account recovery.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q15",
+   "text": "**Title.** TOTP Authenticator Enrollment\n\n**Description.** The system shall allow users to enroll TOTP (Time-based One-Time Password) authenticators.\n\n**Rationale.** The user story requires TOTP enrollment to ensure account compromise requires more than just stolen passwords.\n\n**Acceptance criteria.**\n- Users can successfully enroll a TOTP authenticator.\n- TOTP can be used for subsequent authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q16",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system must allow users to register WebAuthn/FIDO2 security keys or devices as a second factor for multi-factor authentication.\n\n**Rationale.** The user story explicitly requires WebAuthn/FIDO2 devices to be registered. The system context lists 'webauthn' as a supported authentication method and 'webauthn' as an MFA method.\n\n**Acceptance criteria.**\n- User can initiate WebAuthn registration from the account console.\n- System supports both platform authenticators (e.g., Touch ID) and roaming authenticators (e.g., YubiKey).\n- User can verify the WebAuthn setup by completing a challenge-response.\n- Successful registration stores the public key and credential ID securely.\n\n**Implementation notes.** Implement WebAuthn according to W3C standards. Ensure proper handling of attestation and assertion responses. Store credential IDs and public keys in the user's credential store.\n"
+  },
+  {
+   "qid": "KC-US-004-q17",
+   "text": "**Title.** WebAuthn/FIDO2 Support\n\n**Description.** The system must act as a WebAuthn's Relying Party (RP) to support WebAuthn/FIDO2 devices.\n\n**Rationale.** The documentation states that Keycloak acts as a WebAuthn’s Relying Party (RP) for the Web Authentication: An API for accessing Public Key Credentials Level 2 specification (passage 14).\n\n**Acceptance criteria.**\n- Users can register WebAuthn/FIDO2 devices.\n- Authentication can be performed using a registered WebAuthn device.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q18",
+   "text": "**Title.** Secure Storage of MFA Credentials\n\n**Description.** MFA credentials (TOTP secrets, WebAuthn keys, backup codes) must be stored securely in the database.\n\n**Rationale.** The system context classifies 'credentials' as 'critical' sensitivity. MFA credentials are a subset of credentials and must be protected accordingly.\n\n**Acceptance criteria.**\n- TOTP secrets are stored encrypted in the database.\n- WebAuthn private keys are stored encrypted in the database.\n- Backup codes are stored hashed in the database.\n- Access to MFA credentials is restricted to authorized system components only.\n\n**Implementation notes.** Use AES-256 encryption for TOTP secrets and WebAuthn private keys. Use SHA-256 hashing for backup codes. Ensure encryption keys are managed securely using a key management service.\n"
+  },
+  {
+   "qid": "KC-US-004-q19",
+   "text": "**Title.** Conditional MFA Enforcement\n\n**Description.** The system must allow administrators to enforce MFA based on user roles or other risk factors.\n\n**Rationale.** To allow security administrators to enforce MFA conditionally as per the user story.\n\n**Acceptance criteria.**\n- MFA can be required for users belonging to specific roles.\n- MFA can be triggered based on defined risk conditions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q20",
+   "text": "**Title.** TOTP Authenticator Enrollment\n\n**Description.** The system must allow users to enroll Time-based One-Time Password (TOTP) authenticators as a second factor for multi-factor authentication.\n\n**Rationale.** The user story requires users to be able to enroll TOTP authenticators. The system context lists 'otp_totp' as an authentication method and 'totp' as an MFA method.\n\n**Acceptance criteria.**\n- A user can initiate TOTP enrollment from the account console.\n- The system generates a unique secret key for the TOTP authenticator.\n- The user can verify the TOTP setup by entering a valid code.\n- The TOTP credential is stored securely and associated with the user's account.\n\n**Implementation notes.** Use standard TOTP algorithm (RFC 6238) with a 30-second time step and 6-digit codes. Ensure the secret is generated using a cryptographically secure random number generator.\n"
+  },
+  {
+   "qid": "KC-US-004-q21",
+   "text": "**Title.** Backup Code Generation and Recovery\n\n**Description.** The system must provide users with a set of single-use backup codes for account recovery in case they lose access to their primary MFA methods.\n\n**Rationale.** The user story requires backup codes to be available for account recovery. The system context lists 'backup_codes' as a supported MFA method.\n\n**Acceptance criteria.**\n- A user can generate a set of backup codes after enrolling in MFA.\n- The system displays the backup codes to the user exactly once for secure storage.\n- A user can use a valid backup code to authenticate if they lose access to their primary MFA method.\n- A backup code can only be used once; subsequent attempts with the same code must fail.\n- The system tracks the number of remaining backup codes for the user.\n\n**Implementation notes.** Generate cryptographically secure random backup codes. Store them hashed in the database to prevent exposure in case of a data breach. Ensure the codes are not logged.\n"
+  },
+  {
+   "qid": "KC-US-004-q22",
+   "text": "**Title.** Conditional MFA Enforcement\n\n**Description.** The system must allow administrators to enforce MFA based on user roles or risk factors.\n\n**Rationale.** The user story requires MFA to be required conditionally based on role or risk.\n\n**Acceptance criteria.**\n- MFA can be triggered based on specific user roles.\n- MFA can be triggered based on identified risk levels.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q23",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system must allow users to register WebAuthn/FIDO2 security keys or devices as a second factor for multi-factor authentication.\n\n**Rationale.** The user story explicitly requires WebAuthn/FIDO2 devices to be registered. The system context lists 'webauthn' as a supported authentication method and 'webauthn' as an MFA method.\n\n**Acceptance criteria.**\n- User can initiate WebAuthn registration from the account console.\n- System supports both platform authenticators (e.g., Touch ID) and roaming authenticators (e.g., YubiKey).\n- User can verify the WebAuthn setup by performing a challenge-response.\n- WebAuthn credential is stored securely and associated with the user account.\n\n**Implementation notes.** Implement WebAuthn according to W3C standards. Support both resident keys (discoverable credentials) and non-resident keys. Ensure proper handling of attestation and authentication ceremonies.\n"
+  },
+  {
+   "qid": "KC-US-004-q24",
+   "text": "**Title.** TOTP Authenticator Enrollment\n\n**Description.** The system must allow users to enroll Time-based One-Time Password (TOTP) authenticators as a second factor for multi-factor authentication.\n\n**Rationale.** The user story explicitly requires users to be able to enroll TOTP authenticators. The system context lists 'otp_totp' as a supported authentication method and 'totp' as an MFA method.\n\n**Acceptance criteria.**\n- User can initiate TOTP enrollment from the account console.\n- System generates a unique secret key for the TOTP authenticator.\n- User can verify the TOTP setup by entering a valid code.\n- TOTP credential is stored securely and associated with the user profile.\n\n**Implementation notes.** Use standard TOTP algorithm (RFC 6238) with a 30-second time step and 6-digit codes. Ensure the secret is generated using a cryptographically secure random number generator.\n"
+  },
+  {
+   "qid": "KC-US-004-q25",
+   "text": "**Title.** MFA Method Support\n\n**Description.** The system shall support multiple multi-factor authentication (MFA) methods including TOTP, WebAuthn, and backup codes.\n\n**Rationale.** The system context specifies that mfa_enabled is true and mfa_methods include totp, webauthn, and backup_codes.\n\n**Acceptance criteria.**\n- Users can successfully enroll a TOTP authenticator.\n- Users can successfully register a WebAuthn device.\n- Backup codes are provided to users for account recovery.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q26",
+   "text": "**Title.** Conditional MFA Enforcement\n\n**Description.** The system shall support conditional enforcement of multi-factor authentication based on user roles or risk factors.\n\n**Rationale.** The user story requires MFA to be required conditionally based on role or risk. The system context indicates that Keycloak uses an RBAC authorization model with features including 'realm_roles', 'client_roles', and 'fine_grained_permissions', which can be leveraged for conditional logic.\n\n**Acceptance criteria.**\n- An administrator can configure a policy that requires MFA for users with specific roles.\n- An administrator can configure a policy that requires MFA based on risk indicators (e.g., new device, new location).\n- When a user matches a conditional MFA policy, the system prompts for a second factor during authentication.\n- When a user does not match a conditional MFA policy, the system does not prompt for a second factor (unless globally enforced).\n- The conditional MFA policy is applied consistently across all authentication flows.\n\n**Implementation notes.** Leverage Keycloak's authentication flows and conditions to implement role-based and risk-based MFA triggers. Ensure that the risk assessment logic is robust and does not introduce significant latency.\n"
+  },
+  {
+   "qid": "KC-US-004-q27",
+   "text": "**Title.** Conditional MFA Enforcement\n\n**Description.** The system must allow administrators to enforce MFA based on specific conditions such as user roles or risk levels.\n\n**Rationale.** To allow granular security control as requested in the user story.\n\n**Acceptance criteria.**\n- MFA can be triggered based on a user's assigned role.\n- MFA can be triggered based on risk assessment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q28",
+   "text": "**Title.** Conditional MFA Enforcement\n\n**Description.** The system must allow administrators to configure policies that require multi-factor authentication conditionally based on user roles or risk factors.\n\n**Rationale.** The user story requires MFA to be required conditionally based on role or risk. The system context indicates Keycloak uses an RBAC model with realm roles, client roles, and group membership, which can be used for conditional logic.\n\n**Acceptance criteria.**\n- Administrators can define policies that trigger MFA based on specific roles.\n- Administrators can define policies that trigger MFA based on risk indicators (e.g., new device, new location).\n- Users matching the policy criteria are prompted for MFA during authentication.\n- Users not matching the policy criteria are not prompted for MFA if not otherwise required.\n\n**Implementation notes.** Leverage Keycloak's authentication flows and conditions to implement role-based and risk-based MFA triggers. Ensure that the policy evaluation happens before the final authentication step.\n"
+  },
+  {
+   "qid": "KC-US-004-q29",
+   "text": "**Title.** WebAuthn/FIDO2 Device Registration\n\n**Description.** The system shall allow users to register WebAuthn/FIDO2 devices (such as security keys or biometric sensors) as a second factor for multi-factor authentication.\n\n**Rationale.** The user story requires WebAuthn/FIDO2 device registration. Passage 1 states that Keycloak acts as a WebAuthn’s Relying Party (RP) for the Web Authentication specification.\n\n**Acceptance criteria.**\n- A user can initiate the WebAuthn registration process.\n- The system generates a challenge for the WebAuthn authenticator.\n- The system validates the attestation statement from the WebAuthn device.\n- The registered credential is stored securely and associated with the user's account.\n\n**Implementation notes.** Keycloak acts as a WebAuthn’s Relying Party (RP) (passage 1). Ensure the server supports the WebAuthn Level 2 specification as noted in the documentation.\n"
+  },
+  {
+   "qid": "KC-US-004-q30",
+   "text": "**Title.** Backup Codes for Account Recovery\n\n**Description.** The system shall provide users with one-time backup codes for account recovery in case they lose access to their primary MFA device.\n\n**Rationale.** The user story requires backup codes to be available for account recovery. The system context lists 'backup_codes' as a supported MFA method.\n\n**Acceptance criteria.**\n- When a user enrolls in MFA, the system generates a set of one-time backup codes.\n- The user is prompted to download or copy the backup codes.\n- The system warns the user that the backup codes will not be shown again.\n- A user can use a valid backup code to authenticate if they cannot access their primary MFA device.\n- Each backup code can only be used once.\n- The system tracks the number of remaining backup codes for the user.\n\n**Implementation notes.** Generate cryptographically secure random backup codes. Store them hashed in the database. Ensure that the backup code verification process is rate-limited to prevent brute-force attacks.\n"
+  },
+  {
+   "qid": "KC-US-004-q31",
+   "text": "**Title.** Support for TOTP and WebAuthn MFA methods\n\n**Description.** The system must support TOTP and WebAuthn as multi-factor authentication methods.\n\n**Rationale.** The system context specifies that mfa_methods include totp and webauthn.\n\n**Acceptance criteria.**\n- Users can successfully enroll a TOTP authenticator.\n- Users can successfully register a WebAuthn device.\n\n**Implementation notes.** Keycloak acts as a WebAuthn’s Relying Party (RP) (passage 1).\n"
+  },
+  {
+   "qid": "KC-US-004-q32",
+   "text": "**Title.** Conditional MFA Enforcement\n\n**Description.** The system must allow administrators to enforce multi-factor authentication based on specific conditions such as user roles or risk levels.\n\n**Rationale.** The user story requires MFA to be required conditionally based on role or risk.\n\n**Acceptance criteria.**\n- An administrator can configure a policy that requires MFA for a specific role.\n- MFA enforcement can be triggered based on risk assessment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q33",
+   "text": "**Title.** Secure Storage of MFA Credentials\n\n**Description.** MFA credentials (TOTP secrets, WebAuthn keys, backup codes) must be stored securely in the database to prevent unauthorized access.\n\n**Rationale.** The system context classifies 'credentials' as 'critical' sensitivity and lists 'signing_keys' and 'passwords' as examples. MFA credentials fall into this category. Passage 6 mentions retrieving credential representations, implying they are stored and retrievable by admins, which requires strict access control.\n\n**Acceptance criteria.**\n- TOTP secrets are encrypted at rest.\n- WebAuthn private keys are encrypted at rest.\n- Backup codes are stored as hashes, not in plain text.\n- Access to MFA credentials in the database is restricted to authorized administrative functions only.\n\n**Implementation notes.** Use AES-256 encryption for TOTP secrets and WebAuthn keys. Use a strong hashing algorithm (e.g., SHA-256) for backup codes. Ensure that the encryption keys are managed securely and are not stored in the same database as the credentials.\n"
+  },
+  {
+   "qid": "KC-US-004-q34",
+   "text": "**Title.** MFA Method Support\n\n**Description.** The system must support TOTP, WebAuthn, and backup codes as multi-factor authentication methods.\n\n**Rationale.** The system context specifies that mfa_methods include totp, webauthn, and backup_codes.\n\n**Acceptance criteria.**\n- Users can successfully enroll a TOTP authenticator.\n- Users can successfully register a WebAuthn/FIDO2 device.\n- Users can use backup codes for account recovery.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q35",
+   "text": "**Title.** Support for TOTP, WebAuthn, and Backup Codes\n\n**Description.** The system must support multi-factor authentication (MFA) methods including TOTP, WebAuthn, and backup codes.\n\n**Rationale.** The system context specifies that mfa_methods include totp, webauthn, and backup_codes.\n\n**Acceptance criteria.**\n- Users can successfully enroll a TOTP authenticator.\n- Users can successfully register a WebAuthn device.\n- Backup codes are provided to users for account recovery.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-004-q36",
+   "text": "**Title.** Backup Codes for Account Recovery\n\n**Description.** The system shall provide backup codes to users for account recovery purposes.\n\n**Rationale.** The user story requires backup codes to be available for account recovery.\n\n**Acceptance criteria.**\n- Users can generate and access backup codes.\n- Backup codes can be used to authenticate when primary MFA methods are unavailable.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

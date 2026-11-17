@@ -1,0 +1,36 @@
+{
+  "id": "KC-FT-005",
+  "kind": "standard",
+  "title": "Move extra database connections off old low-level settings",
+  "story": "As a platform operator, I want to move the extra database connections of our identity server from old hand-written low-level settings to the officially supported configuration, so that upgrades stay safe and the setup is not left in an unsupported state.",
+  "acceptance_criteria": [
+    "The extra database connections use only the officially supported configuration method, so the deployment stays within what the vendor supports.",
+    "While the move is still in progress, any old-style settings that remain are written so that they cannot conflict with the new configuration.",
+    "Each extra database connection keeps a clear name, database type, account and connection address after the move, with nothing lost.",
+    "Transaction behavior of each extra database connection is stated on purpose and checked, so data stays consistent across databases.",
+    "A written plan names who removes the remaining old-style settings, and when, so no unsupported configuration is left behind."
+  ],
+  "barebones_story": "As an operator, I want to fix our extra database settings.",
+  "fact_sheet": {
+    "source_files": ["server-db.md"],
+    "identifiers": [
+      "conf/quarkus.properties",
+      "quarkus.datasource.user-store.db-kind",
+      "quarkus.datasource.user-store.username",
+      "quarkus.datasource.user-store.jdbc.url",
+      "quarkus.datasource.user-store.jdbc.transactions",
+      "user-store",
+      "db-kind"
+    ],
+    "generic_terms": ["Quarkus", "H2", "JDBC", "XA"],
+    "facts": [
+      "Using Quarkus properties in the conf/quarkus.properties file is considered unsupported.",
+      "It is strongly recommended to use the dedicated additional datasources options instead of raw Quarkus properties.",
+      "Before migrating to the dedicated options, datasource settings can still be given through Quarkus properties.",
+      "The datasource name in Quarkus properties must be written without quotation marks.",
+      "A quoted datasource name in Quarkus properties clashes with the new datasource options mapping.",
+      "Writing quarkus.datasource.user-store.db-kind=h2 is correct, while quarkus.datasource.\"user-store\".db-kind=h2 can cause issues.",
+      "A datasource set through Quarkus properties can define its db-kind, username, JDBC URL and JDBC transactions mode (xa)."
+    ]
+  }
+}

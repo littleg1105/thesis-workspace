@@ -1,0 +1,29 @@
+{
+ "id": "BW-NF-002",
+ "kind": "new_feature",
+ "title": "Email owners when someone signs in from a new device",
+ "story": "As an account owner, I want an email message when my account is used from a device I have not used before, so that I can react fast if someone else got in.",
+ "acceptance_criteria": [
+  "The system sends an email to the account owner after a sign-in from a device that is new for that account.",
+  "The email shows the device type, the device name and the time of the sign-in.",
+  "The email gives the owner a clear way to report that the sign-in was not theirs.",
+  "No email is sent for sign-ins from devices that the account already used."
+ ],
+ "not_in_documentation": "I searched the documentation text for new device, unknown device, alert, suspicious, notify and email notification of sign-in, and I found no description of a message to the owner after a sign-in from a new device.",
+ "fact_sheet": {
+  "source_files": [
+   "deep-dives/authentication/index.md",
+   "architecture/server.md"
+  ],
+  "identifiers": [],
+  "generic_terms": [
+   "JWT"
+  ],
+  "facts": [
+   "The deviceIdentifier is a unique identifier for the device, generated on the device when the application is installed.",
+   "The deviceName is the string form of the deviceType of the requesting device.",
+   "The requesting device is stored and associated with the user as a known device when the token request has been validated.",
+   "A command usually performs side effects, such as sending emails or push notifications, after it performs the state change."
+  ]
+ }
+}

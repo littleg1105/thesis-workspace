@@ -1,0 +1,1672 @@
+{
+ "agentic-docs": {
+  "topic": "Agentic search (LLM-driven grep, glob, read loops) versus vector retrieval, and a bounded form for a local 27B model with 16K context",
+  "methods": [
+   {
+    "name": "Bounded two-round 'map, then open' search",
+    "what_it_is": "Round 1: the LLM sees a short list of page names and headings (the map) plus the story. It picks sections by name. Round 2: the tool returns those sections whole. Optional round 3: the LLM asks for one more section. Hard limit on rounds and tokens.",
+    "change_for_this_tool": "Add a heading map (about 1,500 to 2,500 tokens for 45 to 70 files) before step 3. Replace the dense top 5 with sections the LLM names. Keep dense plus rerank as a fallback and as a second source of candidates.",
+    "evidence": [
+     {
+      "claim": "A link to a compact page index cut failed page fetches by agents (404s per task 2.23 for HTML to 0.11 for markdown plus index) and used fewer tokens than inlining the whole index. Accuracy stayed in the mid to high 90s for every format.",
+      "number": "2,400 runs; 404s per task 2.23 to 0.11",
+      "setting": "20 documentation sites, 5 questions each, Claude Code and Codex with hosted frontier models; compares page formats, not search methods",
+      "source_title": "Mintlify: llms.txt agent benchmark",
+      "url": "https://www.mintlify.com/blog/llms-txt-agent-benchmark",
+      "year": "2026"
+     },
+     {
+      "claim": "Agentic navigation over documents beat one-shot RAG on long documents. A search summary reports 46% against 6% on DocFinQA and 26.7% against 86% on FinanceBench (vendor claim). I could not read the ACL paper text, and the Mistral page only through a search snippet.",
+      "number": "46% vs 6% (DocFinQA); 26.7% to 86% (FinanceBench)",
+      "setting": "Financial long documents, hosted frontier models, not code, not Markdown docs, no local 27B",
+      "source_title": "Mistral: agentic search (and ACL 2026 industry paper 133)",
+      "url": "https://mistral.ai/news/agentic-search",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. 45 to 70 files fit in a heading map. This is the size where a map works best.",
+    "fits_exact_names": "Partly. The LLM can match a name in a heading. Names inside section bodies are not in the map. Combine with method 2.",
+    "runs_on_one_mac": "Uses the same 27B model through Ollama. The map plus story is about 3K to 4K tokens, which fits 16,384. Slow part is one extra LLM call, about 10 to 30 s on Apple silicon (my estimate, no source).",
+    "build_hours": "6 to 8",
+    "cost_at_run_time": "1 to 2 extra LLM calls per story (one is enough), about 3K to 4K extra input tokens",
+    "risks": "Weak models may pick generic pages and miss the right one. Headings alone may hide the setting name. The LLM can pick the same-word component page (truststore of adapter), so show the page path in the map. No evidence found for 27B quality here.",
+    "test_with_no_llm": "Replace the LLM with a stand-in: select sections by BM25 or by a hosted model once, then count how many of the 100 answer-key names appear in the returned text within 3,000 to 6,000 tokens. Also measure the share of returned text from pages not named in the key. Hosted model tests give an upper bound for the 27B.",
+    "verdict": "candidate",
+    "why": "Cheap, bounded, fits 45 to 70 files, and fixes wrong-page picks if the map is good. Evidence is from hosted models and other data. Test with a hosted model first."
+   },
+   {
+    "name": "Deterministic name grep on the docs, with the enclosing section returned",
+    "what_it_is": "A script, not an LLM, takes exact names from the story (quoted words, camelCase, kebab-case, dotted keys, UPPER_CASE) and greps the docs for them. Each hit returns its whole section and the page title. Then it merges with the dense results.",
+    "change_for_this_tool": "Add a lexical channel beside dense search. Extract names from the story text and criteria. Grep the 45 to 70 files, map each hit line to its chunk, and rank by name count. Show page path in each passage to separate components.",
+    "evidence": [
+     {
+      "claim": "Semantic search added to grep raised answer accuracy by 12.5% on average (6.5% to 23.5% by model). Best results came from both tools together.",
+      "number": "+12.5% (range 6.5 to 23.5)",
+      "setting": "Cursor Context Bench, offline questions on codebases, hosted models, agent with grep versus agent with grep plus semantic search; no sample size given",
+      "source_title": "Cursor: Improving agent with semantic search",
+      "url": "https://cursor.com/blog/semsearch",
+      "year": "2025"
+     },
+     {
+      "claim": "With results given inline, grep beat vector search in all 10 model and harness pairs, for example 93.1 against 83.6 and 86.2 against 62.9 (small model). Authors say vector fails with topical false friends, and grep fails when the agent never guesses the right word.",
+      "number": "grep 86.2 vs vector 62.9 (Flash-Lite, Chronos, inline)",
+      "setting": "116 LongMemEval questions (chat memory, not code), 5 hosted models, 4 harnesses",
+      "source_title": "Is Grep All You Need? How Agent Harnesses Reshape Agentic Search",
+      "url": "https://arxiv.org/html/2605.15184v1",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. Grep over 1 MB is instant. It was made for this size.",
+    "fits_exact_names": "Yes. It is the best fit for exact names. It fails for stories with no literal name in them, so keep dense search.",
+    "runs_on_one_mac": "Pure Python, no model. Milliseconds.",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "0 LLM calls, under 1 s",
+    "risks": "More distractors: a common word like 'truststore' hits many pages. Limit to rare tokens (low document frequency) and rank by rarity. Template source with macros may hide names.",
+    "test_with_no_llm": "For each of the 15 stories, extract names from the story only, run the grep, and count answer-key names present in the top 6,000 tokens. Compare with the current 87, 46 and 31 of 100. Also count tokens from pages not in the key.",
+    "verdict": "strong candidate",
+    "why": "No LLM, tiny build, directly aimed at exact names. Evidence is indirect (other data) but the logic is firm and the no-LLM test is exact."
+   },
+   {
+    "name": "Repair the code agent: inline hits with context, no tests, enclosing scope",
+    "what_it_is": "Keep an LLM or script that greps code, but change delivery. Skip test files. Return the matched line with 10 to 20 neighbour lines or the enclosing function or class. Put results straight into the prompt. Cap rounds at 2.",
+    "change_for_this_tool": "Change step 4: exclude test paths, use grep -C or a scope finder, rank hits by exact story names first, and cap the total code tokens. Optionally run one second round with names found in round 1.",
+    "evidence": [
+     {
+      "claim": "Giving search results inline in context beat writing them to files for the model to read: for GPT-5.4 in Codex grep fell from 93.1 inline to 55.2 programmatic. Same backbone scored 93.1 or 76.7 depending on the harness.",
+      "number": "93.1 to 55.2; 93.1 vs 76.7",
+      "setting": "116 LongMemEval questions, hosted models; not code",
+      "source_title": "Is Grep All You Need? How Agent Harnesses Reshape Agentic Search",
+      "url": "https://arxiv.org/html/2605.15184v1",
+      "year": "2026"
+     },
+     {
+      "claim": "Logged coding-agent search runs missed every gold file on 27 to 35% of samples. Retrieval-derived starting context gave higher file F1 and less later exploration than random context.",
+      "number": "27 to 35% total miss",
+      "setting": "Agent Retrieval Bench, 427 samples, 25 repositories, file-level retrieval for coding agents; abstract only",
+      "source_title": "Agent Retrieval Bench",
+      "url": "https://arxiv.org/abs/2607.24882v1",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Applies to the code repositories (12,000 to 100,000+ files), not the docs.",
+    "fits_exact_names": "Yes for names in the story. The weak part is patterns the 3-pattern LLM guesses.",
+    "runs_on_one_mac": "grep is native. A scope finder can use tree-sitter (small Python package, CPU).",
+    "build_hours": "4 to 8",
+    "cost_at_run_time": "Same LLM call as today, plus under 2 s of grep",
+    "risks": "Larger snippets use tokens that docs need. A budget split (for example 4,000 docs, 1,500 code) is required. Names common in code give noise.",
+    "test_with_no_llm": "Take names from the answer keys that are code names. Count how many appear in code hits with and without test filtering and context lines. Measure share of hits in test files (now 43 of 100).",
+    "verdict": "candidate",
+    "why": "Targets two measured faults (test hits, no neighbours). Evidence on delivery is indirect. Code hits matter less than docs for the 3 products."
+   },
+   {
+    "name": "Repo map or outline for the code side (symbol index)",
+    "what_it_is": "Build a compact list of files with their class and function names (as Aider does). Give the LLM or the script this map to find where a named setting or class lives. It shows structure, not whole files.",
+    "change_for_this_tool": "Replace blind grep patterns with a map lookup: match story names to symbols, then return those definitions with context. Build the map once per repo with tree-sitter and cache it.",
+    "evidence": [
+     {
+      "claim": "RepoMap had the best context yield at an 8K token budget. No single method won: embedding models led on MRR and Recall@20, and winners changed by task.",
+      "number": "best yield at 8K tokens (exact value not read)",
+      "setting": "Agent Retrieval Bench, 392,000 files, file-level retrieval; abstract only",
+      "source_title": "Agent Retrieval Bench",
+      "url": "https://arxiv.org/abs/2607.24882v1",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Made for large repos. Fits the code side, not the docs.",
+    "fits_exact_names": "Yes for symbol names. Settings in config files or YAML need extra parsing.",
+    "runs_on_one_mac": "CPU only, tree-sitter packages, minutes to index 100,000 files.",
+    "build_hours": "8 to 12",
+    "cost_at_run_time": "0 to 1 LLM call; seconds",
+    "risks": "Build cost near the 10 hour line. Five languages need five parsers. Gain is likely on code names, which are a smaller part of the keys.",
+    "test_with_no_llm": "Count code names from the answer keys that the map resolves to a definition from story names alone.",
+    "verdict": "weak",
+    "why": "Costly for the gain. Docs are the main fault. Do it only if the code names in the keys are many."
+   },
+   {
+    "name": "Open-ended ReAct search loop (grep, glob, read) by the 27B model",
+    "what_it_is": "The LLM calls search tools many times and decides when to stop, as Claude Code does.",
+    "change_for_this_tool": "Replace steps 3 and 4 with a free loop of 5 to 15 tool calls that fills the context with what the LLM reads.",
+    "evidence": [
+     {
+      "claim": "On repository code QA, deep agentic search scored 46.2% against 65.2% for semantic search, cost more than twice per correct answer, and 41.8% of its failures were silent hand-off errors. Abstract only.",
+      "number": "46.2% vs 65.2%; 41.8% of failures",
+      "setting": "SWE-QA, Python repositories, planner and subagent design; models not read",
+      "source_title": "Deep Agentic Search for Repository-Level Code Question Answering",
+      "url": "https://arxiv.org/abs/2608.01507",
+      "year": "2026"
+     },
+     {
+      "claim": "Opposite result: agents beat standard RAG on SWE-QA (OpenHands 70.79 with GPT-5.1). Weaker model Haiku 4.5 scored 55.2 grep against 44.0 vector, authors guess weaker models refine queries less well but did not measure it.",
+      "number": "70.79 (OpenHands); 55.2 vs 44.0",
+      "setting": "SWE-QA v2, 720 questions, 15 Python repos; LongMemEval for Haiku",
+      "source_title": "SWE-QA: Can Language Models Answer Repository-level Code Questions?",
+      "url": "https://arxiv.org/pdf/2509.14635",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Not needed for 1 MB of docs. It is made for large code.",
+    "fits_exact_names": "Yes, but it also loops and drifts. No exact name guarantee.",
+    "runs_on_one_mac": "A 27B with 16,384 tokens fills quickly: each read of a section costs 500 to 1,700 tokens, so 5 to 8 reads fill the window. Local tool-calling failures (loops, bad JSON) are reported only in informal blogs.",
+    "build_hours": "12 or more",
+    "cost_at_run_time": "5 to 15 LLM calls, 1 to 5 minutes per story on a Mac (my estimate)",
+    "risks": "Loops, shallow search, context overflow, silent wrong answers. Many more distractor reads.",
+    "test_with_no_llm": "Cannot be tested without an LLM. Needs a hosted model run with logging of tool calls.",
+    "verdict": "not for this tool",
+    "why": "Mixed evidence, high cost, and the 16K window and local 27B are against it. Use bounded rounds (method 1) instead."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "Semantic search plus grep beat grep alone by 12.5% on average (6.5 to 23.5% by model) in an offline codebase question test; best results use both",
+    "number": "+12.5%",
+    "url": "https://cursor.com/blog/semsearch",
+    "weight": "high"
+   },
+   {
+    "claim": "Inline grep beat vector in all 10 model and harness pairs on chat-memory QA (for example 86.2 vs 62.9 for a small model), but file delivery reversed 5 of 10 pairs. Delivery and harness matter as much as the search method. Not code data.",
+    "number": "10 of 10 inline; 5 of 10 reversed",
+    "url": "https://arxiv.org/html/2605.15184v1",
+    "weight": "high"
+   },
+   {
+    "claim": "Deep agentic search scored 46.2% against 65.2% for semantic search on repository code QA, at more than twice the cost per correct answer; 41.8% of failures were silent hand-off errors (abstract only)",
+    "number": "46.2 vs 65.2",
+    "url": "https://arxiv.org/abs/2608.01507",
+    "weight": "high"
+   },
+   {
+    "claim": "Agent Retrieval Bench: no method wins; RepoMap gave the best yield at 8K tokens; logged agent runs missed every gold file on 27 to 35% of samples",
+    "number": "27 to 35% miss",
+    "url": "https://arxiv.org/abs/2607.24882v1",
+    "weight": "medium"
+   },
+   {
+    "claim": "A compact page index link cut failed fetches from 2.23 to 0.11 per task and used fewer tokens than inlining it, with accuracy in the mid to high 90s in every format (hosted models, 2,400 runs)",
+    "number": "2.23 to 0.11 404s per task",
+    "url": "https://www.mintlify.com/blog/llms-txt-agent-benchmark",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Add a no-LLM exact-name grep channel over the 45 to 70 doc files that returns whole sections with the page path, and merge it with the dense results. Then, if the no-LLM test shows misses, add one bounded LLM round that picks sections by name from a heading map.",
+  "notes": "Looked for: head-to-head grep agent versus vector on code and docs (found only mixed results, mostly hosted models and Python or chat data); costs in calls and tokens (almost none reported with numbers; Is Grep paper reports none, Deep Agentic paper gives only \"less than half the cost per correct answer\"); small local model results (found only informal blogs on loops and bad tool calls, no controlled test with a 27B model and 16K context); evidence for the bounded map-then-open design with a local model (not found). Not read in full: Deep Agentic paper (abstract only), Agent Retrieval Bench (abstract only), ACL 2026 industry paper (PDF unreadable), Mistral, Snowflake MADQA (403), Augment post (no numbers; it says grep and find were enough on SWE-bench Verified, whose repos are small). Claims that Claude Code dropped vector search came from blogs only, no primary source found. The Zansara blog (Django: vector about 60%, grep agent about 68%) is one informal test, no models named. Handling of 'same word in a different component': no study measures it; the only support is the Is Grep paper noting vector false friends. My fix (show page path, rank by rare tokens) is likely, not shown. Build hours and Mac timings are my estimates."
+ },
+ "distractors": {
+  "topic": "Keeping wrong-component (distractor) passages out of the prompt",
+  "methods": [
+   {
+    "name": "Component and page labels on every chunk (contextual headers plus a scope filter)",
+    "what_it_is": "Before indexing, add a short header to each chunk: page title, heading path and the component it describes (server, adapter, CLI). At query time, find the story's component and down-rank or drop chunks of other components. A passage about an adapter option then cannot pose as a server passage.",
+    "change_for_this_tool": "Ingestion: put page title and heading path in front of the text that is embedded and BM25-indexed. Add a component field per file or section (path rules, or one LLM call per file, once). Query: map the story to components; penalise or drop mismatches.",
+    "evidence": [
+     {
+      "claim": "Adding a short situating context to each chunk before embedding and BM25 cuts failed top-20 retrievals",
+      "number": "5.7% to 3.7% (35% less) with contextual embeddings; to 2.9% (49% less) with contextual BM25; to 1.9% (67% less) with reranking",
+      "setting": "Several datasets incl. codebases, fiction, arXiv and science papers; Gemini text-004 embeddings, top 20 chunks, Cohere reranker over top 150; baseline is plain chunks. Vendor blog, not peer reviewed; context made by Claude 3 Haiku.",
+      "source_title": "Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/news/contextual-retrieval",
+      "year": "2024"
+     },
+     {
+      "claim": "Entity disambiguators in titles help the LLM separate same-name entities (I read only a search-result summary, not the paper text)",
+      "number": "no number read",
+      "setting": "Entity-ambiguity study of generated biography text (arXiv 2402.05629)",
+      "source_title": "Search summary of arXiv 2402.05629",
+      "url": "https://arxiv.org/html/2402.05629v4",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. It works at any size. For 45 to 70 files the labels can be checked by hand.",
+    "fits_exact_names": "Yes. It keeps BM25 and dense search and only adds labels, so exact-name matching stays. A header with the component name also makes 'truststore (adapter)' differ from 'truststore (server)' in both indexes.",
+    "runs_on_one_mac": "Yes. No new model at query time. Label building can use the local LLM once per file (45 to 70 calls).",
+    "build_hours": "4 to 6",
+    "cost_at_run_time": "0 to 1 small LLM call per story (story to component). Index time only: about 70 labelling calls.",
+    "risks": "Wrong label drops a needed passage (hard filter). Use a soft penalty first. Pages that cover several components need section-level labels. Does not help if the distractor is in the right component but the wrong feature.",
+    "test_with_no_llm": "Re-run the answer-key script: names found in top-k, and share of retrieved text from pages or components not named by the key, with and without headers and with soft and hard component filter. Compare at equal token budget.",
+    "verdict": "strong candidate",
+    "why": "Cheap, no new model, aimed at the exact fault (same words, other component). Gain on this corpus is not measured; the 35 to 67% is other data. Label errors are the risk."
+   },
+   {
+    "name": "LLM relevance grader on a component-aware scale (pointwise or one listwise call)",
+    "what_it_is": "A small LLM reads the story and all candidate passages and gives each a grade from 1 (unrelated) to 5 (essential). The rubric asks: same component and feature as the story? Passages below the cut are dropped. Top reranked passages are kept regardless, to protect recall.",
+    "change_for_this_tool": "Between rerank and prompt: one grading call over about 15 to 20 candidates (docs and code hits). Rubric names component, feature and 'same words, other component = grade 1'. Keep the top 2 by rerank always. Fill the freed budget with next-best pages.",
+    "evidence": [
+     {
+      "claim": "A cheap LLM grader on a 5-level scale drops many chunks and keeps most needed ones; it beat rerank-score cutoffs and plain LLM selection",
+      "number": "about 68% of chunks dropped, about 96% of needed chunks kept; at 98% recall only about 30% or more dropped, against 7% for top-N truncation; about 0.7 s extra per query",
+      "setting": "One vendor's production support questions, about 15 chunks per query, undisclosed small hosted model. Blog post, not peer reviewed, sample size not given.",
+      "source_title": "How we taught a small LLM to throw away 68% of our RAG context",
+      "url": "https://kapa.ai/blog/how-we-prune-rag-context",
+      "year": "2025"
+     },
+     {
+      "claim": "One hard distractor added to the gold passage lowers answer accuracy; an LLM can score distraction from one passage with one forward pass",
+      "number": "Llama-3.2-3B 82.6 to 71.5; Llama-3.1-8B 80.6 to 73.9; Llama-3.3-70B 81.1 to 75.2 (6 to 11 points, p<0.01)",
+      "setting": "Natural Questions (1,926 queries after filtering), exact-match accuracy, gold only versus gold plus one hard distractor; also PopQA, TriviaQA, WebQA",
+      "source_title": "The Distracting Effect: Understanding Irrelevant Passages in RAG",
+      "url": "https://arxiv.org/html/2505.06914",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes. It works on any candidate list; with 15 to 20 candidates the cost is small.",
+    "fits_exact_names": "Indirect. It does not search, so it cannot find a name. It can keep a passage that holds an exact name if the rubric says to keep a passage that defines a name from the story.",
+    "runs_on_one_mac": "Yes, with the same 27B model through Ollama, but slow: expect tens of seconds for a long listwise prompt (my estimate, not measured). A 7B to 8B model of another family is faster and weaker. 16k context holds about 15 passages of 300 tokens.",
+    "build_hours": "5 to 8",
+    "cost_at_run_time": "1 extra LLM call per story (listwise), or 15 to 20 short calls (pointwise). Likely 10 to 40 s locally.",
+    "risks": "Recall loss: about 1 question in 25 lost a needed chunk in the only measure found. The grader may share the generator's blind spots, so use a different model family. Over-pruning leaves few passages. The grader can be fooled by the same distractor words.",
+    "test_with_no_llm": "Not fully. Use the 15 answer keys with a grader call (a hosted model is fine): names kept versus names in candidates (recall loss), and share of dropped text from non-key pages. A cutoff sweep gives a recall-versus-compression curve.",
+    "verdict": "candidate",
+    "why": "Targets the fault directly and has the best published recall-versus-drop curve, but that data is a vendor blog. Needs a recall guard. Local speed and recall loss on this corpus are unknown."
+   },
+   {
+    "name": "Sentence-level pruning with Provence (a trained pruner and reranker)",
+    "what_it_is": "A 430M-parameter model reads the story and one passage and keeps only the sentences that matter for it. It also gives a rerank score. It cuts text inside a passage; it does not remove a whole off-topic page by itself.",
+    "change_for_this_tool": "After retrieval, run Provence on each candidate with the story as the query (long pages split to 512 tokens). Keep pruned text at threshold 0.1 (conservative). Use the freed tokens to add more pages, or a neighbour section. Never prune code hits.",
+    "evidence": [
+     {
+      "claim": "Provence prunes about half to three quarters of context with little or no accuracy loss",
+      "number": "NQ: full context 71.8, Provence 72.3 to 72.6 at 62 to 76% compression; HotpotQA 57.0 vs 54.8 to 56.7 at 66 to 84%; TyDi QA 73.9 vs 70.2 to 73.6",
+      "setting": "English QA, LLM-judged, DeBERTa-v3-large trained on MS MARCO and NQ; top-5 passages, threshold 0.1 or 0.5; baseline is unpruned context",
+      "source_title": "Provence: efficient and robust context pruning for retrieval-augmented generation",
+      "url": "https://arxiv.org/html/2501.16214",
+      "year": "2025"
+     },
+     {
+      "claim": "Other compressors lose more on the same test",
+      "number": "NQ: LLMLingua2 59.5 at 74% compression; LongLLMLingua 61.3 at 69%; RECOMP extractive 70.6 at 44%; Provence 72.3 to 72.6",
+      "setting": "Same Natural Questions setup as above",
+      "source_title": "Provence: efficient and robust context pruning for retrieval-augmented generation",
+      "url": "https://arxiv.org/html/2501.16214",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes. It works one passage at a time, so corpus size does not matter.",
+    "fits_exact_names": "Unknown. A sentence that holds a setting name and default is kept if it matches the story. It was trained on Wikipedia QA, English only, never on config docs or macro templates. Risk of cutting the defining sentence.",
+    "runs_on_one_mac": "Yes. 430M parameters, CPU or Apple GPU through transformers with trust_remote_code. Paper: 25 s for 50 samples on GPU. The model page gives a non-commercial licence (two variants listed), fine for a thesis. Max 512 tokens.",
+    "build_hours": "4 to 6",
+    "cost_at_run_time": "No LLM call. About 0.1 to 0.5 s per passage on CPU (my estimate).",
+    "risks": "A distractor sentence that shares words with the story is kept (pruning is by relevance, not by component). A needed sentence can be cut. Template macros may confuse it. It may hide the context that the per-passage note step needs.",
+    "test_with_no_llm": "Yes. For each story: names from the key found before and after pruning at fixed thresholds; tokens before and after; names per 1,000 tokens. Then refill the budget with extra pages and re-count names found.",
+    "verdict": "candidate",
+    "why": "Real, local, cheap, good at budget packing (about 60% fewer tokens at no loss on QA data). It does not remove wrong-component text. Its value here is to fit more pages in 3,000 to 6,000 tokens."
+   },
+   {
+    "name": "Calibrated score cut-off and abstention on weak evidence",
+    "what_it_is": "Turn raw reranker scores into a comparable scale (sigmoid, or relative to the top score). Keep a passage only above a cut set on the 15 labelled stories. If no passage is strong, say so in the prompt so the LLM writes generic requirements and does not invent product facts.",
+    "change_for_this_tool": "Replace the fixed 'top 5 with cosine 0.4' rule: use cross-encoder logits, sigmoid, then keep passages within a margin of the best one and above a floor. Pass a 'weak evidence' flag when all are below the floor.",
+    "evidence": [
+     {
+      "claim": "With insufficient context LLMs often still answer; abstaining on a sufficiency signal improves the share of correct answers",
+      "number": "hallucination with insufficient context 15.4% (GPT-4o) to 40.4% (Gemini 1.5 Pro); selective generation +2 to 10% correct among answered",
+      "setting": "FreshQA, Musique-Ans, HotpotQA (500 each), context cut to 6,000 tokens; sufficiency rater Gemini 1.5 Pro 93% accurate on 115 hand-labelled cases",
+      "source_title": "Sufficient Context: A New Lens on Retrieval Augmented Generation Systems",
+      "url": "https://arxiv.org/html/2411.06037",
+      "year": "2024"
+     },
+     {
+      "claim": "A query-dependent mapping of cosine scores allows one global cut-off with a small recall loss (abstract only; no numbers read)",
+      "number": "no number read",
+      "setting": "MS MARCO and one retailer's product search, plus an online A/B test",
+      "source_title": "Relevance Filtering for Embedding-based Retrieval",
+      "url": "https://arxiv.org/abs/2408.04887",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes, and it is the only tuning needed; but 15 labelled stories is a thin sample for a cut-off.",
+    "fits_exact_names": "No effect on matching. The ms-marco MiniLM scores query-passage match; a same-word wrong-component passage can score high.",
+    "runs_on_one_mac": "Yes. No new model.",
+    "build_hours": "2 to 3",
+    "cost_at_run_time": "None.",
+    "risks": "A score cannot tell 'same words, other component'; it is weak against this fault. An over-tight cut drops needed text; the 0.7 threshold bug of this project came from exactly this. The prompt already writes notes per passage, so the flag adds little.",
+    "test_with_no_llm": "Yes. Sweep the cut-off on the 15 keys: names kept versus passages kept, and share of non-key text. Use leave-one-product-out to avoid tuning on the test.",
+    "verdict": "weak",
+    "why": "Cheap and safe to try, but a score cannot see the component. Do it as hygiene (sigmoid plus margin), not as the distractor fix. The sufficiency numbers come from QA, not from this task."
+   },
+   {
+    "name": "NLI entailment filter (drop passages that do not entail the answer)",
+    "what_it_is": "An NLI model (for example BART-large, 407M) checks whether a passage supports the question and its answer. Passages that do not entail are dropped before generation.",
+    "change_for_this_tool": "Needs a hypothesis. A story has no single answer to test, so one would test 'passage supports a security statement about this story'. This is vague and weak.",
+    "evidence": [
+     {
+      "claim": "An NLI filter stops harm from irrelevant context but throws away useful passages",
+      "number": "2WikiMQA 53.1 (plain retrieval) to 39.0 (NLI filter), no-retrieval 32.0; NQ 40.6 to 37.0; StrategyQA 59.6 to 66.2",
+      "setting": "Llama-2-13B few-shot, Google top-1 passage, EM/F1; the paper notes 83% of 2WikiMQA examples fall in the low-entailment bin where retrieval still helped",
+      "source_title": "Making Retrieval-Augmented Language Models Robust to Irrelevant Context",
+      "url": "https://arxiv.org/html/2310.01558",
+      "year": "2023"
+     }
+    ],
+    "fits_small_corpus": "Works at any size, but needs a testable answer; this task has none.",
+    "fits_exact_names": "No. Entailment judges meaning, not names.",
+    "runs_on_one_mac": "Yes, 407M model on CPU.",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "About 20 short NLI calls per story, under 5 s on CPU (my estimate).",
+    "risks": "High recall loss (evidence above). Background documentation does not 'entail' a requirement, so many useful passages are dropped. Does not detect a wrong component.",
+    "test_with_no_llm": "Yes: names kept after the filter against the keys. I expect a large loss.",
+    "verdict": "not for this tool",
+    "why": "Measured to lose the gains it protects (2WikiMQA 53.1 to 39.0). Documentation passages rarely entail a story. A grader with a component rubric does the same job better."
+   },
+   {
+    "name": "Token-level or abstractive compression (LLMLingua-2, RECOMP abstractive)",
+    "what_it_is": "A model drops tokens, or writes a short summary, so the prompt is shorter. LLMLingua-2 labels each token keep or drop. RECOMP abstractive writes a summary of the passages.",
+    "change_for_this_tool": "Would compress the 3,000 to 6,000 token block before generation. Not suited: names, defaults and macro text must stay exact.",
+    "evidence": [
+     {
+      "claim": "Token-dropping compressors lose accuracy at high compression on QA, while a sentence-level pruner does not",
+      "number": "NQ: LLMLingua2 59.5 at 74% compression, against 71.8 for full context",
+      "setting": "Natural Questions, top-5 passages, LLM-judged, from the Provence paper's comparison",
+      "source_title": "Provence: efficient and robust context pruning for retrieval-augmented generation",
+      "url": "https://arxiv.org/html/2501.16214",
+      "year": "2025"
+     },
+     {
+      "claim": "RECOMP can compress retrieved text to about 6% with minimal loss and can return an empty string when the text is irrelevant (abstract; per-dataset numbers not read)",
+      "number": "compression as low as 6%",
+      "setting": "Language modelling and open-domain QA, summarisers trained per task",
+      "source_title": "RECOMP: Improving Retrieval-Augmented LMs with Compression and Selective Augmentation",
+      "url": "https://arxiv.org/abs/2310.04408",
+      "year": "2023"
+     }
+    ],
+    "fits_small_corpus": "Not needed: the block is already only 3,000 to 6,000 tokens.",
+    "fits_exact_names": "No. Token dropping or summaries can change or lose names and numbers; an abstractive summary may state a wrong fact.",
+    "runs_on_one_mac": "LLMLingua-2 yes (XLM-RoBERTa-large size). RECOMP abstractive needs a trained T5-size model per task; no off-the-shelf version found for this task.",
+    "build_hours": "RECOMP: 10 or more (needs training data); LLMLingua-2: 2 to 3",
+    "cost_at_run_time": "Under 1 s for LLMLingua-2; RECOMP abstractive adds a generation step.",
+    "risks": "Loses exact names and defaults. Adds a summary step that can invent facts. No training data for RECOMP.",
+    "test_with_no_llm": "Yes: names kept after compression against the keys.",
+    "verdict": "not for this tool",
+    "why": "The tool needs exact names and defaults kept word for word. Token dropping and summaries break that, and the prompt budget is not the main fault."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "One hard distractor added to the gold passage lowers answer accuracy by 6 to 11 points on every model tested (NQ, 3B to 70B, exact match, p<0.01).",
+    "number": "Llama-3.2-3B 82.6 to 71.5; Llama-3.3-70B 81.1 to 75.2",
+    "url": "https://arxiv.org/html/2505.06914",
+    "weight": "high"
+   },
+   {
+    "claim": "Related but non-answering passages hurt far more than random ones; random text even raised accuracy (gold-only Llama2 0.564; one near distractor 0.428; random docs up to +35%).",
+    "number": "0.5642 to 0.4283 with one distractor",
+    "url": "https://arxiv.org/abs/2401.14887",
+    "weight": "high"
+   },
+   {
+    "claim": "A small LLM grader on a 5-level scale dropped about 68% of chunks and kept about 96% of needed ones; at 98% recall only about 30% or more could be dropped (vendor data, not peer reviewed).",
+    "number": "68% dropped, 96% recall kept",
+    "url": "https://kapa.ai/blog/how-we-prune-rag-context",
+    "weight": "medium"
+   },
+   {
+    "claim": "Prepending a short context to each chunk before embedding and BM25 cuts failed top-20 retrievals by 35% (embeddings), 49% (plus BM25), 67% (plus reranking). Other data, vendor blog.",
+    "number": "5.7% to 1.9% failure",
+    "url": "https://www.anthropic.com/news/contextual-retrieval",
+    "weight": "medium"
+   },
+   {
+    "claim": "Provence (430M, local) prunes 62 to 76% of tokens with NQ score 72.3 to 72.6 against 71.8 full context; LLMLingua2 gets 59.5 at 74%.",
+    "number": "72.3 to 72.6 vs 71.8",
+    "url": "https://arxiv.org/html/2501.16214",
+    "weight": "high"
+   },
+   {
+    "claim": "The NLI filter removes the harm of noise but also the gain: 2WikiMQA 53.1 with plain retrieval, 39.0 with the filter.",
+    "number": "53.1 to 39.0",
+    "url": "https://arxiv.org/html/2310.01558",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Give every chunk a page title, heading path and component label (in both dense and BM25 indexes), then run one LLM grader with a component-aware rubric that always keeps the top reranked passages, so wrong-component passages are demoted before generation and recall is guarded. Use Provence-style sentence pruning only to pack more pages into the same 3,000 to 6,000 tokens, and test every step first with the answer keys (names kept, share of non-key text) before any generation.",
+  "notes": "Looked for and not found: any published test of these filters on technical product documentation or configuration docs, or on code plus docs; any measure of recall loss from an LLM grader on documentation (only the vendor blog gives one, with undisclosed data); any test of Provence on config text or macro templates (trained on MS MARCO and NQ, English only); any paper that tests component-level metadata filters for same-word passages. I did not read the full text of RECOMP, CRAG, Chain-of-Note, ChunkRAG or the Cosine Adapter paper (abstracts or search summaries only), so I give no per-dataset numbers for them. Chain-of-Note (per-passage reading notes, reported +7.9 EM with fully noisy documents, a trained 7B model, from a search summary) is already in the fixed prompt, so it is not a new method; its note step comes after the passage is in the prompt, so it cannot free tokens. CRAG's evaluator is a trained small model with a web fallback; not suited here. Reranker calibration advice on blogs is anecdotal; I gave it no weight. Build-hour, local speed and run-time cost figures are my estimates. Provence's model page lists two licences (both non-commercial); fine for a thesis, check before any release. The Power of Noise numbers (Llama2, Phi-2, Falcon, MPT at 2.7 to 7B, Natural Questions, 100-word Wikipedia passages) are small-model results on other data."
+ },
+ "mac": {
+  "topic": "Local embedding and reranking models on an Apple Silicon Mac (late 2026)",
+  "methods": [
+   {
+    "name": "Qwen3-Reranker (0.6B or 4B) as the second stage, served by llama.cpp",
+    "what_it_is": "A small LLM reads the query and one passage together and gives a relevance score. It replaces the old MiniLM cross-encoder. It reads up to 32K tokens, so long sections are not cut. It takes a task instruction.",
+    "change_for_this_tool": "Replace ms-marco-MiniLM with Qwen3-Reranker. Raise the candidate pool to 50 to 100 (dense plus BM25). Run it with llama-server --reranking or in Python. Rerank whole sections, then pack the best into the token budget.",
+    "evidence": [
+     {
+      "claim": "Qwen3-Reranker beats BGE-reranker-v2-m3 and gte/jina rerankers on text and code retrieval; 4B is about equal to 8B on English retrieval",
+      "number": "MTEB-R: 0.6B 65.80, 4B 69.76, 8B 69.02, BGE-v2-m3 57.03. MTEB-Code: 0.6B 73.42, 4B 81.20, BGE 41.38",
+      "setting": "Public retrieval benchmarks, top-100 candidates from Qwen3-Embedding-0.6B, Qwen's own report; baseline is other rerankers, not MiniLM",
+      "source_title": "Qwen3 Embedding blog, reranker table",
+      "url": "https://qwenlm.github.io/blog/qwen3-embedding",
+      "year": "2025"
+     },
+     {
+      "claim": "llama.cpp server has a rerank endpoint (/rerank, /v1/rerank; Jina and TEI request formats). Decoder rerankers such as Qwen3 have no ubatch input limit; BERT-style ones must fit it",
+      "number": "scores 0 to 1; no speed number",
+      "setting": "Official server README",
+      "source_title": "llama.cpp server README",
+      "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. A reranker needs no index and works at any corpus size. The gain is shown on large benchmarks; for 45 to 70 files it is only likely.",
+    "fits_exact_names": "Partly. It sees the exact tokens, so a passage with the name can score high. It can still rank a same-word distractor high. Test it.",
+    "runs_on_one_mac": "Q4_K_M files: 0.6B about 0.4 GB, 8B about 4.7 GB (community uploads, not checked). 4B is about 2.5 GB. Ollama has no native rerank API (issue 4510 is closed with no linked change); use llama-server or sentence-transformers. No Mac speed number found. Likely: 0.6B scores 100 passages of 500 tokens in a few seconds, 4B in tens of seconds. Measure it.",
+    "build_hours": "4 to 6",
+    "cost_at_run_time": "No LLM calls. Roughly 2 to 30 s per story for 100 candidates (estimate, unmeasured). Runs in a second llama-server next to the 27B model; 4B Q4 needs about 3 GB plus cache.",
+    "risks": "Some community GGUF conversions give wrong scores (near 0 for all); check that scores separate. A better reranker may rank distractor pages higher if the query is vague. A fork build was needed at first for some cards.",
+    "test_with_no_llm": "For each of the 15 stories, build the candidate pool, rerank, pack to 3,000 and 6,000 tokens, and count the answer-key names in the packed text. Count off-key pages. Compare MiniLM, 0.6B and 4B.",
+    "verdict": "strong candidate",
+    "why": "Best-evidenced, cheap swap, long input, runs through llama.cpp. It fixes the ranking step but not the recall of the candidate pool. Gain here is unproven."
+   },
+   {
+    "name": "Better first-stage embedder with long input: Qwen3-Embedding-0.6B/4B, EmbeddingGemma-300M, bge-m3",
+    "what_it_is": "A newer embedding model replaces all-mpnet-base-v2. Mpnet reads only 384 pieces. These read 2K to 32K tokens, so the end of a long section is not lost. Some take an instruction prefix for the query.",
+    "change_for_this_tool": "Re-embed the docs with the new model. Use the story text with the model query prefix. Keep chunks at page or section level. Use the result as one input list beside BM25, not as the only list.",
+    "evidence": [
+     {
+      "claim": "Qwen3-Embedding is stronger than older small embedders and supports 32K context and instructions",
+      "number": "MTEB English v2: 0.6B 70.70, 4B 74.60, 8B 75.22",
+      "setting": "MTEB English v2 mean task score, Qwen's report; no mpnet baseline read",
+      "source_title": "Qwen3 Embedding technical report",
+      "url": "https://arxiv.org/pdf/2506.05176",
+      "year": "2025"
+     },
+     {
+      "claim": "EmbeddingGemma 300M has 2,048-token context; quantized versions lose little",
+      "number": "MTEB English v2 69.67 full; Q8_0 69.49; Q4_0 69.31. MTEB Code 68.76; Q4_0 67.99",
+      "setting": "MTEB, Google quantization-aware checkpoints",
+      "source_title": "EmbeddingGemma model card",
+      "url": "https://huggingface.co/google/embeddinggemma-300m",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes for model size. Gains on big benchmarks may be small for 50 files; the main gain here is no truncation at 384.",
+    "fits_exact_names": "Weak by itself. Dense models blur exact option names. Use with BM25.",
+    "runs_on_one_mac": "Ollama serves embeddinggemma and Qwen3-Embedding through /api/embed (docs name embeddinggemma; Qwen3 tags seen in guides). Qwen3-Embedding-4B GGUF Q4_K_M 2.5 GB, Q8_0 4.28 GB. 0.6B is about 0.4 to 0.6 GB. 1 to 2 MB of text is about 300K to 600K tokens: likely seconds to a few minutes on Apple GPU for 0.3 to 0.6B, a few minutes for 4B (estimate; no measured Mac embedding speed found).",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "None per story except one query embed. One-time index build per product.",
+    "risks": "Query prefix errors lower quality silently. Ollama embedding output depends on num_ctx. A stronger dense model still gives same-word distractors. Mpnet cosine 0.4 threshold does not transfer; re-tune it.",
+    "test_with_no_llm": "Embed sections with mpnet and the new model. For each story, rank sections and measure recall of answer-key names at top 5 and top 10 and share of off-key pages.",
+    "verdict": "candidate",
+    "why": "Real and cheap fix for the 384 cut-off. Gain over mpnet on this data is only likely, not shown. Should feed a hybrid, not replace BM25."
+   },
+   {
+    "name": "Code-aware embedder for the code side: jina-code-embeddings 0.5B or 1.5B",
+    "what_it_is": "An embedding model trained on code and docs pairs. It matches a natural-language query to a code chunk. It reads 32K tokens.",
+    "change_for_this_tool": "Index code chunks (a function or file window found by the grep hits, with neighbour lines), not only one-line hits. Embed the story with the nl2code prefix. Rank the chunks and drop test files.",
+    "evidence": [
+     {
+      "claim": "Code embedder beats a general embedder of similar size on code retrieval",
+      "number": "MTEB Code avg: jina 0.5B 78.72, 1.5B 78.94, Qwen3-Embedding-0.6B 74.69",
+      "setting": "25 code benchmarks, Jina's own table; not security or product-doc queries",
+      "source_title": "Jina Code Embeddings: SOTA Code Retrieval at 0.5B and 1.5B",
+      "url": "https://jina.ai/news/jina-code-embeddings-sota-code-retrieval-at-0-5b-and-1-5b",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Not made for it. A repo of 12K to 100K files is too big to embed fully in a short run; use it only on grep candidate files.",
+    "fits_exact_names": "No. Exact names are better found by grep. Use it to rank, not to find.",
+    "runs_on_one_mac": "0.5B about 1 GB at fp16. GGUF 1 to 4 bit builds exist. Licence seen in one search result: CC-BY-NC-4.0 (not verified here; fine for thesis, check).",
+    "build_hours": "8 to 12",
+    "cost_at_run_time": "Embed a few hundred code windows per story: seconds to tens of seconds.",
+    "risks": "More build work. Can pull in more test files and wrong-component code that looks similar. Benchmarks are about code search, not about finding config facts.",
+    "test_with_no_llm": "Take answer-key names that live in code. Check if the ranked windows hold them with the new method versus the first 3 grep lines.",
+    "verdict": "weak",
+    "why": "Evidence is on code benchmarks only. Grep with context lines and test-file filter is cheaper and fits exact names better. Try only after that."
+   },
+   {
+    "name": "BGE-M3 sparse plus dense (and multi-vector) in one model",
+    "what_it_is": "One 8K-context model gives a dense vector and a learned word-weight (sparse) vector for each text. The two scores are added. It gives lexical matching of exact terms inside the same index.",
+    "change_for_this_tool": "Index sections with bge-m3 (FlagEmbedding package). Score with dense plus sparse weights, then rerank. It can stand in for or add to BM25.",
+    "evidence": [
+     {
+      "claim": "Dense plus sparse beats dense alone, most on long documents",
+      "number": "MLDR nDCG@10: dense 52.5, sparse 62.2, dense+sparse 64.8, all three 65.0. MIRACL dense 67.8, all 70.0",
+      "setting": "Multilingual long-document and Wikipedia benchmarks; figures from a secondary summary of the paper, not checked; the model card shows them only as images",
+      "source_title": "emergentmind BGE-M3 summary",
+      "url": "https://www.emergentmind.com/topics/bge-m3",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes, sparse part needs no large corpus.",
+    "fits_exact_names": "Better than dense. Still plain BM25 is likely as good for names; learned sparse is not shown to beat it on option names.",
+    "runs_on_one_mac": "About 0.57B (size not on card; known as XLM-R large). GGUF exists (Q4_K_M cosine 0.98 versus f16, Q8_0 0.999; one SciFact nDCG@10 0.6458). Sparse and multi-vector heads need the Python package, not Ollama.",
+    "build_hours": "4 to 6",
+    "cost_at_run_time": "None per story.",
+    "risks": "Extra dependency. Gain over BM25 beside a dense model is likely small. Distractors with same word stay.",
+    "test_with_no_llm": "Compare BM25+mpnet, BM25+bge-m3 dense, bge-m3 dense+sparse on the 15 stories by name recall at 3,000 and 6,000 tokens.",
+    "verdict": "candidate",
+    "why": "Evidence fits long text and lexical need, but the numbers are secondary and from other data. BM25 already on the main list may cover most of the gain."
+   },
+   {
+    "name": "Small ColBERT late-interaction models (answerai-colbert-small, mxbai-edge-colbert)",
+    "what_it_is": "Each word piece gets its own vector. The query matches word by word (MaxSim). This keeps exact terms better than one vector per chunk. A 33M model is very small.",
+    "change_for_this_tool": "Index passage-size pieces (a paragraph or a definition) with a ColBERT model through PyLate. Use as a third list or as the reranker before the cross-encoder. Gives passage-level hits inside a section.",
+    "evidence": [
+     {
+      "claim": "A 33M ColBERT matches or beats small dense models on BEIR",
+      "number": "BEIR subset average 0.533 versus bge-small-en-v1.5 0.517; model card BEIR avg 53.79 versus ColBERTv2 50.02",
+      "setting": "BEIR (7 datasets in the mixedbread report); no code or product-doc data",
+      "source_title": "Fantastic (small) Retrievers and How to Train Them: mxbai-edge-colbert-v0 Tech Report",
+      "url": "https://arxiv.org/pdf/2510.14880",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes. Index is small for 1 MB of text.",
+    "fits_exact_names": "Better than one-vector dense, still unproven for option names.",
+    "runs_on_one_mac": "33M parameters: fast on CPU or MPS (no number found). Python via PyLate; not in Ollama or llama.cpp.",
+    "build_hours": "6 to 8",
+    "cost_at_run_time": "None per story.",
+    "risks": "New library and index format; limited sources for Mac speed. Gain over BM25 plus a good reranker may be low.",
+    "test_with_no_llm": "Name recall at fixed budget for ColBERT alone and fused with BM25, on the 15 stories.",
+    "verdict": "weak",
+    "why": "Interesting but evidence is general BEIR only. BM25 plus Qwen3 reranker likely gets most of the gain with less new code."
+   },
+   {
+    "name": "Quantized models and Mac runtime choice (GGUF via llama.cpp, MLX, MPS)",
+    "what_it_is": "Store embedding or reranking weights in 4 to 8 bits to save memory. Choose the runtime: llama.cpp (Metal), MLX, or PyTorch MPS.",
+    "change_for_this_tool": "Use Q8_0 for embedders and rerankers (Q5 or Q6 if tight). Run them in a separate llama-server or sentence-transformers process. Do not run them at the same time as the 27B model if memory is short; run search first, then generate.",
+    "evidence": [
+     {
+      "claim": "Q8_0 is near lossless; Q4_K_M loses more in vector drift",
+      "number": "bge-m3 mean cosine to f16: Q4_K_M 0.980, Q8_0 0.999. Qwen3-Embedding-0.6B Q4_K_M 0.975, min 0.943",
+      "setting": "Cosine drift only, not retrieval scores, community model cards",
+      "source_title": "bge-m3 GGUF model card (smarttasks)",
+      "url": "https://huggingface.co/smarttasks/bge-m3-GGUF",
+      "year": "2026"
+     },
+     {
+      "claim": "EmbeddingGemma quantization-aware checkpoints lose little",
+      "number": "MTEB English v2 drop: Q8_0 0.18, Q4_0 0.36 points",
+      "setting": "MTEB, Google",
+      "source_title": "EmbeddingGemma model card",
+      "url": "https://huggingface.co/google/embeddinggemma-300m",
+      "year": "2025"
+     },
+     {
+      "claim": "On an M2 Ultra, MLX had the highest generation throughput; Ollama trailed; PyTorch MPS was limited on large models and long context",
+      "number": "no tokens-per-second in abstract",
+      "setting": "LLM generation only, Qwen2.5, not embeddings",
+      "source_title": "Production-Grade Local LLM Inference on Apple Silicon (arXiv 2511.05502)",
+      "url": "https://arxiv.org/abs/2511.05502v1",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Not relevant (a runtime issue).",
+    "fits_exact_names": "Not relevant.",
+    "runs_on_one_mac": "Memory: a 27B model at Q4 needs about 16 to 18 GB plus KV cache for 16K (my estimate, no source read). On a 32 GB Mac that leaves about 8 to 10 GB: fits 0.6B to 4B Q4 or Q8 models. 8B reranker Q4 (4.7 GB) is possible but tight on 32 GB; fine on 48 GB or more. No measured Mac speeds for embedding were found.",
+    "build_hours": "2 to 3 (mostly a benchmark script)",
+    "cost_at_run_time": "Model load of a few seconds each time if models are unloaded.",
+    "risks": "Quant effects on retrieval are not measured independently; cosine drift does not give nDCG. Bad GGUF conversions of Qwen3 rerankers have been reported. MLX embedding and reranking ports exist (mlx-embeddings, zerank-2 MLX) but no head-to-head speed data was found.",
+    "test_with_no_llm": "Run f16 versus Q8 versus Q4 of the chosen model and compare name recall on the 15 stories. If equal, use Q8 or Q4.",
+    "verdict": "candidate",
+    "why": "Needed to make methods 1 and 2 fit the Mac. Safe rule: Q8 for small models, measure Q4 for 4B+. Speeds must be measured here."
+   },
+   {
+    "name": "Large 8B embedding or reranker models, and listwise rerankers (Qwen3 8B, jina-reranker-v3)",
+    "what_it_is": "Bigger models in the 4 to 8B class. jina-reranker-v3 reads many passages in one context and ranks them together (0.6B).",
+    "change_for_this_tool": "Swap in the 8B model or the listwise reranker at the rerank step only.",
+    "evidence": [
+     {
+      "claim": "8B is not better than 4B for reranking English retrieval",
+      "number": "MTEB-R: 4B 69.76, 8B 69.02; MTEB-Code 81.20 versus 81.22",
+      "setting": "Qwen report, top-100 from Qwen3-Embedding-0.6B",
+      "source_title": "Qwen3 Embedding blog",
+      "url": "https://qwenlm.github.io/blog/qwen3-embedding",
+      "year": "2025"
+     },
+     {
+      "claim": "jina-reranker-v3 is small and listwise; its code score is below Qwen3-Reranker-4B",
+      "number": "BEIR 61.94; CoIR 70.64 versus Qwen3-Reranker-4B 73.91 (Jina's own table)",
+      "setting": "BEIR with top-100 from jina-embeddings-v3; CoIR from vendor blog",
+      "source_title": "Jina Reranker v3 blog and paper",
+      "url": "https://jina.ai/news/jina-reranker-v3-0-6b-listwise-reranker-for-sota-multilingual-retrieval/",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes but little extra gain.",
+    "fits_exact_names": "Same as method 1.",
+    "runs_on_one_mac": "8B Q4 about 4.7 GB; slow beside a 27B model; 8B embedding at 4096 dimensions is too heavy for no gain.",
+    "build_hours": "2 (after method 1)",
+    "cost_at_run_time": "About 2 times the cost of 4B.",
+    "risks": "Memory pressure beside the 27B model; no gain over 4B per the data.",
+    "test_with_no_llm": "Same test as method 1 with 8B added.",
+    "verdict": "not for this tool",
+    "why": "The 8B model brings no measured gain over 4B and takes the memory the 27B needs. Stay at 0.6B to 4B."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "Qwen3-Reranker-4B scores higher than 0.6B and BGE-reranker-v2-m3 on retrieval and code; 8B is not better than 4B on English. Numbers: MTEB-R 69.76 (4B), 65.80 (0.6B), 57.03 (BGE), 69.02 (8B); MTEB-Code 81.20 (4B), 73.42 (0.6B), 41.38 (BGE).",
+    "number": "MTEB-R 69.76 vs 65.80 vs 57.03; Code 81.20 vs 73.42 vs 41.38",
+    "url": "https://qwenlm.github.io/blog/qwen3-embedding",
+    "weight": "high"
+   },
+   {
+    "claim": "llama.cpp server supports reranking (/v1/rerank, flag --reranking). Ollama has no native rerank API; issue 4510 is closed with no linked pull request.",
+    "number": "no number",
+    "url": "https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md",
+    "weight": "high"
+   },
+   {
+    "claim": "Q8_0 is near lossless for embeddings; Q4_K_M drifts more (cosine to f16 0.975 to 0.980, min 0.943). EmbeddingGemma QAT Q4_0 loses 0.36 MTEB points.",
+    "number": "Q8_0 0.999; Q4_K_M 0.980; QAT Q4_0 -0.36 pts",
+    "url": "https://huggingface.co/smarttasks/bge-m3-GGUF",
+    "weight": "medium"
+   },
+   {
+    "claim": "Qwen3-Embedding models read 32K tokens and take instructions; mpnet reads 384. Qwen3-Embedding-4B Q4_K_M file is 2.5 GB, Q8_0 4.28 GB.",
+    "number": "32K context; 2.5 GB / 4.28 GB",
+    "url": "https://huggingface.co/Qwen/Qwen3-Embedding-4B-GGUF",
+    "weight": "medium"
+   },
+   {
+    "claim": "BGE-M3 adding sparse to dense helps most on long documents (MLDR nDCG@10 52.5 dense to 64.8 dense+sparse); source is secondary.",
+    "number": "52.5 to 64.8",
+    "url": "https://www.emergentmind.com/topics/bge-m3",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Put a Qwen3-Reranker (0.6B first, 4B if time allows) at Q8 behind a hybrid BM25 plus long-context-dense candidate pool of 50 to 100 whole sections, and fill the 3,000 to 6,000 token budget from that ranking. Measure each step by name recall on the 15 answer keys with no LLM before any generation run.",
+  "notes": "Not found: any measured Mac speed (seconds) for embedding 1 to 2 MB of text or for reranking 50 to 100 candidates; the MLX versus MPS versus llama.cpp embedding comparison (the only study found, arXiv 2511.05502, covers LLM generation on an M2 Ultra and gives no numbers in the abstract). Not found: an independent measure of nDCG loss from Q4 versus Q8 for embedders (only cosine drift on community cards). Memory figures for the 27B model are my estimate. Qwen3 embedding tags in Ollama were seen only in third-party guides; official Ollama docs name only embeddinggemma. Ollama rerank: issue 4510 closed, reason not shown; treat as unsupported. MLX embedding and reranker ports exist (mlx-embeddings, zerank-2 MLX) but no evidence of speed or quality. The jina-code license (CC-BY-NC) came from a search snippet. BGE-M3 figures are secondary (the card shows images). I could not read the Qwen3 technical report text itself; numbers come from the Qwen blog table. Advise: the first job is a 1 hour speed test on the real Mac with 0.6B, 4B and mpnet. All gains here are results from other data; for this tool they are likely, not shown."
+ },
+ "name-index": {
+  "topic": "placeholder",
+  "methods": [],
+  "key_claims": [],
+  "best_idea_in_two_sentences": "x",
+  "notes": "x"
+ },
+ "negative": {
+  "topic": "Negative results and failure cases of popular retrieval methods, and what to build instead for a small technical corpus with exact names",
+  "methods": [
+   {
+    "name": "Exact-name router: BM25 for names, dense for prose (with RRF as fallback)",
+    "what_it_is": "A tiny rule finds exact names in the story (CamelCase, snake_case, dotted keys, UPPER_CASE, flags). Queries with such names go to word search (BM25). Other queries use dense plus BM25 merged by reciprocal rank fusion (RRF, k about 60).",
+    "change_for_this_tool": "Add a BM25 index over the doc sections (rank_bm25 or SQLite FTS5). Extract names from title, sentence and criteria. Names go to BM25 only; the rest goes to dense plus BM25 with RRF. Keep the cross-encoder after the merge.",
+    "evidence": [
+     {
+      "claim": "A regex router that sent symbol-name queries to BM25 only beat plain hybrid search; every LLM query expander made hybrid worse",
+      "number": "MRR@10 0.430 (hybrid) to 0.524 with router (+21.8%); LLM expanders 0.292 to 0.316 (-26% to -32%); router better in 8 of 9 repos",
+      "setting": "Code search tool, 860 queries over 12 open-source repos; LLM parts tested on only 2 repos (directional); vendor blog, not peer reviewed",
+      "source_title": "LLM Query Expansion Made Our Code Search Worse. Here's What Didn't",
+      "url": "https://madappgang.com/blog/llm-query-expansion-made-our-code-search-worse.-he/",
+      "year": "2026"
+     },
+     {
+      "claim": "Dense retrievers lose to BM25 on simple questions about named entities",
+      "number": "49.7% (dense) vs 72.0% (BM25) top-k accuracy",
+      "setting": "EntityQuestions (Wikidata facts), Wikipedia corpus, off-the-shelf DPR vs BM25. Number from a search snippet; I did not open the paper",
+      "source_title": "Simple Entity-Centric Questions Challenge Dense Retrievers",
+      "url": "https://arxiv.deeppaper.ai/papers/2109.08535v3",
+      "year": "2021"
+     },
+     {
+      "claim": "Hybrid RRF beat BM25 alone and vector alone on an insurance corpus",
+      "number": "Recall@5: vector 0.61, BM25 0.78, RRF 0.89",
+      "setting": "5,000 documents, 200 queries, one blog, no public data. Weak evidence; seen in a search snippet only",
+      "source_title": "Why Hybrid Retrieval Beats Pure Vector Search: BM25, RRF, and Real-World Experiments",
+      "url": "https://besthub.dev/articles/why-hybrid-retrieval-beats-pure-vector-search-bm25-rrf-and-real-world-experiments-2430352562f2",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. BM25 needs no training and no index service. On 45 to 70 files it runs in milliseconds.",
+    "fits_exact_names": "Yes. This is the main reason to build it. Weak when a name is made of common words (for example 'timeout').",
+    "runs_on_one_mac": "Yes. Pure Python (rank_bm25, bm25s) or SQLite FTS5. No model, no GPU, a few MB of memory.",
+    "build_hours": "4 to 6",
+    "cost_at_run_time": "0 extra LLM calls; under 50 ms per story",
+    "risks": "Name extraction can miss names that the story does not contain. A common word can pull many sections that use it (more distractors). Splitting identifiers (camelCase to words) must be tested. The router gain was measured on code search, not on docs.",
+    "test_with_no_llm": "For each of the 15 stories, compute how many of the 100 answer-key names appear in the top 5 to 8 passages and in the token total. Compare dense only, BM25 only, router, RRF. Also count passages from pages the key does not name.",
+    "verdict": "strong candidate",
+    "why": "Cheap, exact-name focus, and the closest evidence (router +21.8%) is for code and symbol queries. Doc gain is only likely, so measure it first."
+   },
+   {
+    "name": "Contextual headers on chunks (heading path first, LLM context optional), indexed in dense and BM25",
+    "what_it_is": "Before indexing, put the page title and the heading path in front of each chunk. Anthropic also asks an LLM for one or two sentences of context per chunk. Both the dense and the BM25 index use the text with context.",
+    "change_for_this_tool": "Prepend 'Product > Page title > H1 > H2 > H3' to every section before embedding and BM25. Optional: one LLM sentence per chunk, built once offline. This also fixes the 'truststore of the adapter vs server' confusion, because the path names the component.",
+    "evidence": [
+     {
+      "claim": "Adding chunk context cuts failed retrievals; BM25 on the context text adds more; reranking adds more",
+      "number": "Top-20 failure rate 5.7% to 3.7% (embeddings, -35%), to 2.9% (plus BM25, -49%), to 1.9% (plus reranking, -67%)",
+      "setting": "Anthropic internal sets: codebases, fiction, ArXiv and science papers; Gemini and OpenAI embeddings; vendor post, not peer reviewed; the LLM-written context was used, not only headings",
+      "source_title": "Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/news/contextual-retrieval",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes for the cheap version. The post itself says a base under about 200,000 tokens may skip retrieval and go into the prompt (it does not fit a 16k window here).",
+    "fits_exact_names": "Partly. It helps BM25 and dense tell components apart; it does not find a name by itself.",
+    "runs_on_one_mac": "Yes. Heading path needs no model. LLM context for about 60 files with a 27B model through Ollama is a one-time job of minutes to an hour.",
+    "build_hours": "2 for heading path; 5 to 6 with LLM context",
+    "cost_at_run_time": "0 at run time (all work is at index time)",
+    "risks": "The gain is shown for LLM-written context, not for plain heading paths: this part is only likely. Long headers eat into the 384 word-piece limit of the embedder. A wrong LLM context sentence can add false facts to the index.",
+    "test_with_no_llm": "Rebuild the index with and without the header. Compare the count of answer-key names in the top passages and the count of passages from non-key pages, for the 15 stories.",
+    "verdict": "candidate",
+    "why": "Large effect in the vendor test and very cheap in the heading-only form. The evidence is for LLM context, and the vendor is the author, so test the plain-heading form first."
+   },
+   {
+    "name": "Grep hits with merged neighbour lines, test-file filter and identifier-weighted ranking",
+    "what_it_is": "Keep the grep agent, but fix its output. Drop test paths, merge hits that overlap, show the lines around each hit (or the whole function), and rank hits by how rare the matched identifier is.",
+    "change_for_this_tool": "Skip tests, spec, fixtures and mocks in grep. Take 10 to 20 lines around each hit; merge overlaps; deduplicate across the 3 patterns. Put the story's own exact names first as patterns, before the LLM-made patterns. Rank by identifier rarity.",
+    "evidence": [
+     {
+      "claim": "Plain grep retrieval is as good as graph-based code retrieval; adding identifier-weighted re-ranking and structure-aware dedup gives more",
+      "number": "+7.04% to +15.58% relative exact match over the best baseline",
+      "setting": "CrossCodeEval, code completion (not question answering); the paper also names fixed truncation and common-identifier noise as the main faults. Read from search snippets only",
+      "source_title": "GrepRAG: An Empirical Study and Optimization of Grep-Like Retrieval for Code Completion",
+      "url": "https://arxiv.org/abs/2601.23254",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Not relevant: the repo is large; grep needs no index.",
+    "fits_exact_names": "Yes. It is exact-string search by design. Fails on links without a shared name (interfaces, inheritance).",
+    "runs_on_one_mac": "Yes. grep or ripgrep, no model. Language-aware function bounds need tree-sitter (a pip package, runs on CPU).",
+    "build_hours": "4 to 6 (8 with tree-sitter)",
+    "cost_at_run_time": "0 extra LLM calls; about 1 to 3 s for grep on a big repo",
+    "risks": "More lines per hit means more tokens: cap the total. Common names still give noise. The study is code completion, not requirement writing, so the gain here is only likely. Your own measure (a hit for a story name is useful with neighbours) supports it.",
+    "test_with_no_llm": "Check how many answer-key names (and the sentence that defines them) appear in the code passages before and after the change; count the share of passages from test files (today 43 of 100).",
+    "verdict": "candidate",
+    "why": "Fixes measured faults (tests, one-line hits) at low cost. Direct proof for the QA setting is missing; the likely gain is on names plus defaults in code."
+   },
+   {
+    "name": "Evidence budget with score cut-off (fewer, cleaner passages)",
+    "what_it_is": "Instead of always filling 5 doc sections, keep only passages whose rerank score is close to the best one, and stop at a token budget. The aim is to remove passages about other things.",
+    "change_for_this_tool": "After the cross-encoder, keep passages with score above (best score minus a margin) or above a relative cut-off; cap at 3,000 to 6,000 tokens; drop a passage whose page is not in the top pages; merge repeats.",
+    "evidence": [
+     {
+      "claim": "Related passages that do not hold the answer hurt the LLM more than random ones",
+      "number": "Accuracy dropped by more than 0.38 (up to -67%) in some cases when high-scoring non-answer passages were added; random passages raised accuracy up to 35% when few passages were used",
+      "setting": "Natural-question QA with several LLMs and retrievers (Contriever, ADORE, BM25); I read only the abstract; the exact drop figure comes from a search snippet",
+      "source_title": "The Power of Noise: Redefining Retrieval for RAG Systems",
+      "url": "https://arxiv.org/abs/2401.14887",
+      "year": "2024"
+     },
+     {
+      "claim": "Using several LLM-made queries with fusion did not help once a reranker and a fixed context were used; it added near-copies",
+      "number": "Hit@10 0.51 to 0.48 in several settings; about 0.89 s extra latency; no significant gain in Top-3",
+      "setting": "Industry knowledge-base QA, hybrid search plus cross-encoder plus RRF, two queries (original plus rewrite); read from search snippets",
+      "source_title": "Scaling RAG with RAG Fusion: Lessons from an Industry Deployment",
+      "url": "https://arxiv.org/abs/2603.02153",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. It works on any list.",
+    "fits_exact_names": "No. It only removes passages; it does not find names.",
+    "runs_on_one_mac": "Yes. Uses scores that you already compute.",
+    "build_hours": "2 to 3",
+    "cost_at_run_time": "0",
+    "risks": "A cut can drop a passage that holds a needed name (recall loss). The distractor evidence is from QA with natural questions; that it holds for requirements is only likely. The cross-encoder is itself weak on distractors (same words, other component).",
+    "test_with_no_llm": "Sweep the margin and the budget. Plot needed names kept vs passages from non-key pages and tokens, on the 15 stories. Pick the knee.",
+    "verdict": "candidate",
+    "why": "Directly attacks the distractor harm. Cheap to test. It only trims, so the first-stage recall must be fixed by other methods."
+   },
+   {
+    "name": "HyDE, query rewriting, multi-query and LLM query expansion",
+    "what_it_is": "An LLM writes a fake answer, a rewritten query, or several queries; the search uses them in place of or beside the real query.",
+    "change_for_this_tool": "Would add 1 or more LLM calls before search. Do not build it. Use the story text as the query instead (already on the list).",
+    "evidence": [
+     {
+      "claim": "Expansion helps weak retrievers and generally hurts strong ones; extra text adds noise and false positives",
+      "number": "Strong negative correlation between retriever strength and gain; 11 methods, 12 datasets, 24 retrievers (no single figure on the page)",
+      "setting": "Generative query and document expansion across BEIR-style sets; authors advise to avoid expansion unless the retriever is weak or the data is far from its training data",
+      "source_title": "When do Generative Query and Document Expansions Fail?",
+      "url": "https://arxiv.org/abs/2309.08541",
+      "year": "2023"
+     },
+     {
+      "claim": "Every LLM expander and a LLM reranker lowered quality on symbol queries",
+      "number": "MRR@10 0.430 to 0.292 to 0.316 (-26% to -32%); full LLM pipeline 0.255 (-40.6%)",
+      "setting": "Code search, 860 queries, 12 repos; small expanders (0.7B to 2.6B)",
+      "source_title": "LLM Query Expansion Made Our Code Search Worse. Here's What Didn't",
+      "url": "https://madappgang.com/blog/llm-query-expansion-made-our-code-search-worse.-he/",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "No gain shown.",
+    "fits_exact_names": "No. Paraphrases lose the exact name.",
+    "runs_on_one_mac": "Yes, but each call costs seconds on a 27B model.",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "1 to 3 extra LLM calls per story",
+    "risks": "Drift to the wrong component; more distractors; the LLM may invent names that then match wrong text.",
+    "test_with_no_llm": "Not needed. Skip it.",
+    "verdict": "not for this tool",
+    "why": "Evidence is negative where names matter and where a reranker exists. Both hold here."
+   },
+   {
+    "name": "GraphRAG, RAPTOR summary trees and agentic file-system search",
+    "what_it_is": "GraphRAG builds an entity graph and community summaries with an LLM. RAPTOR builds trees of LLM summaries. Agentic search lets an LLM loop over search and read steps.",
+    "change_for_this_tool": "Would add heavy offline LLM building (graph or summary trees) or many LLM turns per story. Not for this corpus size and a 27B local model.",
+    "evidence": [
+     {
+      "claim": "Plain RAG is better for single-hop and detail questions; GraphRAG only for multi-hop and summaries",
+      "number": "no single figure on the page I read; the paper reports 'distinct strengths' and failure modes",
+      "setting": "Unified comparison on QA and query-based summarisation; same LLM and embeddings",
+      "source_title": "RAG vs. GraphRAG: A Systematic Evaluation and Key Insights",
+      "url": "https://arxiv.org/abs/2502.11371",
+      "year": "2025"
+     },
+     {
+      "claim": "BM25 beats dense, graph RAG and a file-system agent as the corpus grows; the agent leads only at the smallest tiers and uses about 39x more query tokens; graph variants stay below BM25",
+      "number": "BM25 leads at all tiers above about 10M tokens, margin near 20 points at full scale; agent 39x query tokens",
+      "setting": "28 nested corpus tiers (450-fold range), one reader model; the small tiers favour the agent, your corpus is about 0.2M tokens, so this does not show a loss for agents at your size",
+      "source_title": "BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented Generation Paradigms",
+      "url": "https://arxiv.org/abs/2607.26497",
+      "year": "2026"
+     },
+     {
+      "claim": "A RAPTOR-style tree scored far below a flat dense index; I found no head-to-head replication of the original gains",
+      "number": "MuSiQue F1 30.50 (flat) vs 17.17 (basic RAPTOR-style tree)",
+      "setting": "Cross-document QA case study in a 2026 preprint; search snippet only",
+      "source_title": "Hierarchical Abstract Tree for Cross-Document RAG",
+      "url": "https://arxiv.org/pdf/2605.00529",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Graph and tree: made for global questions over big corpora. Agent: works at small size but costs tokens.",
+    "fits_exact_names": "No. Summaries blur exact names and defaults.",
+    "runs_on_one_mac": "Graph and tree build: many LLM calls on a 27B model, hours. Agent: 16k window is tight.",
+    "build_hours": "15 to 40",
+    "cost_at_run_time": "Agent: several LLM calls per story; graph and tree: none at run time but a large build",
+    "risks": "Summaries replace facts with paraphrase (wrong-statement risk); more passages about other things; build cost.",
+    "test_with_no_llm": "Not worth testing.",
+    "verdict": "not for this tool",
+    "why": "Your faults are exact names and wrong sections, not global questions. Evidence favours plain search with BM25 here."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "LLM query expansion and rewriting lowers quality when the retriever is already strong or the query is an exact name",
+    "number": "Code search MRR@10 0.430 to 0.292-0.316 with expanders (-26% to -32%); a symbol router to BM25 gave 0.524 (+21.8%)",
+    "url": "https://madappgang.com/blog/llm-query-expansion-made-our-code-search-worse.-he/",
+    "weight": "high"
+   },
+   {
+    "claim": "Expansion helps weak retrievers and hurts strong ones across many datasets",
+    "number": "11 methods, 12 datasets, 24 retrievers; strong negative correlation between retriever strength and gain",
+    "url": "https://arxiv.org/abs/2309.08541",
+    "weight": "high"
+   },
+   {
+    "claim": "Related but non-answer passages harm the LLM answer",
+    "number": "accuracy drop of more than 0.38 (up to -67%) in some cases",
+    "url": "https://arxiv.org/abs/2401.14887",
+    "weight": "high"
+   },
+   {
+    "claim": "Contextual chunk text plus BM25 plus reranking cuts failed retrievals",
+    "number": "5.7% to 1.9% top-20 failure (-67%); vendor data, LLM-written context",
+    "url": "https://www.anthropic.com/news/contextual-retrieval",
+    "weight": "medium"
+   },
+   {
+    "claim": "BM25 is the strongest default as corpora grow; graph RAG and dense stay below it; agents cost about 39x more query tokens",
+    "number": "BM25 margin near 20 points at full scale; crossover with agent at about 10M tokens",
+    "url": "https://arxiv.org/abs/2607.26497",
+    "weight": "medium"
+   },
+   {
+    "claim": "Multi-query fusion adds near-duplicate chunks and gave no gain once reranking and a fixed context were used",
+    "number": "Hit@10 0.51 to 0.48; about 0.89 s extra per query",
+    "url": "https://arxiv.org/abs/2603.02153",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Add a BM25 index beside the dense index, extract exact names from the story, and send those names to BM25 only, then put the heading path in front of every chunk so that the component is clear. Then cut the final list by a score margin and a token budget, so fewer passages about other things reach the LLM.",
+  "notes": "What I did: about 17 web searches and 10 page fetches, on HyDE and expansion, multi-query, long context, GraphRAG, RAPTOR, chunking, rerankers, hybrid, agentic search, code grep, distractors. Pages I opened and read: 2309.08541, the Mnemex blog, 2502.11371 (abstract only), Anthropic contextual retrieval, 2607.26497, 2509.04820 (abstract has no numbers), 2401.14887 (abstract only), 2501.01880. Other claims come from search-result snippets and are marked so; check the full text before you cite a number in the thesis.\n\nOther negative or mixed results (from snippets): long context beat RAG on many QA sets, but chunk retrieval lagged and summary retrieval matched it (2501.01880, https://arxiv.org/abs/2501.01880); this does not help here, because 16k tokens cannot hold the corpus. Semantic chunking was not worth its cost and fixed-size chunking won on real documents (Vectara, https://arxiv.org/abs/2410.13070; snippet only), so do not build semantic chunking. Rerankers: a general cross-encoder lowered BM25 on patents (0.153 to 0.140, https://arxiv.org/pdf/2605.24297; snippet only) and cannot recover what the first stage missed; this fits your fault (wrong sections in the candidates), so a better first stage matters more than a better reranker. Agentic search by small models: adaptive search often degraded performance (https://www.alphaxiv.org/abs/2604.04651.md; snippet only).\n\nNot found: a clean study that shows bigger embedding models fail to help on exact names (I found only the dense-versus-BM25 gap); a replication that shows RAPTOR fails (only one preprint); a study on requirement writing or configuration-name retrieval from product docs; any paper on macro-heavy template source. No negative result found for: heading-path prefixing alone (no study isolates it, so its gain is only likely); BM25 over whole small pages for exact names (the evidence is positive; your own simulation says 94 to 99 of 100); grep with merged context (only a code-completion study). The hybrid RRF numbers come from blogs, not peer-reviewed work. Long-context in place of retrieval is not possible at 16k tokens. Late chunking, long-context embedders (to remove the 384-piece limit) and learned sparse models (SPLADE) were not checked: I have no source for them.\""
+ },
+ "packing": {
+  "topic": "How many passages, how long, and in which order, for a mid-size (about 27B) local LLM with a 16K window",
+  "methods": [
+   {
+    "name": "Token budget of 3,000 to 5,000 tokens, filled by rank (not a fixed top-5)",
+    "what_it_is": "Fix the size of the passage block in tokens, not in passages. Fill it from the best-ranked sections down until it is full. Raise it from 1,000-2,000 tokens to a measured value, then stop where the recall of needed names stops rising.",
+    "change_for_this_tool": "Replace 'top 5 with cosine >= 0.4' by 'add reranked sections until the budget is full'. Pick the budget by a sweep (2k, 3k, 4k, 6k tokens) on the 15 stories. Keep the prompt block under about 6k tokens, far below the 16K window.",
+    "evidence": [
+     {
+      "claim": "RAG accuracy peaks at a short context, then falls. Open models peak early.",
+      "number": "Peak average answer correctness at 4k tokens for Llama 3.1 8B (0.547), DBRX (0.539), Mixtral 8x7B (0.518); 8k for Llama 3.1 70B (0.527); 16k for Llama 3.1 405B (0.623). Llama 3.1 8B falls to 0.15 at 125k tokens.",
+      "setting": "RAG over 3 datasets (DocsQA 139, FinanceBench 150, NQ 534 queries); passages by dense retrieval; 2k to 125k tokens of context",
+      "source_title": "Long Context RAG Performance of Large Language Models",
+      "url": "https://arxiv.org/html/2411.03538",
+      "year": "2024"
+     },
+     {
+      "claim": "Giving more passages helps at first, then hurts, because of hard negatives.",
+      "number": "No exact peak count in the text (shown in figures). Gemma-2-9B-Base with 8,192 tokens fits about 40 passages.",
+      "setting": "NQ and PopQA; Gemma-7B/Gemma-2-9B/Mistral-Nemo-12B; retrievers e5 and BM25",
+      "source_title": "Long-Context LLMs Meet RAG",
+      "url": "https://arxiv.org/html/2410.05983",
+      "year": "2024"
+     },
+     {
+      "claim": "After about 20 passages the reader gains very little, even if retriever recall grows.",
+      "number": "Beyond 20 documents: about +1.5% (GPT-3.5-Turbo) and about +1% (Claude-1.3)",
+      "setting": "NaturalQuestions-Open multi-document QA, 10/20/30 documents",
+      "source_title": "Lost in the Middle",
+      "url": "https://ar5iv.labs.arxiv.org/html/2307.03172",
+      "year": "2023"
+     }
+    ],
+    "fits_small_corpus": "Yes. It does not need a big corpus. It is only a rule for packing. The tool now uses about 1-2k tokens, so the likely gain is more needed names (recall 31 to 87 of 100), not fewer.",
+    "fits_exact_names": "Neutral. Depends on the ranker. A bigger budget can only add names that the ranker puts in the list.",
+    "runs_on_one_mac": "Yes. No model. Only a token counter. 4-6k tokens of prompt is easy for a 27B model at 16K context in Ollama.",
+    "build_hours": "2 to 3",
+    "cost_at_run_time": "No extra LLM call. Slightly longer prompt (about 3x more tokens to read).",
+    "risks": "All studies use other models (Llama 3.1, Mixtral, DBRX) and QA, not a 27B model writing requirements. A bigger budget brings more distractor passages if the ranking is poor. Peaks reported at 4-8k are for passages that are mostly relevant.",
+    "test_with_no_llm": "For each budget, build the block and count how many of the 100 answer-key names appear in it. Also count the share of tokens from pages that the key does not name. Plot both against budget. Choose the knee.",
+    "verdict": "strong candidate",
+    "why": "Cheapest change. Evidence says mid models peak at 4-8k tokens and the tool is at 1-2k with recall as the main fault. Evidence is from other models, so pick the value by sweep."
+   },
+   {
+    "name": "Right-size passages: short chunks with a heading path, expand to the full section after the hit",
+    "what_it_is": "Index small pieces (about 100 to 300 tokens) that each start with the page title and heading path. When a piece matches, show it with its section or neighbours. Short pieces match exact names better and fit the 384-piece limit of the embedder.",
+    "change_for_this_tool": "Cut sections longer than about 300 tokens into pieces by paragraph. Add 'page > h1 > h2 > h3' as a prefix to each piece. Retrieve pieces, then merge pieces of the same section in the prompt. Keep whole small pages as one unit.",
+    "evidence": [
+     {
+      "claim": "Best chunk size depends on the data. Small chunks are best for short fact answers.",
+      "number": "64 to 128 tokens best for datasets with concise fact answers; 512 to 1024 for long-document sets with a large-context embedder",
+      "setting": "Multi-dataset study of long-document retrieval, several embedders (Stella, Snowflake)",
+      "source_title": "Rethinking Chunk Size For Long-Document Retrieval: A Multi-Dataset Analysis",
+      "url": "https://arxiv.org/abs/2505.21700",
+      "year": "2025"
+     },
+     {
+      "claim": "Adding a short context line to each chunk cuts retrieval failures.",
+      "number": "Failed top-20 retrievals: 5.7% to 3.7% (contextual embeddings), 2.9% (plus BM25), 1.9% (plus reranking). The context line is 50 to 100 tokens.",
+      "setting": "Vendor test on codebases, fiction, arXiv and science papers; top-20 chunks; Gemini Text 004 embeddings",
+      "source_title": "Introducing Contextual Retrieval (Anthropic)",
+      "url": "https://www.anthropic.com/news/contextual-retrieval",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. Chunking is about the unit of text, not corpus size. The 15-story set is too small to tune finely.",
+    "fits_exact_names": "Likely yes. A short piece with one option name is not diluted by 1,500 tokens of other text. Only shown in other settings, not for option names.",
+    "runs_on_one_mac": "Yes. Same embedder (all-mpnet-base-v2, about 110M parameters, CPU is fine). Index of a few thousand pieces is tiny. A heading-path prefix needs no LLM (the vendor method used an LLM per chunk; the heading path is the cheap version).",
+    "build_hours": "5 to 8",
+    "cost_at_run_time": "No extra LLM call. Re-index once per product.",
+    "risks": "Small pieces lose the sentence that gives the default or the condition. A narrow window can drop the antecedent or the exception (practitioner note, no controlled study found). Needs the expand step. Template-macro pages need care when cutting.",
+    "test_with_no_llm": "Re-chunk, then compare name recall inside a fixed 3k to 5k token block for 3 settings: current sections, 150-token pieces, 300-token pieces with heading prefix. Add a check that the 'name plus its defining sentence' sit in the same unit.",
+    "verdict": "candidate",
+    "why": "Matches the fault (wrong sections picked, long sections cut at 384 pieces). Evidence is on other data and the best size varies, so test it on the 15 stories first."
+   },
+   {
+    "name": "Score-gap cutoff and distractor control (adaptive k)",
+    "what_it_is": "Do not keep a fixed number of passages. Look at the reranker scores. Stop where the scores fall off. Also drop passages from components that the story does not name, using the page path.",
+    "change_for_this_tool": "After the cross-encoder, cut the list at the largest score gap or at a relative score (for example 50% of the top score), inside the token budget. Optional: penalise pages in other components (for example 'adapter' pages for a server story) when the story names no such component.",
+    "evidence": [
+     {
+      "claim": "Choose k from the score distribution, no fine-tuning, no extra LLM call.",
+      "number": "Up to 10x fewer tokens than full context while retrieving 70% of relevant passages; matches or beats fixed k (no accuracy figures in the abstract I read)",
+      "setting": "Factoid and aggregation long-context QA; 5 long-context LLMs and 2 embedders (not named on the page)",
+      "source_title": "Adaptive-k Retrieval for Long-Context QA",
+      "url": "https://arxiv.org/abs/2506.08479",
+      "year": "2025"
+     },
+     {
+      "claim": "Related passages that do not answer the question hurt more than random ones.",
+      "number": "One related distractor, gold near the query: accuracy 0.564 to 0.428 (Llama2-7B), 0.433 to 0.360 (Falcon). With 18 distractors and the gold in the middle, Llama2 falls to 0.180.",
+      "setting": "NQ-open; Llama2-7B, MPT, Phi-2, Falcon; distractors are top retrieved non-answer passages",
+      "source_title": "The Power of Noise",
+      "url": "https://arxiv.org/html/2401.14887",
+      "year": "2024"
+     },
+     {
+      "claim": "Hard negatives from a stronger retriever hurt more.",
+      "number": "Accuracy falls as hard negatives rise; e5 negatives hurt more than BM25 or random. No numbers in the text (figures only).",
+      "setting": "NQ and PopQA; Gemma-2 and others",
+      "source_title": "Long-Context LLMs Meet RAG",
+      "url": "https://arxiv.org/html/2410.05983",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. Works on one ranked list. With only 45-70 files the score gap may be small, so a hard cap still matters.",
+    "fits_exact_names": "Neutral. It is a filter. It helps with the 'truststore of the adapter' distractor only if the page path or heading shows the component.",
+    "runs_on_one_mac": "Yes. Reranker MiniLM-L6 (about 22M parameters) already runs on CPU. The cutoff is a few lines of Python.",
+    "build_hours": "3 to 4",
+    "cost_at_run_time": "None. Possibly a few ms.",
+    "risks": "Cross-encoder scores from ms-marco are not tuned for option names; a cutoff may drop a needed page. Component penalty rules may fail when the story is about two components. The abstract gives no accuracy numbers for adaptive-k. Evidence on distractors uses small old models.",
+    "test_with_no_llm": "For each cutoff rule, count needed names kept and tokens from pages not named in the key. Keep the rule that has equal recall at fewer off-key tokens. Count passages from the wrong component by page path.",
+    "verdict": "candidate",
+    "why": "Targets the measured distractor fault at almost no cost. Distractor harm is shown on older models, adaptive-k only by its abstract. Test with the no-LLM script."
+   },
+   {
+    "name": "Order and position: strongest passages first and last, nearest to the question",
+    "what_it_is": "Models read the start and the end of the prompt best. Put the best passages at those two ends. Do not bury them in the middle, and do not sort only by raw score.",
+    "change_for_this_tool": "Keep the block as is but reorder: best passage first, second best last (the question follows), weakest in the middle. Keep the doc passages together and the code hits in a separate group. Passage numbers stay stable for the citation step.",
+    "evidence": [
+     {
+      "claim": "Accuracy depends strongly on where the answer passage sits.",
+      "number": "GPT-3.5-Turbo, 20 documents: 75.8% at first position, 53.8% at position 10, 63.2% at last. Closed-book 56.1%; oracle 88.3%.",
+      "setting": "NaturalQuestions-Open multi-document QA, 20 documents",
+      "source_title": "Lost in the Middle",
+      "url": "https://ar5iv.labs.arxiv.org/html/2307.03172",
+      "year": "2023"
+     },
+     {
+      "claim": "Reordering helps only when the list is long.",
+      "number": "Negligible gain with small sets; clear, consistent gain with many passages (figure only; no numbers in the text)",
+      "setting": "NQ and PopQA; 2 retrievers, 2 LLMs, 8 settings",
+      "source_title": "Long-Context LLMs Meet RAG",
+      "url": "https://arxiv.org/html/2410.05983",
+      "year": "2024"
+     },
+     {
+      "claim": "Gold passage nearest the query is best.",
+      "number": "Llama2-7B with 18 distractors: 0.37 near, 0.23 far, 0.17 middle",
+      "setting": "NQ-open, gold plus related distractors",
+      "source_title": "The Power of Noise",
+      "url": "https://arxiv.org/html/2401.14887",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes, but the gain is for long lists. The block has only about 8 to 12 passages and 3-6k tokens, so the effect is likely small. One test (Chroma) found no notable position effect in a simple needle task.",
+    "fits_exact_names": "Not about finding names. It only affects use of what is found.",
+    "runs_on_one_mac": "Yes. Only list order. No model.",
+    "build_hours": "1 to 2",
+    "cost_at_run_time": "None.",
+    "risks": "Effect shown on older models and QA, not on a 27B model that writes a note for each passage. The fixed prompt makes the model read every passage, which may remove the effect. If it puts weak passages in the middle, a needed one may be there.",
+    "test_with_no_llm": "Cannot measure the gain without a generator. Only check that the needed names are in the first or last third. Use the LLM judge on 1 or 2 runs for the real test (same stories, only order changed).",
+    "verdict": "candidate",
+    "why": "Almost free and safe, but the evidence is for long lists and old models. Do it last. Do not expect a large gain."
+   },
+   {
+    "name": "Near-duplicate removal and diversity (MMR) inside the budget",
+    "what_it_is": "When two passages say nearly the same thing, keep one. Choose each next passage for being relevant and different from those already chosen. This frees tokens for other needed facts.",
+    "change_for_this_tool": "After the rerank, run MMR on the embeddings of the candidates (lambda about 0.7), or drop a passage with cosine >= 0.9 to a kept one. Apply to code hits too (same line in several files, test copies).",
+    "evidence": [
+     {
+      "claim": "MMR raises the recall of the answer in a fixed small budget.",
+      "number": "SQuAD, 512-token chunks, 2k-token budget: recall 86.6 to 96.7 with MMR. Natural Questions, sentence level, 5% budget: 46.28 to 50.43.",
+      "setting": "Pre-LLM recall; Sentence-BERT and E5; sentence and chunk selection; GPT-3.5/GPT-4 downstream",
+      "source_title": "Diversity Enhances an LLM's Performance in RAG and Long-context Task",
+      "url": "https://arxiv.org/html/2502.09017v2",
+      "year": "2025"
+     },
+     {
+      "claim": "The gain after the LLM is small.",
+      "number": "TriviaQA stays near 64% (GPT-3.5) and 76% (GPT-4) whatever the retrieval",
+      "setting": "Same paper, post-LLM recall",
+      "source_title": "Diversity Enhances an LLM's Performance in RAG and Long-context Task",
+      "url": "https://arxiv.org/html/2502.09017v2",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes, with a caveat. With only 45-70 files there may be few true duplicates. Value is mostly in the code hits and in overlapping doc sections.",
+    "fits_exact_names": "Neutral. Pure embedding MMR can drop a passage with a rare option name if it looks like another one. Use BM25 or name overlap as a protect rule.",
+    "runs_on_one_mac": "Yes. Numpy on a few dozen vectors. No extra model.",
+    "build_hours": "2 to 3",
+    "cost_at_run_time": "None.",
+    "risks": "Removes needed passages that look alike (two settings with similar pages). Gains reported are on QA recall at small budgets. The paper is from a vendor lab; I read only its text, not tables in full. I found no controlled study of MMR on end-to-end answer quality.",
+    "test_with_no_llm": "Count needed names in the block with and without MMR at the same budget. Count duplicate lines or near-duplicate sections removed.",
+    "verdict": "candidate",
+    "why": "Cheap and targets wasted tokens, mainly in code hits. The gain is shown for recall under a small budget, but after the LLM it was small. Keep it small and test it."
+   },
+   {
+    "name": "Extractive trimming of long passages to the sentences that match (no summaries)",
+    "what_it_is": "When a section is long, keep the sentences that score best against the story and the names in it, plus the sentence before and after. Do not rewrite the text. This keeps the 'name plus its defining sentence' and drops the rest.",
+    "change_for_this_tool": "For sections over the budget share, split into sentences or lines, score them with the cross-encoder, keep the top ones in the original order, plus the heading path. For code hits, show 5 to 10 neighbour lines around an exact-name hit.",
+    "evidence": [
+     {
+      "claim": "Extractive compression of retrieved text is possible with little loss.",
+      "number": "Compression to as low as 6% of tokens with minimal loss; beats off-the-shelf summarisers (no scores in the abstract I read)",
+      "setting": "Language modelling and open-domain QA; trained compressors; passages from retrieval",
+      "source_title": "RECOMP: Improving Retrieval-Augmented LMs with Compression and Selective Augmentation",
+      "url": "https://arxiv.org/abs/2310.04408",
+      "year": "2023"
+     },
+     {
+      "claim": "Prompt compression can raise accuracy with fewer tokens.",
+      "number": "Up to +21.4% on NaturalQuestions with about 4x fewer tokens",
+      "setting": "GPT-3.5-Turbo; about 10k-token prompts; LongLLMLingua",
+      "source_title": "LongLLMLingua",
+      "url": "https://arxiv.org/abs/2310.06839",
+      "year": "2023"
+     },
+     {
+      "claim": "A model that copies the key evidence first, then answers, does better in long inputs.",
+      "number": "Up to +4% for GPT-4o on RULER. Input length alone cost 13.9% to 85% accuracy in 5 LLMs, even with perfect retrieval.",
+      "setting": "Math, QA and code tasks, inputs inside the claimed window",
+      "source_title": "Context Length Alone Hurts LLM Performance Despite Perfect Retrieval",
+      "url": "https://arxiv.org/abs/2510.05381",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes. It works per passage, so corpus size does not matter. It matters most if budgets are tight (the 384-piece limit already cuts text).",
+    "fits_exact_names": "Partly. Sentence scoring with a cross-encoder may rank a sentence with the option name low. Add a rule: always keep sentences that contain a story term or an identifier-like token.",
+    "runs_on_one_mac": "Yes with the existing cross-encoder (22M) over sentences: tens of ms per story. Trained compressors (RECOMP) or LLMLingua models need more setup; skip them.",
+    "build_hours": "6 to 8",
+    "cost_at_run_time": "None for the extractive rule (cross-encoder on a few hundred sentences, a second or less).",
+    "risks": "Cutting may remove the default value or a condition and so cause a wrong fact, which is the worst case here. Evidence is on QA with other models. Table rows and macro-heavy template text split badly.",
+    "test_with_no_llm": "After trimming, check that each needed name still comes with its defining sentence (string match of the key sentence). Compare name recall per 1,000 tokens before and after.",
+    "verdict": "candidate",
+    "why": "Fits the goal 'name with its sentence in 3-6k tokens'. Only worth it if packing whole pages fails the budget. Evidence is from other tasks and models, and risk of cut facts is real."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "For open mid-size models, RAG accuracy peaks at 4k to 16k tokens of passages and then falls. Peaks: Llama 3.1 8B at 4k, DBRX at 4k, Mixtral 8x7B at 4k, Llama 3.1 70B at 8k, Llama 3.1 405B at 16k. So 3-6k tokens fits a 27B model, and 1-2k is below the peak.",
+    "number": "Llama 3.1 70B 0.527 at 8k; Llama 3.1 8B 0.547 at 4k, 0.15 at 125k",
+    "url": "https://arxiv.org/html/2411.03538",
+    "weight": "high"
+   },
+   {
+    "claim": "A related passage that does not answer the question costs far more than a random one. This matches the measured 'truststore of the adapter' fault. (Older small models, NQ-open.)",
+    "number": "Llama2-7B: 0.564 to 0.428 with 1 distractor; 0.180 with 18 distractors in the middle",
+    "url": "https://arxiv.org/html/2401.14887",
+    "weight": "high"
+   },
+   {
+    "claim": "Position matters. A passage in the middle of a 20-passage prompt gets much lower accuracy than at the start or end. At the middle position the result was below closed-book.",
+    "number": "GPT-3.5-Turbo: 75.8% first, 53.8% middle, 63.2% last; closed-book 56.1%",
+    "url": "https://ar5iv.labs.arxiv.org/html/2307.03172",
+    "weight": "medium"
+   },
+   {
+    "claim": "Quality first, then count: more passages give little once the list is long, and the 3 to 5 best passages work best in one study. In a Wikipedia QA test, passages beyond 20 gave about +1% to +1.5%.",
+    "number": "+1.5% (GPT-3.5-Turbo), +1% (Claude-1.3) beyond 20 documents; 3-5 best in Power of Noise",
+    "url": "https://arxiv.org/html/2401.14887",
+    "weight": "medium"
+   },
+   {
+    "claim": "Length alone hurts even with perfect retrieval, so a block of 3-6k tokens is better than 15k, and the model should restate the key evidence (the fixed notes step already does this).",
+    "number": "13.9% to 85% drop across 5 LLMs; recite-then-solve gives up to +4% (GPT-4o, RULER)",
+    "url": "https://arxiv.org/abs/2510.05381",
+    "weight": "medium"
+   },
+   {
+    "claim": "Hard negatives, not the count alone, cause the decline when more passages are added. A stronger retriever makes the harm bigger. Reordering helps only for long lists.",
+    "number": "No exact figure in the text; e5 hard negatives hurt more than BM25 or random",
+    "url": "https://arxiv.org/html/2410.05983",
+    "weight": "high"
+   }
+  ],
+  "best_idea_in_two_sentences": "Stop using a fixed top-5 and fill a measured token budget of about 3 to 5k tokens from a reranked list, with a score-gap cutoff and a component filter so that passages from other components do not enter. Choose the budget, chunk size and cutoff with a no-LLM script that counts the needed names and the off-key tokens on the 15 stories.",
+  "notes": "Answer to '4 precise or 12 mixed': published work supports neither extreme as a rule. The evidence is for few, high-quality passages (3 to 5 best in Power of Noise, on old 7B models) inside a total of 4-8k tokens (Databricks, other open models). Mixed-quality passages that are related but wrong hurt most. But here the main fault is low recall (31 to 87 of 100 names), so 4 precise passages would lose names. Aim for about 6 to 10 short units of about 3-5k tokens, ranked, with distractors cut. This is likely, not shown, for a 27B model writing requirements. What I could not find: (1) any study of a 27B-class model (Gemma, Qwen, Mistral Small) with context sweeps for RAG; the Databricks paper has Llama 3.1, Qwen 2 72B, Mixtral, DBRX only. (2) Exact numbers for Jin et al. (figures only) and for Chroma Context Rot (charts only, no values in text); Chroma also found no notable position effect in a needle task, which does not match Lost in the Middle. (3) A controlled study of MMR or dedup on end-to-end answer quality. (4) Controlled numbers for sentence-window or parent-document retrieval; only blog posts, so no number is given. (5) Any study on retrieval for security requirements or product config documentation. Many papers were read as abstract or arXiv HTML text only; PDFs did not parse, so some tables were not checked. The 'Lost in the Middle' numbers come from an ar5iv copy of the paper. Sufficient-context (arXiv 2411.06037) and Chain-of-Note (arXiv 2311.09210) were read as abstracts: small models like Gemma 2 and Mistral hallucinate or refuse often even with sufficient context, and Chain-of-Note gave +7.9 EM with noisy documents after training a 7B model. I did not list them as methods because the fixed prompt already writes a note per passage, and a note step does not repair missing facts. Anthropic advice to put a small knowledge base (under 200k tokens) wholly in the prompt does not apply: the docs here are about 0.5-1 MB and the window is 16K. Build-hour numbers are my estimates."
+ },
+ "preprocess": {
+  "topic": "Cleaning, converting and structure-aware parsing of documentation before indexing",
+  "methods": [
+   {
+    "name": "Generate the missing option tables from the product's own build",
+    "what_it_is": "The AsciiDoc product builds its docs with a Maven plugin. The plugin fills FreeMarker macros from the Java option classes. You run the same step, or read the same option classes, and get every option with its CLI flag, env var, type and default.",
+    "change_for_this_tool": "Add an offline step before indexing. It makes one small record per option (name, flag, env var, default, description, condition) and adds these records to the index. Exact option names then match by word search and by dense search.",
+    "evidence": [
+     {
+      "claim": "Keycloak docs are FreeMarker-enabled AsciiDoc. A Maven plugin turns them into plain AsciiDoc and links the option objects from the server configuration into the templates.",
+      "number": "Command: mvn clean install -am -pl docs/guides -DskipTests writes target/generated-guides (plain AsciiDoc). Note: this is a build description, not a retrieval number.",
+      "setting": "Keycloak repository, docs/guides, GENERATE-DOCS.md",
+      "source_title": "Keycloak GENERATE-DOCS.md",
+      "url": "https://raw.githubusercontent.com/keycloak/keycloak/main/docs/guides/GENERATE-DOCS.md",
+      "year": "2026 (current main)"
+     },
+     {
+      "claim": "The options.adoc macro renders, for each option: key, description, CLI flag, env var, enabledWhen, deprecation, type or expected values, and default value. Data comes from ctx.options.getOptions(...).",
+      "number": "9 fields per option. No retrieval number.",
+      "setting": "Keycloak docs/guides/templates/options.adoc",
+      "source_title": "Keycloak options.adoc",
+      "url": "https://raw.githubusercontent.com/keycloak/keycloak/main/docs/guides/templates/options.adoc",
+      "year": "2026 (current main)"
+     }
+    ],
+    "fits_small_corpus": "Yes. It adds a small, exact set of records. The gain is fact coverage, not ranking.",
+    "fits_exact_names": "Yes. The record starts with the exact key, flag and env var.",
+    "runs_on_one_mac": "No model needed. Maven plus JDK build, or a short script that reads option definition files. A published all-config page on keycloak.org is a fallback source to scrape. Seconds to minutes, offline.",
+    "build_hours": "6 to 10 for Keycloak (try the Maven build, else parse the option classes). 2 to 4 more for each other product that has config defaults in code (for example Go or Ruby config files).",
+    "cost_at_run_time": "None. All work is offline. No extra LLM call.",
+    "risks": "The Maven build may fail on a Mac or need the exact commit. The doc version and the repo version may differ, so defaults could be wrong. Many option records can add distractors (a Truststore option of an adapter next to the server one). Add the component and category to each record and keep the top few only. No source found that measures a retrieval gain for this exact step.",
+    "test_with_no_llm": "For each of the 15 answer keys, count how many of the 100 needed names occur as text in the generated records and in the current passages. Then run search over the old index plus the records and count needed names in the top 6,000 tokens.",
+    "verdict": "strong candidate",
+    "why": "The sources show the tables exist only after the build and hold name plus default. Needed names are missing from the 46 and 31 products. It is exact and cheap at run time. The gain is likely, not measured by others."
+   },
+   {
+    "name": "Render docs with the original toolchain (asciidoctor or Hugo) and resolve attributes, includes and macros",
+    "what_it_is": "Do not parse the raw source. Run the real build that the product team uses. It resolves includes, attribute names like the product name, shortcodes and macros. You get clean HTML or plain AsciiDoc, which you then convert to Markdown.",
+    "change_for_this_tool": "Replace the macro-filled Markdown with the output of the build (generated-guides for Keycloak, hugo output for the Hugo product). Command names then appear as real text. Index the clean text instead of text with macro calls.",
+    "evidence": [
+     {
+      "claim": "The Keycloak build writes plain AsciiDoc guides and single-file HTML guides from the FreeMarker source. So the macro-free text exists as an official build product.",
+      "number": "Output paths: target/generated-guides and target/generated-docs/<guide>/index.html. No retrieval number.",
+      "setting": "Keycloak docs build",
+      "source_title": "Keycloak GENERATE-DOCS.md",
+      "url": "https://raw.githubusercontent.com/keycloak/keycloak/main/docs/guides/GENERATE-DOCS.md",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. Fixes only the 45 to 70 files that matter.",
+    "fits_exact_names": "Yes. Macro calls hide command names. Rendering puts real names into the text.",
+    "runs_on_one_mac": "Yes. asciidoctor is a Ruby gem, Hugo is one binary, pandoc is one binary. No models.",
+    "build_hours": "3 to 8 per product (build problems are the main cost).",
+    "cost_at_run_time": "None. Offline.",
+    "risks": "The build may need Java, Maven or theme files. Rendering may drop content that the macros hide. The rendered text may differ from the old Markdown that the answer keys came from. No source found that measures retrieval gain from rendering, so the gain is likely, not shown.",
+    "test_with_no_llm": "Count the 100 needed names found as text in the old Markdown and in the rendered text, per product. Also count leftover macro tokens such as '<#' or '{{<'.",
+    "verdict": "strong candidate",
+    "why": "It fixes the fault at the source for the macro product and is cheap to test. The needed names are the main target. No published retrieval number, but the text-level test is direct."
+   },
+   {
+    "name": "Heading-path prefix in each chunk (structure-aware chunks)",
+    "what_it_is": "Cut at headings, and put the path (page title > section > subsection) at the top of each chunk before embedding and before word search. The model then sees which page and component the text is about.",
+    "change_for_this_tool": "Prepend 'Title > H1 > H2 > H3' to each chunk text in the dense index and in BM25. Count the prefix in the 384 word-piece limit. This helps to tell the server truststore from the adapter truststore.",
+    "evidence": [
+     {
+      "claim": "Structure-aligned chunks with real heading paths beat contextualized fixed windows and beat shuffled heading paths. The gain is small.",
+      "number": "cov-nDCG@10 +0.022 (Wikipedia) and +0.012 (QASPER) vs fixed windows; +0.010 and +0.016 vs shuffled-path placebo; Cohen's dz 0.06 to 0.11",
+      "setting": "200 Wikipedia articles with 951 queries, 1,585 papers with 4,303 questions; size-matched chunks",
+      "source_title": "Does Document Structure Help Dense Retrieval? A Placebo-Controlled Ablation of Four Mechanisms Across Two Corpora",
+      "url": "https://arxiv.org/abs/2610.10170",
+      "year": "2026"
+     },
+     {
+      "claim": "Content-aware chunking beats fixed-size character chunks.",
+      "number": "Best method nDCG@5 about 0.459, Hit@5 about 59%; fixed-size chars nDCG@5 below 0.244",
+      "setting": "36 chunking methods, 6 domains, 5 embedding models, LLM-graded relevance",
+      "source_title": "A Systematic Investigation of Document Chunking Strategies and Embedding Sensitivity",
+      "url": "https://arxiv.org/abs/2603.06976",
+      "year": "2026"
+     },
+     {
+      "claim": "Prefixing metadata to chunk text beats plain text retrieval. The abstract gives no number.",
+      "number": "no number in the abstract",
+      "setting": "RAGMATE-10K, repetitive structured corpora such as regulatory filings",
+      "source_title": "Metadata-aware retrieval paper (arXiv 2601.11863)",
+      "url": "https://arxiv.org/abs/2601.11863",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. Chunks are small in number. The gain size in papers is small, so expect a small gain.",
+    "fits_exact_names": "Partly. Helps with component context. It does not add names that are missing from the text.",
+    "runs_on_one_mac": "Yes. Pure Python (a Markdown header splitter or a 40-line script). No model.",
+    "build_hours": "2 to 4",
+    "cost_at_run_time": "None. Slightly longer chunk text. It uses part of the 384 word pieces.",
+    "risks": "The prefix may use word pieces, so the end of long sections is cut. Repeating a heading may pull in more chunks from the same page (more distractors). Gains in the papers are small (dz 0.06 to 0.11) and come from other data.",
+    "test_with_no_llm": "Build two indexes (with and without prefix). For each answer key, count needed names in the top-5 chunks and the share of retrieved text from pages not named by the key.",
+    "verdict": "candidate",
+    "why": "Cheap and has a placebo-controlled result, but the effect is small and from Wikipedia and science papers. Likely helps with distractors, not shown for code docs."
+   },
+   {
+    "name": "Header-per-row records for tables and option lists",
+    "what_it_is": "Do not embed a big table as one blob. Make one text line per row, and repeat the column names in each row (for example 'option: x; default: y; description: z'). Keep code blocks whole.",
+    "change_for_this_tool": "When the chunker meets a Markdown table, emit each row as its own small passage with the header and the heading path. Group rows of one table into the prompt only if several match. Keep fenced code with its intro sentence.",
+    "evidence": [
+     {
+      "claim": "Row-level text with the table header in each cell raised retrieval over a whole-table embedding. The number is not in the text I read.",
+      "number": "no number retrieved; the result summary says it 'improves the performance'",
+      "setting": "Ericsson study of 3GPP telecom specifications, 278 expert questions (one domain). I read only a search summary, not the paper.",
+      "source_title": "Table retrieval study on 3GPP specs (search result, arXiv 2504.01346 as listed)",
+      "url": "https://arxiv.org/pdf/2504.01346v4",
+      "year": "2025"
+     },
+     {
+      "claim": "Row-to-key-value chunking with whole rows raised BM25-only Recall@1 from 0.366 to 0.754. The same paper gives a different hybrid figure in the body, so check the full text.",
+      "number": "Recall@1 0.366 to 0.754 (BM25 only); hybrid MRR 0.3576 to 0.5945 (abstract)",
+      "setting": "Structure-aware tabular chunking preprint, May 2026. I read only a search summary.",
+      "source_title": "Structure-aware tabular chunking (alphaxiv 2605.00318)",
+      "url": "https://alphaxiv.org/abs/2605.00318v1",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. It only changes chunk shape.",
+    "fits_exact_names": "Yes. A row begins with the exact option name, which BM25 can match.",
+    "runs_on_one_mac": "Yes. Pure Python (markdown-it-py or mistune to parse tables).",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "None.",
+    "risks": "Many tiny row passages can fill the top 5 with rows of one table (diversity loss). Needs a cap per table. Evidence comes from other data and I did not read the full papers. Gain is large only if the docs still hold tables (the generated ones are missing, so pair with method 1).",
+    "test_with_no_llm": "Count needed names in the top-k for old section chunks and for row chunks. Count how many different pages appear in the top 5.",
+    "verdict": "candidate",
+    "why": "Sound idea with large reported gains in other table corpora. Only helps where tables exist. Becomes strong when paired with the generated option records."
+   },
+   {
+    "name": "Docling or unstructured for conversion and hybrid chunking",
+    "what_it_is": "Docling is an open package that converts PDF, Word, HTML, Markdown and AsciiDoc into a structured document. Its chunkers keep headings and captions as metadata, repeat table headers, and split by token limit. unstructured does similar work.",
+    "change_for_this_tool": "Feed the rendered files to Docling's HybridChunker with the embedding model's tokenizer, and embed the contextualized text. This gives token-safe chunks (under 384 word pieces) with heading metadata and intact tables.",
+    "evidence": [
+     {
+      "claim": "HybridChunker splits only above the token limit, merges small peers that share headings, repeats table headers, and gives heading-enriched text through contextualize. The docs give no retrieval number.",
+      "number": "repeat_table_header default True; no retrieval number",
+      "setting": "Docling chunking concepts page",
+      "source_title": "Docling chunking concepts",
+      "url": "https://docling-project.github.io/docling/concepts/chunking/",
+      "year": "2026"
+     },
+     {
+      "claim": "The table model TableFormer scores far above Camelot on table structure, for PDFs only.",
+      "number": "93.6 TEDS vs 73.0 (Camelot); source is a model card copy of the paper table, not the paper text I read",
+      "setting": "PDF tables, Docling technical report",
+      "source_title": "Docling Technical Report (model card copy)",
+      "url": "https://huggingface.co/adapan/docling-models",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes, but it brings no gain for files that are already Markdown. Its strength is PDF layout.",
+    "fits_exact_names": "Neutral. It does not add missing names.",
+    "runs_on_one_mac": "Yes. Python package, CPU or Apple GPU. For text files no layout model runs, so it is fast.",
+    "build_hours": "4 to 6",
+    "cost_at_run_time": "None.",
+    "risks": "Heavy dependency for a gain that a 40-line splitter gives. AsciiDoc and Markdown input support: official page I read did not list it, mirrors did. It does not resolve FreeMarker macros. No evidence of a retrieval gain on Markdown input.",
+    "test_with_no_llm": "Compare its chunks with the simple heading splitter on the same files: needed names in top-5 and share of off-key text.",
+    "verdict": "weak",
+    "why": "Made for PDFs and layout. Our input is already text. The useful parts (heading path, table header repeat, token limit) are easy to write by hand."
+   },
+   {
+    "name": "LLM-written context line for each chunk (contextual retrieval)",
+    "what_it_is": "An LLM reads the whole page and each chunk, and writes 50 to 100 tokens that say where the chunk fits. This text is put before the chunk for embedding and for BM25. It is done once, offline.",
+    "change_for_this_tool": "For each of the few hundred chunks, one hosted-LLM call writes a context line that names the product component and the topic. Index the line plus the chunk. Use it to separate server, adapter and operator text.",
+    "evidence": [
+     {
+      "claim": "Contextual embeddings and contextual BM25 cut the share of failed top-20 retrievals. With reranking the cut was larger.",
+      "number": "Failure rate 5.7% (baseline) to 3.7% (embeddings), 2.9% (plus BM25), 1.9% (plus rerank); one-time cost 1.02 USD per million document tokens",
+      "setting": "Anthropic internal sets: codebases, fiction, arXiv, science papers; top-20 chunks; baseline Gemini Text 004 embeddings",
+      "source_title": "Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. The corpus is small, so offline cost is tiny (about 1 MB of text).",
+    "fits_exact_names": "Partly. The context line can name the component. It does not add missing exact names.",
+    "runs_on_one_mac": "The offline step may use a hosted model, or the local 27B model (slow but done once). Run time needs nothing extra.",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "None at run time. Offline: one LLM call per chunk (a few hundred calls).",
+    "risks": "The LLM may invent a wrong component or wrong fact in the context line. That text then enters the prompt as if documented, which is the worst case for this tool. Keep the line out of the prompt text and use it only for the index. Gain measured with top-20, not top-5.",
+    "test_with_no_llm": "Same count of needed names in top-5 with and without the context line. Check by hand a sample of lines for wrong claims.",
+    "verdict": "candidate",
+    "why": "Measured gain in code and science text, cheap at this size. The invention risk is real. Use for indexing only. The heading path (method 3) gives part of the gain with no LLM."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "The product's own build turns FreeMarker AsciiDoc into plain AsciiDoc, so macro-free text can be made without guessing.",
+    "number": "Maven command writes target/generated-guides (build fact, no retrieval number)",
+    "url": "https://raw.githubusercontent.com/keycloak/keycloak/main/docs/guides/GENERATE-DOCS.md",
+    "weight": "high"
+   },
+   {
+    "claim": "The option table macro reads option objects from the server configuration and prints name, flag, env var, type and default. The same data can be dumped as one record per option.",
+    "number": "9 fields per option",
+    "url": "https://raw.githubusercontent.com/keycloak/keycloak/main/docs/guides/templates/options.adoc",
+    "weight": "high"
+   },
+   {
+    "claim": "Real heading paths help a little more than shuffled ones, and structure-aligned chunks help more than size-matched windows. Expect a small gain.",
+    "number": "cov-nDCG@10 +0.010 to +0.022; dz 0.06 to 0.11",
+    "url": "https://arxiv.org/abs/2610.10170",
+    "weight": "medium"
+   },
+   {
+    "claim": "Contextual chunk text for both embeddings and BM25 cuts failed top-20 retrievals.",
+    "number": "5.7% to 2.9% (49% cut), 1.9% with rerank",
+    "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+    "weight": "medium"
+   },
+   {
+    "claim": "Content-aware chunking beats fixed-size chunking in a broad test.",
+    "number": "nDCG@5 about 0.459 vs below 0.244",
+    "url": "https://arxiv.org/abs/2603.06976",
+    "weight": "medium"
+   },
+   {
+    "claim": "Row-level table chunks with the header repeated raised BM25 recall in one preprint (check the full text, numbers differ inside the paper).",
+    "number": "Recall@1 0.366 to 0.754",
+    "url": "https://alphaxiv.org/abs/2605.00318v1",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Fix the corpus first: render the docs with the product's own build and generate one small record per option (name, flag, env var, default, description, component) from the same option objects the build uses. Then cut by heading, put the heading path in front of each chunk, and measure with the answer keys how many of the 100 needed names reach the top 6,000 tokens.",
+  "notes": "Looked for: asciidoctor and pandoc retrieval-gain studies, Hugo shortcode rendering studies, studies that measure RAG gain from cleaning macros out of docs, and methods to recover generated option tables from repositories. Found no source with a retrieval number for rendering or macro cleanup, and none for option-table recovery. Those two methods rest on build facts from the Keycloak repository plus the missing-names measurement in this project, so the gain is likely and not shown by others. I did not find how the Keycloak option classes are listed in source (I read GENERATE-DOCS.md, which names no class, and options.adoc). The Docling AsciiDoc and Markdown support claim comes from mirror pages, not the official page. The two table papers and the metadata paper (2601.11863) were read only as abstracts or search summaries, and one gives two different hybrid numbers. Did not cover the Hugo product's shortcodes in depth, and did not search for how to recover defaults for Mattermost, GitLab or Bitwarden config (generic idea: parse config structs or settings files for names and defaults). I did not test any of this on a Mac. Heading-path and contextual-retrieval evidence comes from Wikipedia, science papers and other data, not from software product docs."
+ },
+ "tooling": {
+  "topic": "Ready components for a fast, correct local hybrid search with rerank and an offline test for a product-docs and code search step",
+  "methods": [
+   {
+    "name": "BM25 index with bm25s over whole small pages and over code-aware tokens, fused with the dense search by RRF (hand-written, about 15 lines)",
+    "what_it_is": "BM25 scores a page by how often the query words appear in it, weighted by rarity. It finds exact names well. Reciprocal rank fusion (RRF) merges two ranked lists by rank only: score = sum of 1/(k+rank). You need no score scaling.",
+    "change_for_this_tool": "Add a bm25s index next to ChromaDB. Use a tokenizer that keeps whole identifiers (for example keycloak.truststore) and also adds the split parts (camelCase, snake_case, dots). Build the query from the story sentence, title and criteria. Fuse the BM25 top 30 and the dense top 30 with RRF (k=60). Feed the fused list to the cross-encoder.",
+    "evidence": [
+     {
+      "claim": "BM25 is a robust zero-shot baseline; re-ranking and late interaction give the best average zero-shot score; dense models often underperform",
+      "number": "18 public datasets, 10 retrieval systems (no single score in the abstract)",
+      "setting": "BEIR benchmark, zero-shot, many domains",
+      "source_title": "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+      "url": "https://arxiv.org/abs/2104.08663",
+      "year": "2021"
+     },
+     {
+      "claim": "RRF of a learned sparse model and BM25/dense gives a small but steady gain; best and worst parameter set differ by only about 5 percent",
+      "number": "RRF raised average NDCG@10 by 1.4 percent over ELSER alone and by 18 percent over BM25 alone; k=20, N=1000",
+      "setting": "Subset of BEIR datasets, Elastic's own test, ELSER as the second ranker (not mpnet)",
+      "source_title": "Improving information retrieval in the Elastic Stack: Hybrid retrieval",
+      "url": "https://www.elastic.co/blog/improving-information-retrieval-elastic-stack-hybrid",
+      "year": "2023"
+     },
+     {
+      "claim": "bm25s computes scores at index time and reaches large speed gains over rank-bm25",
+      "number": "up to 500x faster than rank-bm25; msmarco 12.20 queries/s against 0.07 (single thread)",
+      "setting": "5 BEIR datasets, project's own benchmark, CPU",
+      "source_title": "BM25S: Orders of magnitude faster lexical search via eager sparse scoring",
+      "url": "https://arxiv.org/abs/2407.03618",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. At 45 to 70 files the index builds in well under a second. Your own simulation (BM25 on whole pages finds 94 to 99 of 100 names in 6,000 tokens for two products) is the best local evidence. It is optimistic because the stories came from these pages.",
+    "fits_exact_names": "Yes, if the tokenizer keeps dots, hyphens and underscores in tokens. The default bm25s tokenizer splits on punctuation, so you must pass your own token function. Only a general source supports the exact-name claim for BM25 (BEIR); no source found for the gain on setting names.",
+    "runs_on_one_mac": "Pure NumPy and SciPy. No GPU, a few MB of memory. bm25s page says no Java or PyTorch. Python 3.13 and macOS: no problem expected, but I did not see a 3.13 statement. PyPI page showed version numbers that disagree between fetches (0.3.9 on 13 May 2026 in one source); check with pip. MIT licence. Note: the page now suggests a separate package named BM25 for beginners.",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "No LLM call. Under 50 ms for each story.",
+    "risks": "Query with many generic security keywords can pull long generic pages (more distractors). Keep the fixed keyword list out of the BM25 query or give it a low weight. A word shared with another component (truststore) pulls its page in; fusion does not remove that. Raw RRF treats both lists as equal, so a bad list can dilute a good one.",
+    "test_with_no_llm": "For each of the 15 stories, run the search and count how many of the 100 answer-key names appear in the top passages within a 3,000 and a 6,000 token budget. Also count tokens from pages not named in the key. Compare today, dense plus rerank, BM25 only, and fused. Use leave-one-product-out so settings are not tuned on the same stories.",
+    "verdict": "strong candidate",
+    "why": "Cheap, no new service, targets the exact-name fault, and your own no-LLM simulation already shows 94 to 99 of 100 for two products. Fusion gain is only likely, not shown on your data."
+   },
+   {
+    "name": "Offline retrieval test bench with ranx (and a recall-at-token-budget metric) plus a rank-fusion sweep",
+    "what_it_is": "ranx is a Python library that scores ranked lists against labelled answers (recall, nDCG, MRR), does paired significance tests, and has 25 fusion methods including RRF and weighted sum. It lets you compare search variants in seconds with no LLM.",
+    "change_for_this_tool": "Turn the answer-key names into relevance labels (page or chunk contains the name and its describing sentence). Write each search variant as a ranx Run. Score recall@k and a custom 'names found within N tokens'. Pick the fusion weight by leave-one-product-out. Keep an eye on small N.",
+    "evidence": [
+     {
+      "claim": "ranx offers evaluation, comparison and fusion in one package; MIT licence; Numba-based",
+      "number": "25 fusion methods listed (RRF, CombSUM, weighted sum, BordaFuse and others); latest 0.3.21 released 7 Aug 2025",
+      "setting": "PyPI project page (library description, not a measured gain)",
+      "source_title": "ranx on PyPI",
+      "url": "https://pypi.org/project/ranx/",
+      "year": "2025"
+     },
+     {
+      "claim": "A tuned weighted score fusion can beat RRF but needs labels, and was less consistent than RRF",
+      "number": "about 40 annotated queries were enough to beat RRF in Elastic's test",
+      "setting": "Elastic's BEIR subset test; different models than yours",
+      "source_title": "Improving information retrieval in the Elastic Stack: Hybrid retrieval",
+      "url": "https://www.elastic.co/blog/improving-information-retrieval-elastic-stack-hybrid",
+      "year": "2023"
+     }
+    ],
+    "fits_small_corpus": "Yes. It is only a measuring tool. With 15 stories, treat differences as hints and use paired tests carefully.",
+    "fits_exact_names": "Not a retrieval method. It measures whether names are found, if you write the labels from the key.",
+    "runs_on_one_mac": "Pure Python with Numba. Numba on Python 3.13 and Apple silicon: not confirmed on the page I read. Test pip install first. A 40-line custom script with plain Python sets would do the same for recall; use ranx only for fusion sweeps and significance tests.",
+    "build_hours": "2 to 3",
+    "cost_at_run_time": "None.",
+    "risks": "Labels at the level of 'name appears in chunk' reward long chunks. Add the token budget to the metric. Tuning on 15 stories overfits. Numba install can fail on a new Python.",
+    "test_with_no_llm": "This is the test. Report names-found, names-found per 1,000 tokens, share of tokens from pages not in the key, and the rank of the page that holds each name.",
+    "verdict": "candidate",
+    "why": "You need this bench for every other method. A plain script may be enough, so the library is optional. Numba support on 3.13 is not confirmed here."
+   },
+   {
+    "name": "Cross-encoder upgrade through sentence-transformers CrossEncoder (bge-reranker-v2-m3) with pages split into passages and a passage-to-page fold",
+    "what_it_is": "A cross-encoder reads the query and one passage together and gives a relevance score. The current MiniLM reranker is small and limited to 512 tokens. bge-reranker-v2-m3 has 0.6 billion parameters and loads through the same CrossEncoder class.",
+    "change_for_this_tool": "Replace ms-marco-MiniLM with bge-reranker-v2-m3 (or compare both). Rerank the fused top 30 to 50 passages. Use the story sentence in the rerank query. Drop passages under a score floor chosen from the key, in place of the fixed cosine 0.4 on dense scores.",
+    "evidence": [
+     {
+      "claim": "bge-reranker-v2-m3 is a 0.6B multilingual cross-encoder, Apache-2.0, usable with sentence-transformers CrossEncoder; the card shows charts, no text numbers",
+      "number": "0.6B parameters; example truncates at max_length 512",
+      "setting": "Hugging Face model card; charts on llama-index, BEIR, CMTEB, MIRACL reranking top 100 of other retrievers",
+      "source_title": "BAAI/bge-reranker-v2-m3 model card",
+      "url": "https://huggingface.co/BAAI/bge-reranker-v2-m3",
+      "year": "2024"
+     },
+     {
+      "claim": "Reranking the top 150 and keeping 20 cut retrieval failures a lot when added to hybrid retrieval",
+      "number": "failure rate at top 20: 5.7 percent to 2.9 percent (hybrid contextual) to 1.9 percent (with rerank), a 67 percent cut",
+      "setting": "Anthropic's test on codebases, fiction, ArXiv and science papers; Gemini embeddings; Cohere reranker; not local models",
+      "source_title": "Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/news/contextual-retrieval",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. A rerank of 30 to 50 short passages is cheap. Gains depend on the first stage finding the page.",
+    "fits_exact_names": "Partly. A cross-encoder can match an exact option name in text, but it was trained on natural questions, not on config names. No source found for this case.",
+    "runs_on_one_mac": "Runs on CPU or MPS with sentence-transformers. About 2.3 GB in fp32 (0.6B x 4 bytes). On CPU about 0.1 to 0.5 s per pair batch of 30 short passages is likely, not measured. For 6,000 tokens of passages, fine.",
+    "build_hours": "1 to 2",
+    "cost_at_run_time": "1 to 5 seconds on CPU for 30 to 50 passages (estimate, not measured). No LLM call.",
+    "risks": "A better reranker ranks a distractor with the same words higher if the first stage returns it. It cannot add a page that was not retrieved. 512-token limit means long sections are cut again. The gain over MiniLM on config text is unmeasured.",
+    "test_with_no_llm": "Keep the candidate list fixed. Swap only the reranker. Compare names found in the top 6,000 tokens and the share of non-key tokens. Also check a 'distractor' list: pages known to cause wrong facts.",
+    "verdict": "candidate",
+    "why": "One-line swap and cheap to test. Evidence is from other data and other models. Likely gain is moderate; the first stage matters more."
+   },
+   {
+    "name": "LanceDB embedded (native full-text plus vector, built-in RRF) in place of ChromaDB for the doc index",
+    "what_it_is": "LanceDB is an embedded database. It stores vectors and a full-text index in one table. A hybrid query with RRF is one call: table.search(text, query_type='hybrid').rerank(RRFReranker()).",
+    "change_for_this_tool": "Move the doc chunks and their embeddings to a LanceDB table. Create the full-text index on the text column. Run one hybrid query per story. Keep the cross-encoder. Remove ChromaDB and the separate BM25 object.",
+    "evidence": [
+     {
+      "claim": "LanceDB docs describe hybrid search with default RRF reranker over vector and full-text results, in Python",
+      "number": "No benchmark number; about 5 lines of code in the docs",
+      "setting": "Official docs, embedded use",
+      "source_title": "Hybrid Search in LanceDB",
+      "url": "https://lancedb.com/docs/search/hybrid-search",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Works, but built for large tables. For 70 files the gain over bm25s plus a list is only convenience.",
+    "fits_exact_names": "Depends on the full-text tokenizer. I did not verify how it treats dots and underscores. No source found.",
+    "runs_on_one_mac": "Pure local Python package. Python 3.13 wheel status and macOS arm64: not verified by me.",
+    "build_hours": "4 to 6 (new store, re-ingest, new tests)",
+    "cost_at_run_time": "None extra. Milliseconds.",
+    "risks": "New store means rewriting ingestion and tests. The project wipes the shared index in each run; the same issue remains. Tokenizer control is weaker than a custom function. Doc mirrors of LanceDB show different code, so version drift is possible.",
+    "test_with_no_llm": "Same bench: compare LanceDB hybrid with the bm25s plus Chroma RRF on names-found within the budget. Any gain must come from the tokenizer, not the store.",
+    "verdict": "weak",
+    "why": "Same result as bm25s plus a 15-line fusion, with more rewriting and risk. Only worth it if the project replaces Chroma anyway."
+   },
+   {
+    "name": "SQLite FTS5 as the lexical index (built in to Python, with column weights and a custom or trigram tokenizer)",
+    "what_it_is": "SQLite ships a BM25 full-text engine called FTS5. You make a virtual table, insert pages, and query with MATCH. You can weight columns (title vs body) and pick a tokenizer. No new package is needed.",
+    "change_for_this_tool": "Index whole pages with columns: title, headings, body. Use tokenchars '-_.' in unicode61 to keep option names whole. Query with an OR list of story tokens and ORDER BY bm25 with title weighted higher. The same engine can index code files and their path.",
+    "evidence": [
+     {
+      "claim": "FTS5 has a built-in bm25() with column weights, fixed k1=1.2 and b=0.75, tokenizers unicode61 (with tokenchars), porter and trigram",
+      "number": "k1=1.2, b=0.75 fixed; trigram matches no term shorter than 3 characters",
+      "setting": "Official SQLite FTS5 documentation",
+      "source_title": "SQLite FTS5 Extension",
+      "url": "https://www.sqlite.org/fts5.html",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. Also scales to the repo files (tens of thousands) with no memory problem, which bm25s in RAM also handles at this size.",
+    "fits_exact_names": "Yes with tokenchars and trigram. The trigram tokenizer finds substrings of an exact name. Only the official description is a source; no measured gain.",
+    "runs_on_one_mac": "Part of Python's sqlite3 if the build has FTS5 (the macOS Python normally does; check). No models. Fast.",
+    "build_hours": "3 to 4",
+    "cost_at_run_time": "None. Milliseconds.",
+    "risks": "BM25 constants are fixed. Query syntax needs escaping (dots, hyphens break MATCH). Python build may lack FTS5. Whole-page indexing needs a separate passage step.",
+    "test_with_no_llm": "Same bench as bm25s. Compare tokenizer settings (unicode61 with tokenchars, trigram) on names found.",
+    "verdict": "candidate",
+    "why": "Useful for code files (file-name and column weights, no RAM index) and a good alternative to bm25s. It has no clear edge for docs."
+   },
+   {
+    "name": "Code search with a real index: Tantivy or FTS5 over source files, replacing the LLM-written grep (with neighbour lines)",
+    "what_it_is": "Tantivy is a fast Rust search engine with a Python package. Index code files once per product with tokens split on camelCase and snake_case, skip test directories, and return a hit with surrounding lines. Replaces random grep lines.",
+    "change_for_this_tool": "Build an index of the repo at ingest (exclude test paths). For an exact name from the story, return the hit with 5 to 10 lines around it and the file path. Keep the LLM-grep only as a fallback. Fuse code hits with doc hits only after dedupe.",
+    "evidence": [
+     {
+      "claim": "tantivy-py: MIT licence, version 0.27.0 on 22 Oct 2026, abi3 wheels for CPython 3.11 and later, macOS arm64 wheel",
+      "number": "Python >=3.11; wheel cp311-abi3 macosx_11_0_arm64",
+      "setting": "PyPI project page (packaging facts only, no gain)",
+      "source_title": "tantivy on PyPI",
+      "url": "https://pypi.org/project/tantivy/",
+      "year": "2026"
+     },
+     {
+      "claim": "Code-aware tokenizers split identifiers on case and underscore and keep the full token for exact match boost",
+      "number": "No evaluation number found",
+      "setting": "Open-source crates' docs; description of practice only",
+      "source_title": "BM25 tokenizer notes (codebase-memory-mcp and Rust crates)",
+      "url": "https://instagit.com/DeusData/codebase-memory-mcp/what-is-the-bm25-full-text-search-implementation-with-camelcase-snake-case-tokenizer-in-codebase-memory-mcp/",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "The repo is large (12,000 to 100,000+ files), so an index fits better there than for the docs. Needs one build per product.",
+    "fits_exact_names": "Yes for exact names, with the identifier tokens. This matches your finding that a hit for an exact name with neighbour lines is useful.",
+    "runs_on_one_mac": "Yes. Index of source text is hundreds of MB at most; build in minutes. Tantivy-py has a Mac arm64 wheel.",
+    "build_hours": "6 to 10",
+    "cost_at_run_time": "No LLM call (saves the code-agent call). Milliseconds.",
+    "risks": "More work. Name list for the query must come from the story (regex for CamelCase, dotted, UPPER_SNAKE words). A hit in a generated or vendored file is noise. Hits for a common word flood the prompt. Another source of distractors if names are shared by components.",
+    "test_with_no_llm": "For each key name that exists in code, check whether the index returns the defining file in the top 5, with test files filtered. Compare with the three LLM-grep patterns saved from past runs. Count share of hits from test paths.",
+    "verdict": "candidate",
+    "why": "Targets the 43 of 100 test-file hits and the missing neighbour lines. Costs 6 to 10 hours. No measured gain exists. Test on the key first."
+   },
+   {
+    "name": "Late interaction and multi-vector (RAGatouille ColBERT, BGE-M3 sparse+dense+multi-vector, FlagEmbedding)",
+    "what_it_is": "ColBERT keeps one vector for each word piece and matches query words to document words. BGE-M3 gives dense, sparse and multi-vector scores from one 568M model with an 8,192-token input.",
+    "change_for_this_tool": "Replace mpnet (384-piece limit) with BGE-M3 so long sections are read whole, and use its sparse head for exact words. Or use ColBERT through RAGatouille as a second ranker.",
+    "evidence": [
+     {
+      "claim": "BGE-M3 combines three retrieval modes and accepts input up to 8,192 tokens",
+      "number": "Input up to 8,192 tokens; per third-party summaries MIRACL nDCG@10: dense 67.8, dense+sparse 68.9, all 70.0 (not verified against the paper table)",
+      "setting": "MIRACL, 18 languages, not technical docs",
+      "source_title": "M3-Embedding paper abstract (arXiv 2402.03216); numbers from a summary site",
+      "url": "https://arxiv.org/abs/2402.03216",
+      "year": "2024"
+     },
+     {
+      "claim": "RAGatouille page lists Python 3.9 to 3.11 only, no release listed, says Windows not supported, 90 open issues",
+      "number": "badge Python 3.9, 3.10, 3.11",
+      "setting": "GitHub README as read on 16 Nov 2026",
+      "source_title": "AnswerDotAI/RAGatouille",
+      "url": "https://github.com/AnswerDotAI/RAGatouille",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "BGE-M3 helps with long sections, since mpnet misses text after 384 pieces. ColBERT index for 70 files is tiny, but there is no evidence it beats BM25 on config names.",
+    "fits_exact_names": "BGE-M3 sparse head: probably, no source on config names. ColBERT: some, no source.",
+    "runs_on_one_mac": "BGE-M3 is 568M parameters (about 2.3 GB in fp32); works on CPU and MPS but slower than mpnet. RAGatouille: Python 3.13 is not on its list, risky.",
+    "build_hours": "6 to 12 for BGE-M3 and re-ingest; 10+ for ColBERT with possible install fights",
+    "cost_at_run_time": "Embedding 70 files once; per story under 1 second.",
+    "risks": "Whole-pipeline change for a gain that a lexical index already gives for names. RAGatouille looks stale for Python 3.13. Longer chunks bring more distractor text.",
+    "test_with_no_llm": "Embed pages with BGE-M3 and compare names-found at the 6,000-token budget with bm25s alone and with mpnet.",
+    "verdict": "not for this tool",
+    "why": "Big change, fashionable, little evidence for config names. BM25 already shows 94 to 99 of 100 on two products in your own test. RAGatouille supports only Python up to 3.11 on its README."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "BM25 is a robust zero-shot baseline; reranking and late interaction best on average; dense models often underperform out of domain",
+    "number": "18 datasets, 10 systems",
+    "url": "https://arxiv.org/abs/2104.08663",
+    "weight": "high"
+   },
+   {
+    "claim": "RRF of two rankers gives a small steady gain with low parameter sensitivity; weighted fusion can beat it with about 40 labelled queries",
+    "number": "+1.4 percent over ELSER, +18 percent over BM25 (NDCG@10); best vs worst setting about 5 percent",
+    "url": "https://www.elastic.co/blog/improving-information-retrieval-elastic-stack-hybrid",
+    "weight": "high"
+   },
+   {
+    "claim": "Hybrid (dense plus BM25) plus a reranker cut top-20 retrieval failures from 5.7 percent to 1.9 percent in a test that included codebases",
+    "number": "5.7 to 2.9 to 1.9 percent; top 150 reranked to top 20; Gemini embeddings and Cohere reranker",
+    "url": "https://www.anthropic.com/news/contextual-retrieval",
+    "weight": "high"
+   },
+   {
+    "claim": "bm25s is a pure NumPy/SciPy BM25 with large speed gains, MIT licence, no Java or Torch",
+    "number": "up to 500x faster than rank-bm25",
+    "url": "https://arxiv.org/abs/2407.03618",
+    "weight": "medium"
+   },
+   {
+    "claim": "rank-bm25 has had no release since 22 Feb 2022 (0.2.2); do not use it as a base",
+    "number": "last release 16 Feb 2022",
+    "url": "https://pypi.org/project/rank-bm25/",
+    "weight": "medium"
+   },
+   {
+    "claim": "SQLite FTS5 gives BM25 with column weights and lets you keep '-_.' inside tokens or use trigram; k1 and b are fixed",
+    "number": "k1=1.2, b=0.75 fixed",
+    "url": "https://www.sqlite.org/fts5.html",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Build a no-LLM bench first (names found within 3,000 and 6,000 tokens, plus the share of tokens from pages outside the key), then add a BM25 index with an identifier-aware tokenizer, query it with the story text, and fuse it with the dense list by RRF before the cross-encoder. About 100 lines of code, no new service, and every step can be measured against the answer keys before any LLM call.",
+  "notes": "Looked for and not found: any measured gain from identifier splitting (camelCase, snake_case, dots) in BM25; any benchmark of hybrid search on product config docs; a primary table for BGE-M3 hybrid numbers (I got them only from summary sites, flagged as unverified); a confirmed statement that Chroma sparse/BM25 hybrid (Search API, Rrf) works in local embedded mode (the docs I read are Chroma Cloud docs; the sparse page used CloudClient), so Chroma 2025/2026 hybrid is not recommended until tested locally; Python 3.13 statements for bm25s, ranx (Numba), LanceDB and RAGatouille (README lists 3.9 to 3.11); numbers for FlagEmbedding, Qdrant local, Weaviate embedded, ir_measures, pytrec_eval and RAGAS (not read; RAGAS needs an LLM judge so it does not fit a no-LLM test). The bm25s PyPI fetch gave a version (0.3.16, Oct 2026) that disagrees with a search result (0.3.9, May 2026): check with pip. Rank-bm25 last release 2022 is read from PyPI. Line counts are my estimates: bm25s plus custom tokenizer plus RRF plus CrossEncoder rerank is about 40 to 60 lines. Reranker speeds on Mac are estimates, not measured. All gains from other data (BEIR, Elastic, Anthropic) show only that the idea can work; they do not prove a gain on these three products. Note: the Anthropic test mixed contextual embeddings, which this tool does not use, with hybrid and rerank; I cite it for the rerank and hybrid stages only, as a likely effect."
+ }
+}

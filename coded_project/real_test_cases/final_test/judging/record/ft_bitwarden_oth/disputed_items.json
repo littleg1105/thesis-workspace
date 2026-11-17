@@ -1,0 +1,87 @@
+{
+ "n_items": 10,
+ "stories": [
+  {
+   "story_id": "BW-FT-003-B",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-FT-003-B-q01",
+     "text": "**Title.** Secure Token Response Storage\n\n**Description.** The client application must securely store the data returned from the token response to enable subsequent authentication and vault decryption.\n\n**Rationale.** The documentation states that when a token request is verified and sent back to the client, the client is responsible for storing the resulting data in state properly, so that the user can authenticate and their vault can be decrypted (passage 11).\n\n**Acceptance criteria.**\n- Verify that token response data is stored in a manner that allows the client to perform authentication.\n- Verify that stored data is sufficient to facilitate vault decryption.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "BW-FT-003-B-q08",
+     "text": "**Title.** Secure Token Response Storage\n\n**Description.** The client application must store the resulting data from a successful token response in a secure state to enable authentication and vault decryption.\n\n**Rationale.** The documentation states that when a token request is verified and sent back to the client, the client is responsible for storing the resulting data in state properly, so that the user can authenticate and their vault can be decrypted (passage 11).\n\n**Acceptance criteria.**\n- Verify that token response data is stored in a secure state after a successful login.\n- Verify that the stored data is sufficient to allow subsequent vault decryption.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-004-B",
+   "project": "bitwarden",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "BW-FT-004-B-q07",
+     "text": "**Title.** BulkSecretAuthorizationHandler must be covered by comprehensive unit tests\n\n**Description.** The BulkSecretAuthorizationHandler MUST be covered by comprehensive unit tests that verify all authorization scenarios, including successful authorization, denial due to insufficient role, and denial due to missing organization membership. The tests MUST be located in the Bit.Commercial.Core.Test project and MUST use the Bit.Core.SecretsManager.AuthorizationRequirements namespace to define test cases. This ensures that the authorization logic is correct and that regressions are detected early.\n\n**Rationale.** OWASP ASVS V1.3.1 — Security controls must be tested. Unit tests for authorization handlers are critical to ensure that access control is implemented correctly and that changes do not introduce vulnerabilities.\n\n**Acceptance criteria.**\n- Unit tests exist for all authorization scenarios in BulkSecretAuthorizationHandler\n- Tests are located in Bit.Commercial.Core.Test and use the Bit.Core.SecretsManager.AuthorizationRequirements namespace\n- Tests pass in CI/CD pipeline and are required for code merge\n\n**Implementation notes.** Ensure that the test project references the correct namespaces and that the tests are isolated from external dependencies. Use mocking to simulate different user roles and organization memberships.\n"
+    },
+    {
+     "qid": "BW-FT-004-B-q10",
+     "text": "**Title.** Enforce 2FA for Secrets Manager access if organization policy mandates\n\n**Description.** The authorization logic in the BulkSecretAuthorizationHandler MUST check if the user's organization has a policy mandating Two-Factor Authentication (2FA). If the policy is active and the user's current session does not have a valid 2FA verification token, the handler MUST deny access to the Secrets Manager endpoints. This ensures that even if a session token is stolen, the attacker cannot access secrets without the second factor.\n\n**Rationale.** OWASP ASVS V2.4.1 — Multi-factor authentication should be enforced for sensitive operations. The Secrets Manager is a high-value target. Enforcing 2FA at the authorization layer provides defense-in-depth against session hijacking.\n\n**Acceptance criteria.**\n- If an organization policy requires 2FA, a user with a valid session but no 2FA verification receives a 403 Forbidden when accessing Secrets Manager.\n- If the user completes 2FA, the session is updated, and subsequent requests to the Secrets Manager are authorized.\n- The policy check is performed on every request to the Secrets Manager, not just at login.\n\n**Implementation notes.** Integrate with the existing 2FA verification service. The BulkSecretAuthorizationHandler should check the session's 2FA status against the organization's policy settings. Cache the policy check result for a short duration (e.g., 5 minutes) to reduce database load, but ensure it is invalidated on policy change.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-FT-006-B",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-FT-006-B-q07",
+     "text": "**Title.** Enforce RBAC hierarchy for sharing permissions\n\n**Description.** The sharing feature MUST enforce strict Role-Based Access Control (RBAC) checks before allowing any item to be shared. The system MUST verify that the initiating user holds a role (Owner, Admin, Manager, or User) that permits sharing within the specific Organization or Collection context. Users with the 'User' role MUST NOT be able to share items to external parties or other organizations unless explicitly granted a 'CanShare' permission flag by an Admin. The permission check MUST occur server-side before any encryption or network transmission of the sharing payload.\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control must be enforced at the server level. In a zero-knowledge architecture, the server cannot decrypt the vault, so it must rely on metadata (roles, collection membership) to prevent unauthorized sharing actions that could lead to data exfiltration or privilege escalation.\n\n**Acceptance criteria.**\n- A user with the 'User' role attempting to share an item to an external email address receives a 403 Forbidden response\n- A user with the 'Admin' role can share items within their Organization but not to external parties without explicit policy override\n- The permission check logic is unit-tested to ensure 'Manager' role cannot modify sharing permissions of 'Owner' items\n\n**Implementation notes.** Implement a centralized `IPermissionService` that resolves the user's effective permissions based on their Organization role and Collection membership. Do not rely on client-side checks. Log all denied sharing attempts with the user ID, target item ID, and reason for denial.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-NF-002",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-NF-002-q08",
+     "text": "**Title.** New device email must include deviceType, deviceName, and timestamp\n\n**Description.** When a new device sign-in is detected, the system MUST send an email to the account owner. The email body MUST explicitly contain: 1) The `deviceType` (e.g., 'Chrome', 'iOS', 'Android'), 2) The `deviceName` provided by the client, and 3) The timestamp of the sign-in event in the user's local timezone. The email MUST NOT contain sensitive data such as the `deviceIdentifier`, IP address, or any vault contents. The `deviceName` MUST be sanitized to prevent HTML injection or XSS if the email client renders HTML.\n\n**Rationale.** OWASP ASVS V5.3.1 — Input validation and output encoding. The `deviceName` is user-controlled input. If not sanitized, it could be used for phishing or XSS attacks within the email client. Including specific device details helps the user verify the legitimacy of the sign-in.\n\n**Acceptance criteria.**\n- The email body contains the string value of `deviceType`.\n- The email body contains the string value of `deviceName`.\n- The email body contains the sign-in timestamp.\n- If `deviceName` contains `<script>alert('xss')</script>`, the email displays it as plain text, not executable code.\n- The email does NOT contain the `deviceIdentifier` or IP address.\n\n**Implementation notes.** Use a templating engine that auto-escapes HTML entities for user-provided fields like `deviceName`. Ensure the email template is static and does not allow dynamic code execution.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-TR-001",
+   "project": "bitwarden",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "BW-TR-001-q07",
+     "text": "**Title.** Secure device identification for skipping sign-in checks\n\n**Description.** The system must securely identify the device to ensure the 'skip sign-in' preference is only applied to the specific trusted device.\n\n**Rationale.** To prevent an attacker from using a different device to bypass the extra sign-in check, the trust must be bound to the specific device. The documentation mentions client-side storage is a common mode for synced credentials (passage 24).\n\n**Acceptance criteria.**\n- The skip sign-in preference is cryptographically or uniquely bound to the specific device.\n- A different device attempting to log in with the same user credentials is still prompted for the extra sign-in check.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "BW-TR-002",
+   "project": "bitwarden",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "BW-TR-002-q03",
+     "text": "**Title.** Protect client-side credential storage from unauthorized access\n\n**Description.** Since the account label is derived from client-side stored credentials (`userName`), the system MUST ensure that the client-side storage is protected. The `userName` and associated metadata MUST be encrypted at rest on the client device using the user's master password-derived key. Access to the label data MUST be restricted to the authenticated user session. The system MUST NOT store `userName` in plaintext in local storage (e.g., localStorage, cookies) without encryption.\n\n**Rationale.** OWASP ASVS V6.1.1 — Sensitive data must be encrypted at rest. Client-side credentials are a critical attack surface. If `userName` is stored in plaintext, an attacker with physical access or a local XSS vulnerability could enumerate user accounts and potentially target specific credentials.\n\n**Acceptance criteria.**\n- Local storage inspection shows no plaintext `userName` values\n- Access to the credential list requires successful authentication and decryption of the vault\n- The encryption key for client-side storage is derived from the master password and never stored in plaintext\n\n**Implementation notes.** Use the existing Bitwarden client-side encryption architecture (AES-256-CBC) to protect all credential metadata, including `userName`. Ensure that the decryption process is only triggered after successful master password or biometric authentication. Implement memory protection to prevent `userName` from being written to swap files or logs.\n"
+    },
+    {
+     "qid": "BW-TR-002-q05",
+     "text": "**Title.** Sanitization of userName for UI display\n\n**Description.** The `userName` field, used as the human-readable account label, MUST be treated as untrusted input. Before being rendered in the user interface to identify a saved login, the `userName` MUST be contextually encoded to prevent Cross-Site Scripting (XSS). The system MUST NOT allow the injection of HTML tags or JavaScript execution via the `userName` field.\n\n**Rationale.** OWASP ASVS V5.3.3 — User-supplied data must be encoded before being rendered in the browser. Since `userName` is intended to be a 'human-readable name' for the user account, an attacker could attempt to inject malicious scripts to steal session tokens when the label is displayed.\n\n**Acceptance criteria.**\n- Inputting '<script>alert(1)</script>' as `userName` results in literal text being displayed in the UI, not an alert box\n- The UI rendering engine applies HTML entity encoding to all characters in `userName`\n- Automated XSS scanners confirm no script execution via the account label field\n\n**Implementation notes.** Use a standard library for HTML encoding (e.g., in ASP.NET Core, use @Html.Encode or the built-in Razor encoding). Ensure encoding happens at the point of rendering, not just at the point of storage.\n"
+    },
+    {
+     "qid": "BW-TR-002-q10",
+     "text": "**Title.** Sanitization of userName for UI display\n\n**Description.** The `userName` field, used as the human-readable account label, MUST be treated as untrusted input. Before being rendered in the user interface to identify a saved login, the `userName` MUST be contextually encoded to prevent Cross-Site Scripting (XSS) attacks. The system MUST NOT allow the injection of HTML tags or JavaScript execution vectors within the `userName` string.\n\n**Rationale.** OWASP ASVS V5.3.3 — User-supplied data must be encoded before being rendered in the browser. Since `userName` is intended to be a 'human-readable name' for the user account, an attacker could attempt to inject malicious scripts that execute when the user views their list of saved logins.\n\n**Acceptance criteria.**\n- When `userName` contains `<script>alert(1)</script>`, the UI renders the literal string and does not execute the script\n- All `userName` values are HTML-entity encoded before being injected into the DOM\n- The application passes an automated XSS scanner check for the login selection screen\n\n**Implementation notes.** Use standard ASP.NET Core HTML encoding utilities. Ensure that the client-side framework (e.g., if using a JS frontend) also applies strict encoding when binding the `userName` property to the UI component.\n"
+    }
+   ]
+  }
+ ]
+}

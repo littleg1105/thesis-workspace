@@ -1,0 +1,27 @@
+{
+  "id": "BW-FT-005",
+  "kind": "standard",
+  "title": "Add storing and signing in with passwordless keys",
+  "story": "As a developer on the password manager team, I want to write code that saves a user's passwordless login keys and separate code that lets users sign in with them, so that the two features stay clearly apart and easy to maintain.",
+  "acceptance_criteria": [
+    "Code that stores a user's login keys in their vault is clearly separated from code that signs users in to the service itself.",
+    "A reader can tell from the name of any class or type which of the two roles it belongs to.",
+    "The old second step login method is kept distinct from the new passwordless sign-in feature in the code.",
+    "The name of the stored item is the same in every part of the code and does not change with the way the feature is advertised.",
+    "New code follows the agreed team rules for naming, so later changes do not mix up the two kinds of work."
+  ],
+  "barebones_story": "As a developer, I want to add passwordless login key support to our app.",
+  "fact_sheet": {
+    "source_files": ["deep-dives/passkeys/naming-convention.md"],
+    "identifiers": ["Fido2", "WebAuthn", "Fido2Credential", "Fido2Client", "WebAuthnLogin", "Credential"],
+    "generic_terms": ["FIDO2", "passkey", "relying party"],
+    "facts": [
+      "Bitwarden both stores passkeys in users' vaults and supports login with passkeys, so the code must tell these two concepts apart.",
+      "The term passkey is evolving over time, so code names do not follow the marketplace wording.",
+      "Provider code, which stores a credential in the vault, uses the name Fido2.",
+      "Relying Party code, which authenticates to Bitwarden with a passkey, uses the name WebAuthn.",
+      "WebAuthnLogin is the name for passkey login, and WebAuthn is the name for the older 2FA log in.",
+      "In code, a FIDO2 credential is called Credential and not Passkey."
+    ]
+  }
+}

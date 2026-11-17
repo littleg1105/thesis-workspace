@@ -1,0 +1,79 @@
+{
+ "method": "Clean text plus one record per name (render templates before indexing, scripted name records, optional one-time LLM context line)",
+ "recipe": "1. Render before indexing. Strip FreeMarker from the 39 of 70 Keycloak .md files that hold it (counted: 108 #import, 73 kc.start, 59 links.server, 35 tmpl.guide, 20 kc.build, 10 opts.includeOptions). Do not run Maven. Replace kc.start/kc.build with a fenced bin/kc.sh line, links.* with plain text, and opts.includeOptions with records from step 2. Use a regex pass or the Python freemarker-free approach. No new package needed.\n2. Name records by script. Keycloak: parse quarkus/config-api/src/main/java/org/keycloak/config/*.java. Match new OptionBuilder<>(\"key\", Type.class) with .description(\"...\"), .defaultValue(...), .category(...). I counted 183 options (118 with a default). Check that no description is a constant or concatenation. Other products: backticked names, definition lists, table rows. Record text: \"Option kc: <key>. <description> Default: <value>. Component: <class>.\" Keep the guide title and component in every record.\n3. Index records in a separate small BM25 index (rank_bm25 0.2.2) and fuse with the dense list by RRF k=60. Keep all-mpnet-base-v2 (sentence-transformers) and ms-marco-MiniLM-L-6-v2. Move the 0.4 cut after the fusion or drop it.\n4. Optional: one line per chunk with a local 27B model, index only, cached by hash. Skip first.",
+ "evidence_for": [
+  {
+   "claim": "Structure-aligned chunks with real heading paths beat contextualized fixed windows and a shuffled-heading placebo. The gain is from content, not extra tokens. Supports clean structure (a) and heading context. Effects are small.",
+   "number": "cov-nDCG@10 +0.010/+0.016 vs placebo; +0.022/+0.012 vs fixed windows; dz 0.06 to 0.11",
+   "setting": "200 Wikipedia articles (951 queries) and 1,585 QASPER papers (4,303 questions); not technical docs",
+   "url": "https://arxiv.org/abs/2610.10170",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "Row-level key-value chunks of tables raised retrieval. I read only the abstract page, not the full paper. A 5-page work in progress.",
+   "number": "BM25 Recall@1 0.366 to 0.754; hybrid MRR 0.3576 to 0.5945; 40% fewer chunks",
+   "setting": "MAUD legal-contract dataset (one dataset), BM25 and hybrid",
+   "url": "https://arxiv.org/abs/2605.00318",
+   "year": "2026",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "LLM context per chunk plus BM25 plus reranking cut top-20 failed retrievals. This is the vendor result. Mostly the BM25 part and the reranker are the part that fits this tool, and they exist already or are cheap.",
+   "number": "failure 5.7% to 3.7% (embeddings, -35%), 2.9% (+BM25, -49%), 1.9% (+rerank, -67%)",
+   "setting": "codebases, fiction, ArXiv, science papers; Gemini/Voyage embeddings, Cohere reranker, Claude 3 Haiku context",
+   "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+   "year": "2024",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "Local repo check: Keycloak options are defined in Java with key, description and default, so a script can list them with no build. Matches the survey claim that the option tables come from Java classes.",
+   "number": "183 OptionBuilder definitions in quarkus/config-api; 118 with .defaultValue; 39 of 70 stored .md files hold FreeMarker",
+   "setting": "local read-only copy of Keycloak, one product",
+   "url": "no source found (local files: repos/keycloak/quarkus/config-api/src/main/java/org/keycloak/config/HttpOptions.java and docs/guides/GENERATE-DOCS.md)",
+   "year": "2026",
+   "independent": "yes"
+  }
+ ],
+ "evidence_against": [
+  {
+   "claim": "In the same placebo study, naive two-stage retrieval over structure hurt, because first-stage recall of sections was lost. LLM-induced structure lost to gold structure on Wikipedia. The paper does not show that LLM chunk context beats plain structure.",
+   "number": "-0.033 (Wikipedia) and -0.015 (QASPER) cov-nDCG@10 for two-stage retrieval",
+   "setting": "200 Wikipedia articles and 1,585 QASPER papers",
+   "url": "https://arxiv.org/abs/2610.10170",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "Document expansion gains correlate negatively with retriever strength. Expansion helps weak retrievers and hurts strong ones. Applies to step (c) and to any added text on a dense plus reranker stack.",
+   "number": "strong negative correlation between base retriever score and expansion gain (exact figure not read)",
+   "setting": "BEIR-style sets, many retrievers and expansion methods",
+   "url": "https://preview.aclanthology.org/setup/2024.findings-eacl.134",
+   "year": "2024",
+   "independent": "yes"
+  },
+  {
+   "claim": "Doc2Query adds queries with details not in the passage. This hurts retrieval and index size. Filtering was needed. Same risk for LLM context lines that invent details.",
+   "number": "filter gave up to +16% effectiveness, -23% query time, -33% index size vs unfiltered Doc2Query",
+   "setting": "MS MARCO and BEIR; large web collections, not small technical sets",
+   "url": "https://arxiv.org/pdf/2301.03266",
+   "year": "2023",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "Appending expansion text to documents adds semantic noise that lowers dense retrieval for strong encoders. No source found for a direct test on small technical documentation or for wrong facts in LLM context lines.",
+   "number": "qualitative statement in abstract; no number read",
+   "setting": "BEIR, Contriever dense retriever",
+   "url": "https://arxiv.org/pdf/2510.09557",
+   "year": "2025",
+   "independent": "no: vendor or authors"
+  }
+ ],
+ "conditions_for_gain_here": "1. Needed names appear in a defining form on the pages. Check: for each answer-key name, grep the cleaned corpus and count names with a defining sentence or table row (target 90 of 100 or more).\n2. Templates hide names today. Check: diff the answer-key names found in the raw .md against the rendered text for Keycloak. If the gain is under 3 names of 100, step (a) is not worth it.\n3. Records stay linked to the right component. Check: every record carries guide title and component; list 20 random records and count wrong-component ones.\n4. Records do not crowd out good sections. Check: with records fused in, count how many of the top 5 are records on the 15 stories (cap at 2 of 5).\n5. Option source gives full coverage. Check: key count from Java (183) against backticked kc option names in the docs.\n6. Names are lexically matchable. BM25 on exact keys works; the 384-piece limit does not hit a short record.",
+ "expected_effect_here": "Attacks the fault \"the passages hold 87, 46 and 31 of 100 names while the folder holds 98 to 100\", and the fault of long sections cut at 384 pieces. Estimate: moderate for names and defaults (a record puts the key and its default in 40 to 80 words), small to none for the rest. Reason: the BM25 simulation already reaches 94 to 99 of 100 inside 6,000 tokens, so most of the gain comes from BM25 and whole-page units, not from records. The independent evidence shows small effects (dz 0.06 to 0.11). Records also fix the template gap, which is a real fault but only in some Keycloak guides. Step (c) is expected to add little here.",
+ "new_risks": "More passages about other components: 183 short records with generic words can fill the top 30 and bring a \"truststore\" option of the wrong component. Defence: component in the record, a cap of 2 records among 5, one record type only on a name match. Lost names: the 0.4 cosine cut applied to short records can drop them. Wrong facts: LLM context lines may state invented details, and no run-time check exists. Scripted records can carry a stale default if the repo version differs from the docs version. Time: record build is seconds; BM25 adds one small dependency; an LLM pass over 102 to 946 sections per product on a 27B local model costs hours. Rendering by regex may leave broken text where macros hold content.",
+ "kill_test": "No LLM. On the 15 labelled stories, for the 3 products with answer keys, build the index in 3 ways: today's baseline, baseline plus rendered text (a), baseline plus rendered text plus records (a+b). Take top 5 sections plus at most 2 records inside 6,000 tokens. Count answer-key names present in the retrieved text out of 100 per product. Drop (b) if (a+b) adds fewer than 5 names of 100 over (a) on the pooled set, or if more than 40% of the retrieved items come from pages the key does not name (it must be lower than today's 33 to 50%). Drop (a) if it adds fewer than 3 names of 100 over the baseline.",
+ "verdict": "build after the cheap steps",
+ "confidence": "medium",
+ "notes": "Build (a) and the scripted part of (b) only after the cheap steps (BM25 fusion, story sentence in the query, cut after rerank, chunks under 384 pieces). Drop (c) unless a gap stays: the 2026 placebo paper and the document-expansion papers give no support on small technical sets, and the vendor gain is vendor-measured. What I looked for and did not find: an independent test of LLM chunk context on small technical documentation with mid-size open LLMs; a measured case of LLM context lines adding wrong facts (no source found); a test of \"many small records flood the candidate list\" (only the two-stage loss in the placebo paper is related). Survey claims I could not fully confirm: \"35% to 67% fewer\" is confirmed, but as 35% for embeddings, 49% with BM25, 67% only with a reranker, from vendor tests on large mixed sets, and the vendor itself says to skip RAG below 200,000 tokens (your corpus is 0.09 to 0.94 MB, about 25,000 to 240,000 tokens, so this applies). The placebo study is confirmed, but it said structure-aligned chunks beat contextualized fixed windows; the claim \"LLM context was not better than plain structure\" matches only in part, and I read the abstract page only (no model names). Row-level table gains: I read only the abstract page of 2605.00318 (MAUD legal data, BM25 and hybrid, 5-page work in progress); not independent and not near this setting. The Snowflake page returned 403, so I did not read it; I only saw it as a search snippet. The Keycloak claim is confirmed locally: tables are built by FreeMarker macros from Java option classes, 39 of 70 stored files hold template code, and 183 options are listable by script (check that no other module defines more). I did not run Maven or any build. Version numbers for rank_bm25 and sentence-transformers are from memory and must be checked with pip before use.\""
+}

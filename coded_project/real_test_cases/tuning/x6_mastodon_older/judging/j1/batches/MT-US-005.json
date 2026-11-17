@@ -1,0 +1,151 @@
+{
+ "story_id": "MT-US-005",
+ "project": "mastodon",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "MT-US-005-q01",
+   "text": "**Title.** LDAP Configuration Parameters\n\n**Description.** The system must allow configuration of the following LDAP parameters: LDAP_ENABLED, LDAP_HOST, LDAP_PORT, LDAP_METHOD, LDAP_BASE, LDAP_BIND_DN, LDAP_PASSWORD, LDAP_UID, LDAP_SEARCH_FILTER, LDAP_MAIL, and LDAP_UID_CONVERSION_ENABLED.\n\n**Rationale.** The documentation lists these specific configuration parameters for LDAP (passage 6).\n\n**Acceptance criteria.**\n- All listed LDAP parameters can be configured by an administrator.\n- The system uses the configured LDAP_HOST and LDAP_PORT to connect to the server.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q02",
+   "text": "**Title.** Fallback to Local Authentication\n\n**Description.** If LDAP authentication fails due to server unavailability or connection errors, the system must allow users to fall back to local password authentication, provided that local authentication is enabled and the user has a local password set.\n\n**Rationale.** The user story acceptance criteria states 'Fallback to local auth if LDAP fails'. This ensures availability and prevents lockout if the LDAP server is down.\n\n**Acceptance criteria.**\n- When the LDAP server is unreachable, the login process attempts local password verification.\n- Users with valid local passwords can log in when LDAP is unavailable.\n- Users without local passwords are denied access if LDAP is unavailable.\n\n**Implementation notes.** Implement a try-catch block around the LDAP authentication logic that triggers the local authentication flow on specific LDAP connection errors.\n"
+  },
+  {
+   "qid": "MT-US-005-q03",
+   "text": "**Title.** LDAP Authentication Fallback\n\n**Description.** The system shall allow users to authenticate using local credentials if LDAP authentication fails.\n\n**Rationale.** The user story requires a fallback to local authentication if LDAP fails.\n\n**Acceptance criteria.**\n- If the LDAP server is unreachable or authentication fails, the system provides a mechanism for local authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q04",
+   "text": "**Title.** LDAP Authentication Fallback\n\n**Description.** The system shall allow users to authenticate using local credentials if the LDAP authentication process fails.\n\n**Rationale.** The user story requires fallback to local auth if LDAP fails.\n\n**Acceptance criteria.**\n- If the LDAP server is unreachable or authentication fails, the system provides a mechanism for local authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q05",
+   "text": "**Title.** LDAP Authentication Fallback\n\n**Description.** The system must provide a fallback mechanism to local authentication if the LDAP authentication process fails.\n\n**Rationale.** The user story requires fallback to local auth if LDAP fails.\n\n**Acceptance criteria.**\n- If the LDAP server is unreachable or authentication fails, users can still attempt to authenticate using local credentials.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q06",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must support mapping LDAP attributes to user account information.\n\n**Rationale.** The documentation provides configuration for LDAP attributes such as LDAP_UID, LDAP_MAIL, and LDAP_UID_CONVERSION_ENABLED (passage 7).\n\n**Acceptance criteria.**\n- User accounts are created or updated based on the LDAP_UID and LDAP_MAIL attributes.\n- UID conversion is applied if LDAP_UID_CONVERSION_ENABLED is set.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q07",
+   "text": "**Title.** LDAP Attribute Mapping and Validation\n\n**Description.** The system must map LDAP attributes to user account fields using the configured variables LDAP_UID, LDAP_MAIL, and LDAP_SEARCH_FILTER. The LDAP_UID_CONVERSION_ENABLED variable must control whether UID conversion is applied. Input validation must be performed on these mappings to prevent injection attacks.\n\n**Rationale.** Passage 7 lists LDAP_UID, LDAP_MAIL, LDAP_SEARCH_FILTER, and LDAP_UID_CONVERSION_ENABLED. Proper mapping ensures that user identities are correctly associated with directory entries, and validation prevents LDAP injection.\n\n**Acceptance criteria.**\n- LDAP_UID, LDAP_MAIL, and LDAP_SEARCH_FILTER are used to map directory attributes to user account fields.\n- LDAP_UID_CONVERSION_ENABLED correctly toggles UID conversion logic.\n- LDAP search queries are constructed using parameterized queries or safe string escaping to prevent LDAP injection.\n\n**Implementation notes.** Implement strict validation for LDAP_SEARCH_FILTER to ensure it only contains expected attribute names and operators. Use the LDAP library's built-in escaping functions for user-provided input in search filters.\n"
+  },
+  {
+   "qid": "MT-US-005-q08",
+   "text": "**Title.** Protection of LDAP Bind Credentials\n\n**Description.** The LDAP_BIND_DN and LDAP_PASSWORD configuration parameters must be stored securely and not exposed in logs, error messages, or client-side responses. Access to these values must be restricted to administrative processes only.\n\n**Rationale.** Passage 6 lists LDAP_BIND_DN and LDAP_PASSWORD as configuration parameters. These are sensitive credentials used to authenticate the application to the LDAP server. Exposure would allow attackers to access the directory service.\n\n**Acceptance criteria.**\n- LDAP_BIND_DN and LDAP_PASSWORD are not visible in application logs.\n- LDAP_BIND_DN and LDAP_PASSWORD are not returned in any API response or error message.\n- Configuration files containing these values have restricted file permissions.\n\n**Implementation notes.** Use environment variables or a secure secrets manager for these values. Ensure logging frameworks mask sensitive configuration keys.\n"
+  },
+  {
+   "qid": "MT-US-005-q09",
+   "text": "**Title.** Secure Storage of LDAP Credentials\n\n**Description.** The LDAP bind password (LDAP_PASSWORD) and any other sensitive configuration values must be stored securely, preferably using environment variables or a secrets manager, and never hardcoded in source code or committed to version control.\n\n**Rationale.** The documentation lists LDAP_PASSWORD as a configuration parameter (passage 1). Storing this in plaintext or in code exposes the service account credentials, allowing attackers to impersonate the application or access the directory.\n\n**Acceptance criteria.**\n- LDAP_PASSWORD is not present in the source code repository.\n- LDAP_PASSWORD is loaded from an environment variable or secure configuration store at runtime.\n- Configuration files containing LDAP credentials have restricted file permissions (e.g., 600).\n\n**Implementation notes.** Use Rails' `ENV` or a secrets manager like HashiCorp Vault. Ensure `.env` files are in `.gitignore`.\n"
+  },
+  {
+   "qid": "MT-US-005-q10",
+   "text": "**Title.** Secure LDAP Search Filter Configuration\n\n**Description.** The LDAP_SEARCH_FILTER configuration parameter must be used to restrict the scope of user searches to prevent enumeration of unauthorized users or exposure of sensitive directory information. The filter must be validated to prevent injection attacks.\n\n**Rationale.** Passage 6 lists LDAP_SEARCH_FILTER as a configuration parameter. Improperly configured search filters can lead to information disclosure or LDAP injection vulnerabilities.\n\n**Acceptance criteria.**\n- LDAP_SEARCH_FILTER is configurable to limit search scope.\n- User input used in LDAP queries is properly escaped to prevent injection.\n- Search results do not expose attributes not required for authentication.\n\n**Implementation notes.** Use parameterized LDAP queries or proper escaping mechanisms for any dynamic parts of the search filter.\n"
+  },
+  {
+   "qid": "MT-US-005-q11",
+   "text": "**Title.** Secure LDAP Connection Configuration\n\n**Description.** The system must support configuring the LDAP connection method to ensure secure communication. The configuration must allow specifying the LDAP method (e.g., SSL/TLS) to encrypt credentials and data in transit.\n\n**Rationale.** Passage 6 lists LDAP_METHOD as a configuration parameter. Using an insecure connection would expose corporate credentials to interception.\n\n**Acceptance criteria.**\n- LDAP_METHOD configuration option is available and documented.\n- When LDAP_METHOD is set to a secure value (e.g., 'ssl' or 'tls'), the connection is encrypted.\n- Insecure connections (plain text) are either disabled or explicitly warned against in the admin interface.\n\n**Implementation notes.** Ensure the LDAP client library supports StartTLS and LDAPS. Validate the certificate if TLS is used.\n"
+  },
+  {
+   "qid": "MT-US-005-q12",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must support mapping LDAP attributes to user account attributes to ensure correct user identification and profile population.\n\n**Rationale.** The user story requires that LDAP attributes are mapped.\n\n**Acceptance criteria.**\n- User attributes retrieved from LDAP are correctly applied to the Mastodon user profile upon successful login.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q13",
+   "text": "**Title.** LDAP Configuration Management\n\n**Description.** The system shall provide configuration options for LDAP authentication including host, port, method, base, bind DN, password, UID, search filter, mail, and UID conversion.\n\n**Rationale.** The documentation states that LDAP configuration includes LDAP_HOST, LDAP_PORT, LDAP_METHOD, LDAP_BASE, LDAP_BIND_DN, LDAP_PASSWORD, LDAP_UID, LDAP_SEARCH_FILTER, LDAP_MAIL, and LDAP_UID_CONVERSION_ENABLED (passage 1).\n\n**Acceptance criteria.**\n- All listed LDAP configuration parameters can be set by an administrator.\n- The system correctly utilizes the configured LDAP parameters to attempt authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q14",
+   "text": "**Title.** LDAP Bind Credential Protection\n\n**Description.** The system must securely store and use the LDAP bind credentials (`LDAP_BIND_DN` and `LDAP_PASSWORD`) for authenticating with the LDAP server. These credentials must not be exposed in logs or error messages.\n\n**Rationale.** Passage 7 defines `LDAP_BIND_DN` and `LDAP_PASSWORD` as configuration variables. These are sensitive credentials used for server-to-server authentication and must be protected.\n\n**Acceptance criteria.**\n- The `LDAP_PASSWORD` is not logged in application or server logs.\n- The `LDAP_BIND_DN` is used to bind to the LDAP server before performing user searches.\n- Errors related to LDAP authentication do not reveal the bind DN or password.\n\n**Implementation notes.** Use environment variables or a secrets manager for `LDAP_PASSWORD`. Ensure the Rails environment does not dump these variables in debug mode.\n"
+  },
+  {
+   "qid": "MT-US-005-q15",
+   "text": "**Title.** LDAP Authentication Configuration\n\n**Description.** The system shall allow configuration of LDAP authentication using the following parameters: LDAP_ENABLED, LDAP_HOST, LDAP_PORT, LDAP_METHOD, LDAP_BASE, LDAP_BIND_DN, LDAP_PASSWORD, LDAP_UID, LDAP_SEARCH_FILTER, LDAP_MAIL, and LDAP_UID_CONVERSION_ENABLED.\n\n**Rationale.** The documentation lists these specific configuration parameters for LDAP (passage 6).\n\n**Acceptance criteria.**\n- All listed LDAP configuration parameters can be set by the administrator.\n- The system uses the configured LDAP parameters to attempt authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q16",
+   "text": "**Title.** Secure LDAP Connection Configuration\n\n**Description.** The system must support configuring the LDAP connection method to ensure secure communication. The LDAP_METHOD configuration parameter must allow specifying secure connection protocols (e.g., LDAPS or StartTLS) to prevent credential interception.\n\n**Rationale.** Passage 6 lists LDAP_METHOD as a configuration parameter. Secure transmission of credentials is a fundamental requirement for any external authentication integration to prevent man-in-the-middle attacks.\n\n**Acceptance criteria.**\n- LDAP_METHOD can be configured to use encrypted connections.\n- Unencrypted LDAP connections are not the default or are explicitly warned against.\n- Credentials are not transmitted in cleartext when secure methods are configured.\n\n**Implementation notes.** Ensure the LDAP client library supports and defaults to secure methods where possible. Validate that LDAP_METHOD accepts values corresponding to secure protocols.\n"
+  },
+  {
+   "qid": "MT-US-005-q17",
+   "text": "**Title.** LDAP Configuration Parameters\n\n**Description.** The system shall provide configuration options for LDAP authentication including LDAP_ENABLED, LDAP_HOST, LDAP_PORT, LDAP_METHOD, LDAP_BASE, LDAP_BIND_DN, LDAP_PASSWORD, LDAP_UID, LDAP_SEARCH_FILTER, LDAP_MAIL, and LDAP_UID_CONVERSION_ENABLED.\n\n**Rationale.** The documentation states that these configuration names exist for LDAP (passage 1).\n\n**Acceptance criteria.**\n- All listed LDAP configuration parameters can be set by an administrator.\n- The system recognizes and utilizes the provided LDAP configuration values.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q18",
+   "text": "**Title.** Input Validation for LDAP Search Filters\n\n**Description.** User-provided input used in LDAP search filters (LDAP_SEARCH_FILTER) must be strictly validated and sanitized to prevent LDAP injection attacks.\n\n**Rationale.** The documentation lists LDAP_SEARCH_FILTER as a configuration parameter (passage 1). If user input is concatenated into this filter without sanitization, attackers could manipulate the query to bypass authentication or extract data.\n\n**Acceptance criteria.**\n- User input is escaped or parameterized before being included in LDAP queries.\n- LDAP injection test cases (e.g., ')(uid=*') do not result in unauthorized access.\n- Input validation rejects or sanitizes special LDAP characters.\n\n**Implementation notes.** Use the LDAP library's built-in escaping functions for user-supplied values in search filters.\n"
+  },
+  {
+   "qid": "MT-US-005-q19",
+   "text": "**Title.** LDAP Authentication Configuration\n\n**Description.** The system must allow configuration of LDAP settings including host, port, method, base, bind DN, password, UID, search filter, and mail.\n\n**Rationale.** The documentation specifies several LDAP configuration parameters such as LDAP_HOST, LDAP_PORT, LDAP_METHOD, LDAP_BASE, LDAP_BIND_DN, LDAP_PASSWORD, LDAP_UID, LDAP_SEARCH_FILTER, and LDAP_MAIL (passage 6).\n\n**Acceptance criteria.**\n- LDAP_HOST and LDAP_PORT can be configured\n- LDAP_METHOD can be configured\n- LDAP_BASE, LDAP_BIND_DN, and LDAP_PASSWORD can be configured\n- LDAP_UID and LDAP_SEARCH_FILTER can be configured\n- LDAP_MAIL can be configured\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q20",
+   "text": "**Title.** Fail-Safe Authentication Fallback\n\n**Description.** If the LDAP server is unreachable or returns an error, the application must fail securely. It should not automatically fall back to local password authentication unless explicitly configured to do so, to prevent bypassing the intended authentication method.\n\n**Rationale.** The user story requires 'Fallback to local auth if LDAP fails'. However, a silent fallback can be a security risk if the LDAP server is down due to an attack. The system must log the failure and handle the fallback in a controlled, auditable manner.\n\n**Acceptance criteria.**\n- LDAP connection failures are logged with sufficient detail for auditing.\n- If fallback to local auth is enabled, it is clearly documented and configurable.\n- If fallback is disabled, users are denied access with a generic error message when LDAP is unavailable.\n\n**Implementation notes.** Implement a configuration flag to control fallback behavior. Log all LDAP authentication failures.\n"
+  },
+  {
+   "qid": "MT-US-005-q21",
+   "text": "**Title.** LDAP Attribute Mapping Validation\n\n**Description.** The system must validate LDAP attribute mappings (LDAP_UID, LDAP_MAIL, LDAP_SEARCH_FILTER) to ensure they correspond to valid LDAP schema attributes. Invalid or missing mappings must result in a clear configuration error rather than silent failure or security bypass.\n\n**Rationale.** Passage 6 lists LDAP_UID, LDAP_MAIL, and LDAP_SEARCH_FILTER as configuration parameters. Incorrect mapping can lead to authentication failures or, worse, unintended account associations if attributes are not unique or properly scoped.\n\n**Acceptance criteria.**\n- System validates that LDAP_UID and LDAP_MAIL map to existing LDAP attributes.\n- LDAP_SEARCH_FILTER is syntactically valid.\n- Configuration errors are logged and reported to the admin without exposing sensitive details.\n\n**Implementation notes.** Perform a test bind and search during configuration validation to verify attribute existence and filter syntax.\n"
+  },
+  {
+   "qid": "MT-US-005-q22",
+   "text": "**Title.** Authentication Fallback\n\n**Description.** The system must provide a fallback mechanism to local authentication if the LDAP authentication process fails.\n\n**Rationale.** The user story requires fallback to local auth if LDAP fails.\n\n**Acceptance criteria.**\n- If the LDAP server is unreachable or authentication fails, users can still attempt to authenticate via local credentials.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q23",
+   "text": "**Title.** Secure Handling of LDAP Attribute Mapping\n\n**Description.** When mapping LDAP attributes (such as LDAP_MAIL and LDAP_UID) to user accounts, the system must validate data types and formats to prevent injection or data corruption.\n\n**Rationale.** The documentation lists LDAP_MAIL and LDAP_UID as configuration parameters for attribute mapping (passage 1). Malformed or malicious data from the LDAP directory could compromise the local user database if not validated.\n\n**Acceptance criteria.**\n- LDAP_MAIL values are validated as valid email addresses.\n- LDAP_UID values are validated against expected formats.\n- Invalid or unexpected attribute values are rejected or logged.\n\n**Implementation notes.** Validate LDAP attributes against expected schemas before creating or updating local user records.\n"
+  },
+  {
+   "qid": "MT-US-005-q24",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must support mapping of LDAP attributes to user profiles, specifically including LDAP_UID_CONVERSION_ENABLED.\n\n**Rationale.** The documentation lists LDAP_UID_CONVERSION_ENABLED as a configuration parameter for LDAP (passage 6).\n\n**Acceptance criteria.**\n- The system can process LDAP_UID_CONVERSION_ENABLED setting to map attributes\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q25",
+   "text": "**Title.** LDAP Attribute Mapping Validation\n\n**Description.** The system must validate LDAP attribute mappings (LDAP_UID, LDAP_MAIL, LDAP_SEARCH_FILTER) to prevent injection attacks or misconfiguration that could lead to unauthorized access or data leakage.\n\n**Rationale.** Passage 6 lists LDAP_UID, LDAP_MAIL, and LDAP_SEARCH_FILTER. Improper handling of these filters could allow LDAP injection or bypass of intended access controls.\n\n**Acceptance criteria.**\n- LDAP_SEARCH_FILTER is sanitized to prevent LDAP injection.\n- LDAP_UID and LDAP_MAIL are validated to ensure they map to valid user attributes.\n- Invalid or malicious filter strings are rejected with a clear error message.\n\n**Implementation notes.** Use parameterized queries or proper escaping for LDAP filters. Validate that mapped attributes exist in the directory schema.\n"
+  },
+  {
+   "qid": "MT-US-005-q26",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must support mapping of LDAP attributes to user profiles.\n\n**Rationale.** The user story requires that LDAP attributes are mapped.\n\n**Acceptance criteria.**\n- LDAP attributes are successfully retrieved and mapped to the corresponding user fields in the system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q27",
+   "text": "**Title.** LDAP Enabled Flag Control\n\n**Description.** The LDAP authentication feature must be explicitly enabled or disabled using the `LDAP_ENABLED` environment variable. If disabled, the LDAP login option must not be presented to users, and LDAP authentication logic must not be executed.\n\n**Rationale.** Passage 7 lists `LDAP_ENABLED` as a configuration variable. This allows administrators to toggle the feature without code changes and ensures that LDAP is not accidentally active.\n\n**Acceptance criteria.**\n- When `LDAP_ENABLED` is false, the LDAP login option is hidden from the UI.\n- When `LDAP_ENABLED` is false, no LDAP connection attempts are made during login.\n- When `LDAP_ENABLED` is true, the LDAP login option is available.\n\n**Implementation notes.** Check the `LDAP_ENABLED` flag at the start of the authentication process to determine which authentication methods are available.\n"
+  },
+  {
+   "qid": "MT-US-005-q28",
+   "text": "**Title.** Secure Storage of LDAP Credentials\n\n**Description.** The LDAP bind password (LDAP_PASSWORD) and any other sensitive configuration values must be stored securely, preferably using environment variables or a secrets manager, and never hardcoded in source code or committed to version control.\n\n**Rationale.** The documentation lists LDAP_PASSWORD as a configuration parameter (passage 1). Storing this in plaintext poses a critical risk if the codebase or configuration files are exposed.\n\n**Acceptance criteria.**\n- LDAP_PASSWORD is not present in source code files.\n- LDAP_PASSWORD is not present in version control history.\n- LDAP_PASSWORD is loaded from a secure environment variable or secrets manager at runtime.\n\n**Implementation notes.** Use Rails credentials or a dedicated secrets management solution to inject LDAP_PASSWORD into the application environment.\n"
+  },
+  {
+   "qid": "MT-US-005-q29",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system shall map LDAP attributes to user profiles during the authentication process.\n\n**Rationale.** The user story requires that LDAP attributes are mapped.\n\n**Acceptance criteria.**\n- User data from the LDAP server is correctly mapped to the corresponding user fields in the system.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q30",
+   "text": "**Title.** Secure Storage of LDAP Bind Credentials\n\n**Description.** The LDAP_BIND_DN and LDAP_PASSWORD environment variables must be stored securely and not exposed in logs, error messages, or client-side code. These credentials are used to authenticate the application to the LDAP server for user lookups.\n\n**Rationale.** Passage 7 lists LDAP_BIND_DN and LDAP_PASSWORD as configuration variables. These are sensitive credentials that grant access to the directory service and must be protected to prevent unauthorized access to user data.\n\n**Acceptance criteria.**\n- LDAP_BIND_DN and LDAP_PASSWORD are not visible in application logs.\n- LDAP_BIND_DN and LDAP_PASSWORD are not exposed in API responses or frontend code.\n- Credentials are loaded from secure environment variables or a secrets manager.\n\n**Implementation notes.** Use environment variables or a secrets management solution to store LDAP_BIND_DN and LDAP_PASSWORD. Ensure logging frameworks are configured to mask these values.\n"
+  },
+  {
+   "qid": "MT-US-005-q31",
+   "text": "**Title.** LDAP Authentication Fallback\n\n**Description.** The system shall allow users to authenticate using local credentials if LDAP authentication fails.\n\n**Rationale.** The user story requires fallback to local auth if LDAP fails.\n\n**Acceptance criteria.**\n- If the LDAP server is unreachable or authentication fails, the system provides a mechanism for local authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q32",
+   "text": "**Title.** Secure LDAP Credential Storage\n\n**Description.** The system must ensure that the LDAP_PASSWORD used for binding is stored securely.\n\n**Rationale.** The documentation identifies LDAP_PASSWORD as a configuration parameter (passage 1).\n\n**Acceptance criteria.**\n- The LDAP_PASSWORD is not stored in plaintext in the configuration files or database.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q33",
+   "text": "**Title.** LDAP User Attribute Mapping\n\n**Description.** The system must map LDAP attributes to Mastodon user fields using the configured keys. Specifically, `LDAP_UID` must map to the username, and `LDAP_MAIL` must map to the email address. The `LDAP_SEARCH_FILTER` must be used to locate the user entry.\n\n**Rationale.** Passage 7 lists `LDAP_UID`, `LDAP_MAIL`, and `LDAP_SEARCH_FILTER` as configuration variables. Correct mapping is essential for the 'LDAP attributes are mapped' acceptance criterion.\n\n**Acceptance criteria.**\n- The user's Mastodon username is derived from the LDAP attribute specified in `LDAP_UID`.\n- The user's email address is derived from the LDAP attribute specified in `LDAP_MAIL`.\n- The LDAP query uses the filter defined in `LDAP_SEARCH_FILTER` to find the user.\n\n**Implementation notes.** Validate that the mapped UID and Email are unique within the Mastodon instance to prevent account conflicts.\n"
+  },
+  {
+   "qid": "MT-US-005-q34",
+   "text": "**Title.** LDAP Attribute Mapping\n\n**Description.** The system must support mapping LDAP attributes to user account attributes during the authentication process.\n\n**Rationale.** The user story requires that LDAP attributes are mapped.\n\n**Acceptance criteria.**\n- User attributes retrieved from LDAP are correctly applied to the Mastodon user profile upon successful login.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-005-q35",
+   "text": "**Title.** Prevent LDAP Injection in Search Filters\n\n**Description.** User-provided input used in LDAP queries, such as the username or LDAP_SEARCH_FILTER, must be properly sanitized to prevent LDAP injection attacks.\n\n**Rationale.** The documentation lists LDAP_SEARCH_FILTER and LDAP_UID as configuration parameters (passage 1). If user input is concatenated into LDAP queries without sanitization, attackers could manipulate the query to bypass authentication or extract data.\n\n**Acceptance criteria.**\n- User input is sanitized before being used in LDAP queries.\n- LDAP queries use parameterized filters or proper escaping.\n- Attempts to inject LDAP special characters (e.g., *, (, )) are neutralized.\n\n**Implementation notes.** Use the LDAP library's built-in escaping functions for user-provided values in search filters.\n"
+  },
+  {
+   "qid": "MT-US-005-q36",
+   "text": "**Title.** Authentication Fallback Mechanism\n\n**Description.** The system must provide a fallback to local authentication if the LDAP authentication process fails.\n\n**Rationale.** The user story requires fallback to local auth if LDAP fails.\n\n**Acceptance criteria.**\n- If the LDAP server is unreachable or authentication fails, users can still attempt to authenticate using local credentials.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

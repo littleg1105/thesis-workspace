@@ -1,0 +1,45 @@
+{
+  "id": "BW-FT-001",
+  "kind": "standard",
+  "title": "Evaluate an outside service for access decisions",
+  "story": "As a backend developer on the password manager server team, I want to assess an off-the-shelf external service that decides who may access which data, so that we can choose safely between adopting it and building our own access checks.",
+  "acceptance_criteria": [
+    "The outside service's data on who may do what must always stay in step with the accounts and job levels in the main store.",
+    "The assessment must show how rules are written and who in the organization can understand, review and maintain them safely.",
+    "All access decisions must come from one trusted source that is kept well apart from the code that runs the product features.",
+    "The assessment must cover the risk of depending heavily on one outside vendor for a core security function.",
+    "The design must cope with intricate sharing and permission setups and must not slow down the main store under heavy use."
+  ],
+  "barebones_story": "As a developer, I want to try an external access control service.",
+  "fact_sheet": {
+    "source_files": [
+      "architecture/0022-server-authorization.md"
+    ],
+    "identifiers": [
+      "Bitwarden database",
+      "DSL",
+      "Bitwarden",
+      "storage layer",
+      "authorization data store"
+    ],
+    "generic_terms": [
+      "OpenFGA",
+      "Casbin",
+      "authorization",
+      "domain-specific language",
+      "open-source",
+      "vendor lock-in",
+      "single source of truth"
+    ],
+    "facts": [
+      "Each third-party authorization solution has its own domain-specific language used to define authorization rules.",
+      "Each solution has a storage layer that holds access information about the users and objects in the application.",
+      "The storage is generally a separate database to the Bitwarden database.",
+      "The separate storage must be kept up-to-date with users' roles and relationships in Bitwarden.",
+      "There is a risk that the authorization data store becomes out of step with the main Bitwarden database.",
+      "Using such a solution reduces load on the Bitwarden database and gives a single source of truth, strongly separated from application logic.",
+      "Using such a solution means vendor lock-in for a core part of the architecture.",
+      "The new DSL would probably require a single team to become experts and maintain it for all teams."
+    ]
+  }
+}

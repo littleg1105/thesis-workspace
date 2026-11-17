@@ -1,0 +1,55 @@
+{
+ "story_id": "MM-US-003",
+ "project": "mattermost",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "MM-US-003-q01",
+   "text": "**Title.** Secure Session Creation on Mobile\n\n**Description.** Mobile session must be established after successful SSO authentication without exposing credentials.\n\n**Rationale.** The documentation indicates that after OAuth or SAML user authentication is complete, custom URL schemes sent by mobile clients are validated to ensure they don't include default schemes such as http or https (passage 4).\n\n**Acceptance criteria.**\n- Session token is issued only after successful SSO validation\n- No credentials are transmitted in redirect URLs\n- Session tokens are stored securely on mobile device\n\n**Implementation notes.** Implement secure token exchange after SSO validation\n"
+  },
+  {
+   "qid": "MM-US-003-q02",
+   "text": "**Title.** Prevent Credential Exposure\n\n**Description.** The mobile app must ensure that user credentials are not exposed during the SSO login process.\n\n**Rationale.** The user story requires that credentials are not exposed during the SSO login process.\n\n**Acceptance criteria.**\n- User credentials are not exposed during the SSO login process.\n- Credentials are securely transmitted and stored.\n\n**Implementation notes.** Implement secure transmission and storage of user credentials to prevent exposure during the SSO login process.\n"
+  },
+  {
+   "qid": "MM-US-003-q03",
+   "text": "**Title.** Use External Browser for SSO\n\n**Description.** The mobile app must use an external mobile browser for SSO authentication to enhance security.\n\n**Rationale.** The documentation states that the mobile app uses an external mobile browser to perform SSO authentication (passage 5).\n\n**Acceptance criteria.**\n- The mobile app uses an external browser for SSO authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-003-q04",
+   "text": "**Title.** Mobile SSO Authentication External Browser Option\n\n**Description.** Mobile app must support external browser for SSO authentication to enhance security.\n\n**Rationale.** The documentation states that the mobile app can be configured to use an external mobile browser for SSO authentication (passage 5), and we recommend enabling this configuration setting when there are issues with the mobile app SSO redirect flow.\n\n**Acceptance criteria.**\n- External browser is used for SSO authentication when configured\n- Mobile app correctly handles external browser redirect flow\n- SSO flow works with external browser authentication\n\n**Implementation notes.** Provide configuration option for external browser SSO flow\n"
+  },
+  {
+   "qid": "MM-US-003-q05",
+   "text": "**Title.** Use of Custom URL Schemes\n\n**Description.** The mobile app must validate and use custom URL schemes for redirect links provided by custom-built mobile Mattermost apps to ensure secure redirection.\n\n**Rationale.** The documentation states that custom URL schemes sent by mobile clients are validated to ensure they don't include default schemes such as http or https (passage 4).\n\n**Acceptance criteria.**\n- Custom URL schemes are validated before use.\n- Users are redirected to the custom-built mobile app using the custom scheme URL provided by the mobile client.\n\n**Implementation notes.** Update the mobile client values with valid custom URL schemes.\n"
+  },
+  {
+   "qid": "MM-US-003-q06",
+   "text": "**Title.** Secure Session Creation on Mobile\n\n**Description.** Mobile session must be created after successful SSO authentication without exposing credentials.\n\n**Rationale.** The documentation mentions session creation following authentication but does not specify mobile session details (no direct passage).\n\n**Acceptance criteria.**\n- Session token generated after SSO completion\n- No credentials stored on mobile device\n- Session token has limited lifetime\n\n**Implementation notes.** Implement secure session token generation post-SSO\n"
+  },
+  {
+   "qid": "MM-US-003-q07",
+   "text": "**Title.** Secure Session Creation\n\n**Description.** The mobile app must ensure that the session created after SSO login is secure and credentials are not exposed.\n\n**Rationale.** The user story requires that credentials are not exposed and a secure session is created (passage 11).\n\n**Acceptance criteria.**\n- Session is created securely and credentials are not exposed.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-003-q08",
+   "text": "**Title.** External Browser for SSO Authentication\n\n**Description.** The mobile app must use an external mobile browser for SSO authentication to enhance security.\n\n**Rationale.** The documentation states that this setting configures the mobile app to use an external mobile browser to perform SSO authentication (passage 5).\n\n**Acceptance criteria.**\n- The mobile app uses an external mobile browser for SSO authentication.\n- The setting is configurable in the config.json file.\n\n**Implementation notes.** Enable this configuration setting when there are issues with the mobile app SSO redirect flow.\n"
+  },
+  {
+   "qid": "MM-US-003-q09",
+   "text": "**Title.** Secure Redirect Tokens for SSO\n\n**Description.** The mobile app must ensure that redirect tokens used in the SSO flow are secure and validated.\n\n**Rationale.** The documentation states that custom URL schemes are validated to ensure they don't include default schemes such as http or https (passage 4).\n\n**Acceptance criteria.**\n- Redirect tokens are validated to prevent unauthorized access.\n- Custom URL schemes are validated to ensure they are secure.\n\n**Implementation notes.** Ensure that the mobile app validates custom URL schemes and redirect tokens to prevent security vulnerabilities.\n"
+  },
+  {
+   "qid": "MM-US-003-q10",
+   "text": "**Title.** Mobile SSO Authentication External Browser Option\n\n**Description.** Mobile app must support external browser for SSO authentication to enhance security.\n\n**Rationale.** The documentation states that using an external mobile browser for SSO authentication is recommended when there are issues with the mobile app SSO redirect flow (passage 5).\n\n**Acceptance criteria.**\n- Mobile app can configure external browser for SSO\n- SSO flow works with external browser redirection\n- Configuration is adjustable via config.json setting NativeAppSettings.MobileExternalBrowser\n\n**Implementation notes.** Allow configuration to switch between internal and external browser for SSO\n"
+  },
+  {
+   "qid": "MM-US-003-q11",
+   "text": "**Title.** Secure Redirect Token Handling\n\n**Description.** SSO redirect tokens must be protected from interception and tampering.\n\n**Rationale.** The documentation states that redirect tokens are validated to ensure they don't include default schemes (passage 4).\n\n**Acceptance criteria.**\n- Redirect tokens use HTTPS-only transport\n- Token validation prevents scheme manipulation\n- Tokens expire after single use\n\n**Implementation notes.** Implement token validation for custom URL schemes\n"
+  },
+  {
+   "qid": "MM-US-003-q12",
+   "text": "**Title.** Secure SSO Mobile Authentication Flow\n\n**Description.** Mobile app must initiate SSO authentication using validated custom URL schemes to prevent unauthorized redirects.\n\n**Rationale.** The documentation states that custom URL schemes are validated to ensure they don't include default schemes such as http or https (passage 4).\n\n**Acceptance criteria.**\n- SSO flow redirects using only configured custom URL schemes\n- Redirect URLs are validated to exclude http/https schemes\n- Mobile app successfully authenticates via SSO provider\n\n**Implementation notes.** Validate custom URL schemes against configured whitelist before redirect\n"
+  }
+ ]
+}

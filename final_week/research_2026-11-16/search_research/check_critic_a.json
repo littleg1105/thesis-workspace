@@ -1,0 +1,160 @@
+{
+ "missing_methods": [
+  {
+   "name": "Fix the embedder and chunker size mismatch: set max_seq_length on purpose and embed windows of about 300 word pieces, then return the parent section (max over windows)",
+   "why_it_matters_here": "13 to 23 percent of sections are over 1,500 characters. The embedder silently drops the tail, so a name late in a section is invisible to dense search. The chunker counts cl100k tokens, the embedder counts word pieces. No survey names this. It is cheaper than a new embedding model.",
+   "source_url": "none (plain engineering step; no source read in this pass)"
+  },
+  {
+   "name": "Apply the 0.4 threshold after fusion or rerank, or only to dense-only hits",
+   "why_it_matters_here": "The code applies the cosine cut before the reranker (retriever.py:188). Any BM25-only hit has a low cosine and would be dropped. Without this change, a BM25 arm is partly cancelled. Also the cross-encoder could save chunks that dense score misses.",
+   "source_url": "none"
+  },
+  {
+   "name": "Page-level aggregation then section pick: score pages by max or sum of chunk scores (BM25 and dense), keep the top 2 or 3 pages, then take sections from those pages only",
+   "why_it_matters_here": "A third to a half of retrieved text comes from pages the key does not name. A score-based page prior fixes this with no LLM call. The surveys only name an LLM outline step, and May idea 20 lost with that. Fits the 'choose pages, then sections' idea.",
+   "source_url": "none"
+  },
+  {
+   "name": "Docs-side definition index built by script: pull backtick names, table rows, definition lists and key: value lines with their sentence and default, index each as a short passage",
+   "why_it_matters_here": "Goal is each name together with its describing sentence. A regex pass over 45 to 70 Markdown files costs about 3 hours and no LLM. The surveys name this only for code (option catalogue) or with an LLM (propositions).",
+   "source_url": "none"
+  },
+  {
+   "name": "Docs-to-code name bridge: grep the code only for exact names found in the retrieved docs or in the story, with -w, no test folders, and 10 lines of context",
+   "why_it_matters_here": "Uses the finding that an exact-name hit with neighbour lines is useful. It replaces the LLM-written patterns with a deterministic step and can confirm defaults. It is cheaper than the option catalogue.",
+   "source_url": "none"
+  },
+  {
+   "name": "Component tag from path and title (server, adapter, admin console, client) shown in the passage header and used as a soft filter",
+   "why_it_matters_here": "Distractors came from a different component with the same words (truststore). A path rule costs about 1 hour and does not need a model to judge. An LLM grader may fall for the same distractor.",
+   "source_url": "none"
+  },
+  {
+   "name": "Token-budget packing with coverage: pick passages greedily by new story or key terms per token, drop near-duplicates (MMR style)",
+   "why_it_matters_here": "The goal is names inside 3,000 to 6,000 tokens. Top-5 by score ignores size and overlap. Greedy packing is cheap and measurable with the answer keys.",
+   "source_url": "none"
+  },
+  {
+   "name": "Pseudo-relevance feedback without an LLM: after round one, add rare identifiers from the top 2 pages to the BM25 query (RM3 style)",
+   "why_it_matters_here": "A cheap name-chasing second round. It finds names that sit on the right page but not in the story. Test it only after plain BM25.",
+   "source_url": "none (RM3 is old; no source read in this pass)"
+  },
+  {
+   "name": "Corpus hygiene: keep front-matter title and description, skip headings inside code fences, expand or strip Keycloak template macros, drop near-duplicate sections",
+   "why_it_matters_here": "Front matter is dropped now (title lost). 27 false headings in gitlab, 13 in keycloak. The macros hide command names. All are one-time fixes before any other test.",
+   "source_url": "none"
+  },
+  {
+   "name": "MaxP for the cross-encoder: score windows of a long section and take the max, and use a short query (title plus criterion) in place of the long keyword query",
+   "why_it_matters_here": "MiniLM has a limit near 512 tokens in total. A long query leaves little room for the chunk. This is a free change and may explain part of the rerank noise.",
+   "source_url": "none"
+  }
+ ],
+ "verdicts_to_doubt": [
+  {
+   "method": "Listwise LLM relevance grading (distractor filter)",
+   "doubt": "Marked strong. The same kind of 27B model made the wrong statements from the truststore distractor, so it may fail to filter it. The fixed prompt already asks for a fit note per passage. The grader also uses the 16K window. Doubt that it beats a path-based component tag."
+  },
+  {
+   "method": "Structure-aligned chunks with heading-path header",
+   "doubt": "Marked strong. The chunker already puts 'Section: A > B > C' in the embedded text. The remaining gain is only file title and front matter. This step is mostly done."
+  },
+  {
+   "method": "Qwen3-Reranker 4B in place of MiniLM",
+   "doubt": "Marked strong. A 4B reranker beside a 27B LLM with 16K context may not fit in memory on one Mac, and CPU speed for 30 long candidates is untested. Only the 0.6B is realistic. A reranker cannot fix recall at 30, so check recall first."
+  },
+  {
+   "method": "Qwen3-Embedding (or any new embedder)",
+   "doubt": "Cosine scores change, so the locked 0.4 threshold has no meaning. It needs re-ingest and a new threshold. Fixing the 384 truncation by windows gives much of the gain for less."
+  },
+  {
+   "method": "Score fusion with a weighted sum",
+   "doubt": "Weight tuning on 15 stories that were already used for tuning is overfitting. RRF has no weight. Keep it only as a fixed, pre-declared setting."
+  },
+  {
+   "method": "BM25 as strong candidate",
+   "doubt": "The 94 to 99 of 100 result is an upper limit because stories came from the same pages. May idea 5 is also confounded with the no-map query. Real gain may be small, mostly on Mastodon and Bitwarden."
+  },
+  {
+   "method": "Contextual retrieval (LLM line per chunk)",
+   "doubt": "Rated candidate. A local 27B model on 1,000 or more chunks per product costs hours of run time, and heading paths give most of the context already. The cost is more than the stated build hours."
+  },
+  {
+   "method": "Name-recall metric as main metric",
+   "doubt": "Strong, but the name lists were written from the same pages and used for tuning. Substring matching favours large passages unless the token budget is fixed. It does not show that the LLM writes better requirements (a prompt change did not move that)."
+  },
+  {
+   "method": "Whole documents in long context: not for this tool",
+   "doubt": "Too hard. Study 2 arm D won on the smallest corpus (Bitwarden, 22 to 28K tokens). A page-level fallback for tiny corpora is fair when 3,000 to 6,000 tokens is the goal."
+  },
+  {
+   "method": "Option catalogue and tree-sitter index (10 to 16 hours)",
+   "doubt": "They exceed the 10 hour rule, and five languages multiply the work. The cheap docs-side definition index and a name-driven grep give most of the value."
+  },
+  {
+   "method": "Per-criterion queries with fusion",
+   "doubt": "Verdict is fair, but with 4 to 6 criteria and a reranker it adds noise. May idea 16 (multi-query) showed this."
+  }
+ ],
+ "conflicts_with_may_or_code": [
+  "BM25 with RRF: May idea 5 already ran (15 top-1 of 40) but it is confounded with the no-map query and had no reranker. Rerun as a clean arm, not as new work.",
+  "Story text as query without the keyword map: May idea 10 (14 vs 7 top-1). Only the keyword order bug (list(set)) is new.",
+  "HyDE, query2doc, LLM expansion, multi-query: May ideas 11, 12 and 16 gave no gain over plain story text.",
+  "Iterative or agentic retrieval: May idea 17 (ReAct) gave no gain.",
+  "Two-step outline selection by an LLM: May idea 20 lost to baseline (5 vs 7 top-1).",
+  "Agentic grep: May idea 18/19 already is a 3-pattern grep agent. The silent failures (case, per-file limit, test files, \\d in POSIX ERE) are known.",
+  "Heading-path header: already in the chunker prefix and already embedded.",
+  "Cross-encoder rerank over 30 candidates: already used. Only the model swap is new.",
+  "Whole documents: Study 2 arm D already tested it; better only on the smallest corpus.",
+  "Code makes hard: the threshold is applied before the reranker, so BM25-only hits are lost unless the code is changed.",
+  "Code makes hard: each study script has its own copy of ingestion, so a change must be copied into the near-copy scripts. The shared vectordb is cleared at ingest, so no parallel runs.",
+  "Code makes hard: locked values (0.4, embedder, reranker, 30 candidates, top_k 5) need a lab-notebook note to change.",
+  "Chroma has where_document, but the store does not expose it. BM25 needs its own index over the same chunk list.",
+  "Keyword order is random per process (list(set)), so any A/B must fix the seed or remove the map first."
+ ],
+ "ranking": [
+  {
+   "rank": 1,
+   "method": "No-model harness: name-recall per token budget, recall at 30 and at 5, bootstrap on paired stories",
+   "reason": "Everything else depends on it. A script can measure all later steps in seconds with the answer keys, before any generation run. Report per product, not pooled."
+  },
+  {
+   "rank": 2,
+   "method": "Query fix: story text plus title plus criteria, no Bitwarden keyword map, deterministic",
+   "reason": "One hour. May idea 10 supports it. It also removes run-to-run noise."
+  },
+  {
+   "rank": 3,
+   "method": "Hygiene and size fix: front-matter title kept, no fake headings in code fences, Keycloak macros, windows under the embedder limit, threshold after fusion or rerank",
+   "reason": "Cheap and removes silent faults. It must come before BM25 so the BM25 arm is not cancelled by the threshold."
+  },
+  {
+   "rank": 4,
+   "method": "BM25 with identifier-aware tokens plus dense, RRF, then cross-encoder, over the same chunks",
+   "reason": "Matches the main fault (missed exact names). A clean arm that May never ran. Fixed RRF, no weight tuning."
+  },
+  {
+   "rank": 5,
+   "method": "Page-level aggregation, component tag, then sections from the top 2 or 3 pages",
+   "reason": "Targets the off-page share and the distractor fault with no LLM. Test only after rank 4 shows recall."
+  },
+  {
+   "rank": 6,
+   "method": "Token-budget packing with coverage and small-page fill (whole page when under about 1,500 tokens)",
+   "reason": "Gives name with sentence inside 3,000 to 6,000 tokens. Pure script, measurable on the keys."
+  },
+  {
+   "rank": 7,
+   "method": "Docs-side definition index (name, sentence, default) plus name-driven grep with context, no tests",
+   "reason": "Gives the name-to-sentence link and replaces noisy one-line code hits. About 3 to 6 hours. Do it after ranks 1 to 6 leave a gap."
+  },
+  {
+   "rank": 8,
+   "method": "Qwen3-Reranker-0.6B in place of MiniLM",
+   "reason": "Costly step that comes last. Run it only if recall at 30 is good and the cross-encoder is the limit. Skip 4B on a Mac that also runs the 27B LLM."
+  }
+ ],
+ "biggest_risk": "The author tunes on 15 stories whose keys came from the same pages. Name-recall rises, but the LLM still writes the same count of supported specific requirements. The gain is an artefact, and new distractors raise wrong facts.",
+ "notes": "I did not use the web in this pass. No URL was read, so every source field says none. I know public work such as contextual retrieval, RM3, MaxP and BM25 hybrid fusion, but I give no number for them. Check these before the thesis cites them. Three rules for the plan. First, do the cheap script tests with the answer keys before any generation run. Second, change one thing per arm and fix the keyword order first. Third, reserve the unused stories as a final test, and write 3 to 5 new keys for them."
+}

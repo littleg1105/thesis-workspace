@@ -1,0 +1,328 @@
+{
+ "n_items": 46,
+ "products": [
+  {
+   "project": "mattermost",
+   "stories": [
+    {
+     "story_id": "MM-US-005",
+     "n_items": 1,
+     "items": [
+      {
+       "qid": "MM-US-005-q11",
+       "text": "**Title.** Scan uploaded files for malware\n\n**Description.** Scan all uploaded files for malicious content before storage\n\n**Rationale.** The documentation mentions file sharing settings but does not specify scanning; however, security best practices require malware scanning for file uploads (general requirement).\n\n**Acceptance criteria.**\n- All uploaded files are processed by antivirus engine\n- Infected files are quarantined and rejected\n\n**Implementation notes.** Integrate with ClamAV or equivalent scanning service\n"
+      }
+     ]
+    },
+    {
+     "story_id": "MM-US-006",
+     "n_items": 2,
+     "items": [
+      {
+       "qid": "MM-US-006-q02",
+       "text": "**Title.** Team Creation Permissions\n\n**Description.** Team admins must have the ability to create teams.\n\n**Rationale.** The documentation states that team admins can manage teams (passage 1).\n\n**Acceptance criteria.**\n- Team admins can create new teams.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "MM-US-006-q03",
+       "text": "**Title.** Channel Creation Within Teams\n\n**Description.** Channels can be added to teams after team creation.\n\n**Rationale.** The documentation mentions channel management in System Scheme and Team Override Schemes contexts (passage 2, passage 6).\n\n**Acceptance criteria.**\n- Channel creation option available within team context\n- Channels inherit team permissions by default\n- Channel-specific permissions can be configured\n\n**Implementation notes.** Configure via System Console > User Management > Permissions interface\n"
+      }
+     ]
+    },
+    {
+     "story_id": "MM-US-007",
+     "n_items": 1,
+     "items": [
+      {
+       "qid": "MM-US-007-q04",
+       "text": "**Title.** Allow integrations to configure webhooks\n\n**Description.** Incoming and outgoing webhooks must be configurable by system administrators\n\n**Rationale.** The documentation confirms that incoming webhooks can be enabled/disabled and that outgoing webhooks have configurable settings (passages 3, 4, 5, 6).\n\n**Acceptance criteria.**\n- System Console shows Integrations > Incoming Webhooks section when enabled\n- System Console shows Integrations > Outgoing Webhooks section when enabled\n- Configuration values for webhook settings are accessible via config.json\n- Webhook timeout setting can be adjusted (passage 6)\n\n**Implementation notes.** Ensure webhook enablement settings are configurable and properly secured\n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "project": "gitlab",
+   "stories": [
+    {
+     "story_id": "GL-US-001",
+     "n_items": 4,
+     "items": [
+      {
+       "qid": "GL-US-001-q01",
+       "text": "**Title.** Repository Access Permission Management\n\n**Description.** Access permissions can be set for repositories after creation\n\n**Rationale.** The documentation indicates access permissions are settable after repository creation (passage 16 and 17 imply permission configuration capabilities).\n\n**Acceptance criteria.**\n- Permissions can be modified post-creation\n- Role-based access controls are configurable\n- Protected branch settings are available\n\n**Implementation notes.** Implement role-based access control for repository access after creation\n"
+      },
+      {
+       "qid": "GL-US-001-q03",
+       "text": "**Title.** Repository Creation and Access Control\n\n**Description.** User can create projects with visibility level and initialize repository with generated clone URL\n\n**Rationale.** The documentation states that repository creation involves visibility level setting and repository initialization (passage 4).\n\n**Acceptance criteria.**\n- Project creation succeeds with specified visibility level\n- Repository is initialized upon project creation\n- Clone URL is generated for the repository\n- Access permissions can be configured after creation\n\n**Implementation notes.** Ensure visibility level selection is available during project creation and repository initialization occurs automatically\n"
+      },
+      {
+       "qid": "GL-US-001-q05",
+       "text": "**Title.** Access Permission Assignment\n\n**Description.** User can assign access permissions to project members\n\n**Rationale.** The documentation describes role-based access control with permissions at group and project level (passage 18).\n\n**Acceptance criteria.**\n- User can assign roles (Owner, Maintainer, Developer, Reporter, Guest) to members\n- Permissions are enforced at project level\n- Access control settings are configurable via UI\n\n**Implementation notes.** Implement role-based permission system matching GitLab's model\n"
+      },
+      {
+       "qid": "GL-US-001-q08",
+       "text": "**Title.** Access Permission Management\n\n**Description.** Project access permissions can be configured to control user access levels.\n\n**Rationale.** The documentation describes role-based access control with permissions at group and project level (passage 18).\n\n**Acceptance criteria.**\n- Project maintainers can assign access levels to users\n- Access levels enforce repository access restrictions\n- Permissions are enforced for clone, push, and API operations\n\n**Implementation notes.** Implement role-based access control with project-level permission assignment.\n"
+      }
+     ]
+    },
+    {
+     "story_id": "GL-US-002",
+     "n_items": 2,
+     "items": [
+      {
+       "qid": "GL-US-002-q02",
+       "text": "**Title.** Protected Branch Configuration\n\n**Description.** The system shall support protected branch settings to control merge permissions.\n\n**Rationale.** The documentation mentions protected branches and tags as part of access control (passage 6).\n\n**Acceptance criteria.**\n- Protected branches can be configured to require approvals\n- Protected branches prevent direct pushes without review\n- Protected branch settings can be managed at project level\n\n**Implementation notes.** Configure branch protection rules to enforce merge approval requirements\n"
+      },
+      {
+       "qid": "GL-US-002-q04",
+       "text": "**Title.** Reviewer assignment capability\n\n**Description.** MR interface must allow assigning reviewers\n\n**Rationale.** The documentation mentions reviewers can be assigned as part of merge request workflows (passage 6).\n\n**Acceptance criteria.**\n- Reviewers can be selected from project members\n- Assigned reviewers receive notifications\n\n**Implementation notes.** Assignment functionality must respect role-based permissions for reviewers.\n"
+      }
+     ]
+    },
+    {
+     "story_id": "GL-US-005",
+     "n_items": 1,
+     "items": [
+      {
+       "qid": "GL-US-005-q03",
+       "text": "**Title.** Secure variable access control\n\n**Description.** Variables are accessible only to authorized project roles and respect branch protection settings.\n\n**Rationale.** The documentation mentions protected variables respecting branch protection and variable security considerations (passage 2, passage 6).\n\n**Acceptance criteria.**\n- Only users with Maintainer or Owner roles can create/modify variables\n- Variables are masked by default unless explicitly allowed\n- Protected variables require protected branch configuration\n- Variable access is restricted to protected branches only\n\n**Implementation notes.** Implement role-based variable access controls\n"
+      }
+     ]
+    },
+    {
+     "story_id": "GL-US-006",
+     "n_items": 1,
+     "items": [
+      {
+       "qid": "GL-US-006-q01",
+       "text": "**Title.** API Token Creation Capability\n\n**Description.** Personal access tokens must be creatable by users through the GitLab UI or API.\n\n**Rationale.** The documentation states that personal access tokens can be created (passage 8).\n\n**Acceptance criteria.**\n- Tokens can be generated via UI or API\n- Token creation follows documented scope configuration\n\n**Implementation notes.** Implement token creation endpoint with scope selection interface\n"
+      }
+     ]
+    },
+    {
+     "story_id": "GL-US-008",
+     "n_items": 2,
+     "items": [
+      {
+       "qid": "GL-US-008-q01",
+       "text": "**Title.** Role Inheritance Across Subgroups\n\n**Description.** Role inheritance should work across subgroups to ensure consistent access control.\n\n**Rationale.** The documentation states that role inheritance works across subgroups (passage 4).\n\n**Acceptance criteria.**\n- Role inheritance works across subgroups.\n- Permissions are consistently applied across subgroups.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "GL-US-008-q07",
+       "text": "**Title.** Role Inheritance Across Subgroups\n\n**Description.** Role inheritance should work across subgroups to ensure consistent access control.\n\n**Rationale.** The documentation states that role inheritance works across subgroups (passage 4).\n\n**Acceptance criteria.**\n- Roles assigned in a parent group should be inherited by subgroups.\n\n**Implementation notes.** (none)\n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "project": "keycloak",
+   "stories": [
+    {
+     "story_id": "KC-US-001",
+     "n_items": 8,
+     "items": [
+      {
+       "qid": "KC-US-001-q02",
+       "text": "**Title.** User Redirection for Authentication\n\n**Description.** Users must be redirected to Keycloak for authentication using the Authorization Code flow.\n\n**Rationale.** The documentation states that the Authorization Code flow redirects the user agent to Keycloak for authentication (passage 1).\n\n**Acceptance criteria.**\n- Users are redirected to Keycloak for authentication.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "KC-US-001-q05",
+       "text": "**Title.** ID Token Contains User Identity Claims\n\n**Description.** ID token must contain user identity information including subject identifier\n\n**Rationale.** The Authorization Code flow description states that the ID token contains user identity claims after successful authentication (passage 1).\n\n**Acceptance criteria.**\n- ID token includes 'sub' claim with user identifier\n- ID token contains user-specific claims\n- ID token signature is validated\n- ID token expiration time is enforced\n\n**Implementation notes.** Validate ID token signature and claims before processing\n"
+      },
+      {
+       "qid": "KC-US-001-q07",
+       "text": "**Title.** ID Token Claims Validation\n\n**Description.** ID token must contain user identity claims\n\n**Rationale.** The flow creates an ID token containing user identity information after authentication (passage 1).\n\n**Acceptance criteria.**\n- ID token includes user identity claims\n- Claims are validated by application before use\n- ID token signature is verified using Keycloak's public keys\n\n**Implementation notes.** Verify ID token signature and claims per OIDC specification\n"
+      },
+      {
+       "qid": "KC-US-001-q08",
+       "text": "**Title.** Valid Redirect URIs\n\n**Description.** The application must use valid and specific redirect URIs to prevent open redirects and unauthorized entry.\n\n**Rationale.** The documentation recommends using valid and specific redirect URIs to prevent security risks (passage 6).\n\n**Acceptance criteria.**\n- The application uses valid and specific redirect URIs.\n\n**Implementation notes.** Ensure that redirect URIs are as specific as possible and use HTTPS in production.\n"
+      },
+      {
+       "qid": "KC-US-001-q09",
+       "text": "**Title.** Secure Redirect URIs\n\n**Description.** The application must use valid and secure redirect URIs for the authorization code flow.\n\n**Rationale.** The documentation recommends using valid and secure redirect URIs to prevent open redirects and unauthorized entry (passage 6).\n\n**Acceptance criteria.**\n- The application uses valid and secure redirect URIs.\n\n**Implementation notes.** Ensure that redirect URIs are as specific as possible and use HTTPS in production.\n"
+      },
+      {
+       "qid": "KC-US-001-q10",
+       "text": "**Title.** Authorization Code Exchange for Tokens\n\n**Description.** Application must exchange authorization code for ID token and access token\n\n**Rationale.** The documentation states that after successful authentication, an authorization code is created and the user agent is redirected back to the application, which then uses the code to obtain tokens (passage 1).\n\n**Acceptance criteria.**\n- Application receives authorization code via redirect\n- Application exchanges code for access token, refresh token, and ID token\n- ID token contains user identity claims\n- Access token can access protected resources\n\n**Implementation notes.** Implement token endpoint exchange as described in passage 12\n"
+      },
+      {
+       "qid": "KC-US-001-q11",
+       "text": "**Title.** Secure Token Exchange\n\n**Description.** Authorization code must be exchanged for tokens using client credentials\n\n**Rationale.** The token endpoint exchanges authorization codes for Access Tokens, Refresh Tokens and ID Tokens (passage 12).\n\n**Acceptance criteria.**\n- Application exchanges authorization code at /token endpoint\n- Tokens are returned only after successful client authentication\n- Token endpoint validates client credentials before issuing tokens\n\n**Implementation notes.** Use client_id and client_secret in token request (passage 8)\n"
+      },
+      {
+       "qid": "KC-US-001-q12",
+       "text": "**Title.** User Redirection for Authentication\n\n**Description.** Users must be redirected to Keycloak for authentication using the authorization code flow.\n\n**Rationale.** The documentation states that the Authorization Code flow redirects the user agent to Keycloak for authentication (passage 1).\n\n**Acceptance criteria.**\n- Users are redirected to Keycloak for authentication.\n\n**Implementation notes.** (none)\n"
+      }
+     ]
+    },
+    {
+     "story_id": "KC-US-003",
+     "n_items": 2,
+     "items": [
+      {
+       "qid": "KC-US-003-q04",
+       "text": "**Title.** Reject expired tokens\n\n**Description.** Resource servers must reject access tokens that have expired based on the token's expiration claim.\n\n**Rationale.** The documentation indicates that tokens have expiration and must be validated for expiration status (passage 17).\n\n**Acceptance criteria.**\n- Expired tokens are rejected during validation\n- Non-expired tokens are accepted\n- Clock skew is handled appropriately\n\n**Implementation notes.** Validate 'exp' claim in JWT before accepting token\n"
+      },
+      {
+       "qid": "KC-US-003-q05",
+       "text": "**Title.** Invalidate revoked tokens across services\n\n**Description.** Revoked tokens must be invalidated across all services using token revocation endpoint.\n\n**Rationale.** The token revocation endpoint revokes both refresh and access tokens, affecting all services (passage 10).\n\n**Acceptance criteria.**\n- Revoked tokens cannot be used for authentication\n- Revocation affects all services using the token\n- Revocation endpoint returns success status\n\n**Implementation notes.** Call revocation endpoint when revoking refresh tokens\n"
+      }
+     ]
+    },
+    {
+     "story_id": "KC-US-005",
+     "n_items": 4,
+     "items": [
+      {
+       "qid": "KC-US-005-q09",
+       "text": "**Title.** Map LDAP Groups to Keycloak Roles\n\n**Description.** Configure group membership mapping to Keycloak roles for federated users\n\n**Rationale.** The documentation describes group membership as a supported feature in authorization model (passage 1).\n\n**Acceptance criteria.**\n- LDAP group membership is mapped to Keycloak roles\n- Role assignments are synchronized from LDAP directory\n- Users inherit roles based on group membership\n\n**Implementation notes.** Configure group membership mapper in LDAP federation settings\n"
+      },
+      {
+       "qid": "KC-US-005-q10",
+       "text": "**Title.** Synchronize User Attributes from LDAP Directory\n\n**Description.** Map LDAP user attributes to Keycloak user attributes during federation\n\n**Rationale.** The documentation does not specify attribute synchronization details, so this is stated generally\n\n**Acceptance criteria.**\n- User attributes from LDAP are mapped to Keycloak user attributes\n- Attribute mapping is configurable in the Admin Console\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "KC-US-005-q11",
+       "text": "**Title.** Secure LDAP Bind Credential Storage\n\n**Description.** LDAP bind credentials must be stored securely using the vault feature.\n\n**Rationale.** The documentation states that secrets stored in the vaults can be used to obtain the LDAP Bind Credential when using LDAP-based User Federation (passage 2).\n\n**Acceptance criteria.**\n- LDAP bind credentials are stored in the vault.\n- The vault is configured and enabled for the realm.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "KC-US-005-q12",
+       "text": "**Title.** Synchronize user attributes from LDAP directory\n\n**Description.** User attributes must be synchronized from LDAP directory to Keycloak user profiles.\n\n**Rationale.** The documentation mentions that user attributes can be synchronized from LDAP when using LDAP-based User Federation (passage 2).\n\n**Acceptance criteria.**\n- User attributes from LDAP directory are imported into Keycloak user profiles\n- Attribute synchronization occurs during LDAP user authentication or periodic sync\n- Synchronized attributes include email, first name, last name, and other corporate attributes\n\n**Implementation notes.** Configure attribute mappers in LDAP federation settings to sync LDAP attributes\n"
+      }
+     ]
+    },
+    {
+     "story_id": "KC-US-008",
+     "n_items": 2,
+     "items": [
+      {
+       "qid": "KC-US-008-q04",
+       "text": "**Title.** Terminate individual user sessions\n\n**Description.** Security administrators must be able to terminate specific user sessions through admin console controls.\n\n**Rationale.** The documentation mentions session destruction during logout and token revocation (passage 3).\n\n**Acceptance criteria.**\n- Admin console provides session termination button for individual sessions\n- Terminated sessions no longer appear in active sessions list\n\n**Implementation notes.** Implement session revocation via existing client session APIs\n"
+      },
+      {
+       "qid": "KC-US-008-q12",
+       "text": "**Title.** Terminate all user sessions globally\n\n**Description.** Security administrator must be able to terminate all active user sessions\n\n**Rationale.** The documentation describes global session management capabilities (passage 3, 5).\n\n**Acceptance criteria.**\n- Admin console provides 'Terminate All Sessions' button\n- All sessions are invalidated across cluster nodes\n\n**Implementation notes.** Use cache invalidation across distributed cache (passage 2, 3)\n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "project": "bitwarden",
+   "stories": [
+    {
+     "story_id": "BW-US-001",
+     "n_items": 3,
+     "items": [
+      {
+       "qid": "BW-US-001-q02",
+       "text": "**Title.** Master Password Protection\n\n**Description.** The system must use PasswordProtectedKeyEnvelope to protect the user's symmetric key with the master password.\n\n**Rationale.** The documentation states that PasswordProtectedKeyEnvelope should be used to protect a key with a low-entropy password or PIN (passage 12).\n\n**Acceptance criteria.**\n- The system uses PasswordProtectedKeyEnvelope to protect the user's symmetric key.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "BW-US-001-q07",
+       "text": "**Title.** Master Password Protection\n\n**Description.** The master password must be used to protect the user's symmetric key using the PasswordProtectedKeyEnvelope.\n\n**Rationale.** The documentation states that PasswordProtectedKeyEnvelope must be used to protect a key with a password (passage 12).\n\n**Acceptance criteria.**\n- The master password is used to encrypt the user's symmetric key.\n- The encryption uses the PasswordProtectedKeyEnvelope.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "BW-US-001-q08",
+       "text": "**Title.** Master Password Protection\n\n**Description.** The master password must be used to protect the user's symmetric key using the PasswordProtectedKeyEnvelope.\n\n**Rationale.** The documentation states that PasswordProtectedKeyEnvelope must be used to protect a key with a password (passage 12).\n\n**Acceptance criteria.**\n- The master password is used to encrypt the user's symmetric key.\n- The encryption process uses the PasswordProtectedKeyEnvelope.\n\n**Implementation notes.** (none)\n"
+      }
+     ]
+    },
+    {
+     "story_id": "BW-US-002",
+     "n_items": 1,
+     "items": [
+      {
+       "qid": "BW-US-002-q06",
+       "text": "**Title.** Decrypt vault items client-side after key derivation\n\n**Description.** Decrypt all vault items using the derived key as content-encryption-key.\n\n**Rationale.** The documentation states that content-encryption-keys decrypt vault items (passage 2).\n\n**Acceptance criteria.**\n- Each vault item is decrypted using its associated content-encryption-key\n- Decryption occurs entirely client-side without server involvement\n- Encrypted items remain encrypted at rest on server\n\n**Implementation notes.** Implement content-encryption-key usage as described in passage 2\n"
+      }
+     ]
+    },
+    {
+     "story_id": "BW-US-004",
+     "n_items": 4,
+     "items": [
+      {
+       "qid": "BW-US-004-q01",
+       "text": "**Title.** Enable TOTP authenticator setup\n\n**Description.** User must be able to enable TOTP-based two-factor authentication for their account.\n\n**Rationale.** The documentation states that Bitwarden supports TOTP as a 2FA method (passage 6).\n\n**Acceptance criteria.**\n- User can navigate to account settings to enable TOTP\n- User can scan QR code with authenticator app\n- User receives TOTP verification prompt\n\n**Implementation notes.** Implement TOTP generation using standard RFC 6238 algorithm\n"
+      },
+      {
+       "qid": "BW-US-004-q07",
+       "text": "**Title.** Require 2FA on new device logins\n\n**Description.** 2FA must be required when logging in from new devices\n\n**Rationale.** The documentation states that 2FA is required on new device logins as part of authentication flow (passage 5, passage 6, passage 7, passage 8, passage 10).\n\n**Acceptance criteria.**\n- New device login triggers 2FA requirement\n- Authentication flow requires 2FA token for new devices\n- Failed 2FA results in proper error response (passage 6)\n\n**Implementation notes.** Enforce 2FA requirement for new devices using passage 5 and passage 6 error handling\n"
+      },
+      {
+       "qid": "BW-US-004-q11",
+       "text": "**Title.** Require 2FA on new device logins\n\n**Description.** New device logins must require two-factor authentication verification.\n\n**Rationale.** The documentation states 2FA is required on new device logins (passage 10) and initial authentication flow (passage 5).\n\n**Acceptance criteria.**\n- New device login triggers 2FA challenge\n- System validates 2FA token before granting access\n- Failed 2FA results in authentication rejection\n\n**Implementation notes.** Enforce 2FA requirement for unrecognized devices\n"
+      },
+      {
+       "qid": "BW-US-004-q12",
+       "text": "**Title.** Require 2FA on new device logins\n\n**Description.** New device logins must require 2FA verification.\n\n**Rationale.** The documentation states that 2FA is required on new device logins as part of authentication flow (passage 5, passage 10, passage 12).\n\n**Acceptance criteria.**\n- Login from new device triggers 2FA requirement\n- Authentication fails without valid 2FA response\n- System remembers 2FA for subsequent logins on same device\n\n**Implementation notes.** Implement device fingerprinting and 2FA enforcement logic\n"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "project": "mastodon",
+   "stories": [
+    {
+     "story_id": "MT-US-002",
+     "n_items": 1,
+     "items": [
+      {
+       "qid": "MT-US-002-q02",
+       "text": "**Title.** Media Processing Security\n\n**Description.** The system must ensure that media processing (e.g., transcoding) is done securely to prevent unauthorized access or manipulation.\n\n**Rationale.** The documentation states that media files are processed (e.g., transcoded) and must be processed securely (passage 8).\n\n**Acceptance criteria.**\n- Media processing is performed in a secure environment.\n- Media processing does not expose sensitive data.\n\n**Implementation notes.** Ensure media processing is done in a secure environment with proper access controls.\n"
+      }
+     ]
+    },
+    {
+     "story_id": "MT-US-005",
+     "n_items": 2,
+     "items": [
+      {
+       "qid": "MT-US-005-q07",
+       "text": "**Title.** Map LDAP attributes to Mastodon user fields\n\n**Description.** The system must map LDAP directory attributes to Mastodon user profile fields\n\n**Rationale.** The documentation indicates LDAP_MAIL, LDAP_UID, and other LDAP attributes can be configured for user mapping (passage 7).\n\n**Acceptance criteria.**\n- LDAP_MAIL attribute maps to user email field\n- LDAP_UID attribute maps to username field\n- LDAP search filter defines user lookup criteria\n- Attribute mapping configuration is persisted in system settings\n\n**Implementation notes.** Implement attribute mapping using LDAP_* configuration parameters from passage 7\n"
+      },
+      {
+       "qid": "MT-US-005-q08",
+       "text": "**Title.** LDAP Server Configuration\n\n**Description.** The system must allow the instance admin to configure the LDAP server settings including host, port, and authentication details.\n\n**Rationale.** The documentation states that LDAP server settings can be configured (passage 7).\n\n**Acceptance criteria.**\n- LDAP server settings can be configured in the system.\n- Users can authenticate using LDAP credentials.\n\n**Implementation notes.** (none)\n"
+      }
+     ]
+    },
+    {
+     "story_id": "MT-US-006",
+     "n_items": 1,
+     "items": [
+      {
+       "qid": "MT-US-006-q08",
+       "text": "**Title.** Validate OAuth Tokens\n\n**Description.** Mastodon must validate ID tokens and access tokens from the OIDC provider.\n\n**Rationale.** Token validation is part of the OAuth 2.0 implementation in Mastodon which ensures secure authentication (passage 15).\n\n**Acceptance criteria.**\n- ID tokens are validated according to OIDC specifications\n- Access tokens are verified for proper signature and scope\n- Token expiration and audience claims are checked\n\n**Implementation notes.** Implement proper token validation including signature verification and claim validation\n"
+      }
+     ]
+    },
+    {
+     "story_id": "MT-US-008",
+     "n_items": 4,
+     "items": [
+      {
+       "qid": "MT-US-008-q02",
+       "text": "**Title.** Log Moderation Actions\n\n**Description.** The system shall log all moderation actions for audit purposes.\n\n**Rationale.** The documentation states that moderation actions are logged (passage 2).\n\n**Acceptance criteria.**\n- All moderation actions are logged.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "MT-US-008-q03",
+       "text": "**Title.** Remove User Content\n\n**Description.** The system shall allow admins to remove user content.\n\n**Rationale.** The documentation states that content can be removed (passage 6).\n\n**Acceptance criteria.**\n- Admins can remove user content.\n\n**Implementation notes.** (none)\n"
+      },
+      {
+       "qid": "MT-US-008-q04",
+       "text": "**Title.** Block domains with configurable severity levels\n\n**Description.** Admin must be able to block entire servers with selectable blocklist actions\n\n**Rationale.** The documentation describes domain block functionality with severity levels for server-wide moderation (passage 7).\n\n**Acceptance criteria.**\n- Admin can add domains to blocklist\n- Blocklist entries show severity level (block, reject media, limit, suspend)\n- Selected severity level determines action taken\n- Blocklist can be imported/exported as CSV\n\n**Implementation notes.** Implement domain block management with severity mapping\n"
+      },
+      {
+       "qid": "MT-US-008-q07",
+       "text": "**Title.** Log all moderation actions for auditability\n\n**Description.** All moderation activities must be recorded with timestamps, user identifiers, and action details.\n\n**Rationale.** The documentation mentions that moderation actions are logged (passage 6).\n\n**Acceptance criteria.**\n- All moderation actions (suspension, deletion, blocking) are recorded in audit log\n- Logs include timestamp, admin identifier, target user/account, and action type\n- Logs are immutable and stored securely for minimum 90 days\n\n**Implementation notes.** Implement append-only audit log with tamper-evident storage\n"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

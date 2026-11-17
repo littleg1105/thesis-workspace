@@ -1,0 +1,79 @@
+{
+ "method": "Hybrid search: BM25 with identifier-aware tokenizer beside dense search, reciprocal rank fusion (RRF), then cross-encoder rerank",
+ "recipe": "1. Install bm25s 0.3.16 (read on PyPI, 28 Oct 2026; needs only NumPy/SciPy, Python 3.8+, so Python 3.13 on macOS is fine). Keep sentence-transformers (PyPI shows 6.3.0, 11 Nov 2026; use the version already in your venv). Models stay: all-mpnet-base-v2 and cross-encoder/ms-marco-MiniLM-L-6-v2. Fallback: SQLite FTS5 (no source read for tokenchars; check sqlite.org/fts5.html).\n2. Tokenizer rule, for index and query: lowercase; find tokens with regex [A-Za-z0-9_.\\-/]+; for each token emit the whole token; if it has camelCase, snake_case, dots, dashes or slashes, also emit its parts (split on _ . - / and at lower-to-upper changes). No stemming. No stop-word list except a short English one.\n3. Index whole sections (levels 1 to 3) as before. Do NOT cut at 384 pieces for BM25; index full text plus the heading path.\n4. Query BM25 with the story title, sentence and criteria. Add exact names found by regex in the story (backticks, camelCase, snake_case, dotted) as extra terms, repeated twice.\n5. Dense: keep the 30 candidates, but remove the 0.4 cosine cut. BM25: top 30. RRF with k=60, no weights. Send the top 30 to the cross-encoder, keep the top 5 to 8 inside the token budget.\n6. BM25 params: k1=1.2, b=0.75 (library defaults), do not tune.",
+ "evidence_for": [
+  {
+   "claim": "BEIR: BM25 is a strong zero-shot baseline; dense models trained on MS MARCO often fail to beat it out of domain; reranking and late interaction give the best average. This supports adding a lexical list beside dense. Large public sets, not your size.",
+   "number": "18 datasets (17 in v1); no table numbers read",
+   "setting": "BEIR benchmark, general text",
+   "url": "https://arxiv.org/abs/2104.08663",
+   "year": "2021",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "Hybrid BM25 plus neural ranking beat other methods on 12 of 13 BEIR datasets (vendor blog; its BM25 baseline was not checked).",
+   "number": "12 of 13 datasets",
+   "setting": "BEIR, Vespa blog",
+   "url": "https://blog.vespa.ai/improving-zero-shot-ranking-with-vespa-part-two/",
+   "year": "2023",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "Closest setting: a developer's own repo with 1,595 Markdown articles plus code, on an M1 Mac. For the query seasonalBanner, hybrid missed the right file (prose pages ranked first); BM25 found it at rank 1. Shows exact names favour word search. Also shows dense mixing can bury names. Anecdote, one query.",
+   "number": "1 query; hybrid missed, BM25 rank 1",
+   "setting": "semble code search on a markdown-heavy repo",
+   "url": "https://lilting.ch/en/articles/semble-agent-code-search",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "Routing symbol-name queries to BM25 gave MRR@10 0.524 against a hybrid baseline of 0.430 (+0.094, called +21.8%). The per-repo gain went from +0.342 to -0.081. Authors built the tool; no independent replication; the gain is from routing, not from fusion.",
+   "number": "+0.094 MRR@10 (0.430 to 0.524)",
+   "setting": "860 code queries, 12 repos",
+   "url": "https://madappgang.com/blog/llm-query-expansion-made-our-code-search-worse.-he/",
+   "year": "2026",
+   "independent": "no: vendor or authors"
+  }
+ ],
+ "evidence_against": [
+  {
+   "claim": "Convex combination beat RRF in and out of domain; RRF is sensitive to its parameters. So 'RRF with no tuned weight' is not the best fusion. With 15 labelled stories you cannot tune a weight, so the loss is accepted, but the claim 'RRF is safe' is not confirmed.",
+   "number": "no figure read",
+   "setting": "fusion analysis on public retrieval sets",
+   "url": "https://arxiv.org/abs/2210.11934",
+   "year": "2022",
+   "independent": "yes"
+  },
+  {
+   "claim": "The same router study did not test BM25-only against hybrid on all queries. The author says the router advantage shrinks when queries are semantic. One repo lost 0.081. Unexplained baseline drift (0.438 vs 0.309) from a possibly corrupt store. Weak evidence for any gain.",
+   "number": "-0.081 in one repo; baselines 0.438 vs 0.309",
+   "setting": "860 queries, 12 repos",
+   "url": "https://madappgang.com/blog/llm-query-expansion-made-our-code-search-worse.-he/",
+   "year": "2026",
+   "independent": "no: vendor or authors"
+  },
+  {
+   "claim": "Preprint on BM25 for code: identifier-aware tokenization largely removes the extra gain of an IDF fix; gain is near zero on BEIR text; the summary I read says snake_case sub-token splitting can lower signal on Python. I read only the abstract; the Python claim is from a search snippet, not confirmed. Single group. So splitting is not proven to help and may hurt, which is why the recipe keeps whole token AND parts.",
+   "number": "NDCG@10 0.2575 to 0.4874 for their IDF fix on Go code; splitting figures not found",
+   "setting": "CoIR CodeSearchNet, 182K code documents",
+   "url": "https://arxiv.org/abs/2605.18561",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "BM25 IDF depends on raw counts, so on a few documents one page moves it a lot; terms in over half the pages get negative IDF in the classic formula. No measured study found; this is from the formula. With 17 to 70 files but 102 to 946 sections, IDF over sections is probably stable; over files it is not. Index sections, not files.",
+   "number": "no source found for a measured effect",
+   "setting": "BM25 formula explanations",
+   "url": "https://emschwartz.me/understanding-the-bm25-full-text-search-algorithm/",
+   "year": "2025",
+   "independent": "unknown"
+  }
+ ],
+ "conditions_for_gain_here": "1. Needed names are written as exact strings in the docs and the story or criteria contain them or their parts. Check: for each answer-key name, count how many stories contain it (or a part) in story text; need most above 50 percent. Otherwise BM25 has nothing to match.\n2. The needed section is NOT already in the dense top 30 pool; the gap is a recall gap in the pool, not a cut or rank gap. Check: with no LLM, for each key name compute rank of the first section holding it under (a) dense, (b) BM25, (c) RRF. Gain needs (c) found where (a) missed.\n3. The 384-piece limit is a cause of misses: check whether missed names sit after word piece 384 in their sections (tokenize and count). BM25 sees the whole section, so this is where it helps.\n4. The cosine 0.4 cut before the reranker removes needed sections: check how many needed sections score below 0.4.\n5. Same-word pages of other components are not the main noise: check per story how many BM25 top 10 sections are not named in the answer key.\n6. Tokenizer check: report results with whole-token only, parts only, and both.",
+ "expected_effect_here": "Attacks: the 384-piece limit (13 to 23 of 100 sections too long), the cosine cut before the reranker, the missing story sentence in the query, and names buried in long sections. It does not attack the code-hit faults (test files, no neighbour lines) or the wrong-component passage fault. Honest estimate: moderate on recall of names in the pool (your own simulation found 94 to 99 of 100 with BM25 over whole pages, but that was optimistic), small to none on what the LLM finally sees if the reranker and the 5-passage limit stay. Most of the likely gain may come from the cheap steps (remove the cosine cut, put the story sentence in the query, embed or index whole sections), not from BM25. No independent source measures this setting, so the size is my estimate.",
+ "new_risks": "More same-word passages from other components (the truststore case): word search rewards the shared word, and the MiniLM reranker is weak at telling components apart. RRF can lift a wrong page that ranks high in both lists. Section-level IDF can favour tiny sections with one rare name. Splitting can create false matches (parts like 'token', 'client'). Lost names if the tokenizer drops dots or slashes in config keys. New dependency: bm25s (small, NumPy only); index must be rebuilt per product in the same step that clears the vector store. Time on the Mac: BM25 is milliseconds; the reranker over 30 candidates is unchanged. Risk to the study: tuning on only 15 stories overfits; fix the recipe before looking at results.",
+ "kill_test": "No LLM. Use the 15 labelled stories and their answer keys. For each story, build the candidate list at a fixed budget (top 5 sections, then the 3,000 to 6,000 token budget) under (A) today's search and (B) the cheap-fix baseline: no 0.4 cut, story sentence in query, dense only plus reranker. Then (C) the method: BM25 plus dense plus RRF plus the same reranker. Measure answer-key names present in the passages (out of 100 per product) and the share of tokens from pages not in the key. Drop the method if C does not beat B by at least 5 names of 100 on at least 2 of 3 products, or if the share of off-key tokens rises by more than 5 points. Also drop if C is below B on any product by more than 3 names. Report each product separately; do not pool.",
+ "verdict": "build after the cheap steps",
+ "confidence": "low",
+ "notes": "Looked for and did not find: an independent, controlled study of hybrid versus dense plus reranker on a small set of technical documents with exact names; a measured study of BM25 IDF instability on small corpora; a measured study of identifier splitting on documentation (only the 2026 preprint abstract, which I could not read in full). Not confirmed from the first survey: the +21.8% MRR@10 is real as a self-reported vendor number (0.430 to 0.524) but it comes from routing symbol queries to BM25 only, not from fusion, was not replicated, and has one repo with a loss; the BEIR and similar 'literature gains' were not checked table by table. The SQLite FTS5 tokenchars option was not read; use bm25s unless you want SQL. sentence-transformers version is from PyPI; other package versions were not checked. Many web hits were vendor or practitioner blogs without measurements and I did not use them as evidence. Alternative worth testing in the same kill test: skip fusion and use BM25 only for names found in the story (the router idea), since it adds fewer same-word pages."
+}

@@ -1,0 +1,41 @@
+{
+ "id": "KC-FT-006",
+ "kind": "standard",
+ "title": "Set up signing credentials from a protected store for our web app",
+ "story": "As a platform engineer, I want our web application to sign its outgoing sign-on messages with credentials held in a protected store, so that partner systems can trust the messages came from us.",
+ "acceptance_criteria": [
+  "The location of the protected store is given in exactly one clear way, and the setup does not work if no location is given.",
+  "The protected store is always locked with a secret phrase that is supplied, and that phrase is never left out or empty.",
+  "The secret signing material inside the store has its own separate secret phrase, because the store phrase alone does not unlock it.",
+  "Each signing item inside the store is chosen by the short name that points to it, so the right item is always used.",
+  "Secret phrases used to open the store are kept out of places that many people can read or copy."
+ ],
+ "barebones_story": "As an admin, I want our app to sign its login messages.",
+ "fact_sheet": {
+  "source_files": [
+   "saml-galleon-layers-detailed-config.md"
+  ],
+  "identifiers": [
+   "KeyStore",
+   "Key",
+   "PrivateKey",
+   "Certificate",
+   "password",
+   "resource"
+  ],
+  "generic_terms": [
+   "Java Keystore",
+   "XML",
+   "WAR"
+  ],
+  "facts": [
+   "Keys and certificates can be loaded from a Java Keystore that is declared in a KeyStore element within the Key element.",
+   "Either the file attribute or the resource attribute must be set on the KeyStore element, and both are otherwise optional.",
+   "The password attribute of the KeyStore element is required and holds the password of the keystore.",
+   "The resource attribute is a WAR resource path to the keystore, used in a ServletContext.getResourceAsStream() call.",
+   "To sign documents, the PrivateKey and Certificate elements must reference the keys and certificates in the keystore.",
+   "The alias attribute of the PrivateKey and Certificate elements points to the key or certificate inside the keystore.",
+   "Keystores need an extra password to access private keys, which is set in the password attribute of the PrivateKey element."
+  ]
+ }
+}

@@ -1,0 +1,2338 @@
+{
+ "BW-US-001": {
+  "final": [
+   {
+    "qid": "BW-US-001-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "'PrivateKey' is the user's RSA private key encrypted with the user's symmetric encryption key",
+    "why": "deep-dives/authentication/index.md:219 says this. User.cs:59 has PrivateKey. RSA-2048 comes from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands about a separate hint field and generic API access. No product name is claimed as existing or working in a stated way.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope stores a key with a low-entropy password; the envelope handles brute-force protection",
+    "why": "architecture/crypto-guide.md:146-149 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: an email verification is sent. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Store the hint in the User table",
+    "why": "src/Sql/dbo/Tables/User.sql:7 has MasterPasswordHint; User.cs:31 too. Hint recovery is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserDecryptionOptions.HasMasterPassword in the token response describes how to decrypt the vault",
+    "why": "authentication/index.md:297-302 documents both names and the token response. Doc says token response, item asks for it on registration (a request).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "serverAuthorizationMasterKeyHash is derived from the master key and sent to the server for authentication",
+    "why": "crypto-guide.md:176-185 says this. The server-side storage is the item's own demand.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope handles brute-force protection; use high-level, safe, tested, analyzed primitives",
+    "why": "crypto-guide.md:32-33 and 146-149 say both.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: an email verification is sent. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Key' is the user's symmetric encryption key, encrypted with the user's master password",
+    "why": "authentication/index.md:220 says exactly this. User.cs:51 has Key.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: an email verification is sent. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Master password never in plaintext and zero-knowledge come from the system description. No added claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story criterion: account with an encrypted vault. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story; 'master password-derived keys' is general wording, no named part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story: a vault encrypted for every new user. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "KDF settings and salt are part of the authentication data; KDF type and iterations stored per user",
+    "why": "crypto-guide.md:174-177 and authentication/index.md:222-223 (Kdf, KdfIterations); User.cs:93-94. PBKDF2-SHA256 600,000 is from the system description.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-001-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "The 'email_verified' claim in the JWT reflects the verification status",
+    "why": "authentication/index.md:185 documents email_verified in the access token JWT. Rationale wrongly says the system context lists it, but the docs back the claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-001-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands: verification link, single-use expiring token. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q19",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands email verification, as in the story. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Response contains 'Kdf' and 'KdfIterations' properties",
+    "why": "authentication/index.md:222-223 lists Kdf and KdfIterations; User.cs:93-94 has both fields. PBKDF2-SHA256 and 600,000 come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand not to store the master password. Passage reference is only general (key derived from password, prf.md:19). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q22",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic demand for verification email and pending status. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "'email_verified' claim in the access token reflects verification status",
+    "why": "authentication/index.md:185 lists the email_verified claim in the access token JWT. Rationale misnames its source as system context, which is minor.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic: create an encrypted vault at registration. Words come from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q25",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic ban on plaintext master password. Zero-knowledge is from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q26",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic verification link demands. Rationale admits no passage backs it. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says the master key is derived through a key derivation function",
+    "why": "prf.md:19 says master key is derived through a key derivation function; crypto-guide.md:176 mentions KDF settings and salt.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q28",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Optional hint stored without revealing the password. Hint comes from story and system description. No unsupported product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q29",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for hint encryption as a choice. Real server stores MasterPasswordHint plain (User.cs:31), so it clashes with hint recovery, but it is a demand, not a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-001-q30",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Same as q29: a requested design choice, no named product part. The server keeps the hint as plain string (User.cs:31).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-001-q31",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Main session: three different labels (G, S, U). 'email_verified: false' stands in an acceptance criterion as the flag that the requirement asks for; it states no present fact about a part of the product (rule 10: no claim). No other project-specific claim: G.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-001-q32",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic: encrypted vault at account creation. Words from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q33",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic demand for email verification after registration. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q34",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says: don't roll your own cryptography; use high level tested primitives",
+    "why": "architecture/crypto-guide.md:32-33 states the same rule.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Key' is the user's symmetric key encrypted with the user's master password",
+    "why": "authentication/index.md:221 says exactly this for the 'Key' property.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-001-q36",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic: create and encrypt a vault at registration. Words from the story.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-US-002": {
+  "final": [
+   {
+    "qid": "BW-US-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Token response holds RSA private key encrypted with symmetric key, and symmetric key encrypted with master password",
+    "why": "authentication/index.md:219-220 table (PrivateKey, Key) says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Master key via PBKDF2/Argon2id, email salt, HKDF to 512-bit, aes256-cbc plus HMAC",
+    "why": "crypto-guide.md:159-169 states each detail, including the sync warning for email or KDF settings.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand to track failed unlocks. Only story wording. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "masterKey in state is used to decrypt and store the userKey (Password strategy)",
+    "why": "authentication/index.md:277-279 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "User Key is the symmetric key used to decrypt the user's vault",
+    "why": "authentication/index.md:272 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Token response has UserDecryptionOptions with HasMasterPassword",
+    "why": "authentication/index.md:221 and 297-302 define both names and the meaning.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "serverAuthorizationMasterKeyHash derived by PBKDF2 with password as salt, 1 iteration; MasterPasswordAuthenticationData",
+    "why": "crypto-guide.md:174-185 supports hash derivation, 1 iteration, and the abstraction.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordAuthenticationData holds serverAuthorizationMasterKeyHash, KDF settings and salt",
+    "why": "crypto-guide.md:174-178 says so. 'struct from the SDK' fits the SDK link (Rust file), not shown as struct.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-002-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "masterKey from state decrypts userKey; server has no plaintext access",
+    "why": "authentication/index.md:277-279 supports userKey decryption. Zero-knowledge is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Device Key never leaves the device but is set in account state",
+    "why": "authentication/index.md:264-268 says the same. userKey stored in state at line 277-279.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand to log failed unlocks and detect repeats. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordAuthenticationData contains serverAuthorizationMasterKeyHash, KDF settings and salt",
+    "why": "crypto-guide.md:174-176 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Master key via PBKDF2/Argon2id, HKDF 512-bit stretch, AES-256-CBC plus HMAC; MasterKey, PasswordProtectedKeyEnvelope",
+    "why": "crypto-guide.md:146-169 describes all. But line 168 says new MasterKey usage is not supported, while the item says use it.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-002-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Failed-attempt tracking demand. 'Account takeover protection' comes from the system description. No unsupported product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Master key derivation and HKDF expansion to 512-bit with aes256-cbc and HMAC parts",
+    "why": "crypto-guide.md:161-165 states each detail.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordAuthenticationData prevents issues from unsynchronized state",
+    "why": "crypto-guide.md:176-178 says the same. serverAuthorizationMasterKeyHash and salt also match.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Stretched master key encrypts the user's symmetric key",
+    "why": "crypto-guide.md:165-166 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope stores a key with low-entropy password or PIN and handles brute-force protection",
+    "why": "crypto-guide.md:146-150 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Key in token response stored in userKeyMasterKey; masterKey decrypts and stores userKey in account state",
+    "why": "deep-dives/authentication/index.md lines 276-279 say the same for the Password strategy.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope handles brute-force protection for a key stored with a low-entropy password",
+    "why": "architecture/crypto-guide.md lines 144-150 say this. Use for master-password unlock is a small stretch (docs also name MasterPasswordUnlockData).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-002-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Stretched master key encrypts the user's symmetric key; Key stored in userKeyMasterKey in account state",
+    "why": "crypto-guide.md lines 164-166 and authentication/index.md lines 276-279 support both.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "MasterPasswordUnlockData and MasterPasswordAuthenticationData are SDK abstractions; do not roll your own cryptography",
+    "why": "crypto-guide.md lines 32, 152, 174 name both and the rule. SDK memory-safety text at lines 38-40.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Master key from PBKDF2 or Argon2id, email salt, HKDF to 512-bit key: 256 aes256-cbc, 256 HMAC",
+    "why": "crypto-guide.md lines 160-165 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Master key derived with email salt; HKDF expands to 512-bit key: 256 AES-256-CBC, 256 HMAC",
+    "why": "crypto-guide.md lines 160-165. PBKDF2-SHA256 and 600,000 come from the system description and the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q25",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands. Master key derived client-side per crypto-guide.md. Odd: no stored hash, yet server has User.MasterPassword (User.cs:29). Treated as a demand.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-002-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "User Key decrypted with masterKey and stored in account state",
+    "why": "authentication/index.md lines 262-279 say the User Key decrypts the vault and is stored in account state.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "256-bit master key via PBKDF2 or Argon2id, email salt, HKDF to 512-bit stretched key",
+    "why": "crypto-guide.md lines 160-165 match.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "Stretched master key (aes256-cbc plus HMAC) encrypts the user's symmetric key",
+    "why": "crypto-guide.md lines 160-166 match.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "Response has Key, Kdf, KdfIterations; Key is symmetric key encrypted with master password",
+    "why": "authentication/index.md lines 221-223 list these properties with the same purpose.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "For Password and Login with Device, masterKey in state decrypts and stores the userKey",
+    "why": "authentication/index.md lines 276-279 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q31",
+    "label": "S",
+    "kind": "none",
+    "claim": "masterKey decrypts and stores the userKey in the account state",
+    "why": "authentication/index.md lines 276-279 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "Stretched 512-bit key from PBKDF2 or Argon2id with email salt encrypts the user's symmetric key",
+    "why": "crypto-guide.md lines 160-166 match.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q33",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Tracking, counter and reset are demands. Account takeover protection comes from the system description. No product name is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q34",
+    "label": "S",
+    "kind": "none",
+    "claim": "User Key is the symmetric key for the vault; masterKey decrypts and stores userKey",
+    "why": "authentication/index.md lines 262-279. Client SDK exists in crypto-guide.md.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q35",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand to track failed attempts. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-002-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "256-bit master key via PBKDF2 or Argon2id, email salt, HKDF into 512-bit key (aes256-cbc plus HMAC)",
+    "why": "crypto-guide.md lines 160-165 match.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-US-003": {
+  "final": [
+   {
+    "qid": "BW-US-003-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only standard platform names (Secure Enclave, TEE, iOS Keychain, Android Keystore). No Bitwarden-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General gating demand. Server verification remark names no product part. Unchecked.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope handles brute-force protection",
+    "why": "crypto-guide.md:146-149 names it and says it handles brute-force protection. Docs describe it for password or PIN, not biometrics.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say user verification will be added via unlock methods such as PIN or biometric unlock",
+    "why": "browser-extension.md:99-100 says this, but for passkey user verification in the extension. Case may differ.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for secure storage. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "The Identity server is a part of the product.",
+    "why": "Main session: three different labels (U, G, S). 'Identity server' is a documented component (deep-dives/authentication/index.md:14). 'Vault server' is not written as a name of the product; read as plain words (rule 10).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for secure storage. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "PasswordProtectedKeyEnvelope stores a key with a low-entropy password or PIN and handles brute-force protection",
+    "why": "crypto-guide.md:146-149 says exactly this. Use for a PIN-protected biometric key is the requirement's choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General gating demand. The quoted feature name is a new name the requirement asks for.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say full user verification support will be added via unlock methods such as PIN or biometric unlock",
+    "why": "browser-extension.md:99-100 says this, in the passkey and browser extension case. Context may differ.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story criterion. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs mention cryptographic APIs for end-to-end encrypted storage",
+    "why": "crypto-guide.md:5 and :27 describe cryptographic APIs for end-to-end encrypted storage. 'Passage 7' not checked.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "UI option names are new work the requirement asks for. Rest is general.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand. The statement that docs do not specify deletion is true: no biometric deletion text in the docs.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say full user verification support will be added via unlock methods such as PIN or biometric unlock",
+    "why": "browser-extension.md:99-100 says this, in the passkey and browser extension case. Context may differ.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Bitwarden server comes from the system description. Offline demands are general.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say user verification support will be added via unlock methods such as PIN or biometric unlock",
+    "why": "browser-extension.md:99-100 says this, in the passkey and browser extension case. Context may differ.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say full user verification support will be added via unlock methods such as PIN or biometric unlock",
+    "why": "browser-extension.md:99-100 says this, in the passkey and browser extension case. Context may differ.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q19",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that client-side storage is required for synced credentials and that the server never has plaintext access",
+    "why": "Client-side storage line exists (passkeys/credentials.md:58). No documentation line says the server never has plaintext access; only the system description says zero-knowledge. Also no 'local vault cache' found.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "No network requests are sent to the Identity server during biometric unlock",
+    "why": "Identity server is a real component: 'Identity API' in two-factor-auth.md:8 and folder src/Identity. The rest is a requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general offline demand and story words. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q22",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only requirement wording from the story. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1. 'Enable Biometric Unlock' is a UI element the requirement asks for, not a claim about the product.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation states client-side storage is required and is the only way to support synced credentials",
+    "why": "Matches passkeys/credentials.md:58-59. That text is about passkey credentials, not biometric keys, so the case is close.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q25",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 4 and asks for key deletion. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation states client-side storage is required and is the only way to support synced credentials",
+    "why": "Matches passkeys/credentials.md:58-59. That text is about passkey credentials, not biometric keys, so the case is close.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q27",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Master passwords and biometric unlock come from the system description. Fallback is a requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says full user verification support will be added via unlock methods such as PIN or biometric unlock",
+    "why": "browser-extension.md:99-100 says this. Item cites it correctly.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q29",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general offline demand and story words. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q30",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 4. UI option names are asked for, not claimed as existing.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q31",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation states client-side credentials are stored in persistent storage embedded in the client device",
+    "why": "Matches passkeys/credentials.md:58. It is about passkeys. Keychain and Keystore are standard names. Bitwarden server is from the story.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q32",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 4. 'Disable Biometric Unlock' option is a requested UI, not a claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation states client-side storage is required and is the only way to support synced credentials",
+    "why": "Matches passkeys/credentials.md:58-59. That text is about passkey credentials, not biometric keys, so the case is close.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-003-q34",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general offline demand and story words. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q35",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general offline demand and story words. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-003-q36",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Secure storage terms are standard. Vault encryption keys as critical data is in the system description. Bitwarden application is a name from the story.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-US-004": {
+  "final": [
+   {
+    "qid": "BW-US-004-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "The '2FA WebAuthn' implementation supports both client-side and server-side storage modes; separate from 'Log in with Passkeys'.",
+    "why": "relying-party/index.md lines 21-34 say the same, including that the two are separate and share almost no code.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Roaming authenticators via CTAP2 and platform authenticators via native APIs",
+    "why": "passkeys/index.md:27 and :33 say CTAP2 is for roaming authenticators and native APIs for the platform one. glossary.md:15 defines passkey.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "When a user account or organization requires 2FA, the normal authentication flow is diverted.",
+    "why": "two-factor-auth.md lines 3-4 and 12: 'account (or the user's organization) requires 2FA'.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "The 400 response includes the `TwoFactorProviders` list.",
+    "why": "two-factor-auth.md lines 12-19 show the 400 response with TwoFactorProviders. Timing and disclosure rules are the requirement's own demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation mentions a WebAuthn implementation for 2FA.",
+    "why": "relying-party/index.md lines 21-25: older 2FA 'WebAuthn' implementation is a second factor. Description only repeats the story.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Identity API returns 400, invalid_grant, 'Two factor required', with TwoFactorProviders and MasterPasswordPolicy.",
+    "why": "two-factor-auth.md lines 12-21 give all of these.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "The older WebAuthn implementation is a second-factor authentication method.",
+    "why": "relying-party/index.md lines 24-25. Attestation and assertion are standard terms, also in passkeys/glossary.md.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "TOTP as a 2FA method comes from the system description and the story. No other project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only a general demand for backup codes, which the story states. No named part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "If the user chose to remember 2FA, the response includes a TwoFactorToken that bypasses 2FA later.",
+    "why": "two-factor-auth.md lines 57-59 and index.md lines 47 and 226 say this. The expiry is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server includes a 'TwoFactorToken' in the response when the user remembers 2FA; it bypasses 2FA later.",
+    "why": "two-factor-auth.md lines 57-59; index.md line 226. Device binding and invalidation are asked for, not claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Identity API returns 400, invalid_grant, 'Two factor required' with TwoFactorProviders and MasterPasswordPolicy.",
+    "why": "two-factor-auth.md lines 12-21 support all names and values.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "The older 'WebAuthn' implementation is a second-factor method, distinct from 'Log in with Passkeys' first-factor flow.",
+    "why": "relying-party/index.md lines 21-25 support this. CTAP2 and attestation are standard terms.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for backup codes. It names no part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client POSTs twoFactorToken, twoFactorProvider, twoFactorRemember; server calls ValidateAsync.",
+    "why": "two-factor-auth.md lines 43-53 give these names and the ValidateAsync call.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Backup codes and hashed storage are demands. The recovery codes remark repeats the system description. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "TOTP seeds come from the system description. AES-256 is a standard. Other sentences are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "A valid 'TwoFactorToken' bypasses 2FA; without it the 2FA challenge is enforced.",
+    "why": "two-factor-auth.md lines 57-59 support the TwoFactorToken bypass. Device tracking is the requirement's own demand.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "HTTP 400, invalid_grant, 'Two factor required', CustomResponse with TwoFactorProviders and TwoFactorProviders2",
+    "why": "All stated in deep-dives/authentication/two-factor-auth.md lines 12-20 and 52-53 (ValidateAsync, IUserTwoFactorTokenProvider).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Call ValidateAsync on the IUserTwoFactorTokenProvider implementation for the twoFactorProvider",
+    "why": "two-factor-auth.md lines 52-53 say the same. WebAuthnTokenProvider exists in src/Core/Auth/Identity/TokenProviders.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Requesting device is stored as a 'known device' after token request validation",
+    "why": "authentication/index.md lines 169-172 say this. Remember token bypass is in two-factor-auth.md line 59.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "2FA 'WebAuthn' implementation supports both client-side and server-side storage mode",
+    "why": "passkeys/implementations/relying-party/index.md lines 9 and 33. rpId is documented in passkeys/operations.md line 96.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands (TOTP secret, RFC 6238, encrypt). TOTP comes from the system description. No named product part claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for backup codes. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q25",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for backup codes at setup. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "Password grant requires valid twoFactorToken when 2FA is required",
+    "why": "authentication/index.md lines 96-106 state this for ResourceOwnerPasswordValidator.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "HTTP 400, Error invalid_grant, ErrorMessage 'Two factor required', CustomResponse with TwoFactorProviders and TwoFactorProviders2",
+    "why": "two-factor-auth.md lines 12-20 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q28",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for backup codes. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "POST to /connect/token includes twoFactorToken, twoFactorProvider, twoFactorRemember",
+    "why": "two-factor-auth.md lines 40-45 list exactly these three.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "Bitwarden supports passkeys/WebAuthn as a second factor",
+    "why": "passkeys/implementations/relying-party/index.md lines 9 and 25.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q31",
+    "label": "S",
+    "kind": "none",
+    "claim": "Requests include twoFactorToken, twoFactorTokenProvider, twoFactorRemember",
+    "why": "authentication/index.md lines 45-47 list all three. two-factor-auth.md uses twoFactorProvider, but the index form is documented.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "ResourceOwnerPasswordValidator identifies when 2FA is required; flow is diverted for 2FA",
+    "why": "index.md line 96 and 106; two-factor-auth.md line 4. Remaining sentences are requests or unchecked.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "Password grant validation needs a valid twoFactorToken when 2FA is required",
+    "why": "authentication/index.md lines 105-106.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q34",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General backup code demands (random, hashed, one use). No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "Password grant needs valid twoFactorToken; ResourceOwnerPasswordValidator handles 2FA validation",
+    "why": "authentication/index.md lines 96-106. Device trust sentences are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-004-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "A valid twoFactorToken must be provided when the request requires 2FA",
+    "why": "authentication/index.md lines 105-106.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-US-005": {
+  "final": [
+   {
+    "qid": "BW-US-005-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only story and system description terms (custom fields, vault items). No project-specific name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story: folders and custom fields. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Zero-knowledge and encryption before storage come from story and system description. No added claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 2 and the zero-knowledge description. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says client-side storage is required to support synced credentials across devices (passage 1).",
+    "why": "deep-dives/passkeys/credentials.md:58-60 says this, but about passkey credentials, not vault items. Sentence matches literally.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-005-q06",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Passage 10 indicates that all vault data is stored with the same encryption and security.",
+    "why": "No documentation line says this. Passkey docs (credentials.md) do not state a common encryption for all vault data. Passage 10 not identifiable.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Token response 'Key' is encrypted with master password; 'PrivateKey' with the symmetric key.",
+    "why": "authentication/index.md:219-220 says the same. src/Core/Entities/User.cs:51,59 has Key and PrivateKey fields.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Credentials stored in persistent storage embedded in authenticator, client, or client device.",
+    "why": "Verbatim from passkeys/credentials.md:58. Rationale cites the same passkey sentence as q05, so same doubt about case.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-005-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "User Key is the symmetric key used to decrypt the user's vault; client stores token response data.",
+    "why": "authentication/index.md:272 and 236-237 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Folders, RBAC and API come from story and system description. Rest are general demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "User Key encrypted with master password or device key; Private Key encrypted with User Key.",
+    "why": "authentication/index.md:219-220, 264, 312-317 support it. PBKDF2 600,000 and RSA-2048 are in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "The client uses the User Key (userKey) to decrypt the vault; userKey kept in client state.",
+    "why": "authentication/index.md:270-283 names userKey, stored in account state and used to decrypt.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only story folder terms and standard IDOR. No project-specific name or claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion 1 and zero-knowledge description. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Device Key 'never leaves the device'; User Key and Private Key in account state.",
+    "why": "authentication/index.md:262-268 says the device key never leaves the device and keys are in account state.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Folder terms from story and system description. Rationale admits no passage; only general demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q17",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Passage 10 implies that all vault data (including passkeys which have metadata) is stored with the same encryption.",
+    "why": "No documentation line says vault data or passkeys share one encryption. Passage 10 not identifiable.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-005-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Token response includes UserDecryptionOptions with HasMasterPassword and TrustedDeviceOption.",
+    "why": "authentication/index.md:221 and 299-303 list exactly these names and purpose.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Passkeys are stored alongside and in the same way as passwords, same encryption",
+    "why": "deep-dives/passkeys/implementations/provider/index.md:12 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats story criteria on folders and custom fields.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General client-side decryption demand from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client uses token response information to decrypt vault; User Key decrypts the vault",
+    "why": "authentication/index.md:~245-272: client stores token response data so vault can be decrypted; User Key decrypts vault.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Requirement sets own demand; no product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General client-side decryption demand.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q25",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand about custom fields, no product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q26",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand repeating the story.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "User key decrypts the vault; client stores resulting data so user can authenticate and decrypt",
+    "why": "authentication/index.md: client is responsible for storing data so vault can be decrypted; User Key decrypts vault.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "Passkeys are stored alongside and in the same way as passwords, same encryption",
+    "why": "passkeys/implementations/provider/index.md:12 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q29",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criterion; no product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "User Key is symmetric key for vault; stored in account state; masterKey or deviceKey used",
+    "why": "authentication/index.md:262-285 names userKey, masterKey, deviceKey in account state.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q31",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands about custom fields.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "User Key decrypts vault client side; Private Key stored encrypted in account state",
+    "why": "authentication/index.md:272 and :294 (privateKey.encrypted in account state).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "`Key` and `PrivateKey` fields: Key encrypted with master password, PrivateKey with User Key",
+    "why": "authentication/index.md:218-219 gives the encryption; src/Core/Entities/User.cs:51,59 has Key and PrivateKey fields.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q34",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General client-side decryption demand.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-005-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserDecryptionOptions contains EncryptedUserKey and EncryptedPrivateKey.",
+    "why": "authentication/index.md:297-317 lists both. The demand 'only key material returned' clashes with Key and PrivateKey (:219-220), but it is a request.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-005-q36",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demands about custom fields; no product name.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-US-006": {
+  "final": [
+   {
+    "qid": "BW-US-006-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands; 500MB is an example value. Claim that docs give no exact limit is true: no file size limit in documentation folder.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General file size limit demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "When encrypting files for new purposes, a content-encryption-key MUST be used.",
+    "why": "crypto-guide.md lines 55-64 and 117 say the same, including per-item key and decoupling.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General file size limit demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "A content-encryption-key is created with the data and re-created when the data changes.",
+    "why": "crypto-guide.md lines 57-58 state this exactly; per-item key for one piece of data.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "With the current encryption scheme, the entire file must be downloaded and loaded into RAM for decryption.",
+    "why": "crypto-guide.md lines 117-118 say the same. Other sentences are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "A content-encryption-key MUST be used when encrypting files for new purposes; per-item, re-created on change.",
+    "why": "crypto-guide.md lines 57-58 and 117 support both statements.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Current scheme needs the entire file downloaded and loaded into RAM for decryption.",
+    "why": "crypto-guide.md lines 117-118. The access control parts are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General file size limit demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Key wrapping is used for sharing; EncStrings currently protect keys with other symmetric keys; SDK has high-level functions.",
+    "why": "crypto-guide.md lines 71-76 and 131-132 support each claim. Cipher keys at line 66.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Existing attachments are protected using an EncArrayBuffer, an EncString encoded slightly differently.",
+    "why": "crypto-guide.md lines 115-117 say this, and MUST for new purposes.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "When encrypting files for new purposes, a content-encryption-key MUST be used.",
+    "why": "crypto-guide.md line 117 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Content-encryption-key is per-item, randomly sampled, re-created on change, decouples data from upstream keys.",
+    "why": "crypto-guide.md lines 57-63 support all, including rotation without re-uploading the file.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "With the current scheme, the entire file must be downloaded and loaded into RAM for decryption.",
+    "why": "crypto-guide.md lines 117-118. Wrapped key use is supported by lines 71-76.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General file size limit demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General file size limit demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: download and decrypt attached files. No product name. Thin but a usable requirement.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General file size limit demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "A content-encryption-key is a per-item key, re-created when data changes; MUST be used for new file purposes.",
+    "why": "crypto-guide.md lines 55-58 and 116-117 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only a general demand to enforce file size limits. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Content-encryption-keys are per-item keys; re-created when the data changes.",
+    "why": "crypto-guide.md lines 55-58 and 116-117 support it.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "With the current scheme the entire file must be downloaded and loaded into RAM for decryption.",
+    "why": "crypto-guide.md line 118 says this. Zero-knowledge is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "A new, randomly sampled key is created for each file; per-item key.",
+    "why": "crypto-guide.md lines 57-58 say a new randomly sampled key is created.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Content-encryption-keys are currently used for file attachments.",
+    "why": "crypto-guide.md line 66 says so. MUST rule at lines 116-117. SDK is named in the doc.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "Entire file must be downloaded and loaded into RAM for decryption; CEK can be wrapped.",
+    "why": "crypto-guide.md lines 75 and 118 support both.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q26",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General size-limit demand. The note that no passage defines a limit makes no product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "A content-encryption-key is usually used for attachments.",
+    "why": "crypto-guide.md line 116 says 'usually used, but not enforced'. Key names in notes are directives. Organization key exists in repo.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "With the current scheme the entire file is downloaded and loaded into RAM for decryption.",
+    "why": "crypto-guide.md line 118. Zero-knowledge is from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "Key wrapping is used for sharing and decoupling; EncStrings or high-level SDK functions protect keys.",
+    "why": "crypto-guide.md lines 71-76 and 131-132. User key is the vault key: authentication/index.md line 272.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q30",
+    "label": "S",
+    "kind": "none",
+    "claim": "Existing attachments use an EncArrayBuffer, an EncString encoded slightly differently.",
+    "why": "crypto-guide.md lines 115-117 say the same, including the MUST rule.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q31",
+    "label": "S",
+    "kind": "none",
+    "claim": "Each content-encryption-key can be wrapped so only a single key is shared.",
+    "why": "crypto-guide.md lines 73-76 say the same. Attachments use CEKs: line 66.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "Entire files must be loaded into RAM for decryption.",
+    "why": "crypto-guide.md line 118. ASP.NET Core is in the system description. The rest is requested work.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "When encrypting files for new purposes, a content-encryption-key MUST be used.",
+    "why": "crypto-guide.md lines 116-117 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q34",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General file size limit demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-006-q35",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "such as the user's vault key or a collection key ... the appropriate vault or collection key",
+    "why": "'collection key' is in neither the docs nor the repository (grep, no hits). Key wrapping itself is supported (crypto-guide.md line 71).",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-006-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "When encrypting files for new purposes, a content-encryption-key MUST be used.",
+    "why": "crypto-guide.md lines 116-117 say exactly this.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-US-007": {
+  "final": [
+   {
+    "qid": "BW-US-007-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation requires separating authorization logic from other concerns and enforcement, reusable between endpoints.",
+    "why": "0022-server-authorization.md lines 64-67 list these requirements. Other sentences are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation requires separating authorization logic and centralizing it in a single location or pattern.",
+    "why": "0022-server-authorization.md lines 64-65 say this. Checks and decoupling are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Role-based authorization now looks more like attribute-based access control because of collections.",
+    "why": "0022-server-authorization.md lines 47-50 say this; lines 58-60 give role and collection relationships. Roles come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats zero-knowledge, encrypted key exchange and critical keys from the system description. Rest are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Chosen option is ASP.NET Core resource-based authorization with IAuthorizationHandler classes.",
+    "why": "0022-server-authorization.md lines 80-83 and 147 confirm; line 15 confirms dispersed checks in controllers and services.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Decision (ADR) is ASP.NET Core resource-based authorization; role and collection relationships matter.",
+    "why": "0022-server-authorization.md lines 47-60 and 147 support the rationale and the decision.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation: organization authorization is role-based and can depend on collection relationships; resource-based authorization chosen.",
+    "why": "0022-server-authorization.md lines 47-60 and 147 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "New cryptographic code goes in the SDK; TypeScript client encryption for new cases is deprecated.",
+    "why": "crypto-guide.md lines 38-42 say this, with memory safety. Lines 15-23 name EncString, MasterKey and high-level primitives, key-management team.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Role-based authorization looks like attribute-based access control because of collections.",
+    "why": "0022-server-authorization.md lines 47-50 say this; line 58 lists organization settings as a factor.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats zero-knowledge and server never having plaintext keys from the system description. Criteria are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Role-based authorization has become like attribute-based control; requirements are centralize and support role, resource, relationships.",
+    "why": "0022-server-authorization.md lines 47-50 and 64-68 confirm. ASP.NET Core resource-based authorization is the chosen option (line 147).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Resource-based authorization decides by resource, user and operations; IAuthorizationHandler and IAuthorizationService are used.",
+    "why": "0022-server-authorization.md lines 76-84 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Current authorization logic is dispersed; solution should centralize in a single location or pattern.",
+    "why": "0022-server-authorization.md lines 15 and 65 confirm; line 80 for IAuthorizationHandler; ADR chosen at line 147.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Authorization logic must support a range based on role, resource, and relationships.",
+    "why": "0022-server-authorization.md line 68 confirms. Real-time sync and audit trail come from the system description. Rest are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats encrypted key exchange for sharing from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "A content-encryption-key is a per-item key that decouples data from upstream keys.",
+    "why": "crypto-guide.md lines 55-64 say this, and that only the re-encrypted content-encryption-key is re-uploaded on rotation.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q17",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Zero-knowledge, encrypted key exchange and RSA-2048 come from the system description. Public key wrapping and server-stores-encrypted-key are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Authorization depends on roles and relationships.",
+    "why": "Main session: three different labels (U, G, S). The documentation says that authorization logic is based on role, resource and relationships (architecture/0022-server-authorization.md:57-59 and :68). The requirement marks 'dynamic' as its own inference ('implies').",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-007-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say a solution should separate, centralize, and make authorization logic reusable between endpoints.",
+    "why": "architecture/0022-server-authorization.md lines 64-67 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Authorization outcome may depend on roles, collection relationships, organization settings, provider relationships.",
+    "why": "architecture/0022-server-authorization.md line 58-60 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say authorization logic determines who can access or modify a resource; access is role and collection based.",
+    "why": "0022-server-authorization.md line 26 (determining who can access or modify) and lines 45-47 (role-based, collections).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say authorization logic decides whether a user is permitted to carry out an action.",
+    "why": "0022-server-authorization.md line 14 says the same. JWT claims are named in line 50. 403 is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say authorization determines who can access or modify a resource.",
+    "why": "0022-server-authorization.md line 26. Authorization handler is documented (line 80). Audit trail is from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands. Zero-knowledge and key exchange for sharing come from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q25",
+    "label": "S",
+    "kind": "none",
+    "claim": "Response holds RSA private key encrypted with symmetric key, and symmetric key encrypted with master password.",
+    "why": "deep-dives/authentication/index.md lines 219-220 say this. RSA-2048 comes from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say a solution should separate logic from other concerns, centralize it, and separate it from enforcement.",
+    "why": "0022-server-authorization.md lines 64-66. Controllers and service layer are named at line 51-52.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q27",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say authorization logic must support a range of logic including relationships.",
+    "why": "0022-server-authorization.md line 68 says so. Audit logging is from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q28",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs: role-based authorization in organizations; chosen solution is ASP.NET Core resource-based authorization with IAuthorizationHandler.",
+    "why": "0022-server-authorization.md lines 45, 80, 147; deep-dives/authorization.md line 65 uses IAuthorizationHandler.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q29",
+    "label": "S",
+    "kind": "none",
+    "claim": "Handlers may be called in a loop per resource; interface works less well for bulk reads.",
+    "why": "0022-server-authorization.md lines 99-105 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q30",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Event logging, audit trails, SOC 2 and policy sensitivity come from the system description. No other product name is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q31",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demands only. Zero-knowledge comes from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say a content-encryption-key can be wrapped so only a single key is shared.",
+    "why": "architecture/crypto-guide.md lines 71-76 say this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q33",
+    "label": "S",
+    "kind": "none",
+    "claim": "Content-encryption-key is per-item and decouples data from upstream keys.",
+    "why": "architecture/crypto-guide.md lines 57-59 say this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q34",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say authorization depends on collection relationships.",
+    "why": "0022-server-authorization.md lines 58-60. Handler and membership checks are asks, not claims.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say a solution should separate, centralize, and make authorization logic reusable between endpoints.",
+    "why": "0022-server-authorization.md lines 64-67.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-007-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "Each content-encryption-key can be wrapped so only a single key is shared.",
+    "why": "architecture/crypto-guide.md lines 73-76 say this.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-US-008": {
+  "final": [
+   {
+    "qid": "BW-US-008-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general revocation demands from the story. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General rate limiting demand repeating the story. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "The /connect/token endpoint exists and takes token requests",
+    "why": "Docs deep-dives/authentication/index.md:14 name /connect/token. Repo Identity appsettings.json:83 also rate limits it.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "For User client type, client_secret must match the API key for the user ID in client_id",
+    "why": "Docs deep-dives/authentication/index.md:146 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "For User client type, client_secret must match the API key for the user ID in client_id",
+    "why": "Docs deep-dives/authentication/index.md:146 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats story criteria on expiration and revocation. No named part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "client_secret must match the API key for the user ID in client_id; ClientStore",
+    "why": "Docs index.md:146 for the match; index.md:135-137 for ClientStore, overridden in server code.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic rate limiting middleware, 429 and per-token limits are its own choices. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "client_secret is the API secret used for API token authentication",
+    "why": "Docs index.md:72 and 146 name client_secret. Hashing and SHA-256 or bcrypt are its own demands and standard names.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-008-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Product access tokens are JWTs",
+    "why": "Docs index.md:179 and 247 say access_token is a JWT. Rest is general demands.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-008-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General expiration and revocation demands from the story. Asks for a new revocation endpoint. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General rate limiting demands, 429 is an example and its own choice. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserApiTokenRequest subclass of TokenRequest posts to /connect/token with client_credentials",
+    "why": "Docs index.md:14, 22-26, 66-72 give all these names and fields.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q14",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Encrypt API secrets using the server's master key or a dedicated encryption key.",
+    "why": "Docs know only the user master key (crypto-guide.md:161), derived from the master password. Zero-knowledge: no server master key found in docs or code.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-008-q15",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General rate limiting demand repeating the story. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "ClientStore is queried on each request to validate client_secret against the user's API key",
+    "why": "Docs index.md:134-146 say ClientStore is overridden and queried on each request; User validation row.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "For User client type, client_secret must match the API key for the user ID in client_id",
+    "why": "Docs deep-dives/authentication/index.md:146 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General rate limiting demand on authentication requests. Error code and failure limits are its own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "API Login Strategy uses API key and secret; UserApiTokenRequest; /connect/token",
+    "why": "deep-dives/authentication/index.md lines 10, 14, 25-26 state all three.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q20",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General rate limiting demand. No product name. Docs have no rate limit text.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "For User client, claims are added to access_token as in the password flow",
+    "why": "authentication/index.md line 124 says the same. client_credentials and password grant are documented.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Validation by client type; Internal matches InternalIdentityKey in Global Settings",
+    "why": "authentication/index.md lines 143-146 give the same four rules.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client secret checked per type; InternalIdentityKey; use ClientStore",
+    "why": "index.md lines 134-146 match. ClientStore is named there as key to validation. Repo class is DynamicClientStore, and RequireClientSecret is false in ApiClient.cs:39.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-008-q24",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic rate limit with HTTP 429. No product name or present behaviour claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q25",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic rate limit demand with 429 example. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q26",
+    "label": "S",
+    "kind": "none",
+    "claim": "access_token JWT has email, sstamp, orgowner, orgadmin claims; user claims as password flow",
+    "why": "index.md lines 181-197 list email, sstamp, orgowner, orgadmin. Line 211 says user claims are added for User clients.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q27",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General revocation demand. Identity server is in docs and story context. No claim about product behaviour.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q28",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General configurable expiry demand. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q29",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Requirement sets its own design (store expiry and revocation in the database). No claim about present product.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q30",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic rate limit on authentication attempts. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q31",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "IdentityServer is a third-party library name (also in docs). Requirement only asks to configure lifetime. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q32",
+    "label": "S",
+    "kind": "none",
+    "claim": "client_credentials request with client_id, client_secret, scope api.organization if client_id starts with organization",
+    "why": "index.md lines 66-73 say the same. CustomTokenRequestValidator exists at line 116.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q33",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for hashed storage and constant-time compare. Key names come from the docs table; no claim on how the product stores them. Rationale says no passage describes storage.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-US-008-q34",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Generic rate limit demand. No project-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q35",
+    "label": "S",
+    "kind": "none",
+    "claim": "User client: client_secret must match the API key for the user ID in client_id",
+    "why": "authentication/index.md line 146 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-US-008-q36",
+    "label": "S",
+    "kind": "none",
+    "claim": "scope is api.organization if client_id starts with organization, api otherwise",
+    "why": "authentication/index.md line 73 says the same.",
+    "doubt": false
+   }
+  ]
+ }
+}

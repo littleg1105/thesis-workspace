@@ -1,0 +1,73 @@
+{
+ "n_items": 10,
+ "stories": [
+  {
+   "story_id": "MT-FT-002-B",
+   "project": "mastodon",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "MT-FT-002-B-q09",
+     "text": "**Title.** Secure handling of SSO confirmation tokens\n\n**Description.** The `confirmation_instructions` method MUST generate a high-entropy, cryptographically secure token for verifying identity during SSO setup or account linking. This token MUST be transmitted only via secure channels (TLS) and MUST be invalidated immediately after its first successful use or upon a change in the user's security settings.\n\n**Rationale.** OWASP ASVS V2.1.1 — authentication tokens must be generated using a cryptographically secure random number generator. Since SSO setup often involves linking an existing account, the `confirmation_instructions` token is a critical link in the identity chain.\n\n**Acceptance criteria.**\n- The token passed to `confirmation_instructions` is not predictable via sequence analysis\n- The token is invalidated immediately after the user confirms their identity\n- The token is not logged in plaintext in application logs\n\n**Implementation notes.** Use Ruby's `SecureRandom` for all token generation within the `user_mailer.rb` context.\n"
+    },
+    {
+     "qid": "MT-FT-002-B-q11",
+     "text": "**Title.** SSO Identity Mapping via Account::Associations\n\n**Description.** When establishing a session via SSO, the system MUST map the external SSO identifier to the local `Account` model using the associations defined in `Account::Associations`. The mapping MUST be deterministic and MUST NOT allow multiple local `Account` records to claim the same external SSO identifier. If the SSO provider returns an identifier that does not match the expected format or is missing, the login MUST be rejected with an audit log entry. The `Account` model MUST enforce uniqueness constraints on the SSO-specific identifier fields to prevent account collision.\n\n**Rationale.** OWASP ASVS V2.2.1 — identity assertions must be unambiguous. In a federated system like Mastodon, relying on `Account::Associations` without strict uniqueness checks can lead to account takeover if an attacker can manipulate the SSO response to map to an existing local account.\n\n**Acceptance criteria.**\n- Attempting to log in with an SSO identifier that already exists on a different local `Account` results in a 401 Unauthorized response\n- The `Account` model schema includes a unique index on the SSO identifier column\n- Audit logs record the specific `Account` ID linked to the SSO session upon successful mapping\n\n**Implementation notes.** Ensure `Account::Associations` includes a `has_one` or `belongs_to` relationship to the SSO credential table with a unique constraint. Validate the SSO identifier against a strict regex before persisting.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MT-NF-002",
+   "project": "mastodon",
+   "n_items": 2,
+   "items": [
+    {
+     "qid": "MT-NF-002-q01",
+     "text": "**Title.** Authorization for pending posts via active_for_authentication?\n\n**Description.** The system MUST ensure that only the original author can view, modify, or cancel a scheduled post. Before any action is performed on a post identified as 'pending' or 'draft', the system MUST verify that the requesting user is the owner and that the user is currently valid for authentication by checking the `@resource.active_for_authentication?` status. If a user's account is suspended or deactivated, they MUST NOT be able to manage their scheduled posts, even if they possess a valid session token.\n\n**Rationale.** OWASP ASVS V4.1.1 — Access control must be enforced on every request. In a decentralized environment, ensuring that only an active, authenticated owner can manipulate 'pending' content prevents unauthorized modification of future announcements by compromised or suspended accounts.\n\n**Acceptance criteria.**\n- A user with a valid session but where `active_for_authentication?` returns false is denied access to the scheduled posts list\n- An attacker attempting to access a pending post via direct ID manipulation receives a 403 Forbidden\n- The system verifies ownership of the post object before allowing any 'change' or 'cancel' operations\n\n**Implementation notes.** Integrate the `active_for_authentication?` check into the controller logic for all scheduled post management endpoints. Do not rely solely on the presence of a session cookie.\n"
+    },
+    {
+     "qid": "MT-NF-002-q06",
+     "text": "**Title.** Atomic publication to prevent double-posting\n\n**Description.** The publication of a scheduled post MUST be an atomic operation. When the background job triggers the publication, it MUST use a database transaction or a conditional update (e.g., `UPDATE posts SET published = true WHERE id = ? AND published = false`) to ensure that the post is published exactly once. If the job fails or is retried, the system MUST NOT publish the post multiple times. The `scheduled_at` field MUST be set to `nil` upon successful publication, as seen in the `announcement.rb` model pattern.\n\n**Rationale.** OWASP ASVS V11.4.1 — Business logic errors can lead to duplicate content or data inconsistency. In a social network, duplicate posts can confuse users and spam timelines. The code snippet in `announcement.rb:51` shows `update!(published: true, published_at: Time.now.utc, scheduled_at: nil)`, which implies a state transition that must be idempotent.\n\n**Acceptance criteria.**\n- If the background job is triggered twice for the same post, the post is only published once\n- After publication, `scheduled_at` is NULL in the database\n- The `published_at` timestamp is set to the time of publication, not the time of scheduling\n- No duplicate entries appear in the public timeline for a single scheduled post\n\n**Implementation notes.** Use `update_columns` or a raw SQL conditional update to avoid triggering callbacks that might re-queue the job. Ensure the background job is idempotent by checking the `published` flag before processing.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MT-TR-001",
+   "project": "mastodon",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MT-TR-001-q11",
+     "text": "**Title.** Prevent HTML injection in display name\n\n**Description.** The system must treat the display name as plain text and escape any HTML tags or scripts when rendering the name in the UI or when serializing it for output. This prevents Cross-Site Scripting (XSS) attacks via profile names.\n\n**Rationale.** Display names are user-generated content that is rendered in many contexts (posts, profiles, notifications). If not properly encoded, malicious users could inject scripts. Passage 3 identifies 'name' as the display name property, which is a vector for XSS if not handled correctly.\n\n**Acceptance criteria.**\n- Entering HTML tags (e.g., <script>) in the display name results in the tags being displayed as text or stripped, not executed.\n- The display name is properly encoded in all UI components where it is shown.\n- The display name is properly encoded in API responses if they are intended to be rendered as HTML.\n\n**Implementation notes.** Use the framework's built-in escaping mechanisms (e.g., Rails' `h` or `sanitize` helper) when rendering the name. Do not use `raw` or `html_safe` on user-provided names.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MT-TR-002",
+   "project": "mastodon",
+   "n_items": 5,
+   "items": [
+    {
+     "qid": "MT-TR-002-q02",
+     "text": "**Title.** Image processing sandboxing to prevent RCE\n\n**Description.** The image processing pipeline (triggered by 'file.content_type == 'image/gif'' in app/models/concerns/account/avatar.rb) MUST run in a sandboxed environment or with strict resource limits (CPU, memory, time) to prevent Denial of Service (DoS) or Remote Code Execution (RCE) via maliciously crafted images (e.g., ImageTragick vulnerabilities). The processing library (e.g., ImageMagick) MUST be kept up-to-date with security patches. The 'convert_options' MUST be validated to prevent injection of arbitrary shell commands.\n\n**Rationale.** OWASP ASVS V10.1.1 — Malicious code can be embedded in image files. Image processing libraries are a common attack vector. Sandboxing and patching are critical mitigations.\n\n**Acceptance criteria.**\n- Uploading a maliciously crafted GIF that triggers a known ImageMagick vulnerability does not result in RCE\n- Image processing is limited to 10 seconds of CPU time per file\n- The ImageMagick version is verified to be the latest stable release\n\n**Implementation notes.** Use 'librsvg' or 'vips' as alternatives to ImageMagick if possible, or ensure ImageMagick is configured with a strict policy.xml. Run image processing in a separate container or process with limited privileges.\n"
+    },
+    {
+     "qid": "MT-TR-002-q04",
+     "text": "**Title.** Validate profile picture file type and size\n\n**Description.** The system must reject profile picture uploads that do not conform to allowed image formats or exceed the maximum file size limit. The server must verify the file's magic bytes or MIME type against a whitelist of supported image formats (e.g., PNG, JPG, HEIF, WEBP, AVIF) and enforce a maximum file size constraint.\n\n**Rationale.** The user story acceptance criteria state that 'A file that is too large or of a wrong type is refused.' While passage 15 lists formats for post attachments, profile pictures are a distinct feature. General security principles require strict validation of user-uploaded files to prevent malicious content injection or resource exhaustion.\n\n**Acceptance criteria.**\n- Uploading a file with an unsupported extension or MIME type results in an error message and no change to the profile picture.\n- Uploading a file exceeding the maximum allowed size results in an error message and no change to the profile picture.\n- Uploading a valid image file within size limits successfully updates the profile picture.\n\n**Implementation notes.** Use server-side validation to check file headers/magic bytes rather than relying solely on file extensions. Enforce a reasonable size limit (e.g., 5MB) for profile avatars to prevent DoS via large uploads.\n"
+    },
+    {
+     "qid": "MT-TR-002-q08",
+     "text": "**Title.** Strict file type and size validation for Avatar uploads\n\n**Description.** The system MUST enforce strict validation on files uploaded via the avatar update process. Per user_profile.md, only WEBP, PNG, GIF, or JPG formats are permitted. The file size MUST NOT exceed 2MB. Validation MUST be performed on the server side (app/models/account.rb) by inspecting the file magic bytes (MIME type) rather than relying solely on the client-provided extension or the 'upload_button.label' context.\n\n**Rationale.** OWASP ASVS V5.3.3 — Server-side validation of file types and sizes is critical to prevent Unrestricted File Upload vulnerabilities, which can lead to Remote Code Execution (RCE) or Denial of Service (DoS) via resource exhaustion.\n\n**Acceptance criteria.**\n- Uploading a 3MB JPG file is rejected with a validation error\n- Uploading a .exe file renamed to .jpg is rejected due to MIME type mismatch\n- Only WEBP, PNG, GIF, and JPG files are accepted\n\n**Implementation notes.** Use a library like 'file' or 'mimemagic' in Ruby to verify the actual content of the buffer. Ensure the 2MB limit is enforced at the web server (Nginx/Apache) level as well as the Rails application level.\n"
+    },
+    {
+     "qid": "MT-TR-002-q10",
+     "text": "**Title.** Sanitize and process uploaded profile image\n\n**Description.** The system must sanitize the uploaded profile image to remove any embedded scripts, metadata, or malicious content. The image should be processed (e.g., resized, re-encoded) to ensure it is a safe, static image file before being stored and served.\n\n**Rationale.** Profile images are user-generated content displayed on public profiles. Without sanitization, uploaded images could contain XSS payloads or other malicious code that executes when viewed by other users. Passage 15 mentions that images are downscaled, implying a processing step occurs, which is an opportunity for sanitization.\n\n**Acceptance criteria.**\n- An image file containing embedded JavaScript or HTML is stripped of such content during processing.\n- The stored profile image is a valid, static image file without executable code.\n- Exif data or other sensitive metadata is removed or sanitized from the image.\n\n**Implementation notes.** Use a library like ImageMagick or Sharp to re-encode the image. This process inherently strips scripts and metadata. Ensure the output is a standard image format (e.g., WebP or JPEG) without executable content.\n"
+    },
+    {
+     "qid": "MT-TR-002-q11",
+     "text": "**Title.** Validate profile picture file type and size\n\n**Description.** The system must validate the file type and size of the uploaded profile picture. Only image formats supported by the platform (such as PNG, JPG, HEIF, WEBP, AVIF) should be accepted. Files exceeding the maximum allowed size for profile images must be rejected.\n\n**Rationale.** The user story acceptance criteria states that 'A file that is too large or of a wrong type is refused.' While passage 15 details limits for post attachments, the principle of validating media types and sizes applies to profile images as well to prevent resource exhaustion and security vulnerabilities from malformed files.\n\n**Acceptance criteria.**\n- Uploading a file with an unsupported extension (e.g., .exe, .php) results in an error message and the file is not saved.\n- Uploading a file exceeding the maximum size limit for profile pictures results in an error message and the file is not saved.\n- Uploading a valid image file within size limits succeeds.\n\n**Implementation notes.** Implement server-side validation of MIME types and file extensions. Check file size against the configured limit for profile avatars. Do not rely solely on client-side validation.\n"
+    }
+   ]
+  }
+ ]
+}

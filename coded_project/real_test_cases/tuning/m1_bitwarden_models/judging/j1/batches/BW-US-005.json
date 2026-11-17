@@ -1,0 +1,55 @@
+{
+ "story_id": "BW-US-005",
+ "project": "bitwarden",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "BW-US-005-q01",
+   "text": "**Title.** Secure organization vault sharing\n\n**Description.** Organization vaults must support role-based access control with Owner, Admin, Manager, and User roles.\n\n**Rationale.** Passage 13 states the newer 'Log in with Passkeys' implementation supports client-side storage modality which enables discoverable credentials for single-factor authentication. Passage 14 confirms this implementation requires discoverable credentials. Passage 12 indicates this newer implementation replaces older 2FA methods and supports primary authentication. These collectively enable modern passkey-based authentication flows for organizations.\n\n**Acceptance criteria.**\n- Team/organization vaults with shared items\n- Role-based access control (Owner, Admin, Manager, User)\n- Collection-based item grouping\n- Policy enforcement (password requirements, 2FA mandate)\n- Event logging and audit trails\n\n**Implementation notes.** Implement role-based access control for organization vaults using the same mechanisms described in passage 13 for client-side storage of passkeys.\n"
+  },
+  {
+   "qid": "BW-US-005-q02",
+   "text": "**Title.** Encryption of Vault Items\n\n**Description.** Items in the vault must be encrypted before storage.\n\n**Rationale.** The user story requires that items are encrypted before storage.\n\n**Acceptance criteria.**\n- Verify that all items are encrypted before being stored in the vault.\n- Ensure that encrypted items cannot be read without decryption.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q03",
+   "text": "**Title.** Folder Organization\n\n**Description.** Items in the vault must be organized into folders.\n\n**Rationale.** The user story requires that items can be organized in folders.\n\n**Acceptance criteria.**\n- Verify that items can be moved into and out of folders.\n- Ensure that folder structure is preserved during sync.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q04",
+   "text": "**Title.** Client-Side Decryption of Vault Items\n\n**Description.** Items in the vault must be decrypted client-side only.\n\n**Rationale.** The documentation states that decryption happens client-side only (passage 17).\n\n**Acceptance criteria.**\n- Verify that all items are decrypted on the client side.\n- Ensure that no decrypted items are sent to the server.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q05",
+   "text": "**Title.** Support for custom fields in vault items\n\n**Description.** Users must be able to add custom fields to stored items such as passwords, notes, and card details.\n\n**Rationale.** Passage 1 states vault_management includes custom fields support, and passage 10 confirms passkeys are stored alongside passwords using same encryption, implying similar item structure.\n\n**Acceptance criteria.**\n- Custom fields can be added to password items\n- Custom fields can be added to secure note items\n- Custom fields can be added to card item types\n- Custom fields are stored encrypted\n\n**Implementation notes.** Extend item model to support dynamic custom field definitions\n"
+  },
+  {
+   "qid": "BW-US-005-q06",
+   "text": "**Title.** Support for Custom Fields\n\n**Description.** The vault must support the addition of custom fields to items.\n\n**Rationale.** The user story requires that custom fields can be added to items.\n\n**Acceptance criteria.**\n- Verify that custom fields can be added to items in the vault.\n- Ensure that custom fields are encrypted and decrypted along with the item.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q07",
+   "text": "**Title.** Client-side storage modality for credentials\n\n**Description.** Credentials must be stored using client-side storage modality to enable sync across devices.\n\n**Rationale.** The documentation states client-side storage is required for synced credentials (passage 4, passage 10).\n\n**Acceptance criteria.**\n- Credentials stored in persistent storage embedded in authenticator or client device\n- Supports sync across multiple devices\n- Limited to client-side capacity constraints\n\n**Implementation notes.** Implement client-side storage only as server-side storage is not supported for passkeys (passage 13).\n"
+  },
+  {
+   "qid": "BW-US-005-q08",
+   "text": "**Title.** Folder Organization\n\n**Description.** Items must be organized in folders.\n\n**Rationale.** The user story specifies that items can be organized in folders.\n\n**Acceptance criteria.**\n- Users can create and manage folders.\n- Items can be moved to and from folders.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q09",
+   "text": "**Title.** Support for Custom Fields\n\n**Description.** The system must support the addition of custom fields to items.\n\n**Rationale.** The user story specifies that custom fields can be added.\n\n**Acceptance criteria.**\n- Users can add custom fields to items.\n- Custom fields are stored and retrieved with the item.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-005-q10",
+   "text": "**Title.** Client-side encryption of stored items\n\n**Description.** All vault items must be encrypted before storage using AES-256-CBC with per-item initialization vectors.\n\n**Rationale.** Passage 2 states credentials require privateKey and passage 10 confirms Bitwarden stores passkeys using same encryption as passwords. Passage 4 confirms client-side storage is required. Passage 16 shows decryption information includes encrypted symmetric keys. These collectively mandate client-side encryption for all stored data.\n\n**Acceptance criteria.**\n- Items are encrypted before storage\n- Decryption happens client-side only\n- Custom fields can be added\n- Items can be organized in folders\n\n**Implementation notes.** Use AES-256-CBC with unique IV per item; derive encryption keys from master password using PBKDF2-SHA256 with 600,000 iterations as per passage 1.\n"
+  },
+  {
+   "qid": "BW-US-005-q11",
+   "text": "**Title.** Client-side decryption of vault items\n\n**Description.** Vault items must be decrypted exclusively on the client side using keys derived from the user's master password.\n\n**Rationale.** Passage 16 specifies decryption information contains Key encrypted with user's master password, and passage 17 describes client using this to prepare for decryption. The system must decrypt items client-side only as per zero-knowledge architecture.\n\n**Acceptance criteria.**\n- Decryption occurs only on client devices\n- Uses master password-derived keys\n- No server-side decryption capability exists\n- Decryption fails if master password is incorrect\n\n**Implementation notes.** Implement client-side decryption using master password-derived symmetric key\n"
+  },
+  {
+   "qid": "BW-US-005-q12",
+   "text": "**Title.** Folder organization for vault items\n\n**Description.** Vault items must be organized into folders for hierarchical structure.\n\n**Rationale.** The documentation states folder organization is part of vault management (passage 1).\n\n**Acceptance criteria.**\n- Items can be organized in folders\n- Supports hierarchical organization structure\n\n**Implementation notes.** Implement folder organization as described in vault management (passage 1).\n"
+  }
+ ]
+}

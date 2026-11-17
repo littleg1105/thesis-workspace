@@ -1,0 +1,1538 @@
+{
+ "BW-FT-002-B-q01": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Fido2Credentials ... database schema enforces a foreign key relationship between Fido2Credentials and the User identity; filter all queries involving Fido2Credentials",
+   "why": "Fido2Credentials is only a property of cipher login data (CipherLoginData.cs:25), not a user-linked table or queried entity. Not in docs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Fido2Credentials ... cryptographically bound to the user's unique identifier; database schema enforces a foreign key between Fido2Credentials and the User identity",
+   "why": "Fido2Credentials is a property of vault login data (CipherLoginData.cs:25), not a user-login credential table. No FK or session link found.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bitwarden supports passkeys in all browsers via the WebAuthn API; extension polyfills if necessary",
+   "why": "browser-extension.md:3-5 says the same, including polyfill.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bitwarden supports passkeys in all browsers by implementing the WebAuthn API; extension polyfills if needed.",
+   "why": "browser-extension.md lines 3-5 say the same.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands and standard names (WebAuthn options, Redis, RandomNumberGenerator). Values are its own choice. No product name claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only standard names (WebAuthn options, Redis, RandomNumberGenerator) and own values (128 bits, 5 minutes, HTTP 400). No product name claimed.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bitwarden supports passkeys in all browsers via the WebAuthn API; extension polyfills if necessary",
+   "why": "browser-extension.md:3-5 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bitwarden supports passkeys in all browsers by implementing the WebAuthn API; extension polyfills if needed.",
+   "why": "browser-extension.md lines 3-5 say the same.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q05": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "CipherLoginFido2CredentialData represents the core identity assertion for passkeys; server verifies it against registered public key in database",
+   "why": "Class exists but is vault cipher data for stored passkeys (CipherLoginFido2CredentialData.cs), not the server WebAuthn login structure. Not in docs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The server MUST verify that the credential data provided in the array matches the registered public key and credential ID stored in the database.",
+   "why": "CipherLoginFido2CredentialData is a vault item field (CipherLoginData.cs:25), not a login credential. The server stores it as opaque cipher data and does no such check.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "WebAuthnCredentialDeletionCommand, IsDeleted and DeletedAt are new names the requirement asks to create. Found in neither docs nor code. Rest is general demands.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "WebAuthnCredentialDeletionCommand and IsDeleted are new names the item asks to create; none found in repo. Other statements are demands. Not checked beyond that.",
+   "doubt": true
+  }
+ },
+ "BW-FT-002-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "On registration the client checks the attestation response for PRF support, then lets the user enable encryption; PRF key stays on client",
+   "why": "prf.md:50 and prf.md:70 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "At registration the attestation response is checked for PRF support; if supported, user may enable encryption.",
+   "why": "prf.md lines 49-56 say the same. Doc also says the PRF key does not leave the client.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q08": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "GetWebAuthnLoginCredentialCreateOptionsCommand MUST validate allowCredentials list ... as verified in test cases (GetWebAuthnLoginCredentialCreateOptionsCommandTests.cs:33)",
+   "why": "Command exists (Implementations/GetWebAuthnLoginCredentialCreateOptionsCommand.cs) but builds excludeCredentials, with no allowCredentials. Test file line not checked (test folder barred).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "allowCredentials list contains only descriptors belonging to the authenticated user's existing WebAuthn credentials ... as verified in GetWebAuthnLoginCredentialCreateOptionsCommandTests.cs:33",
+   "why": "GetWebAuthnLoginCredentialCreateOptionsCommand.cs builds an excludeCredentials list from the user's keys, not allowCredentials. The test file and line 33 were not found.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client decrypts RSA private key with PRF key (MAC first), then the symmetric key; assertion sent without PRF key",
+   "why": "prf.md:70 and prf.md:103-106 describe the same steps.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client submits assertion without PRF key; PRF key decrypts RSA private key (MAC first), then symmetric key.",
+   "why": "prf.md lines 93-109 give the same flow, including MAC validation first.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "If PRF is unsupported, user is prompted for master password; use same OS and browser as at registration",
+   "why": "prf.md:113-116 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: PRF support varies; if prompted for master password, use the same OS and browser as at registration.",
+   "why": "prf.md last section says exactly this. Master password fallback is also stated.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "CipherLoginFido2CredentialData is the primary data structure for passkey authentication; server verifies each credential against stored public key",
+   "why": "Class is vault cipher data for stored passkeys (CipherLoginFido2CredentialData.cs), not an authentication structure. Not in docs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The server MUST ensure that each credential object within the CipherLoginFido2CredentialData array is cryptographically verified against the stored public key",
+   "why": "Class is vault login-item data (CipherLoginData.cs:25, CipherLoginFido2CredentialData.cs), not used in server WebAuthn authentication. No server check against a stored key.",
+   "doubt": false
+  }
+ },
+ "BW-FT-002-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Extension does not yet fully support user verification; later via PIN or biometric unlock, master password fallback",
+   "why": "browser-extension.md:98-100 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Extension does not yet fully support user verification; support comes via PIN or biometric unlock with master password fallback.",
+   "why": "browser-extension.md lines 98-100 say the same thing.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client stores the data from the token response so the user can authenticate and the vault can be decrypted",
+   "why": "authentication/index.md:236-238 'Client handles the response' says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand to store token response data. The doc text it cites exists (authentication/index.md:237). No named part.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authentication requests go to the Identity server /connect/token endpoint",
+   "why": "authentication/index.md:13-14 says login POSTs to /connect/token on the Identity server. HTTPS/TLS demands are the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authentication requests are POSTed to the /connect/token endpoint on the Identity server",
+   "why": "authentication/index.md lines 13 and 31 say the same.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "password, client_secret and code_verifier are content properties of token requests",
+   "why": "authentication/index.md:58-83 tables list password (master password hash), client_secret and code_verifier.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "password, client_secret and code_verifier are content properties of token requests",
+   "why": "authentication/index.md lines 50-83 list all three in the request tables.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ApiKeyAuthenticationHandler.cs:75 logs 'Org {organizationId} authenticated' at Information level",
+   "why": "bitwarden_license/src/Scim/Utilities/ApiKeyAuthenticationHandler.cs:75 is LogInformation with that exact text, after the API key check.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ApiKeyAuthenticationHandler.cs:75 logs 'Org {organizationId} authenticated' at Information level",
+   "why": "Scim/Utilities/ApiKeyAuthenticationHandler.cs:75 is Logger.LogInformation with this exact text (repository only).",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Each TokenRequest subclass overrides toIdentityToken() to build the /connect/token payload",
+   "why": "authentication/index.md:30-32 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Each TokenRequest subclass overrides toIdentityToken() to build the /connect/token payload",
+   "why": "authentication/index.md lines 29-32 say exactly this.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The attested credential public key is stored server-side; flows 'Registering a passkey', 'Authenticator Response'",
+   "why": "passkeys/credentials.md:25-26 says the RP stores it server-side. operations.md:10,57,83 has the flow names. SQL Server is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The server stores the 'attested credential public key'; flows 'Registering a passkey' and 'Authenticator Response'",
+   "why": "credentials.md:25 says the public key is stored server-side by the RP. operations.md has both flow names. SQL Server is in the system description.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Credentials stored in persistent storage embedded in authenticator or device (credentials.md > Client-side credentials)",
+   "why": "passkeys/credentials.md:56-60 says it. AES-256-CBC, PBKDF2 600,000, RSA-2048 come from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client-side credentials are stored in persistent storage embedded in the authenticator or device (credentials.md)",
+   "why": "credentials.md line 56-58 says this. AES-256-CBC, PBKDF2 600,000 and RSA-2048 come from the system description.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Client stores the resulting data from a successful token response to enable authentication and vault decryption",
+   "why": "authentication/index.md:236-238 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand to store the token response securely. The cited doc text exists (authentication/index.md:237). No named part.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userHandle in the response must match the user.id used at registration",
+   "why": "passkeys/operations.md:112-116 says userHandle equals the registration user.id. Challenge and rpId in server preparation at lines 94-96.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Server verifies the assertion with the stored attested credential public key; userHandle matches user.id",
+   "why": "operations.md lines 96, 112-116 and credentials.md line 25 say the same.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "client_id is the ClientType enum value; scope 'api offline access'; api.organization for API clients",
+   "why": "authentication/index.md:58-59, 73 and 81-84 (SSO code, code_verifier, redirect_uri) match.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Password requests use client_id (ClientType) and scope 'api offline access'; API uses api.organization",
+   "why": "authentication/index.md lines 50-75 list client_id ClientType, scope, api.organization, SSO code, code_verifier, redirect_uri.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q11": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general zero-knowledge demands. PBKDF2-SHA256 600,000 and zero-knowledge come from the system description. No named product part claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands plus PBKDF2-SHA256 600,000 and zero-knowledge, which come from the system description.",
+   "doubt": false
+  }
+ },
+ "BW-FT-003-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "AccountController returns Unauthorized 'A valid SSO token is required to continue with SSO login'",
+   "why": "bitwarden_license/src/Sso/Controllers/AccountController.cs:177-179 returns exactly this when the SSO token is missing.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "AccountController returns Unauthorized 'A valid SSO token is required to continue with SSO login'",
+   "why": "Exact message and Unauthorized in bitwarden_license/src/Sso/Controllers/AccountController.cs:179 (repository only).",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Scim/Startup.cs configures authentication and authorization middleware (UseRouting, UseAuthentication, UseAuthorization)",
+   "why": "bitwarden_license/src/Scim/Startup.cs lines 117, 123, 124 show UseRouting, then UseAuthentication, then UseAuthorization in the right order.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Scim/Startup.cs calls UseAuthentication before UseAuthorization, after UseRouting",
+   "why": "bitwarden_license/src/Scim/Startup.cs lines 117, 123, 124: UseRouting, UseAuthentication, UseAuthorization. The 401 and 403 criteria are demands.",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Chosen option is ASP.NET Core resource-based authorization with IAuthorizationHandler and AuthorizeOrThrowAsync",
+   "why": "architecture/0022-server-authorization.md lines 64-90, 147 and deep-dives/authorization.md line 80 say the same; extension exists in src/Core/Utilities/AuthorizationServiceExtensions.cs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization uses IAuthorizationHandler classes, AuthorizationService and the AuthorizeOrThrowAsync extension method",
+   "why": "deep-dives/authorization.md lines 65, 80, 85 and ADR lines 80-92 name all of these.",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general zero-knowledge, RBAC, Collection and audit log wording from the system description. No product part named beyond that.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general zero-knowledge, RBAC and Collection ideas from the system description. No other product name is claimed.",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation names resource-based authorization as chosen option, with positive and negative consequences and requirements",
+   "why": "architecture/0022-server-authorization.md lines 64-67, 147-157 hold the chosen option, both consequence lists and the requirements.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs identify ASP.NET Core resource-based authorization as chosen, with positive and negative consequences and requirements",
+   "why": "0022-server-authorization.md lines 55-68 (requirements), 147-157 (decision, consequences).",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Handlers should be cheap; use JWT claims, IApplicationCacheService, request-scoped caching, or composite DTO",
+   "why": "deep-dives/authorization.md lines 226-240 list exactly these options; IApplicationCacheService also exists in src/Core.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Handlers may be called in a loop, should avoid database reads; use JWT claims, IApplicationCacheService, caching, composite DTOs",
+   "why": "deep-dives/authorization.md lines 226-240 say exactly this (Performance section).",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Namespace Bit.Core.SecretsManager.AuthorizationRequirements and BulkSecretAuthorizationHandler exist",
+   "why": "src/Core/SecretsManager/AuthorizationRequirements/*.cs declare the namespace; BulkSecretAuthorizationHandler.cs in Commercial.Core uses it. Rest is requested work.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Namespace Bit.Core.SecretsManager.AuthorizationRequirements holds requirement classes; BulkSecretAuthorizationHandler uses them",
+   "why": "Namespace is in src/Core/SecretsManager/AuthorizationRequirements/*.cs. The handler imports it and is registered in DI (SecretsManagerCollectionExtensions.cs:48).",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q07": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The tests MUST be located in the Bit.Commercial.Core.Test project",
+   "why": "Handler exists, and folder bitwarden_license/test/Commercial.Core.Test exists. The exact name Bit.Commercial.Core.Test was not shown, because the test folder is closed to search.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "BulkSecretAuthorizationHandler tests belong in Bit.Commercial.Core.Test using Bit.Core.SecretsManager.AuthorizationRequirements",
+   "why": "BulkSecretAuthorizationHandlerTests.cs exists in Commercial.Core.Test, namespace Bit.Commercial.Core.Test, and imports that namespace (lines 7, 18).",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation records user ID in JWT matching, third-party and custom alternatives, and the chosen option",
+   "why": "architecture/0022-server-authorization.md lines 42-43, 107, 140, 147 say these things.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs describe JWT user ID matching, role-based authorization, requirements, and the chosen ASP.NET Core resource-based decision",
+   "why": "0022-server-authorization.md lines 38-48 (current patterns), 55-68 (requirements), 107 (third-party, custom), 147 (decision).",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q09": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "Ensure the HandleAsync method in BulkSecretAuthorizationHandler is awaited",
+   "why": "The handler overrides HandleRequirementAsync, not HandleAsync, and never sets HasSucceeded. BulkSecretAuthorizationHandler.cs has context.Succeed only.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "the HandleAsync method in BulkSecretAuthorizationHandler ... set authzContext.HasSucceeded to false",
+   "why": "The class overrides HandleRequirementAsync, not HandleAsync; it uses context.Succeed. HasSucceeded is read-only in ASP.NET Core. Doubt on how strictly this counts.",
+   "doubt": true
+  }
+ },
+ "BW-FT-004-B-q10": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Integrate with the existing 2FA verification service. BulkSecretAuthorizationHandler should check the session's 2FA status against the organization's policy",
+   "why": "The handler checks only AccessSecretsManager and secret access. No 2FA service or policy check in the handler; search of Commercial.Core/SecretsManager found no 2FA.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "BulkSecretAuthorizationHandler should check organization 2FA policy for Secrets Manager access",
+   "why": "Handler exists in bitwarden_license/src/Commercial.Core/.../BulkSecretAuthorizationHandler.cs; requirement asks for new work. 'Existing 2FA service' and 'session' wording are unchecked.",
+   "doubt": true
+  }
+ },
+ "BW-FT-004-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ADR-0022 and the Authorization deep dive hold the decision for resource-based authorization",
+   "why": "architecture/0022-server-authorization.md (adr 0022, line 147, line 161 deep dive link); server.md uses the form 'ADR-0008', so 'ADR-0022' fits.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Chosen pattern is ASP.NET Core resource-based authorization; refers to ADR-0022 and the Authorization deep dive",
+   "why": "0022-server-authorization.md line 147 (adr 0022); deep-dives/authorization.md exists. Alternatives are discussed in the ADR.",
+   "doubt": false
+  }
+ },
+ "BW-FT-004-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Positive and negative consequences and a plan reference in the documentation",
+   "why": "architecture/0022-server-authorization.md lines 149-157 (lowest cost, team fit, incremental refactor, read duplication) and 158-162 (Plan: see Authorization deep dive).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Chosen option is ASP.NET Core resource-based authorization; positive and negative consequences; plan links to the deep dive",
+   "why": "architecture/0022-server-authorization.md lines 147-161 list chosen option, consequences and plan. Matches the item.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Server-Side Preparation phase: server includes stored credentialId values in options object",
+   "why": "passkeys/operations.md:93-97 gives this phase and the stored credentialId behaviour. Rest is general WebAuthn.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "If user identity is known, server includes all credentialId values stored at registration in the options",
+   "why": "passkeys/operations.md lines 93-98 say this (Server-Side Preparation, step b).",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q02": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "Ensure that the PublicKey column is of type VARBINARY(MAX); columns include SignCount and Attestation",
+   "why": "WebAuthnCredential.sql: PublicKey is VARCHAR(256), counter column is Counter, no Attestation or SignCount. CredentialId has no unique constraint.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "columns for UserId, CredentialId, PublicKey, SignCount, and Attestation ... PublicKey column is of type VARBINARY(MAX) ... COSE format",
+   "why": "Real table WebAuthnCredential.sql has Counter (no SignCount), no Attestation column, and PublicKey is VARCHAR(256). Table already exists; COSE storage is not backed.",
+   "doubt": true
+  }
+ },
+ "BW-FT-005-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passwordless Login Strategy uses Login with Device one-time access code; uses PasswordTokenRequest",
+   "why": "authentication/index.md:8-9 and :23-24 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passwordless Login Strategy uses a Login with Device one-time access code; PasswordTokenRequest subclass",
+   "why": "authentication/index.md lines 8-9 and 23-24 say this.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Key in token response stored in userKeyMasterKey; masterKey in state decrypts userKey",
+   "why": "authentication/index.md:277-279 says this for Password and Login with Device strategies.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Key in token response stored in userKeyMasterKey; masterKey already in state decrypts and stores userKey",
+   "why": "authentication/index.md lines 276-279 say the same, word for word.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Server stores the 'attested credential public key'; Server-Side Validation verifies signature",
+   "why": "passkeys/credentials.md:25-26 (public key stored server-side by RP); operations.md:66 validation step.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Server stores the attested credential public key, never the private key; Server-Side Validation phase",
+   "why": "passkeys/credentials.md line 25 names the attested credential public key; operations.md lines 66-75 and 121 give the phases.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Key stored in userKeyMasterKey; masterKey from state decrypts and stores userKey",
+   "why": "authentication/index.md:277-279 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Key in token response stored in userKeyMasterKey; masterKey in state decrypts and stores userKey",
+   "why": "authentication/index.md lines 276-279 say this for the Password and Login with Device strategies.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Access code on authRequest must be valid, unexpired; ResourceOwnerPasswordValidator validates",
+   "why": "authentication/index.md:96 and :108-113 say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Access code in authRequest must be valid and not expired; ResourceOwnerPasswordValidator does the validation",
+   "why": "authentication/index.md lines 96-113 give the validator and the same checks.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q08": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "validate the GlobalSettings.PasswordlessAuthSettings object ... missing RpId, invalid RpName, or unsupported Attestation level",
+   "why": "GlobalSettings.cs:718-724: PasswordlessAuthSettings only holds Login with Device expiry settings. No RpId, RpName or Attestation. Not documented.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The server MUST validate the GlobalSettings.PasswordlessAuthSettings object ... missing RpId, invalid RpName, or unsupported Attestation level",
+   "why": "GlobalSettings.cs:718 PasswordlessAuthSettings holds Login with Device expiry settings only. No RpId, RpName or Attestation members exist there.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Server-Side Preparation sends challenge, rpId and the user's stored credentialId values",
+   "why": "passkeys/operations.md:93-97 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Server sends challenge and rpId, plus all credentialId values if the user is known",
+   "why": "passkeys/operations.md lines 93-98 (Server-Side Preparation, steps a and b) say this.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Login is a POST to /connect/token using PasswordTokenRequest, a TokenRequest subclass",
+   "why": "authentication/index.md:13-24 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passwordless strategy uses PasswordTokenRequest, a subclass of TokenRequest, POSTed to /connect/token",
+   "why": "authentication/index.md lines 8-23 name the strategy, the POST to /connect/token and the subclass.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userHandle is the user.id value from registration (operations.md step 6)",
+   "why": "passkeys/operations.md:113-116 matches the quote and the step number.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userHandle is the value of the user.id field used during registration (operations.md step 6)",
+   "why": "passkeys/operations.md line 115 says this, in step 6 of the authentication flow. The rest is requested behaviour.",
+   "doubt": false
+  }
+ },
+ "BW-FT-005-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "authRequest present: access code valid, request not expired, code matches server-side code",
+   "why": "authentication/index.md:108-113 says the same. Identity server named there too.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Identity server validates authRequest: access code valid, not expired, matches server-side code",
+   "why": "authentication/index.md lines 108-113 say the same for Passwordless requests at the password token validator.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands (rate limit, HTTP 429, Redis, per-Organization setting). No named product part is claimed as existing. Organization comes from system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands: rate limit, 429, Redis, per-Organization setting as new work. No existing product part is claimed.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: authorization decides if user is permitted, validation belongs in the command, not in handlers.",
+   "why": "Matches bitwarden-test-data/deep-dives/authorization.md lines 181-186.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization determines whether the user is permitted, not whether the action is valid; validation belongs in the command.",
+   "why": "authorization.md:181-186 says the same thing.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: authorization determines permission, validation logic goes in the command.",
+   "why": "Matches deep-dives/authorization.md lines 183-186. Examples in criteria are its own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization determines permission, not validity; validation logic belongs in the command.",
+   "why": "authorization.md:181-186 says the same thing.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q04": {
+  "judge1": {
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "MUST implement a strict allow-list check for the `PermissionType` enum ... throw an `ArgumentOutOfRangeException`",
+   "why": "PermissionType is not in docs, src or bitwarden_license/src. SecretAuthorizationHandler switches on requirement and throws ArgumentException (SecretAuthorizationHandler.cs lines 36-55).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `SecretAuthorizationHandler` MUST implement a strict allow-list check for the `PermissionType` enum ... as specified in the existing test patterns",
+   "why": "PermissionType enum is only in test code; the handler has no such switch. The test line SecretAuthorizationHandlerTests.cs:49 is a test helper, not handler behaviour.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q05": {
+  "judge1": {
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "If a `PermissionType` is provided that does not match a known, valid permission within the `switch (permissionType)` logic",
+   "why": "No PermissionType or permissionType in docs or src. Handler switch is on requirement and throws ArgumentException, not ArgumentOutOfRangeException.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "SecretAuthorizationHandler MUST ... throw an ArgumentOutOfRangeException ... within the `switch (permissionType)` logic",
+   "why": "PermissionType and switch(permissionType) exist only in the test helper (SecretAuthorizationHandlerTests.cs:49). The handler switches on requirement, so this is the wrong case.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q06": {
+  "judge1": {
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "The `SecretAuthorizationHandler` MUST ensure a user cannot exercise a `PermissionType` against an `organizationId` they do not belong to",
+   "why": "SecretAuthorizationHandler exists, but PermissionType is in none of docs or src. Acceptance criteria say the handler validates PermissionType.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `SecretAuthorizationHandler` MUST ensure that a user cannot exercise a `PermissionType` against an `organizationId` they do not belong to",
+   "why": "SecretAuthorizationHandler exists (Secrets Manager), but PermissionType is only a test enum (Commercial.Core.Test/.../PermissionType.cs). The handler uses SecretOperationRequirement. Not in docs.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q07": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Roles come from the system description. IPermissionService and CanShare are new names the requirement asks for (not in docs or code). No claim about current product.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "unless explicitly granted a 'CanShare' permission flag by an Admin",
+   "why": "'CanShare' is in neither docs nor server code (grep, src and bitwarden_license). It is stated as an existing flag, not a new name. IPermissionService alone would be new work.",
+   "doubt": true
+  }
+ },
+ "BW-FT-006-B-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Rate limit values and the example env var SHARING_RATE_LIMIT_PER_MINUTE are its own choice (name not in code). Redis is standard. No claim about current product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Rate limit, 429, Redis and the env var name are the item's own choices or standard names. No existing product part is claimed.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Read the unedited object from the database, then pass it to AuthorizationService.",
+   "why": "deep-dives/authorization.md lines 107 and 121 say the same; request object is not trusted.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Read the unedited object from the database, then pass it to AuthorizationService.",
+   "why": "authorization.md:107 says this word for word; the warning about the request object is at :119-121.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "AuthorizeOrThrowAsync extension method; NotFoundException on failed check; per-operation objects for Create/Read/Update/Delete.",
+   "why": "deep-dives/authorization.md lines 76-131 describe the same for each operation.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Pass object to AuthorizationService; failed check throws NotFoundException; use AuthorizeOrThrowAsync for Create/Read/Update/Delete.",
+   "why": "authorization.md:72-131 shows the check, NotFoundException, and each of the four operations as stated.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Do not use the request object as the authorization input; read unedited object from database.",
+   "why": "Quote matches deep-dives/authorization.md lines 107-127. AuthorizeOrThrowAsync exists in AuthorizationServiceExtensions.cs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Read unedited object from database and pass to AuthorizationService; AuthorizeOrThrowAsync; request object not trusted.",
+   "why": "authorization.md:107-121 (Update, danger note) and :127 (Delete) match; AuthorizeOrThrowAsync exists at :80.",
+   "doubt": false
+  }
+ },
+ "BW-FT-006-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: authorization decides permission; validation logic goes in the command, not in the handler.",
+   "why": "deep-dives/authorization.md lines 181-186. Adding 'or controller' is its own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authorization determines permission; validation logic belongs in the command, not the authorization handler.",
+   "why": "bitwarden-test-data/deep-dives/authorization.md:181-186 says the same. 'Controller' is the item's own addition.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Devices already associated with the account as 'known devices' get no email.",
+   "why": "authentication/index.md:172 says the validated device is stored and associated with the user as a 'known device'.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "devices are kept as 'known devices' associated with the account",
+   "why": "authentication/index.md:172 documents 'known device'. The term 'list' is a mild extension.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "After token validation the device is stored and associated with the user as a 'known device' (passage 4).",
+   "why": "authentication/index.md:170-172 says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "after a validated token request the device is stored as a 'known device'",
+   "why": "authentication/index.md:171-172 says this (Known Device note).",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "After token validation the device is stored and associated with the user as a 'known device' (passage 4).",
+   "why": "authentication/index.md:170-172 says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "requesting device is stored and associated with the user as a 'known device'",
+   "why": "authentication/index.md:172 says the same after a validated token request. Other text is demands.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "After token validation the device is stored and associated with the user as a 'known device' (passage 4).",
+   "why": "authentication/index.md:170-172 says exactly this. Same text as q03.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "requesting device is stored and associated with the user as a 'known device'",
+   "why": "authentication/index.md:172 says the same after a validated token request. Other text is demands.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "UserDecryptionOptions holds EncryptedPrivateKey and EncryptedUserKey.",
+   "why": "authentication/index.md:297-317 lists both properties inside UserDecryptionOptions. Other names are the requirement's own.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "UserDecryptionOptions holds EncryptedPrivateKey and EncryptedUserKey",
+   "why": "authentication/index.md:221 and 312-315 document the object and both fields. Code: UserDecryptionOptions.cs:46-47.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Properties deviceType, deviceName and deviceIdentifier exist.",
+   "why": "authentication/index.md:42-44 lists all three as request properties. The report page and token are new work.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "deviceType, deviceName, deviceIdentifier are request properties",
+   "why": "All three are in authentication/index.md:42-44. Report page, token and re-authentication are the requirement's own choices.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "sstamp is the security stamp in the access_token, stored in the User table.",
+   "why": "authentication/index.md:186-187: sstamp claim, User table; ResourceOwnerPasswordValidator at line 96; a changed sstamp means re-authenticate.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`sstamp` claim in access_token JWT is the security stamp in the User table",
+   "why": "authentication/index.md:186-187 says this. ProfileService.cs:111 compares the stamp to the token claim. ResourceOwnerPasswordValidator also documented (line 96).",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q08": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "The `deviceName` provided by the client ... `deviceType` (e.g., 'Chrome', 'iOS', 'Android')",
+   "why": "authentication/index.md:43 says deviceName is the string form of DeviceType, not a client-provided name. The deviceType examples are not shown.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "deviceType, deviceName and deviceIdentifier exist as device properties of the sign-in request",
+   "why": "authentication/index.md:42-44 lists all three. Examples Android, iOS, Chrome match DeviceType.cs display names. Rest are demands.",
+   "doubt": true
+  }
+ },
+ "BW-NF-002-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: device type, name and time in the email. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats story criteria (device type, name, time). No product-specific claim.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for a report link with a short-lived token. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands: report link, expiry, re-authentication or secure token. No product name.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "respect the `send_email` claim (defined in `Claims.cs`) to determine if email notifications are enabled for the user",
+   "why": "Claims.cs:45 maps Email to send_email, but the readme (SendAccess/readme.md:17) says it is a Send EmailOtp claim, not a user notification setting.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "respect the `send_email` claim (defined in `Claims.cs`) to determine if email notifications are enabled for the user",
+   "why": "Claims.cs:45 has send_email under SendAccessClaims. readme.md:17 says it is set only for Send EmailOtp access, not a user notification setting. Not in documentation.",
+   "doubt": false
+  }
+ },
+ "BW-NF-002-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "deviceIdentifier identifies the device; a session can be tied to it.",
+   "why": "authentication/index.md:44 documents deviceIdentifier as the unique device identifier. Other items are requirements.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "deviceIdentifier: a unique identifier for the device, tied to a session",
+   "why": "deviceIdentifier is documented in authentication/index.md:44. Other parts (link, CSRF, token, 401/403) are requests or own choices.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands (protect trust flag, bind to account and device). No named part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands for protected trust state. No named product part is claimed.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Authentication request carries deviceType, deviceName, deviceIdentifier and twoFactorRemember.",
+   "why": "All four are listed request properties in deep-dives/authentication/index.md lines 42-47. Other sentences are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`deviceType`, `deviceName`, `deviceIdentifier` and `twoFactorRemember` are request fields",
+   "why": "All four are in authentication/index.md lines 42-47. Device.cs has Name, Type and Identifier. The other statements are requirements.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q03": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "delete all rows from the `twoFactorRemember` table (or equivalent) where `UserId` matches",
+   "why": "No such table in docs or code. Remember is a data-protector token (TwoFactorRememberTokenProvider.cs), not a stored row. States are not stored per user.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "delete all rows from the `twoFactorRemember` table (or equivalent) where `UserId` matches",
+   "why": "twoFactorRemember is a request field and a token (TwoFactorRememberTokenProvider.cs), not a table or stored state. No such table in docs or src.",
+   "doubt": true
+  }
+ },
+ "BW-TR-001-q04": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "UntrustDevicesCommand ... immediately invalidate the ability for any device to use the `twoFactorRemember` preference",
+   "why": "UntrustDevicesCommand.cs only nulls device encrypted keys for given device ids. It does not touch twoFactorRemember. SetsKeysToNull not found in src.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "`UntrustDevicesCommand` ... invalidate the ability for any device to use the `twoFactorRemember` preference",
+   "why": "UntrustDevicesCommand.cs nulls EncryptedUserKey/PublicKey/PrivateKey only (device trust encryption), not the 2FA remember token. SetsKeysToNull is not found in src or docs.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands on device identification. No named part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands on device identification. No named product part.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "deviceIdentifier is the device identifier used in the authentication request.",
+   "why": "Documented in authentication/index.md line 44. Length 1-255, 403 and unique constraint are its own choices. Code limit is 50, so slight doubt.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`deviceIdentifier` is a device identifier in the authentication request",
+   "why": "authentication/index.md:44 documents deviceIdentifier as the unique device identifier. Device.cs has an Identifier and a UserId. Its 'critical component of trust model' role is loosely stated.",
+   "doubt": true
+  }
+ },
+ "BW-TR-001-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says client-side storage is a common mode for synced credentials.",
+   "why": "passkeys/credentials.md lines 59-60 say this is a common storage mode and the only way to sync credentials across devices.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The documentation mentions client-side storage is a common mode for synced credentials (passage 24).",
+   "why": "Docs mention client-side storage only for passkeys (passkeys/implementations/provider/index.md:16), not as a common mode for synced credentials. Passage 24 cannot be checked.",
+   "doubt": true
+  }
+ },
+ "BW-TR-001-q08": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "use the `UntrustDevicesCommand` to ensure the thief cannot bypass MFA using the 'remember me' feature",
+   "why": "UntrustDevicesCommand.cs nulls device encryption keys, not the 2FA remember token. UntrustDevicesCommandTests.cs and SetsKeysToNull not found in src. No audit logging in command.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "`UntrustDevicesCommand` ... ensure the thief cannot bypass MFA using the 'remember me' feature",
+   "why": "UntrustDevicesCommand.cs only nulls device encrypted keys (Trusted Device Encryption), not 2FA remember. SetsKeysToNull and the test file are not in src or docs.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic demand to clear trust after password change. Names no part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to clear trusted device state on password change. No named product part is stated as existing.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic demand for user revocation of device trust and a UI action. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for a revoke action and a device list. It names no existing part of the product.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "twoFactorRemember, twoFactorToken and twoFactorTokenProvider are request properties.",
+   "why": "Listed in authentication/index.md lines 45-47. Code sets remember only after successful 2FA (BaseRequestValidator.cs 368). Rest are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`twoFactorRemember`, `twoFactorToken`, `twoFactorTokenProvider` are request fields of the 2FA flow",
+   "why": "All three names are in deep-dives/authentication/index.md lines 43-47 and two-factor-auth.md lines 43-45. HTTP 401 is the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "BW-TR-001-q12": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only a general demand to bind the skip option to the device. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands about binding the skip option to a device. No named part of the product.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userHandle uniquely identifies the user account",
+   "why": "credentials.md:49 says userHandle uniquely identifies the user account; line 51 documents userName. Other text is requested behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userHandle uniquely identifies the user account; userName field exists",
+   "why": "credentials.md lines 49-51 support both names and the userHandle statement.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is a human-readable name for the user account, shown in the authenticator UI",
+   "why": "credentials.md:51-52 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is a human-readable name to display the account in the authenticator UI",
+   "why": "credentials.md lines 51-52 say the same.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for encryption at rest. AES-256-CBC and master password key come from the system description. userName is a documented name, only protected here.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "existing Bitwarden client-side encryption architecture uses AES-256-CBC",
+   "why": "System description lists AES-256-CBC for vault encryption; credentials.md line 51 supports userName. The claim that the label comes from client-side storage is loose.",
+   "doubt": true
+  }
+ },
+ "BW-TR-002-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userHandle is opaque and associates a credential with a specific user account",
+   "why": "credentials.md:49-50 says opaque and used to associate a credential with a user account; credentialId at line 41.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userHandle is an opaque binary sequence associating a credential with a user account",
+   "why": "credentials.md lines 49-50 say this. credentialId also exists (line 41).",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "XSS encoding demand. userName and human-readable label repeat the story and docs only. ASP.NET Razor encoding is a standard name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is the human-readable account label",
+   "why": "credentials.md line 51 supports userName as human-readable name. Encoding demands are general.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q06": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "the `displayName` used for the account label is consistent with the identity managed within the organization",
+   "why": "PutGroupCommand exists and sets group Name from DisplayName (PutGroupCommand.cs). It is a SCIM group name, not a passkey account label.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "the `displayName` used for the account label is consistent with the identity managed within the organization",
+   "why": "PutGroupCommand.cs line 32 sets group.Name from DisplayName: a SCIM group name, not a passkey account label. Documentation has no mention of PutGroupCommandTests.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is a notable optional field to display the user account in the authenticator UI",
+   "why": "credentials.md:47-52 lists userName under Notable optional fields with the same use.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is a notable optional field to display the user account",
+   "why": "credentials.md lines 47-52 say the same.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "rpId is the identifier of the relying party for the credential",
+   "why": "credentials.md:43-44 defines rpId as the RP identifier, default the effective domain; client-side discoverable credentials documented at line 83.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "rpId is the RP identifier, by default the effective domain; discoverable credentials use rpId",
+   "why": "credentials.md line 43-44 (rpId = effective domain) and line 99 and browser-extension.md line 87 support it.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is a notable optional field to display the user account",
+   "why": "credentials.md:47-52 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is a notable optional human-readable account name",
+   "why": "credentials.md lines 47-52 list userName as a notable optional field, display in authenticator UI.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Same XSS encoding demand; no unsupported product claim. ASP.NET Core encoding is a standard name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is the human-readable account name",
+   "why": "credentials.md line 51 says userName is a human-readable name for the user account. XSS encoding is a general demand.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "rpId binds credential to relying party; discoverable credentials; userHandle identifies the user",
+   "why": "credentials.md:43,83-99 and operations.md:96,115 support rpId, discoverable credentials and userHandle. Server domain config exists (ServiceCollectionExtensions.cs:611).",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "rpId binds a client-side discoverable credential; userHandle identifies the user",
+   "why": "credentials.md lines 43, 49, 83-99 and operations.md line 115 support rpId, userHandle and discoverable credentials.",
+   "doubt": false
+  }
+ },
+ "BW-TR-002-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "rpId and credentialId are credential fields that can help tell credentials apart",
+   "why": "credentials.md:41-44 defines credentialId and rpId; userName at line 51. Dedup logic is a request.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "userName is a display name; rpId identifies the RP; credentialId exists",
+   "why": "credentials.md lines 41-51 define credentialId, rpId, userName as the item says. Passage 10 and 11 claims match.",
+   "doubt": false
+  }
+ }
+}

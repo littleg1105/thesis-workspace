@@ -1,0 +1,38 @@
+{
+ "id": "MT-FT-005",
+ "kind": "standard",
+ "title": "Handle remote cut-off notices for local users on federated server",
+ "story": "As a developer of a federated social server, I want to handle incoming notices that a local user has been cut off by a remote account, so that the local user is protected from that account's profile, posts and mentions.",
+ "acceptance_criteria": [
+  "Incoming cut-off notices are acted on only when the targeted account belongs to the local domain, and are ignored in every other case.",
+  "The sender of each notice is verified as its real origin before anything changes in what a local user can see.",
+  "After a notice is processed, the remote account's public pages and messages are no longer visible to the affected local user.",
+  "The affected local user cannot mention the remote account once the cut-off is recorded, and attempts to do so are refused.",
+  "Outgoing notices are sent to a remote account when a local user cuts off that remote user, in the agreed federation message format."
+ ],
+ "barebones_story": "As a developer, I want to handle remote user cut-off notices in our server.",
+ "fact_sheet": {
+  "source_files": [
+   "spec_activitypub.md"
+  ],
+  "identifiers": [
+   "Block",
+   "actor",
+   "type"
+  ],
+  "generic_terms": [
+   "ActivityPub",
+   "ActivityStreams",
+   "C2S",
+   "S2S",
+   "JSON"
+  ],
+  "facts": [
+   "ActivityPub defines the Block activity for client-to-server use-cases but not for server-to-server use.",
+   "ActivityPub recommends that servers SHOULD NOT deliver Block activities to their object.",
+   "Mastodon sends a Block activity when a local user blocks a remote user.",
+   "When Mastodon receives a Block activity whose object is an actor on the local domain, it treats this as a signal to hide the actor's profile and posts from the local user.",
+   "On receiving such a Block activity, Mastodon also disallows mentions of that actor by that local user."
+  ]
+ }
+}

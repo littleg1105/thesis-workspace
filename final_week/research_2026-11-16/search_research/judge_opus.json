@@ -1,0 +1,264 @@
+{
+ "verdict_in_five_sentences": "The search does not lose names mainly through the embedder, the reranker or the 384 word-piece cut. The local scout shows the real causes: 56 of 90 missed names sit on a page the search already used, in another section, and 29 of 90 sit on a page the search never touched. Only 2 of 162 names are hidden by the cut, and only 7 of 167 names appear in the story text (all of them in Mastodon). So the student must first build a no-LLM name harness, repair the query and move the cosine cut, then fill a token budget page by page with the sibling sections of the best pages, and add BM25 only after that, for the wrong-page misses. Most \"strong candidates\" of the Sonnet agents attack faults that this data shows are small or absent here: new embedders, window splitting, exact-name routing from the story, LLM graders, component labellers and bigger rerankers. Every gain on the 15 keyed stories is optimistic, so the final claim must come from one frozen configuration, run one time on a lock-box of unused stories whose keys are written before that run.",
+ "program": [
+  {
+   "order": 1,
+   "step": "No-LLM name harness",
+   "what_exactly": "One script, kept in coded_project/secreqgen/scripts, that uses the real chunker on the frozen docs folders. For any search variant and each of the 15 stories it writes: (a) the answer-key names found in the passage text inside 3,000, 4,500 and 6,000 cl100k tokens, with a whole-token match, not a substring match (so 'strict' does not match 'restrict'); (b) the names found in the same passage as their describing sentence (the section where the name is in a usable form, per scout point 6); (c) the share of passage tokens from pages that the key does not name; (d) the recall ceiling: names in the candidate pool at 30 and 50 candidates, before the cut to the budget; (e) the miss type for each lost name: right page and wrong section, wrong page, or not in the docs; (f) the length of the retrieval context, which catches the 41-character fallback string. Output per story and per product. A second run with the same input must give the same output.",
+   "fault_it_attacks": "No search change was ever measured on the needed names. May used a llama3:8b relevance judge on 40 stories, one run each.",
+   "evidence_strength": "measured in this project",
+   "expected_gain": "large",
+   "build_hours": "4 to 6",
+   "needs_llm_at_run_time": "No",
+   "main_risk": "The keys were written from the same pages, so every number is optimistic. If the token budget is not fixed, larger passages win for free.",
+   "test_before_any_generation": "On the stored blocks of today, the harness must give the scout's counts again: 77 of 167 found (mastodon 26, keycloak 29, bitwarden 22), with 56/29/5 as the miss types, within 2 names.",
+   "drop_if": "Never drop it. If it cannot give the scout's counts again, fix it before any other step."
+  },
+  {
+   "order": 2,
+   "step": "Query repair: story sentence in, keyword map out, fixed order",
+   "what_exactly": "In _build_query_from_story, build the query from title + story sentence + acceptance criteria. Remove the Bitwarden-made SECURITY_KEYWORD_MAP block from the query. That also removes the list(set) order, which changes from one Python process to the next. Use the same query text for the dense search and the cross-encoder. Update the unit test that pins the old query shape.",
+   "fault_it_attacks": "The story sentence is not in the query. A fixed keyword list made for one product is added to every product, and its order is random between runs.",
+   "evidence_strength": "measured in this project",
+   "expected_gain": "small",
+   "build_hours": "1 to 2",
+   "needs_llm_at_run_time": "No",
+   "main_risk": "May (idea 10) saw a mixed effect: better for Bitwarden, worse for Keycloak without the map. A longer query leaves less of the cross-encoder's 512 tokens for the passage.",
+   "test_before_any_generation": "Use the harness at today's budget (top 5) and at 4,500 tokens. Compare per product with the old query, with PYTHONHASHSEED fixed for the old arm.",
+   "drop_if": "Keep the story sentence in all cases. Put the map back only if removing it loses more than 2 names on 2 of 3 products. The fixed order stays in all cases."
+  },
+  {
+   "order": 3,
+   "step": "Move the cosine cut and widen the pool",
+   "what_exactly": "Remove the similarity filter that runs before the reranker (retriever.py:188). The reranker gets all candidates. Keep the warning log for an empty candidate list. Raise rerank_candidates from 30 to 50. Record the pool recall from the harness (point d) for 30 and 50 candidates.",
+   "fault_it_attacks": "The 0.4 cosine cut runs before the reranker. Any section with a low dense score, and later any BM25-only hit, is lost before the cross-encoder sees it.",
+   "evidence_strength": "reasoning only",
+   "expected_gain": "small",
+   "build_hours": "1 to 2",
+   "needs_llm_at_run_time": "No",
+   "main_risk": "It may change nothing, because often all 30 candidates pass 0.4. MiniLM reranking of 50 sections is still fast on CPU.",
+   "test_before_any_generation": "Count, per story, the candidates under 0.4 and the key names inside them. Then run the harness at the same budget with the cut and without it.",
+   "drop_if": "Do not drop it even if it is neutral, because step 5 needs it. Report it as neutral. Drop only if names fall by more than 2 on any product."
+  },
+  {
+   "order": 4,
+   "step": "Page-then-sections fill to a token budget",
+   "what_exactly": "After the rerank of sections, order pages by the rank of their first section in the reranked list. This is a fixed rule with nothing to tune. Take pages in that order. For each page, add its reranked sections first, then its other sections in document order, until a cap of 2,000 tokens for each page. A page under the cap goes in whole. Stop at a doc budget of 4,500 tokens (also measure 3,000 and 6,000). Each section stays one numbered passage, with the header 'file > page title > section path', so the cite-by-number step keeps its fine grain. Show no 'Relevance' number (today it shows the dense cosine, not the rerank score). Control arm, measured at the same budget: top reranked sections from any page, with no expansion.",
+   "fault_it_attacks": "56 of 90 missed names sit on a page the search already used, in another section (keycloak 30 of 37). The passages hold only 557 to 1,743 tokens. A BM25 simulation over whole small pages found 94 to 99 of 100 names inside 6,000 tokens.",
+   "evidence_strength": "measured in this project",
+   "expected_gain": "large",
+   "build_hours": "4 to 6",
+   "needs_llm_at_run_time": "No",
+   "main_risk": "More tokens of the wrong page if the first page is a distractor (the adapter page in the truststore story). The prompt grows 3 to 8 times, and length alone can lower LLM accuracy. The per-passage note step gets longer.",
+   "test_before_any_generation": "Use the harness at 3,000, 4,500 and 6,000 tokens. Compare with the control arm at the same budget, per product. Give the off-key token share and the truststore story as a named case. Check that prompt template + exemplars + 6,000 tokens + output fit in 16,384 tokens.",
+   "drop_if": "Drop it if, at the same budget as the control, it adds fewer than 4 names over keycloak and bitwarden together, or if the off-key token share rises by more than 5 points."
+  },
+  {
+   "order": 5,
+   "step": "BM25 channel fused by RRF before the reranker",
+   "what_exactly": "Use bm25s (check the version with pip) over the same section texts, with the heading path and the file title. Tokenizer: lowercase, keep the whole identifier (dots, dashes, underscores, slashes) and also add its parts. No stemming. k1=1.2 and b=0.75, not tuned. Query: the same text as in step 2. Use the dense top 30 and the BM25 top 30, RRF with k=60, then the union of up to 50 to the cross-encoder. Then the step 4 fill. Measure as 2x2 with step 4 (expansion on or off, BM25 on or off), all at the same budget.",
+   "fault_it_attacks": "29 of 90 misses are on pages never touched (bitwarden 23 of 49: passkeys, API key, two-factor pages). Dense search blurs exact words.",
+   "evidence_strength": "measured in this project",
+   "expected_gain": "moderate",
+   "build_hours": "4 to 6",
+   "needs_llm_at_run_time": "No",
+   "main_risk": "Same-word pages of other components get a high BM25 score. Split parts such as 'token' and 'client' make false matches. May idea 5 is confounded with the query change, so the size of the gain is unknown. A new dependency, and the index must be rebuilt in the same step that clears the vector store.",
+   "test_before_any_generation": "Run the 2x2 harness at 4,500 tokens. Give pool recall at 50 with and without BM25. Show tokenizer variants (whole token only, parts only, both) only as a report. Do not choose among them by the results.",
+   "drop_if": "Drop it if, over the step 4 configuration at the same budget, it adds fewer than 4 names over keycloak and bitwarden together, or if the off-key share rises by more than 5 points, or if any product loses more than 2 names."
+  },
+  {
+   "order": 6,
+   "step": "Generic distractor control at page level",
+   "what_exactly": "Only if the off-key token share is still above about 30 percent after steps 4 and 5. Use no more than 3 pages. Leave out a page whose best section has a rerank rank worse than 10 when better pages already fill half the budget. These are fixed, generic rules with no product-specific lists.",
+   "fault_it_attacks": "A third to a half of the retrieved text comes from pages the key does not name. One story got wrong facts from an adapter page.",
+   "evidence_strength": "published evidence far from this setting",
+   "expected_gain": "small",
+   "build_hours": "2 to 3",
+   "needs_llm_at_run_time": "No",
+   "main_risk": "It loses names when the needed facts are spread over 4 or more pages. Fewer pages can also remove a needed one when the story covers two components.",
+   "test_before_any_generation": "Use the harness: names kept against the off-key token share, and the truststore story.",
+   "drop_if": "Drop it if it loses more than 2 names on any product, or if it lowers the off-key share by fewer than 5 points."
+  },
+  {
+   "order": 7,
+   "step": "Code hits: a docs-to-code bridge, or no code",
+   "what_exactly": "Replace the 3 patterns written by the LLM with a script. Take the exact identifiers found in the chosen doc passages (backticks, ENV_NAMES, dotted and kebab keys). Use grep -rnIwF for each name. Exclude test, spec, mock, fixture and vendor paths. Use 8 lines of context, and merge overlapping hits. Rank definition-like lines (assignments, option builders, defaults) first. Keep code apart from the docs, with its own cap of 1,000 tokens. Do not interleave it with the docs, and show no fake 0.55 score. Also measure a no-code arm.",
+   "fault_it_attacks": "43 of 100 code lines come from test files, and there are no neighbour lines. The hits save only 1 to 2 of 90 missed names. In 11 of 14 reviewed requirements with such a name, the rating was U.",
+   "evidence_strength": "published evidence far from this setting",
+   "expected_gain": "small",
+   "build_hours": "4 to 6",
+   "needs_llm_at_run_time": "No (it removes the pattern LLM call)",
+   "main_risk": "Code of another component with the same name. The value is mostly fewer wrong statements, and the harness cannot measure that. The 'winning config' changes, which is the author's decision.",
+   "test_before_any_generation": "The harness counts the key names found only in code passages, the names that come with a default value, the test-file share, and the code tokens.",
+   "drop_if": "If the repaired code adds fewer than 3 of 167 names that are not already in the doc passages, leave code out of the prompt (if the author agrees) and give its tokens to the docs."
+  },
+  {
+   "order": 8,
+   "step": "Keycloak template clean-up, then option records only if a gap stays",
+   "what_exactly": "(a) Use a regex pass over the 39 of 70 Keycloak files that hold FreeMarker. Change kc.start and kc.build to a plain 'bin/kc.sh ...' line and links.* to plain text, and remove #import lines. Do not run Maven. (b) Only if Keycloak still lacks names with sentences: a script reads the 183 OptionBuilder definitions in quarkus/config-api. One short record for each option: key, description, default, guide title. The record goes in as a passage only on an exact key match, with at most 2 records per story.",
+   "fault_it_attacks": "Template code puts noise tokens in the text and hides command lines. Only 28 of 66 Keycloak names stand in a form that a script can turn into a name with its describing sentence.",
+   "evidence_strength": "reasoning only",
+   "expected_gain": "small",
+   "build_hours": "3 to 4 for (a), 4 to 6 for (b)",
+   "needs_llm_at_run_time": "No",
+   "main_risk": "The repo version and the docs version can give different defaults: a stale default would be a wrong fact. The cleaned text no longer matches the text the keys were written from. It is one product only, so a gain is easy to overfit.",
+   "test_before_any_generation": "Count the leftover macro tokens. Use the harness on the Keycloak stories (names, and names with their sentence) before and after. List 20 random records and check them by hand against the docs.",
+   "drop_if": "Drop (a) if it adds fewer than 3 Keycloak names and does not lower the macro tokens. Drop (b) if it adds fewer than 4 names with their sentence, or if more than 1 of the 20 checked records is wrong."
+  },
+  {
+   "order": 9,
+   "step": "Reranker swap test, gated by the gap",
+   "what_exactly": "Only if the pool recall at 50 is at least 10 names above the recall in the final budget on keycloak plus bitwarden. Use the same 50 candidates, then rank with MiniLM, bge-reranker-v2-m3 and Qwen3-Reranker-0.6B (sentence-transformers CrossEncoder, MPS, one fixed instruction written before any look at the results). Unload it before the 27B generator runs.",
+   "fault_it_attacks": "The right section is in the pool but ranked low.",
+   "evidence_strength": "vendor or author claims only",
+   "expected_gain": "unknown",
+   "build_hours": "4 to 6",
+   "needs_llm_at_run_time": "No (a 0.6B reranker model, not a generator)",
+   "main_risk": "Slow on the Mac, and it has no Mac timing. Wording of the instruction tuned on 15 stories. It can rank same-topic distractors higher.",
+   "test_before_any_generation": "Use the harness at 4,500 tokens for the three rerankers. Also measure the median seconds per story on the Mac.",
+   "drop_if": "Drop it if Qwen3-0.6B adds fewer than 4 names over MiniLM, or does not beat bge-v2-m3, or takes more than 30 seconds per story."
+  },
+  {
+   "order": 10,
+   "step": "Freeze, then one lock-box check",
+   "what_exactly": "Write the final configuration and the full list of variants tried to a dated file and commit it. Keys for the 8 GitLab stories (name lists only) are written before any variant runs on them. Run the harness one time, final configuration against today's search. Then run one generation comparison (old search against new search, same fixed prompt, same model) on the lock-box stories, rated by the two AI raters for supported specific requirements and wrong statements.",
+   "fault_it_attacks": "Overfitting. In the prompt work, a result that was tuned and tested on the same 10 stories was about three times too good.",
+   "evidence_strength": "measured in this project",
+   "expected_gain": "unknown",
+   "build_hours": "3 to 5, plus key writing",
+   "needs_llm_at_run_time": "Yes, for the test only (generation and raters)",
+   "main_risk": "With 8 stories, only large effects can show. Keys that an AI writes from the same pages repeat the old bias.",
+   "test_before_any_generation": "The harness on the lock-box with the new keys must show a name gain of the same sign as on the dev stories, and at least half its size.",
+   "drop_if": "If the lock-box name gain is less than half the dev gain, report the dev gain as overfit. If wrong statements rise with the new search, go back to the smaller budget (3,000 tokens) and report it."
+  }
+ ],
+ "do_not_build": [
+  {
+   "method": "New embedder (Qwen3-Embedding, EmbeddingGemma, bge-m3, gte-modernbert) or late chunking",
+   "reason": "The 384 word-piece cut hides only 2 of 162 names in the real index, because the chunker already splits sections above 512 tokens. It brings a new score scale, new dependencies and a change to a locked value, for a fault that is almost absent."
+  },
+  {
+   "method": "Window splitting with MaxP for the 384 limit",
+   "reason": "Same reason: the measured loss from the cut is 2 of 162 names."
+  },
+  {
+   "method": "Exact-name router, name extraction from the story, glossary lookup, story-name grep",
+   "reason": "Only 7 of 167 needed names stand in the story text, all in Mastodon. Keycloak and Bitwarden stories hold none."
+  },
+  {
+   "method": "HyDE, LLM query rewriting, multi-query, per-criterion query fusion",
+   "reason": "Tested in May (ideas 11, 12 and 16), with no gain over the plain story text. Outside evidence is negative for exact names when a reranker is present."
+  },
+  {
+   "method": "ReAct loops, agentic grep or doc navigation, outline or table-of-contents selection by the LLM, 'map then open'",
+   "reason": "May ideas 17 and 20 gave no gain or a loss. They need many calls of a 27B model in 16K tokens, and the harness cannot test them without an LLM."
+  },
+  {
+   "method": "Listwise or pointwise LLM relevance grader",
+   "reason": "The same kind of 27B model made the truststore error, so it can keep the same distractor. The fixed prompt already writes a fit note for each passage. It costs one long call for each story, and the only recall figure is a vendor blog."
+  },
+  {
+   "method": "LLM context line for each chunk (contextual retrieval), propositions, doc2query",
+   "reason": "Hundreds of local 27B calls, a risk of invented facts in the index, and the placebo study shows no gain over plain structure. The heading path is already in the embedded text."
+  },
+  {
+   "method": "Knowledge graph, GraphRAG, LightRAG, RAPTOR, semantic chunking",
+   "reason": "Made for multi-hop or global questions. They are costly, they blur exact names, and the reranked plain search was as good or better on fact lookup."
+  },
+  {
+   "method": "General component labeller (path rules or an LLM per file) with a filter",
+   "reason": "The scout shows that file prefixes give topic or audience labels (admin, user, configure), not server against adapter. The passage header already shows the file name. Only one story failed this way, and a Keycloak-only list would overfit."
+  },
+  {
+   "method": "OWASP ASVS as a second corpus",
+   "reason": "It adds generic text that takes budget from product names, and the harness cannot score it."
+  },
+  {
+   "method": "Option catalogue or tree-sitter symbol index over 5 languages, code embeddings, repo map",
+   "reason": "10 to 16 hours or more, and code saves only 1 to 2 of 90 missed names. Step 7's bridge covers the useful part."
+  },
+  {
+   "method": "Provence pruning, LLMLingua or abstractive compression",
+   "reason": "After page choice, budget is not the main fault. They can cut the sentence that holds a default (a wrong fact). Provence was trained on Wikipedia QA and has a non-commercial licence."
+  },
+  {
+   "method": "Weighted-sum score fusion, BM25F field weights, tuned page-score weights",
+   "reason": "Each adds a weight tuned on 15 stories that were already used. RRF with k=60 and fixed rules have nothing to tune."
+  },
+  {
+   "method": "Qwen3-Reranker-4B or 8B, jina-reranker-v3, RankZephyr or any LLM listwise reranker",
+   "reason": "Memory next to a 27B model with 16K context, no Mac timing, a non-commercial licence for jina, and no evidence over 0.6B on this kind of text."
+  },
+  {
+   "method": "SPLADE, ColBERT, BGE-M3 sparse, LanceDB or SQLite FTS5 migration",
+   "reason": "BM25 with bm25s gives the same exact-word signal with less code. A store migration changes nothing that the harness measures."
+  },
+  {
+   "method": "Position reordering (lost in the middle) and MMR de-duplication as steps of their own",
+   "reason": "With fewer than 12 passages and a prompt that reads every passage, the effect is likely small, and reordering cannot be measured without an LLM. Simple duplicate removal can be part of step 4 when needed."
+  },
+  {
+   "method": "Reranker score-gap or sigmoid cut-off",
+   "reason": "MiniLM scores are not calibrated between queries. This project's 0.7 bug came from a fixed cut of this kind. A token budget with page rules is safer."
+  },
+  {
+   "method": "Re-running chunk level 2 or 4, threshold 0.3, top-k 10, front-matter strip alone",
+   "reason": "May found no effect (ideas 2, 6, 7, 8 and 9), and the differences were noise."
+  }
+ ],
+ "where_the_sonnet_agents_are_wrong": [
+  "Domain survey, embedder deep check, reranker deep check and units deep check treat the 384 word-piece cut as a main fault ('strong candidate' to cut long sections). The scout measured only 2 of 162 names hidden in the real index, because the chunker already splits at 512 cl100k tokens. The 13 to 23 percent of long sections is a fact about sections, not about lost names.",
+  "Digest b ('exact-name router', 'deterministic name grep on the docs', strong candidate), digest a query topic ('deterministic identifier extraction', strong) and the name-index glossary idea all assume that the story holds the names. Only 7 of 167 do, and Keycloak and Bitwarden stories hold none. The hybrid deep check named this condition (more than 50 percent) and still gave BM25 a moderate gain: the condition fails.",
+  "Most agents rank BM25 fusion over sections as the main fix and cite the 94 to 99 of 100 simulation. That simulation used BM25 over WHOLE PAGES. The scout shows 56 of 90 misses are 'right page, wrong section', which a better section ranker does not fix and a page fill does. So the simulated gain comes mostly from the page unit, not from BM25.",
+  "The 'heading-path prefix' is called a strong candidate in several topics. The chunker already embeds 'Section: A > B > C' and shows it to the LLM (the critic says this too). Only the file or page title is missing.",
+  "'Component labels from path and title' (distractors topic, strong candidate) and the local-label idea: the scout shows that prefixes give admin, user, spec or configure, not server against adapter. The passage header already shows the file name, and the LLM still used the adapter passage. The label does not do the job claimed.",
+  "'Listwise LLM grader' is rated strong in the query topic. It uses the same model family that made the error, it duplicates the per-passage note step, and it cannot be checked by the no-LLM harness.",
+  "The 'option records' claims overstate coverage. The scout finds a usable 'name plus describing text' form for 76 of 162 doc-held names, and for 28 of 66 in Keycloak. Also, Keycloak's needed names are already in the docs (65 of 66), so records can add sentences and defaults, not recall. The digest's '9 fields' was wrong (the template reads 13 or more).",
+  "The mac and models topics call Qwen3-Reranker 0.6B or 4B the first or best fix. The evidence is maker benchmarks only, an independent table shows bge-v2-m3 ahead on some tasks, and no Mac timing exists. A reranker cannot fix a page that is not in the pool. It is a gated last step.",
+  "The evaluation digest advises clustering by product. With 3 clusters, a clustered interval has no meaning. Report each product on its own and count wins and losses per story. It also says 'no Wilcoxon or sign test at n=15'. An exact sign test is fine to report, as long as the pre-set threshold, not the p-value, makes the decision.",
+  "The packing survey says '3 to 6k fits a 27B model' as if the paper showed it. The claims check marks this as the agent's own guess. The budget must be checked against the real 16,384-token prompt (template, exemplars, passages, output).",
+  "The code topics give 6 to 16 hours to code search for recall. The scout shows code hits save 1 to 2 of 90 missed names. Their value, if any, is precision and defaults, and the author must decide that."
+ ],
+ "locked_parameters_to_change": [
+  {
+   "parameter": "similarity_threshold 0.4 (applied before the reranker)",
+   "change": "Do not apply any cosine filter before the reranker. Keep 0.4 in config only as history (do not set the 0.7 audit value again), and keep the warning when the candidate list is empty.",
+   "reason": "The cut runs before the cross-encoder, so it removes candidates that the reranker would keep, and it would remove every BM25-only hit. The reranker and the token budget make the selection."
+  },
+  {
+   "parameter": "rerank_candidates 30",
+   "change": "50: dense 50 before step 5, then the union of dense 30 and BM25 30 (up to 50 after de-duplication).",
+   "reason": "A wider pool costs little with MiniLM on CPU, and the harness measures pool recall directly."
+  },
+  {
+   "parameter": "top_k 5",
+   "change": "Replace it with a doc budget of 4,500 cl100k tokens, filled page by page (cap of 2,000 tokens for each page, sections stay separate numbered passages). Choose among 3,000, 4,500 and 6,000 by leave-one-product-out, then freeze the value.",
+   "reason": "Five sections hold 557 to 1,743 tokens and miss 56 names that sit on the same pages. A token budget makes comparisons fair."
+  },
+  {
+   "parameter": "Embedding model all-mpnet-base-v2",
+   "change": "No change.",
+   "reason": "The cut hides 2 of 162 names in the real index. A swap breaks comparability for almost no gain."
+  },
+  {
+   "parameter": "Reranker ms-marco-MiniLM-L-6-v2",
+   "change": "No change, unless step 9 passes its gate.",
+   "reason": "No evidence on this kind of text, and the main losses are page and section choice, not rank order inside the pool."
+  },
+  {
+   "parameter": "Script-level merge in Idea19Retriever (max_chunks 8, interleave, fixed 0.55 score for code)",
+   "change": "Docs first, then code with its own 1,000-token cap or no code (step 7). Show no fake score.",
+   "reason": "Interleaving drops the fifth doc passage, and the fixed 0.55 looks like a real score to the LLM."
+  }
+ ],
+ "measurement_plan": "One script (step 1) scores every variant on the 15 keyed stories, without a model. Inputs: frozen docs folders, the real chunker, the answer-key names (167: mastodon 30, keycloak 66, bitwarden 71) and the pages named in each key's sources. Metrics for each story: (1) needed names found, whole-token match, at 3,000, 4,500 and 6,000 cl100k tokens of doc passages; (2) names found in the same passage as their describing sentence; (3) the share of passage tokens from pages that the key does not name; (4) pool recall at 30 and 50 candidates; (5) the miss type for each lost name (right page and wrong section, wrong page, not in the docs); (6) code-only names and the test-file share for code arms; (7) context length, to catch the 41-character fallback string; (8) a second run must give the same output. Comparisons: always at the same token budget. Each step against the configuration before it, and step 4 also against a section-only control at the same budget. Steps 4 and 5 as a 2x2. Order of arms: today, then +query (2), +cut and pool (3), +page fill (4), +BM25 (5), then the gated steps. What counts as real: report each product alone, never only a pooled number. Mastodon is near its ceiling (26 of 30 today), so real gains can only show on Keycloak and Bitwarden (10 stories, 137 names). Write the decision rule before the first run: a step is kept if it adds at least 4 names over keycloak and bitwarden together at 4,500 tokens, no product loses more than 2 names, and the off-key token share does not rise by more than 5 points. Report the wins, losses and ties per story and an exact sign test, but do not use p as a gate. 12 of 15 in one direction is about p=0.035, and a non-zero effect on most stories is not expected. Always report the truststore story as a named case. Also report the answer-key names that no variant finds (the 5 names not in any doc file stay out of reach). Downstream: only the frozen final configuration and today's search, on the lock-box stories, rated by the two AI raters for supported specific requirements and wrong statements. Name recall alone does not prove better requirements, because the prompt work already raised quality without more supported specific requirements.",
+ "protection_against_overfitting": "The 15 keyed stories are now a development set and nothing more. Rules: (1) Write the full list of variants and each decision rule in a dated file and commit it before the first harness run. Report every variant tried, also the ones that failed. (2) Use only fixed, generic rules and library defaults: RRF k=60, BM25 k1=1.2 and b=0.75, page order by first-section rank, a fixed page cap. No weights tuned on the stories, no rules for one product, no instruction wording changed after a look at the results. (3) Choose the single free value (budget 3,000, 4,500 or 6,000) by leave-one-product-out: choose on two products, check on the third, for all three rotations. Freeze the value only if all rotations agree, otherwise take 4,500. (4) Lock-box: the 8 GitLab stories, which no search or prompt step used. Write name-only keys for them BEFORE any variant runs on them, freeze them with a commit, and have George check a sample by hand. Keys from a model of another family, made from story + docs, are acceptable only with that check. Run the lock-box one time. (5) Keep the 8 Mattermost stories as a second, already-seen check (the prompt test used them one time). Use them only for a generation comparison, not for search choices. (6) Report the dev gain and the lock-box gain side by side. If the lock-box gain is less than half the dev gain, say that the dev gain was overfit. (7) Never change the answer keys, the stories or the prompt during this work.",
+ "strongest_single_bet": "Do it in one day: the no-LLM harness (step 1), the query repair with no pre-rerank cut (steps 2 and 3), and the page-then-sections fill to 4,500 tokens (step 4), measured against a section-only control at the same budget. It needs no model and no new dependency, and it attacks the largest measured fault: 56 of the 90 missed names sit on a page the search already chose, in another section.",
+ "what_would_change_my_mind": "(1) At the same budget, page fill adds fewer than 4 names over keycloak and bitwarden, or it raises the off-key share by more than 5 points: then BM25 over sections (step 5) goes first, and the page idea is out. (2) Pool recall at 50 is low for Bitwarden (below about 60 percent of names): then first-stage recall (BM25, and BM25 over whole pages) is the main lever, ahead of page fill. (3) Pool recall at 50 is high, but the final budget recall stays low after step 4: then the reranker test (step 9) moves up. (4) The lock-box generation shows more wrong statements with the larger budget: then use 3,000 tokens or fewer pages. (5) The lock-box shows no rise in supported specific requirements even with a large name gain: then retrieval is not the limit for the final text, and search work stops. The thesis then reports that result as it is.",
+ "open_questions_for_the_author": [
+  "Code hits save only 1 to 2 of 90 missed names, and 43 of 100 lines come from test files. Do you want them out of the prompt, repaired as a docs-to-code bridge (step 7), or kept as in the frozen 'winning config'?",
+  "The new search changes locked values (the cut placement, 30 to 50 candidates, top 5 to a token budget). Is it a new study next to Study 2 (Study 2 keeps the old retriever), or does it replace the retriever in the thesis claim?",
+  "Who writes the name-only keys for the 8 GitLab lock-box stories before any run: you by hand (about 20 minutes each), or a model of another family with your check of a sample?",
+  "Do you accept the cost of one final generation comparison (old search against new search) on the lock-box with the two AI raters, as the only downstream test of the search work?"
+ ]
+}

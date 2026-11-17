@@ -1,0 +1,1538 @@
+{
+ "MT-FT-002-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TRUST_EMAIL_VERIFIED is found nowhere, but it is a new flag the requirement asks for (e.g., and implement). sub/uid are standard claims.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TRUST_EMAIL_VERIFIED is not found anywhere, but the text asks to implement it as a new flag. Default false is its own choice. Treated as no claim.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "map the provider's unique identifier to the local `Account`",
+   "why": "Account class exists (app/models/account.rb:59). TRUST_IDP_EMAIL is a new example flag. email_verified is a standard claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TRUST_IDP_EMAIL is an example flag to create (not found in code or docs). Account is a real class. Real setting is SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED. Treated as no claim.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_SECURITY_WANT_ASSERTION_ENCRYPTED is a configuration variable for encrypted assertions",
+   "why": "admin_config.md:1044 heading; config/initializers/3_omniauth.rb:58 sets want_assertions_encrypted from it.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_SECURITY_WANT_ASSERTION_ENCRYPTED is a configuration variable for encrypted assertions",
+   "why": "admin_config.md:1044 lists it; 3_omniauth.rb:58 maps it to want_assertions_encrypted. Other sentences are requirements.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT are configuration variables for the IdP certificate",
+   "why": "admin_config.md:1032,1034; 3_omniauth.rb:49-50 set idp_cert and idp_cert_fingerprint.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT are configuration variables for the IdP certificate",
+   "why": "Listed in admin_config.md:1032,1034; used as idp_cert and idp_cert_fingerprint in 3_omniauth.rb:49-50.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "CAS uses a key to the username to create the account; SAML uses SAML_UID_ATTRIBUTE",
+   "why": "admin_config.md:997-999 says the CAS key text; SAML_UID_ATTRIBUTE at line 1058 and 3_omniauth.rb:68.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "CAS uses a key to the username to create the account; SAML uses SAML_UID_ATTRIBUTE",
+   "why": "admin_config.md:997-998 states the CAS key text; SAML_UID_ATTRIBUTE exists at line 1058 and 3_omniauth.rb:68.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "configuration for mapping identifiers such as CAS_UID_KEY and SAML_UID_ATTRIBUTE",
+   "why": "Both in admin_config.md:997 and 1058; 3_omniauth.rb:27 sets uid_key, line 68 sets uid_attribute.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "CAS_UID_KEY and SAML_UID_ATTRIBUTE map identifiers",
+   "why": "admin_config.md:997-998 says CAS_UID_KEY is the key to the username for the account; SAML_UID_ATTRIBUTE at line 1058 and 3_omniauth.rb:68.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q07": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story: accept valid IdP signatures, reject unsigned. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats story criterion 1. No product name is used.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q08": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "MUST call `verify_signature_strength!` during the authentication handshake to ensure the identity provider's cryptographic primitives meet minimum security standards",
+   "why": "app/lib/signed_request.rb:54,181 checks which headers are signed in ActivityPub HTTP signatures. It does not check SHA-1 or key length and is not an IdP login step.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "MUST call `verify_signature_strength!` ... reject any signature using deprecated algorithms (e.g., SHA-1, MD5) or insufficient key lengths.",
+   "why": "signed_request.rb:54 and 181 only check that certain HTTP headers are signed (ActivityPub), not algorithms or key lengths. Not part of SAML login.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_UID_ATTRIBUTE and SAML_ATTRIBUTES_STATEMENTS_UID define which SAML attribute is the unique identifier",
+   "why": "admin_config.md:1048,1058; 3_omniauth.rb:61 sets attribute_statements uid, line 68 uid_attribute.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_UID_ATTRIBUTE and SAML_ATTRIBUTES_STATEMENTS_UID define the attribute used as the unique identifier",
+   "why": "Both in admin_config.md:1048,1058. Code sets uid_attribute and attribute_statements[:uid] (3_omniauth.rb:61,68); omniauthable.rb find_for_omniauth links by auth.uid.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT are configuration variables for the IdP trust anchor",
+   "why": "admin_config.md:1032,1034; 3_omniauth.rb:49-50. PEM and SHA fingerprint are standard terms.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Set SAML_IDP_CERT to the PEM-encoded certificate or SAML_IDP_CERT_FINGERPRINT to the SHA-1/SHA-256 fingerprint",
+   "why": "Docs list the names as empty headings (admin_config.md:1032-1034). Code only passes them on (3_omniauth.rb:49-50). No line states PEM or SHA-1/SHA-256 formats.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "MUST use the logic defined in `app/lib/signed_request.rb` to validate the authenticity of all incoming identity provider statements",
+   "why": "signed_request.rb:26-30 verifies ActivityPub HTTP signatures of federation requests with an actor key. It is not used for SAML or CAS login statements.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The system MUST use the logic defined in `app/lib/signed_request.rb` to validate the authenticity of all incoming identity provider statements.",
+   "why": "signed_request.rb (lines 7, 28 to 33) checks ActivityPub HTTP signatures with an actor. SAML login is checked by omniauth-saml (3_omniauth.rb). Real file, wrong case.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML configuration includes SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT; CAS configuration includes CAS_CA_PATH",
+   "why": "admin_config.md:993,1032,1034; 3_omniauth.rb:25 sets ca_path from CAS_CA_PATH.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_IDP_CERT, SAML_IDP_CERT_FINGERPRINT and CAS_CA_PATH are configuration settings",
+   "why": "All three are listed in mastodon/docs/admin_config.md lines 993, 1032, 1034, and set in config/initializers/3_omniauth.rb lines 25, 49, 50.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q13": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `SignedRequest` verification MUST use this pinned certificate to verify the signature of the login statement.",
+   "why": "SignedRequest (app/lib/signed_request.rb) checks ActivityPub HTTP signatures, not SAML login statements. config/initializers/sso.rb does not exist (only 3_omniauth.rb).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `SignedRequest` verification MUST use this pinned certificate to verify the signature of the login statement.",
+   "why": "SignedRequest (app/lib/signed_request.rb) verifies ActivityPub HTTP signatures with actor keys, not SAML login statements. config/initializers/sso.rb does not exist.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q14": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`private_key` and `public_key` attributes in the Account model (app/models/account.rb).",
+   "why": "app/models/account.rb schema comments list private_key and public_key columns (lines 40, 42). The encrypts macro is Rails built-in.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "private_key and public_key attributes of Account model in app/models/account.rb",
+   "why": "account.rb:40,42 define both columns. encrypts is Rails standard and is new work. Link to the server's own SAML key is loose; 'impersonate the instance' is imprecise.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-q15": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for JWE and HTTPS. SignedRequest exists, but the item asks for new work there and states nothing about what it does now.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Implement JWE support in the SignedRequest class or a related module",
+   "why": "SignedRequest exists in app/lib/signed_request.rb:3; the item only asks for new work there. JWE, AES-GCM, RSA-OAEP, HTTPS are standard names.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-q16": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to keep private keys out of logs and the UI. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic demand: private keys not in logs or the web UI. No product name or project-specific claim.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED exists and is false by default.",
+   "why": "admin_config.md:1046 lists it. 3_omniauth.rb:59 sets it only when env equals 'true'. omniauthable.rb:88-89 uses it to mark email verified.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED is a config option; false unless set to true",
+   "why": "admin_config.md:1046 lists it. 3_omniauth.rb:59 sets it to ENV == 'true' (default false). omniauthable.rb:88-89 marks the email verified when true.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q18": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "`verify_signature_strength!` ensures the IdP's cryptographic primitives meet the minimum baseline (weak algorithms, key lengths).",
+   "why": "signed_request.rb:54,181 only checks that certain headers or components are signed (date, digest, host). It checks no algorithm or key length, and is not in a SAML flow.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "call verify_signature_strength! in the authentication flow to ensure the IdP's cryptographic primitives meet the baseline; implement it to check algorithm and key length",
+   "why": "The method exists (signed_request.rb:54,181) but only checks which headers are signed on ActivityPub requests. It is not for IdP or SAML login, nor key length.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q19": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "`verify_signature_strength!` ... MUST enforce a minimum key size ... The presence of `verify_signature_strength!` indicates an intent to enforce this",
+   "why": "signed_request.rb:54,181: the method checks signed headers and components, not key size. It is called in verified? (line 252), not in a method named verify.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "verify_signature_strength! in app/lib/signed_request.rb MUST enforce a minimum key size; call it in the verify method of SignedRequest",
+   "why": "signed_request.rb:54-59,181-185 check signed headers, not key size. The class has verified?, no verify method (line 246).",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q20": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand for HTTPS, JWE and HSTS. ActivityPub comes from the system description. No product-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only JWE, HTTPS, HSTS and ActivityPub (system description) are named. No product-specific claim. Odd fit to the story but no name is wrong.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_IDP_CERT, SAML_IDP_CERT_FINGERPRINT and CAS_CA_PATH are documented settings.",
+   "why": "admin_config.md:1032, 1034, 993 list them. 3_omniauth.rb:49-50 and :25 read them into the SAML and CAS options.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Admins configure the IdP certificate via SAML_IDP_CERT or SAML_IDP_CERT_FINGERPRINT; CAS_CA_PATH",
+   "why": "All three names in admin_config.md:993,1032,1034 and used in config/initializers/3_omniauth.rb:25,49-50 for signature validation.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q22": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The system MUST invoke `verify_signature_strength!` during the authentication handshake to ensure the IdP's cryptographic primitives meet minimum standards.",
+   "why": "signed_request.rb:54,181 check only which headers are signed, not weak algorithms or key length. The method is part of HTTP signature checks, not login.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "MUST invoke verify_signature_strength! during the authentication handshake to check the identity provider's weak algorithms or key length",
+   "why": "signed_request.rb:54,181: it only checks that Date, Digest, Host headers are signed, for ActivityPub HTTP signatures. It does not check algorithm or key size, nor IdP login.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-q23": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands: key in env var or HSM, no key in logs. SignedRequest is named only as a place to sanitize errors (new work). Rails credentials is a framework name.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The SignedRequest class must sanitize error output so private key material is not exposed",
+   "why": "SignedRequest exists (app/lib/signed_request.rb:3); only new work is asked. Not in docs. Rails credentials is standard. Fit to a server key is loose.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT are configuration variables.",
+   "why": "admin_config.md:1032, 1034 and 3_omniauth.rb:49-50 show both names as SAML settings. The fingerprint hash types are a general detail.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Set SAML_IDP_CERT to the PEM-encoded certificate or SAML_IDP_CERT_FINGERPRINT to the SHA-1/SHA-256 fingerprint",
+   "why": "Names exist (admin_config.md:1032,1034; 3_omniauth.rb:49-50) but docs list them as empty headings; no line states the PEM or SHA-1/SHA-256 format. Borderline.",
+   "doubt": true
+  }
+ },
+ "MT-FT-003-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For Wasabi, set S3_FORCE_SINGLE_REQUEST=true to handle large uploads",
+   "why": "admin_optional_object_storage.md:348 says this for Wasabi; line 147 documents the variable. Other statements are asks.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Wasabi needs S3_FORCE_SINGLE_REQUEST=true for large uploads",
+   "why": "admin_optional_object_storage.md:348 says this for Wasabi; setting documented at line 147; code paperclip.rb:105 uses it.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "With Wasabi, set S3_FORCE_SINGLE_REQUEST=true for large uploads",
+   "why": "admin_optional_object_storage.md:348 says the same thing.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "With Wasabi, S3_FORCE_SINGLE_REQUEST must be true for large uploads",
+   "why": "Same statement at admin_optional_object_storage.md:348 (Wasabi section).",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "MinIO, Wasabi allow GetObject without listing; DigitalOcean 'File Listing' Restricted; Scaleway bucket Private",
+   "why": "admin_optional_object_storage.md: MinIO ~270, Wasabi policy ~318-330 (GetObject only), line 352 (File Listing), line 360 (Private). All match.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "MinIO, Wasabi, DigitalOcean 'File Listing' Restricted, Scaleway Private: objects readable but not listable",
+   "why": "Docs lines 238-345 and 352, 360 say each of these. s3:GetObject policy shown for MinIO and Wasabi.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q04": {
+  "judge1": {
+   "label": "U",
+   "kind": "not_usable",
+   "claim": "bucket policy MUST deny all public access (s3:GetObject, s3:ListBucket); random object fetch returns 403",
+   "why": "Docs (object_storage.md ~190) say objects must be publicly readable; story criterion 1 needs this. Requirement breaks public media. Names S3_BUCKET, S3_PERMISSION are real.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "bucket policy MUST deny all public access (s3:GetObject, s3:ListBucket); 'Block Public Access' enabled",
+   "why": "Docs say objects must be publicly readable; BlockPublicAcls breaks public-read uploads (object_storage.md:180-193). Four settings list repeats IgnorePublicAcls.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "MinIO account policy s3:* on bucket; Wasabi mastodon-readwrite; Scaleway IAM read/write/delete",
+   "why": "admin_optional_object_storage.md:254, 329 and 370 say these. 'passage 2' ACL item is a requested outcome.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "MinIO s3:* policy on bucket; Wasabi mastodon-readwrite; Scaleway IAM policy read/write/delete",
+   "why": "Documented at admin_optional_object_storage.md:247-278, 293, 348-372.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For Cloudflare R2 set S3_PERMISSION to an empty string; suspended users' media stays accessible",
+   "why": "admin_optional_object_storage.md:394 and 397 say both. The 'cause errors' wording is a small unchecked add-on.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Cloudflare R2: S3_PERMISSION set to empty string; suspended users' media stays accessible without ACLs",
+   "why": "admin_optional_object_storage.md:394-397 says both; quote is exact. Code paperclip.rb:75 skips ACLs when empty.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Object Ownership 'ACLs enabled'; R2 S3_PERMISSION empty string; S3_PERMISSION controls ACLs",
+   "why": "admin_config.md:813 (Object Ownership), object_storage.md:394 (R2 empty), :180 (S3_PERMISSION defines the object ACL).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "R2 needs S3_PERMISSION empty; AWS Object Ownership 'ACLs enabled'; no ACL sent when empty",
+   "why": "admin_config.md:813 and object_storage.md:394; code paperclip.rb:75 drops ACLs for empty value.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ACL support recommended; AWS Object Ownership 'ACLs enabled'; GCS Access control 'Fine-grained'",
+   "why": "object_storage.md:34 (ACL recommended, suspended users) and admin_config.md:813 (AWS and GCS settings).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ACL support recommended; AWS 'ACLs enabled'; GCS 'Fine-grained'",
+   "why": "admin_optional_object_storage.md:34 and admin_config.md:813 say these things.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bucket must support ACLs; AWS Object Ownership set to 'ACLs enabled'",
+   "why": "admin_config.md:813 says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bucket must support ACLs; AWS Object Ownership 'ACLs enabled'",
+   "why": "admin_config.md:813 says the same; line 34 of object_storage.md covers suspended users.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q10": {
+  "judge1": {
+   "label": "U",
+   "kind": "not_usable",
+   "claim": "S3_PERMISSION MUST be 'private'; bucket must not grant s3:GetObject to '*'; public media URL returns 200 OK",
+   "why": "Contradicts itself and the docs (object_storage.md ~190: objects must be publicly readable). Docs give 'private' only for BlockPublicAcls case. Names are real.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "S3_PERMISSION MUST be 'private'; bucket must not grant s3:GetObject to '*'",
+   "why": "Docs: default public-read, bucket must be publicly readable (object_storage.md:180-196); private only if BlockPublicAcls. Also contradicts own 'public media returns 200'.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "MinIO s3:* on bucket; Wasabi mastodon-readwrite; Scaleway IAM read, write, delete in project",
+   "why": "admin_optional_object_storage.md:254, 329, 370 match all three.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "MinIO account-specific s3:* policy; Wasabi mastodon-readwrite; Scaleway IAM read/write/delete",
+   "why": "admin_optional_object_storage.md:247, 293, 348, 360-372 support each claim.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q12": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "public-facing media URLs MUST be constructed using the S3_ALIAS_HOST or EXTRA_MEDIA_HOSTS configuration",
+   "why": "EXTRA_MEDIA_HOSTS only lists extra allowed media hosts (docs object_storage.md:108; app/lib/content_security_policy.rb:35), it does not build URLs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "public media URLs MUST be constructed using the S3_ALIAS_HOST or EXTRA_MEDIA_HOSTS configuration",
+   "why": "EXTRA_MEDIA_HOSTS only lists extra hosts allowed to serve media (docs object_storage.md:108; code content_security_policy.rb:35), it does not build URLs.",
+   "doubt": true
+  }
+ },
+ "MT-FT-003-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "check_media_listing_inaccessible_s3! and check_media_listing_inaccessible! checks exist and detect public bucket listing",
+   "why": "Both exist in app/lib/admin/system_check/media_privacy_check.rb (lines 29, 47) and test for ListBucketResult. S3_PERMISSION and R2 in docs object_storage.md:394.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Run `check_media_listing_inaccessible_s3!` and `check_media_listing_inaccessible!` in admin system audits",
+   "why": "Both exist in app/lib/admin/system_check/media_privacy_check.rb:23-47 (repo only). The check only tests bucket listing, not ACLs; the requirement asks for more.",
+   "doubt": true
+  }
+ },
+ "MT-FT-003-q14": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "MinIO, Wasabi and DigitalOcean docs allow anonymous s3:GetObject but no listing",
+   "why": "admin_optional_object_storage.md lines 222, 268, 304 (Wasabi), 352 (DigitalOcean File Listing Restricted) say the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation: MinIO and Wasabi policies allow object read without listing; DigitalOcean file listing must be Restricted",
+   "why": "admin_optional_object_storage.md:268 (MinIO GetObject without listing), the Wasabi policy at ~314, and the DigitalOcean 'File Listing Restricted' text near line 350 all match.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q15": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Wasabi legacy 'Everyone' read access takes precedence; AWS Object Ownership must be 'ACLs enabled'",
+   "why": "object_storage.md:324 (Wasabi quote); admin_config.md:813 gives Object Ownership 'ACLs enabled' for AWS S3.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For AWS S3, set 'Object Ownership' to 'ACLs enabled'; Wasabi 'Everyone' read access can allow listing",
+   "why": "admin_config.md:813 gives the Object Ownership text. Wasabi 'Everyone' warning is in admin_optional_object_storage.md:324.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q16": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "bucket MUST support ACLs \"as required by the `attachment_batch.rb` logic\"",
+   "why": "attachment_batch.rb (app/lib) only does batch deletes and retries; no ACL logic. Other claims (S3_PERMISSION empty for R2, admin_config.md:813) are supported.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "set to 'ACLs enabled' to allow the application to manage fine-grained access as required by the `attachment_batch.rb` logic",
+   "why": "attachment_batch.rb exists (app/lib) but has no ACL code; grep for acl finds none. The docs give the ACL need in admin_config.md:813, not this file.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs give separate anonymous GetObject policy and Mastodon service-account policy",
+   "why": "object_storage.md:36 (S3 API) and the MinIO and Wasabi sections show a separate GetObject policy and an s3:* policy for the Mastodon account.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon uses the S3 API for write/delete/permissions and sends URLs for anonymous reads",
+   "why": "admin_optional_object_storage.md:36-47 says this. Separate anonymous and mastodon-readwrite policies are in the MinIO and Wasabi sections (lines 237-336).",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q18": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Wasabi legacy Access Control 'Everyone' read overrides the IAM policy; S3 Block Public Access",
+   "why": "object_storage.md:324 quote matches; S3 Block Public Access appears at line 185.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Wasabi warning: old bucket, 'Everyone' read access via legacy Access Control takes precedence over the IAM policy",
+   "why": "The quote matches admin_optional_object_storage.md:324. S3 Block Public Access is a standard AWS name.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q19": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "S3_MULTIPART_THRESHOLD and S3_RETRY_LIMIT are documented options for multipart upload and retries",
+   "why": "object_storage.md:172-178 (multipart improves reliability) and :138 (S3_RETRY_LIMIT, not above 3). Values and jobs are the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The documentation specifies S3_MULTIPART_THRESHOLD and S3_RETRY_LIMIT",
+   "why": "Both documented (admin_optional_object_storage.md:138,172). Multipart for larger objects matches line 172. The advice 3-5 retries is above the documented limit of 3, a minor point.",
+   "doubt": true
+  }
+ },
+ "MT-FT-003-q20": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "S3_SIGNATURE_VERSION and S3_PROTOCOL are documented options",
+   "why": "admin_config.md:827, 831; object_storage.md:66 (v4 default), :74 (https default). Refusing to start is the requirement's own demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The documentation lists S3_SIGNATURE_VERSION and S3_PROTOCOL as configuration options",
+   "why": "Both are in admin_config.md:827,831 and admin_optional_object_storage.md:66,74. S3_ENDPOINT also exists (line 36). Boot checks are asked for, not claimed.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs state S3_SIGNATURE_VERSION defaults to 'v4' and should be compatible with most providers",
+   "why": "object_storage.md:66-67 says exactly this; code config/initializers/paperclip.rb:67 defaults to 'v4'.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The documentation states that S3_SIGNATURE_VERSION defaults to 'v4' and should be compatible with most providers",
+   "why": "admin_optional_object_storage.md:66 says defaults to 'v4', and paperclip.rb:67 uses 'v4' as default. Refuse-to-start is the requirement's own demand.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q22": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs say for Wasabi set S3_FORCE_SINGLE_REQUEST=true to properly handle large uploads",
+   "why": "object_storage.md:348 in the Wasabi section says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "For Wasabi, S3_FORCE_SINGLE_REQUEST=true is needed to handle large uploads",
+   "why": "admin_optional_object_storage.md:348 in the Wasabi section says exactly this. The variable is also at line 147.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q23": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "retry logic using `S3_RETRY_LIMIT` and `S3_BATCH_DELETE_RETRY` to handle transient network failures during large object transfers",
+   "why": "S3_BATCH_DELETE_RETRY is for batch delete operations (object_storage.md:210; attachment_batch.rb:8), not for uploads or transfers.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "retry logic using `S3_RETRY_LIMIT` and `S3_BATCH_DELETE_RETRY` to handle transient network failures during large object transfers",
+   "why": "S3_BATCH_DELETE_RETRY is for batch delete operations (admin_optional_object_storage.md:210), and attachment_batch.rb:8 uses it for deletes. It is not for uploads.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and S3_BUCKET are the documented credential and bucket settings",
+   "why": "object_storage.md:62-65 lists them; docs recommend an account specific to Mastodon (MinIO section). Permissions listed are the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Credentials AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY restricted to a dedicated account for the S3_BUCKET",
+   "why": "All three names are in admin_optional_object_storage.md:36-37,64 and admin_config.md:821-825. Permissions listed are the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands: verify signature of incoming Block activities. Block and signatures are standard ActivityPub terms and story words.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for signature verification against the sender's public key. General ActivityPub demand with no product part named.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage states Mastodon interprets Block as a signal to hide the actor's profile and posts",
+   "why": "Matches mastodon/docs/spec_activitypub.md:375 almost word for word. Other parts are new work.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage 4 states Mastodon will interpret the Block activity as a signal to hide the actor's profile and posts.",
+   "why": "Matches spec_activitypub.md:375. Query-layer and search filtering are the requirement's own choices.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q03": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "use `I18n.with_locale` as defined in `application_mailer.rb` for outgoing federation notices",
+   "why": "Name exists (application_mailer.rb:15), but it is an email helper. Federation Block activities do not use mailers or locale text.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "outgoing federation notices ... MUST use `I18n.with_locale` as defined in `application_mailer.rb`",
+   "why": "locale_for_account (application_mailer.rb:14-15) is for emails only. Federation Block activities carry no localised text. Real name, wrong case.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon will send a Block activity when a local user blocks a remote user",
+   "why": "spec_activitypub.md:375 says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon sends a Block activity when a local user blocks a remote user.",
+   "why": "spec_activitypub.md:375 says Mastodon will send this activity when a local user blocks a remote user.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for a mention check and a validation error. The Status or Post model is only a suggested place for new work; no existing behaviour is stated.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for a validation error on mentions. The e.g. 'Status or Post model': Status exists (status.rb), no Post model, but it is only a suggested place for new work.",
+   "doubt": true
+  }
+ },
+ "MT-FT-005-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage describes the Block activity structure but not signature verification",
+   "why": "spec_activitypub.md:375-390 shows the Block JSON and has no verification text there. Rest is general.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for HTTP signature verification, a general ActivityPub mechanism. The note that passage 4 lacks signature detail is true of spec_activitypub.md:375.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quote: 'it will interpret this as a signal to hide the actor's profile and posts from the local user'",
+   "why": "Quote matches spec_activitypub.md:375.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage 4 states Mastodon will interpret this as a signal to hide the actor's profile and posts.",
+   "why": "Quote matches spec_activitypub.md:375 exactly. Rest is requested behaviour with generic layer names.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: act only if the object is a local account. No product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks that Block be processed only for local targets. Repeats the story. Consistent with spec_activitypub.md:375, but it makes no own claim about a named part.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General signature verification demand for incoming Block activities; only story words.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for signature verification of incoming Block activities. Block is an ActivityPub name and no product part is named.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q10": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "use the existing relationship models like `announcement_mutes` to ensure the block is consistent",
+   "why": "announcement_mutes exists (app/models/announcement_mute.rb) but only records muted announcements per account, not blocks or timelines.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Use the existing relationship models like `announcement_mutes` to ensure the block is consistent across all views",
+   "why": "announcement_mutes belongs to announcements (announcement_mute.rb), not account blocks. Blocks use block_relationships (block.rb:13).",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "after `verify_functional_user` has confirmed the sender's identity",
+   "why": "verify_functional_user is in app/mailers/notification_mailer.rb:84 and only aborts if the user is not functional. It does not verify senders.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "This check must be performed after `verify_functional_user` has confirmed the sender's identity.",
+   "why": "verify_functional_user is a mailer callback (notification_mailer.rb:84) checking @user.functional?, not sender identity. Block handling is in activity/block.rb.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Block activity has actor, object and to fields",
+   "why": "spec_activitypub.md:380-387 JSON shows type Block with actor, object and to.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Block activity with actor, object and to fields, sent when a local user blocks a remote user",
+   "why": "spec_activitypub.md:375-387 shows Block JSON with actor, object, to and says Mastodon sends it on local-to-remote block.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q13": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use the Account model's domain attribute to check locality",
+   "why": "account.rb:193 'def local?; domain.nil?'. The rest (CutOffNoticeProcessor, log event) is a new name or own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use the `Account` model's `domain` attribute to check locality",
+   "why": "app/models/account.rb:19 has domain; scope :local is where(domain: nil) at :143. CutOffNoticeProcessor is a new name.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q14": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only asks for signature checks on incoming Block activities. Names come from the story, system description and ActivityPub. No product name is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for HTTP signature verification of incoming Block activities. Block activity and signature verification come from the story and system description. No named part claimed.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q15": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "verify_signature(actor, signature, compare_signed_string) in app/lib/signed_request.rb",
+   "why": "signed_request.rb:102 defines the method with these arguments, returns nil on RSAError; called at lines 30 and 33.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`verify_signature(actor, signature, compare_signed_string)` in `app/lib/signed_request.rb` verifies the signature",
+   "why": "signed_request.rb:30 calls it, :102 defines it (returns true or nil). It is a private method of HttpSignature, but the item only asks to use it.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q16": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "use `locale_for_account` and `I18n.with_locale` ... in the federation payload",
+   "why": "locale_for_account is a protected helper of ApplicationMailer (application_mailer.rb:14) for e-mails, not for outgoing federation payloads.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "MUST use `locale_for_account` and `I18n.with_locale` ... in the federation payload",
+   "why": "locale_for_account is a protected mailer helper (application_mailer.rb:14-15), used for emails. Not for ActivityPub payloads. Fallback to I18n.default_locale is real.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon hides the actor's profile and posts and disallows mentions after a Block activity",
+   "why": "spec_activitypub.md:375 says the same for a Block whose object is a local actor.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Block activity on a local actor hides profile and posts and disallows mentions",
+   "why": "spec_activitypub.md:375 says the same thing in the same case.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q18": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "Use the existing `SignedRequest` or `ActivityPub::Delivery` service to send the notice",
+   "why": "No ActivityPub::Delivery exists; the class is ActivityPub::DeliveryWorker. SignedRequest (signed_request.rb) only verifies incoming requests.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "Use the existing `SignedRequest` or `ActivityPub::Delivery` service to send the notice.",
+   "why": "No ActivityPub::Delivery exists; only ActivityPub::DeliveryWorker (app/workers/activitypub). SignedRequest (app/lib/signed_request.rb) only verifies incoming requests, it does not send.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q19": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "app/javascript/mastodon/features/blocks/index.jsx is the block feature UI",
+   "why": "The file exists and shows the blocked users list (index.jsx:63 'You haven't blocked any users yet').",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`app/javascript/mastodon/features/blocks/index.jsx` indicates a block feature",
+   "why": "File exists in repo and is the blocked-accounts list UI (index.jsx:60-70). Rest is requested server-side work.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q20": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "`index.jsx` component MUST reflect this state by hiding the remote account from the user's timeline and search results",
+   "why": "blocks/index.jsx is the blocked users list page; line 63 is an empty-list message, not frontend hiding of timelines or search.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Relying on frontend hiding (as seen in `index.jsx:63`) is insufficient",
+   "why": "blocks/index.jsx:63 is the empty-list message of the blocked-accounts page. It shows no frontend hiding of content. The file exists, the line claim is unbacked.",
+   "doubt": true
+  }
+ },
+ "MT-FT-005-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon hides the actor's profile and posts from the local user on a Block activity",
+   "why": "spec_activitypub.md:375 says it hides the profile and posts. Other parts are new work.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon hides the actor's profile and posts from the local user after a valid Block activity",
+   "why": "spec_activitypub.md:375 states the hiding of profile and posts. Rest is requested work.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q22": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon sends a Block activity when a local user blocks a remote user",
+   "why": "spec_activitypub.md:375: 'Mastodon will send this activity when a local user blocks a remote user'.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon sends a Block activity when a local user blocks a remote user",
+   "why": "spec_activitypub.md:375 says exactly this.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q23": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for a local-domain check, ignore and log. 'Canonical domain configuration' names no exact product setting. Block record and ActivityPub terms are general.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands: ignore non-local targets, compare host to canonical domain. No named product part is claimed. Behaviour matches block.rb but is not claimed.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Limit' behavior: content hidden from public view but remains in the database",
+   "why": "admin_moderation.md:38-40: limited account 'All of the content is still there ... invisible publicly'. Limit is admin-level, not per-user, so use is loose.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'Limit' behavior where content is hidden from the public view but remains in the database",
+   "why": "admin_moderation.md:40 says limited content is invisible publicly but still there. Different feature from a user block, so the fit is loose.",
+   "doubt": true
+  }
+ },
+ "MT-FT-006-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prefixes can be combined with AND ('from:me', 'has:media')",
+   "why": "user_network.md:105-107 says prefixes combine with AND; from: and has:media are listed prefixes.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prefixes are combined with AND; from:me and has:media exist.",
+   "why": "user_network.md:107 says prefixes combine with AND; from:me at :105, has:media at :99.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Full-text search is limited for safety; you can't search any text across the whole database",
+   "why": "user_network.md:86 says this, including the harassment reason. Elasticsearch is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Full-text search is limited for safety; users cannot search the whole database to harass.",
+   "why": "user_network.md:86 says the same. Elasticsearch comes from the system description.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prefixes from:, has:, is:, language:; has: values media, poll, embed; from: @{username}@{domain}",
+   "why": "user_network.md:94-101 lists the same prefixes, values, ISO 639-1 and from: formats.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prefixes has:, is:, language:, from:; has values media, poll, embed; ISO 639-1; @{username}@{domain}.",
+   "why": "user_network.md:96-103 lists all of these. Requirement choices (reject, regex) are not claims.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts do not appear in search results, even with full text search opt-in",
+   "why": "user_posting.md:101 gives this sentence exactly. The 60 seconds value is the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: unlisted post will not appear in search results even if the account opted in to full text search.",
+   "why": "user_posting.md:101 quotes this; 'Quiet Public' is the heading at :95. Visibility field exists (status.rb:16).",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account full URL makes the server fetch it",
+   "why": "user_network.md:78 says the same thing.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account full URL makes the server fetch it.",
+   "why": "user_network.md:78 says the server fetches it if not in the database.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public (unlisted) posts are excluded from search; public_statuses_index.rb exists",
+   "why": "user_posting.md:101 supports exclusion. app/chewy/public_statuses_index.rb exists. The where.not line is a proposed implementation, not a claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public (unlisted) posts are excluded from search; public_statuses_index.rb exists.",
+   "why": "user_posting.md:101; app/chewy/public_statuses_index.rb exists. The where.not filter is requested new work, not a claim.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Full-text search allows logged-in users to find results",
+   "why": "user_network.md:78 and 86 say search is for logged-in users.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon full-text search allows logged-in users to find results.",
+   "why": "user_network.md:86 says full-text search allows logged-in users.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prefixes has:, is:, language:, from:, before:, after:, during:, in:",
+   "why": "user_network.md:94-103 lists all eight prefixes. The HTTP 400 and the interaction check are requested behaviour.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prefixes has:, is:, language:, from:, before:, after:, during:, in: are supported.",
+   "why": "user_network.md:96-103 lists exactly these eight prefixes. HTTP 400 and the whitelist are requirement choices.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account full URL makes the server fetch it",
+   "why": "user_network.md:78 says this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account full URL makes the server fetch it.",
+   "why": "user_network.md:78 says the server fetches it if not in the database.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "in:library covers posts the user favourited, reblogged or bookmarked; a public index exists",
+   "why": "user_network.md:103 says the same, and describes public as the global full text index.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "in:library holds posts you favourited, reblogged, bookmarked; public is the global index.",
+   "why": "user_network.md:103 says the same. Code scopes by searchable_by account id (search_query_transformer.rb:87); 'user_id' wording is loose.",
+   "doubt": true
+  }
+ },
+ "MT-FT-006-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account URL makes the server fetch it",
+   "why": "user_network.md:78 says this. SSRF is a standard term.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account full URL makes the server fetch it.",
+   "why": "user_network.md:78 says so. SSRF is a standard term, not a product name.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching for a remote URL triggers a fetch",
+   "why": "user_network.md:78 says this. Timeouts, blocklist and SSRF are requested controls. Redis and ActivityPub are in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote URL triggers a fetch by the server.",
+   "why": "user_network.md:78 says so. Timeouts, IP blocking and the 5 second value are the requirement's own choices; Redis is in the system description.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q13": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general SSRF demands and third-party names (Faraday, Loofah). The allowlist and sanitizing are the requirement's own choices.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Faraday and Loofah are third-party library names (Faraday is in the Gemfile). The rest is requirements and general SSRF demands.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q14": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: full-text search lets logged-in users find results",
+   "why": "docs/user_network.md:86 says full-text search allows logged-in users to find results from their own posts, favourites, bookmarks, mentions.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon's full-text search allows logged-in users to find results.",
+   "why": "user_network.md:86 says full-text search allows logged-in users to find results. The rest is requirements.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q15": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Search prefixes can be combined and are combined with AND",
+   "why": "docs/user_network.md:107: 'Prefixes can be combined, though they are combined with AND'.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Search prefixes can be combined, and they are combined with AND.",
+   "why": "user_network.md:107 says exactly this.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q16": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote full URL makes the server fetch it if not in the database",
+   "why": "docs/user_network.md:78 says the same. The blocklist of private ranges is the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account's full URL makes the server fetch it if not in the database.",
+   "why": "user_network.md:78 says the same. The rest is requirements.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q17": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts do not appear in search results, even with full text search opted in",
+   "why": "docs/user_posting.md:101 gives the exact sentence. Quiet Public is the name at line 96. Elasticsearch is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts do not appear in search results, even with full text search opted in.",
+   "why": "Exact quote at user_posting.md:101. unlisted is a visibility value in app/models/concerns/status/visibility.rb:8.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q18": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote full URL makes the server fetch it if not in the database",
+   "why": "docs/user_network.md:78 supports it. ActivityPub is in the system description. Scope rules are the requirement's own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account's full URL makes the server fetch it if not in the database.",
+   "why": "user_network.md:78 says the same. ActivityPub is a standard name. The rest is requirements.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q19": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote full URL makes the server fetch it if not in the database",
+   "why": "docs/user_network.md:78 supports it. SSRF, rate limiting and sanitizing are demands, not claims.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Searching a remote post or account's full URL makes the server fetch it if not in the database.",
+   "why": "user_network.md:78 says the same. The other sentences are requirements.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q20": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "in:library is posts you favourited, reblogged or bookmarked; public is the global index",
+   "why": "docs/user_network.md:103 says it. statuses_index.rb exists in app/chewy. account_id is a field there. status_id is not (field is id), but it is only a filter hint.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "in:library prefix limits search to posts the user interacted with; public is the global index.",
+   "why": "user_network.md:103 says this. statuses_index.rb exists in app/chewy.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q21": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Prefixes from:, before:, after: combine with AND; from:me exists",
+   "why": "docs/user_network.md:99-101 list from:, before:, after: and me. Line 107 gives AND.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Search prefixes from:, before:, after: combine with AND.",
+   "why": "user_network.md:99-101 lists the prefixes, line 107 says they combine with AND, and line 105 shows from:me.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q22": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only SSRF demands, ASVS reference, IP ranges and ActivityPub (system description). The allow-list and time limit are the requirement's own choices.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general SSRF demands, ActivityPub and HTTPS terms. No named product part is claimed.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q23": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `resource_owner_id` field in `app/models/session_activation.rb` ... MUST be applied to the search index query.",
+   "why": "session_activation.rb:68 uses resource_owner_id for OAuth token data, not search. Also the quote 'A member can only find posts that they wrote, saved, liked...' is story text, not in docs.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The documentation states: 'A member can only find posts that they wrote, saved, liked or were mentioned in, never arbitrary posts from the whole server.'",
+   "why": "That sentence is the story text, not in docs (user_network.md:86 differs). Also resource_owner_id in session_activation.rb:68 is for Doorkeeper tokens, not search.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-q24": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs: searching a remote full URL makes the server fetch it if not in the database",
+   "why": "Quote matches docs/user_network.md:78 (substring). Blocklist/allowlist is in the system description. Other items are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says searching a remote post or account's full URL makes the server fetch it.",
+   "why": "Quote matches user_network.md:78. Blocklist/allowlist is in the system description. Other sentences are requirements.",
+   "doubt": false
+  }
+ }
+}

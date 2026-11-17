@@ -1,0 +1,42 @@
+{
+ "id": "MT-FT-006",
+ "kind": "standard",
+ "title": "Set up text search for members without exposing others",
+ "story": "As a server administrator, I want to turn on advanced text lookup for our community's posts, so that members can find their own content while strangers cannot be hunted down through it.",
+ "acceptance_criteria": [
+  "Only people who are signed in can use the post lookup, and anonymous visitors get no results from it.",
+  "A member can only find posts that they wrote, saved, liked or were mentioned in, never arbitrary posts from the whole server.",
+  "Nobody can search the whole stored collection for charged words in order to track down and target the authors.",
+  "Queries that combine several filters behave predictably, and a member cannot widen results beyond what the combination allows.",
+  "When someone enters the complete web address of a post or account hosted elsewhere, our server handles it safely."
+ ],
+ "barebones_story": "As an admin, I want to enable search on our server.",
+ "fact_sheet": {
+  "source_files": [
+   "user_network.md"
+  ],
+  "identifiers": [
+   "in:",
+   "library",
+   "from:",
+   "from:me",
+   "is:",
+   "has:",
+   "language:"
+  ],
+  "generic_terms": [
+   "ISO 639-1",
+   "ISO8601",
+   "UTC"
+  ],
+  "facts": [
+   "Basic search is available to logged-in users only.",
+   "Searching for the full URL of a remote post or account makes the server fetch it if it is not already in the database.",
+   "Admins may optionally install full-text search.",
+   "Full-text search lets logged-in users find results only from their own posts, favourites, bookmarks and mentions.",
+   "Full-text search is limited for safety reasons so that nobody can search any text across the whole database, which prevents people from searching for controversial terms to find and harass others.",
+   "The in: prefix with library covers posts the user interacted with, public is the global full text search index, and the default searches both when in: is omitted.",
+   "Prefixes are combined with AND, so one cannot search for posts in multiple languages at once."
+  ]
+ }
+}

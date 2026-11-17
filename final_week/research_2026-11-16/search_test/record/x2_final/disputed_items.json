@@ -1,0 +1,95 @@
+{
+ "n_items": 12,
+ "stories": [
+  {
+   "story_id": "MM-US-001",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-001-q04",
+     "text": "**Title.** Secure Redirect to Identity Provider\n\n**Description.** The system must redirect the user to the configured OpenID Connect identity provider's authorization endpoint using a secure URL, preventing open redirect vulnerabilities.\n\n**Rationale.** The user story requires a redirect to the identity provider. While the documentation does not explicitly detail the redirect mechanism, it emphasizes secure access and identity verification (passage 2). General security principles require secure redirects.\n\n**Acceptance criteria.**\n- The redirect URL is validated against a whitelist of allowed IdP endpoints.\n- The redirect uses HTTPS.\n- State parameter is included to prevent CSRF.\n\n**Implementation notes.** Implement a state parameter in the OIDC authorization request to prevent CSRF attacks. Validate the redirect URI against the configured IdP settings.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-002",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-002-q16",
+     "text": "**Title.** Channel Search Access Control\n\n**Description.** The system must ensure that channel search results only return channels that the user is authorized to access based on their membership and channel visibility.\n\n**Rationale.** Private channels require invitations to join (passage 9) and search results must respect team membership (user story).\n\n**Acceptance criteria.**\n- Users cannot find private channels in search results unless they are members.\n- Users can only find channels within teams they are members of, unless cross-team search is enabled.\n- Search results do not leak the existence of private channels to non-members.\n\n**Implementation notes.** (none)\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-003",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-003-q26",
+     "text": "**Title.** Mobile Session Expiry Configuration\n\n**Description.** The system must enforce a configurable session length for mobile users, defaulting to 720 hours, to limit the window of opportunity for session hijacking. The session must expire based on the last credential entry time.\n\n**Rationale.** The documentation states that the session length for mobile is set by the number of hours counted from the last time a user entered their credential, with a default of 720 hours (passage 2).\n\n**Acceptance criteria.**\n- Mobile sessions expire after the configured number of hours (default 720).\n- The session timer resets only when the user re-authenticates with credentials.\n- Expired sessions require full re-authentication via SSO.\n\n**Implementation notes.** Configure the `ServiceSettings.SessionLengthMobileInHours` setting in `config.json` or via the environment variable `MM_SERVICESETTINGS_SESSIONLENGTHMOBILEINHOURS`.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-004",
+   "project": "mattermost",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MM-US-004-q35",
+     "text": "**Title.** Enforce Authorization for Board Export\n\n**Description.** The system must verify that the user initiating a board export has the appropriate permissions to view and export the specific board data. Users without export permissions must be denied access.\n\n**Rationale.** The user story requires that permissions are preserved and implies that only authorized users should be able to transfer project information. Without strict authorization checks, unauthorized users could exfiltrate sensitive project data.\n\n**Acceptance criteria.**\n- A user with 'view' but not 'export' permission receives a 403 Forbidden error when attempting to export a board.\n- A user with 'export' permission successfully generates the export file.\n- Audit logs record the user ID and timestamp of successful and failed export attempts.\n\n**Implementation notes.** Check the user's role and specific board permissions before initiating the export process. Ensure the permission check happens server-side, not just in the UI.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-005",
+   "project": "mattermost",
+   "n_items": 5,
+   "items": [
+    {
+     "qid": "MM-US-005-q01",
+     "text": "**Title.** Validate File Types During Upload\n\n**Description.** The system must validate the file type of all uploaded attachments against a list of allowed and blocked extensions. Invalid or dangerous file types must be rejected before storage.\n\n**Rationale.** The user story acceptance criteria states that 'File types are validated'. While specific allowed types are not listed in the provided passages, general security best practices and the context of blocking specific types like .7z (passage 12) imply a validation mechanism is required.\n\n**Acceptance criteria.**\n- Files with disallowed extensions are rejected with a clear error message.\n- Files with allowed extensions are accepted for further processing.\n- File type validation occurs before the file is written to storage.\n\n**Implementation notes.** Implement a whitelist of allowed file extensions. Check the file extension and, if possible, the magic bytes to prevent spoofing. Log rejected file types for security monitoring.\n"
+    },
+    {
+     "qid": "MM-US-005-q06",
+     "text": "**Title.** Encryption of Files at Rest\n\n**Description.** Files uploaded to the system must be protected using hardware or software disk encryption solutions applied to the server used for local/network storage or S3-compatible storage.\n\n**Rationale.** The documentation states that encryption-at-rest is available for files stored via hardware and software disk encryption solutions applied to the server used for local/network storage or S3-compatible storage (passage 2).\n\n**Acceptance criteria.**\n- Files stored on local/network storage or S3-compatible storage are encrypted at rest using disk encryption solutions.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "MM-US-005-q11",
+     "text": "**Title.** File Type Validation and SVG Security\n\n**Description.** The system must validate file types during upload. If SVG previews are enabled, the system must account for the security risks associated with untrusted users.\n\n**Rationale.** Enabling SVGs is not recommended in environments where not all users are trusted (passage 11).\n\n**Acceptance criteria.**\n- Files are validated against allowed types before upload completion.\n- SVG previews are disabled by default (passage 11).\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "MM-US-005-q12",
+     "text": "**Title.** Secure File Transfer\n\n**Description.** All file uploads and downloads must be secured using Transport Layer Security (TLS) encryption.\n\n**Rationale.** The documentation states that Transport Layer Security (TLS) Encryption secures data in transit by encrypting communications (passage 1).\n\n**Acceptance criteria.**\n- Verify that file uploads are performed over a TLS-encrypted connection.\n- Verify that file downloads are performed over a TLS-encrypted connection.\n\n**Implementation notes.** (none)\n"
+    },
+    {
+     "qid": "MM-US-005-q33",
+     "text": "**Title.** Access Control for File Downloads\n\n**Description.** Download links for file attachments must be restricted to users who have permission to view the message or channel containing the file.\n\n**Rationale.** The documentation states that granular permissions limit access to sensitive files and data to only authorized users (passage 1). File attachments are classified as high sensitivity data in the system context.\n\n**Acceptance criteria.**\n- A user without access to a private channel cannot download a file attached in that channel.\n- A user with access to a public channel can download files attached in that channel.\n- Direct message attachments are only accessible to the participants of the DM.\n\n**Implementation notes.** Ensure that the file download endpoint checks the user's permissions against the channel or DM where the file was posted. Do not rely on obscurity of the file URL.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MM-US-006",
+   "project": "mattermost",
+   "n_items": 3,
+   "items": [
+    {
+     "qid": "MM-US-006-q05",
+     "text": "**Title.** Automatic Creation of Default Channels on Team Creation\n\n**Description.** When a new team is created, the system must automatically create the 'Town Square' and 'Off-Topic' channels, as well as any channels specified in the 'ExperimentalDefaultChannels' configuration setting.\n\n**Rationale.** The documentation states that when a team is added, the 'Town Square' and 'Off-Topic' channels will also be created automatically, as well as any default channels set in the 'ExperimentalDefaultChannels config setting' (passage 1).\n\n**Acceptance criteria.**\n- Creating a new team results in the automatic creation of 'Town Square' and 'Off-Topic' channels.\n- If 'ExperimentalDefaultChannels' is configured with specific channel names, those channels are also created upon team creation.\n\n**Implementation notes.** Ensure the team creation service triggers the channel creation logic for default channels immediately after the team record is persisted.\n"
+    },
+    {
+     "qid": "MM-US-006-q25",
+     "text": "**Title.** Enforce RBAC for Team and Channel Creation\n\n**Description.** The system must enforce role-based access control (RBAC) to determine which users can create teams and channels. Only users with the appropriate permissions granted via the System Scheme or a Team Override Scheme may perform these actions.\n\n**Rationale.** The documentation states that the Mattermost permission system is based on a modified RBAC architecture, using roles to determine which users have the ability to perform various actions, such as creating teams and managing channels (passage 1).\n\n**Acceptance criteria.**\n- Users without the 'Create Teams' permission cannot create new teams.\n- Users without the 'Create Channels' permission cannot create new channels.\n- Users with the appropriate permissions can successfully create teams and channels.\n\n**Implementation notes.** Verify that the backend API endpoints for team and channel creation check the user's role permissions against the active scheme (System or Team Override) before processing the request.\n"
+    },
+    {
+     "qid": "MM-US-006-q27",
+     "text": "**Title.** Automate Default Channel Creation for New Teams\n\n**Description.** When a new team is created, the system must automatically create the 'Town Square' and 'Off-Topic' channels, as well as any channels specified in the 'ExperimentalDefaultChannels' configuration setting. This ensures a consistent baseline structure for all teams.\n\n**Rationale.** The documentation states that when a team is added, the 'Town Square' and 'Off-Topic' channels will also be created automatically, as well as any default channels set in the 'ExperimentalDefaultChannels config setting' (passage 1). This standardizes the workspace structure.\n\n**Acceptance criteria.**\n- Creating a new team results in the automatic creation of 'Town Square' and 'Off-Topic' channels.\n- Channels listed in the 'ExperimentalDefaultChannels' config are created in the new team.\n\n**Implementation notes.** Ensure the team creation service triggers the channel creation logic for default channels immediately after the team record is persisted.\n"
+    }
+   ]
+  }
+ ]
+}

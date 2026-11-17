@@ -1,0 +1,151 @@
+{
+ "story_id": "MM-US-004",
+ "project": "mattermost",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "MM-US-004-q01",
+   "text": "**Title.** Protect Exported Data in Transit\n\n**Description.** The export file containing board data must be transmitted over an encrypted channel to prevent interception of sensitive project information.\n\n**Rationale.** Board data is considered sensitive project information. Transmitting it over an unencrypted connection exposes it to man-in-the-middle attacks.\n\n**Acceptance criteria.**\n- The HTTP response for the board export is served over HTTPS.\n- No board data is visible in plaintext in network traffic captures.\n\n**Implementation notes.** Ensure the export endpoint is configured to require TLS. Do not allow HTTP fallback for this endpoint.\n"
+  },
+  {
+   "qid": "MM-US-004-q02",
+   "text": "**Title.** Board Export Data Integrity\n\n**Description.** The system must ensure that the exported board data is complete and has not been tampered with during the export process.\n\n**Rationale.** The user story requires that data integrity is maintained during the transfer of project information.\n\n**Acceptance criteria.**\n- Exported files include checksums or digital signatures to verify integrity.\n- The exported data matches the source data state at the time of export.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q03",
+   "text": "**Title.** Access Control for Board Import/Export\n\n**Description.** The system must enforce role-based permissions to ensure that only users with appropriate privileges can initiate board import or export operations. Unauthorized users must be denied access to these functions.\n\n**Rationale.** The user story requires that 'Permissions are preserved'. The system context lists 'Role-based permissions' as a core feature. General security principles dictate that data export/import capabilities must be restricted to authorized personnel to prevent data exfiltration or unauthorized data injection.\n\n**Acceptance criteria.**\n- Users without export permissions cannot initiate a board export.\n- Users without import permissions cannot initiate a board import.\n- Access attempts by unauthorized users are logged and denied.\n\n**Implementation notes.** Verify that the API endpoints for board import/export check the user's role and team permissions before processing the request.\n"
+  },
+  {
+   "qid": "MM-US-004-q04",
+   "text": "**Title.** Imported Board Data Validation\n\n**Description.** The system must validate all imported board data to ensure it does not contain malicious content or malformed structures that could compromise the system.\n\n**Rationale.** Importing files from external sources poses a risk of injection attacks or system instability.\n\n**Acceptance criteria.**\n- Imported files are scanned for malicious code.\n- Imported data structures conform to the expected schema.\n- The system rejects files that attempt to exploit parsing vulnerabilities.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q05",
+   "text": "**Title.** Data Integrity for Boards Import/Export\n\n**Description.** The system must ensure that the integrity of board data is maintained during the export and import processes to prevent unauthorized modification or corruption.\n\n**Rationale.** The user story requires that data integrity is maintained during the transfer of project information.\n\n**Acceptance criteria.**\n- Verify that exported board data matches the source data exactly.\n- Verify that imported board data is identical to the exported file content.\n- Ensure any corruption in the file results in an import failure rather than partial/incorrect data loading.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q06",
+   "text": "**Title.** Enforce Authorization for Board Export\n\n**Description.** The system must verify that the user performing a board export has the necessary permissions to view all data contained within the board before generating the export file.\n\n**Rationale.** The user story requires that permissions are preserved. Without strict authorization checks, a user could export data from boards they do not have access to, violating access control principles.\n\n**Acceptance criteria.**\n- A user without view permissions for a board cannot export it.\n- A user with view permissions can export the board.\n- Exporting a board does not grant the user additional permissions.\n\n**Implementation notes.** Check user roles and board membership status before initiating the export process.\n"
+  },
+  {
+   "qid": "MM-US-004-q07",
+   "text": "**Title.** Data Integrity and Permission Preservation during Import/Export\n\n**Description.** The system must ensure that board data integrity is maintained and user permissions are preserved during the import and export processes.\n\n**Rationale.** The user story requires that data integrity is maintained and permissions are preserved.\n\n**Acceptance criteria.**\n- Exported board files contain all necessary data to reconstruct the board state.\n- Imported board data matches the original state of the source data.\n- Permissions assigned to boards and their components are correctly applied after import.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q08",
+   "text": "**Title.** Data Integrity Verification During Export\n\n**Description.** The system shall ensure that the exported board data accurately reflects the current state of the board, including all cards, comments, and activities. A checksum or hash of the exported data shall be provided to allow verification of integrity.\n\n**Rationale.** Data integrity is a key acceptance criterion. Users need assurance that the exported file is a faithful representation of the board data at the time of export. This is critical for compliance and backup purposes.\n\n**Acceptance criteria.**\n- The exported file contains all data present in the board at the time of export.\n- A SHA-256 hash of the exported file is generated and made available to the user.\n- Re-importing the exported file results in a board state identical to the original.\n\n**Implementation notes.** Generate a cryptographic hash of the final export file before delivery. Store the hash in the export metadata if applicable.\n"
+  },
+  {
+   "qid": "MM-US-004-q09",
+   "text": "**Title.** Secure Storage of Exported Files\n\n**Description.** Exported board files must be stored in a secure location with restricted access. If stored on the server, they must be encrypted at rest. If delivered to the user, they must be transmitted over a secure channel.\n\n**Rationale.** Exported files may contain sensitive project data. Protecting them at rest and in transit prevents unauthorized access.\n\n**Acceptance criteria.**\n- Exported files are stored in a directory with restricted file system permissions.\n- Exported files are encrypted at rest using a strong encryption algorithm.\n- Files are downloaded over HTTPS.\n\n**Implementation notes.** Use AES-256 encryption for files stored on the server. Ensure the download endpoint uses TLS 1.2 or higher.\n"
+  },
+  {
+   "qid": "MM-US-004-q10",
+   "text": "**Title.** Board Data Integrity Verification\n\n**Description.** The system must ensure that the data imported from a file is identical to the original data and that no unauthorized modifications occur during the process.\n\n**Rationale.** The user story requires that data integrity is maintained.\n\n**Acceptance criteria.**\n- Checksums or similar mechanisms verify the integrity of the imported file.\n- Post-import data matches the source file content.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q11",
+   "text": "**Title.** Preservation of Permissions on Import\n\n**Description.** When a board is imported, the system must preserve the permission structure defined in the export file. Users and roles referenced in the export must be mapped correctly to the target system. If a user does not exist in the target system, the import should handle this gracefully (e.g., skip or create guest user, depending on policy).\n\n**Rationale.** The user story explicitly requires 'Permissions are preserved'. Incorrect permission mapping can lead to unauthorized access or loss of access (OWASP ASVS V4).\n\n**Acceptance criteria.**\n- After import, the board's permission settings match those in the export file.\n- If a user referenced in the export does not exist in the target system, the import does not fail but handles the missing user according to the defined policy.\n- Audit logs record any permission mapping issues during import.\n\n**Implementation notes.** Map user IDs from the export file to user IDs in the target system. If a user is not found, log a warning and either skip the permission assignment or assign it to a default role, as configured.\n"
+  },
+  {
+   "qid": "MM-US-004-q12",
+   "text": "**Title.** Secure Export File Generation\n\n**Description.** Exported board files must be generated in a secure manner to prevent information leakage or unauthorized modification.\n\n**Rationale.** Exporting sensitive project information requires protection against tampering and unauthorized access.\n\n**Acceptance criteria.**\n- Exported files are stored in a secure location before download.\n- The system ensures that only authorized users can trigger or download board exports.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q13",
+   "text": "**Title.** Access Control for Boards Import/Export\n\n**Description.** The system must ensure that permissions are preserved during the import and export of board data, and that only authorized users can perform these actions.\n\n**Rationale.** The user story requires that permissions are preserved.\n\n**Acceptance criteria.**\n- Verify that exported files contain the necessary permission metadata.\n- Verify that after importing a board, the original permission settings are applied.\n- Verify that users without appropriate permissions cannot trigger export or import functions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q14",
+   "text": "**Title.** Limit Import File Size and Type\n\n**Description.** The system must enforce limits on the size and file type of imported board files to prevent denial of service attacks and resource exhaustion.\n\n**Rationale.** Large or unexpected file types can be used to exhaust server resources (memory, CPU, disk) or trigger vulnerabilities in file processing libraries. This is a standard defense against DoS attacks via file upload/import.\n\n**Acceptance criteria.**\n- Uploading a file larger than the configured limit (e.g., 10MB) results in a 413 Payload Too Large error.\n- Uploading a file with an unsupported extension (e.g., .exe, .sh) is rejected.\n- The server does not crash or become unresponsive when processing a large file.\n\n**Implementation notes.** Configure the web server and application framework to limit request body size. Validate the MIME type and file extension against a whitelist.\n"
+  },
+  {
+   "qid": "MM-US-004-q15",
+   "text": "**Title.** Data Integrity Verification During Import\n\n**Description.** The system must verify the integrity of the imported data before committing it to the database. If the import process fails midway, the system must roll back any partial changes to maintain data consistency.\n\n**Rationale.** Partial imports can leave the system in an inconsistent state. Transactional integrity ensures that either the entire import succeeds or no changes are made.\n\n**Acceptance criteria.**\n- If an import fails due to a database error, no partial data is committed.\n- The system provides a clear error message indicating the failure and the need to retry.\n- The board state remains unchanged after a failed import.\n\n**Implementation notes.** Use database transactions to wrap the import process. Roll back the transaction if any step fails.\n"
+  },
+  {
+   "qid": "MM-US-004-q16",
+   "text": "**Title.** Access Control for Board Data Transfer\n\n**Description.** The system must enforce role-based permissions to ensure that only users with appropriate privileges can initiate board imports or exports. Users without the necessary permissions must be denied access to these features.\n\n**Rationale.** The user story requires that 'Permissions are preserved'. The system context lists 'Role-based permissions' as a core feature. General security principles dictate that data export/import capabilities must be restricted to authorized users to prevent data exfiltration or unauthorized modification.\n\n**Acceptance criteria.**\n- Users without export permissions cannot initiate a board export.\n- Users without import permissions cannot initiate a board import.\n- Access attempts by unauthorized users are logged and denied.\n\n**Implementation notes.** Verify that the API endpoints for board import/export check the user's role and team permissions before processing the request.\n"
+  },
+  {
+   "qid": "MM-US-004-q17",
+   "text": "**Title.** Preserve Permissions During Import\n\n**Description.** When importing board data, the system must correctly map and apply the permission structures defined in the file to the imported board, ensuring that access controls are not lost or altered.\n\n**Rationale.** The user story explicitly states that permissions must be preserved. Failure to do so could result in unauthorized access to the imported project information.\n\n**Acceptance criteria.**\n- After import, users who had access to the original board have the same level of access to the imported board.\n- Users who did not have access to the original board do not gain access to the imported board.\n\n**Implementation notes.** Ensure the import logic maps user IDs and roles from the file to the current system's user base, handling missing users appropriately (e.g., creating guest accounts or skipping permissions).\n"
+  },
+  {
+   "qid": "MM-US-004-q18",
+   "text": "**Title.** Preservation of Permissions During Import\n\n**Description.** The system shall preserve the permission settings and access controls defined in the imported board data. If the import file contains permission definitions, they shall be applied only if the importing user has the authority to modify permissions.\n\n**Rationale.** The acceptance criteria state that permissions must be preserved. Incorrectly applying permissions from an import file could lead to privilege escalation or loss of access control.\n\n**Acceptance criteria.**\n- Permissions defined in the import file are applied to the imported board.\n- If the importing user lacks permission to modify access controls, the import either fails or applies default safe permissions.\n- No user gains elevated privileges as a result of the import process.\n\n**Implementation notes.** Map the permission fields in the import file to the system's role-based access control model. Validate that the importing user has the necessary rights to set the specified permissions.\n"
+  },
+  {
+   "qid": "MM-US-004-q19",
+   "text": "**Title.** Data Integrity Verification for Imported Files\n\n**Description.** The system must validate the integrity of imported board files before processing. This includes checking file format validity and ensuring that the data structure matches the expected schema to prevent corruption or injection of malformed data.\n\n**Rationale.** The user story requires that data integrity is maintained. Importing unvalidated files could lead to data corruption or security vulnerabilities such as deserialization attacks.\n\n**Acceptance criteria.**\n- Importing a file with an invalid format results in an error and no data is written.\n- Importing a file with a corrupted structure results in an error and no data is written.\n- Valid files are imported successfully with all data points intact.\n\n**Implementation notes.** Implement schema validation for the imported JSON or file format. Reject files that do not conform to the expected board data structure.\n"
+  },
+  {
+   "qid": "MM-US-004-q20",
+   "text": "**Title.** Access Control for Board Export\n\n**Description.** The system must restrict the ability to export board data to users with appropriate permissions (e.g., board owner, admin, or explicit export permission). Unauthorized users must not be able to trigger board exports.\n\n**Rationale.** Board data may contain sensitive project information. The system context lists 'User information' and 'File attachments' as high sensitivity. Access control is a core security principle (OWASP ASVS V4).\n\n**Acceptance criteria.**\n- A user without export permissions receives a 403 Forbidden error when attempting to export a board.\n- A user with export permissions can successfully export a board they own or have access to.\n- Audit logs record the user ID and timestamp of every board export attempt.\n\n**Implementation notes.** Check user role and board membership before initiating the export process. Use the existing permission system for boards.\n"
+  },
+  {
+   "qid": "MM-US-004-q21",
+   "text": "**Title.** Secure Handling of Board Export Files\n\n**Description.** Exported board data files must be stored securely and transmitted over encrypted channels. The system must ensure that export files are not accessible to unauthorized users after generation.\n\n**Rationale.** Board data may contain sensitive project information. The system context indicates a 'High' security profile. General data protection principles require that exported data be protected at rest and in transit.\n\n**Acceptance criteria.**\n- Export files are stored in a directory with restricted access permissions.\n- Download links for export files are temporary and secure.\n- Export files are not accessible via the public web root without authentication.\n\n**Implementation notes.** Use secure file storage mechanisms and ensure that file download endpoints require valid session tokens.\n"
+  },
+  {
+   "qid": "MM-US-004-q22",
+   "text": "**Title.** Data Integrity for Boards Import/Export\n\n**Description.** The system must ensure that the integrity of Boards data is maintained during the export and import processes to prevent unauthorized modification or corruption.\n\n**Rationale.** The user story requires that data integrity is maintained during the transfer of project information.\n\n**Acceptance criteria.**\n- Verify that exported Board data remains unchanged when re-imported.\n- Verify that any corruption or tampering in the export file is detected during import.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q23",
+   "text": "**Title.** Board Import Access Control\n\n**Description.** The system must restrict the ability to import board data to users with appropriate permissions.\n\n**Rationale.** The user story requires that permissions are preserved, implying that unauthorized users should not be able to overwrite or inject board data.\n\n**Acceptance criteria.**\n- Only users with authorized roles can initiate a board import.\n- Imported data respects the existing permission model of the target environment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q24",
+   "text": "**Title.** Audit Logging for Board Import and Export Operations\n\n**Description.** The system must log all board import and export operations to the audit log.\n\n**Rationale.** The documentation states that `bulkExport` and `bulkImport` are audit event types (passage 13).\n\n**Acceptance criteria.**\n- Every initiation of a board export is recorded in the audit log.\n- Every initiation of a board import is recorded in the audit log.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q25",
+   "text": "**Title.** Audit Logging for Board Import and Export\n\n**Description.** The system must log all board import and export operations to the audit log.\n\n**Rationale.** The documentation indicates that export and import operations are captured as audit events (passage 13).\n\n**Acceptance criteria.**\n- Every successful board export generates an audit log entry.\n- Every successful board import generates an audit log entry.\n- Audit logs include the relevant event names for these operations.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q26",
+   "text": "**Title.** Audit Logging for Board Import and Export Operations\n\n**Description.** The system must log all bulk import and export operations related to board data to the audit log.\n\n**Rationale.** The documentation states that `bulkImport` and `bulkExport` are audit event types (passage 13).\n\n**Acceptance criteria.**\n- Every board export operation triggers a `bulkExport` audit event.\n- Every board import operation triggers a `bulkImport` audit event.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q27",
+   "text": "**Title.** Access Control for Board Import and Export\n\n**Description.** Access to board import and export functionality must be restricted to authorized users based on defined permissions.\n\n**Rationale.** The user story requires that permissions are preserved, implying that access control is a critical component of the feature.\n\n**Acceptance criteria.**\n- Users without appropriate permissions cannot initiate a board export.\n- Users without appropriate permissions cannot initiate a board import.\n- Imported data adheres to the permission model of the target environment.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q28",
+   "text": "**Title.** Access Control for Board Import and Export\n\n**Description.** Access to import and export board data must be restricted to authorized users based on defined permissions.\n\n**Rationale.** The user story requires that permissions are preserved during the import/export process.\n\n**Acceptance criteria.**\n- Users without appropriate permissions cannot initiate a board export.\n- Users without appropriate permissions cannot initiate a board import.\n- Imported board data maintains the permission settings defined in the source file.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q29",
+   "text": "**Title.** Preservation of Permissions in Imported Boards\n\n**Description.** When importing board data, the system must preserve the permission settings associated with the board and its cards. If the import file contains permission metadata, it must be applied correctly; if not, default secure permissions should be applied.\n\n**Rationale.** The user story explicitly states that permissions are preserved. Failure to do so could result in unauthorized access to board content after import.\n\n**Acceptance criteria.**\n- Importing a board with defined permissions results in those permissions being active.\n- Importing a board without permission metadata results in default restricted permissions.\n- Users who did not have access to the original board do not gain access after import unless explicitly granted.\n\n**Implementation notes.** Map the permission fields in the import file to the internal permission model. If fields are missing, apply the most restrictive default role.\n"
+  },
+  {
+   "qid": "MM-US-004-q30",
+   "text": "**Title.** Exclusion of Boards from Compliance Exports\n\n**Description.** The system must ensure that Boards data is not included in compliance exports.\n\n**Rationale.** The documentation states that Boards (including cards, comments, and board activities) are not included in the compliance export functionality (passage 1).\n\n**Acceptance criteria.**\n- Verify that a compliance export does not contain any Boards data.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q31",
+   "text": "**Title.** Audit Logging for Board Import/Export Operations\n\n**Description.** The system must record audit log entries for all board import and export operations. These entries must include the actor's user ID, session ID, IP address, and the specific event name indicating the import or export action.\n\n**Rationale.** Passage 13 lists 'bulkExport' and 'bulkImport' as audit event types for data operations. Passage 9 defines the audit log schema requiring actor details (user_id, session_id, ip_address) and event specifics. While Passage 5 notes Boards are excluded from *compliance* exports, general audit logging for data movement is a standard security control for sensitive data transfer.\n\n**Acceptance criteria.**\n- An audit log entry is created when a user exports board data.\n- An audit log entry is created when a user imports board data.\n- The audit log entry contains the user_id, session_id, and ip_address of the actor.\n- The audit log entry specifies the event_name as 'bulkExport' or 'bulkImport'.\n\n**Implementation notes.** Ensure the board import/export modules trigger the standard audit logging mechanism with the appropriate event names defined in the audit schema.\n"
+  },
+  {
+   "qid": "MM-US-004-q32",
+   "text": "**Title.** Imported Board Data Validation\n\n**Description.** The system must validate all imported board data to ensure it does not contain malicious content or corrupt the existing database state.\n\n**Rationale.** Importing files can introduce malicious code or malformed data that threatens system integrity.\n\n**Acceptance criteria.**\n- Imported files are scanned for malicious patterns.\n- Data types and structures in the import file match the expected schema.\n- The system rejects files that attempt to perform unauthorized operations.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q33",
+   "text": "**Title.** Exclusion of Boards from Compliance Exports\n\n**Description.** The system must ensure that Boards data is not included in the compliance export functionality.\n\n**Rationale.** The documentation states that Mattermost Boards (including cards, comments, and board activities) are not included in the compliance export functionality (passage 1).\n\n**Acceptance criteria.**\n- Verify that a compliance export does not contain any data related to Boards.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-004-q34",
+   "text": "**Title.** Protect Exported Board Data in Transit\n\n**Description.** Board export files must be transmitted over encrypted channels to prevent interception of sensitive project information.\n\n**Rationale.** Board data may contain sensitive project information. The system context indicates a high security profile. Protecting data in transit is a fundamental security requirement for file transfers.\n\n**Acceptance criteria.**\n- Export files are downloaded over HTTPS.\n- No board data is transmitted over unencrypted connections.\n\n**Implementation notes.** Ensure all endpoints serving export files enforce TLS.\n"
+  },
+  {
+   "qid": "MM-US-004-q35",
+   "text": "**Title.** Enforce Authorization for Board Export\n\n**Description.** The system must verify that the user initiating a board export has the appropriate permissions to view and export the specific board data. Users without export permissions must be denied access.\n\n**Rationale.** The user story requires that permissions are preserved and implies that only authorized users should be able to transfer project information. Without strict authorization checks, unauthorized users could exfiltrate sensitive project data.\n\n**Acceptance criteria.**\n- A user with 'view' but not 'export' permission receives a 403 Forbidden error when attempting to export a board.\n- A user with 'export' permission successfully generates the export file.\n- Audit logs record the user ID and timestamp of successful and failed export attempts.\n\n**Implementation notes.** Check the user's role and specific board permissions before initiating the export process. Ensure the permission check happens server-side, not just in the UI.\n"
+  },
+  {
+   "qid": "MM-US-004-q36",
+   "text": "**Title.** Access Control for Boards Import/Export\n\n**Description.** The system must enforce existing permission models when importing board data to ensure that permissions are preserved and access is not inappropriately escalated.\n\n**Rationale.** The user story requires that permissions are preserved during the import/export process.\n\n**Acceptance criteria.**\n- Verify that imported boards retain the correct permission settings as defined in the source.\n- Verify that only authorized users can perform export and import actions based on existing role-based permissions.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

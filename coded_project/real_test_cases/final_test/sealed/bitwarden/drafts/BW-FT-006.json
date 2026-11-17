@@ -1,0 +1,37 @@
+{
+  "id": "BW-FT-006",
+  "kind": "standard",
+  "title": "Add access checks to a new shared item feature",
+  "story": "As a backend developer, I want to add permission checks to a new feature that lets team members work on shared items, so that each person can only do the actions they are allowed to do on each item.",
+  "acceptance_criteria": [
+    "Every action on a shared item is allowed only after a decision that considers the person, the item, and the wanted action.",
+    "The rules that allow or deny actions live in separate, focused pieces of code that the owning team can maintain on its own.",
+    "Access is granted if at least one rule approves the action, and it is denied when no rule approves it.",
+    "Reading many items at once does not skip the permission rules or quietly copy them into places where they can drift apart.",
+    "Permission checks that run once for each item in a list do not cause slow or excessive database work."
+  ],
+  "barebones_story": "As a developer, I want to add permission checks to the new sharing feature.",
+  "fact_sheet": {
+    "source_files": [
+      "architecture/0022-server-authorization.md"
+    ],
+    "identifiers": [
+      "IAuthorizationHandler",
+      "IAuthorizationService",
+      "AuthorizationService"
+    ],
+    "generic_terms": [
+      "ASP.NET Core",
+      "C#"
+    ],
+    "facts": [
+      "Resource-based authorization decides based on the resource accessed, the user accessing it, and the operations the user wants to take.",
+      "Developers define authorization logic by implementing one or more IAuthorizationHandler classes for the resource being accessed.",
+      "The default implementation of IAuthorizationService calls each handler for the resource to find at least one that authorizes the action.",
+      "Bulk read operations fit the interface poorly and are likely to duplicate some authorization logic in another class or database query.",
+      "Handlers may be called in a loop for each resource being authorized, so database calls inside handlers need care.",
+      "The approach is server-side only, so client code must keep its own logic to enable or disable UI flows.",
+      "Additional sources of authorization, such as scoped user API keys, can be supported by defining additional handlers."
+    ]
+  }
+}

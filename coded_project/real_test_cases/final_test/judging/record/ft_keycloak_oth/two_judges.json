@@ -1,0 +1,1346 @@
+{
+ "KC-FT-001-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "To configure mod_auth_openidc, client_id and client_secret are required",
+   "why": "mod-auth-openidc.md lines 22-26 list client_id and client_secret as needed for mod_auth_openidc. Rest is general protection demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "mod_auth_openidc configuration needs client_id and client_secret",
+   "why": "mod-auth-openidc.md lines 22-26 list the client_id and the client_secret as needed.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q02": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Use the Keycloak built-in hashing mechanism for client secrets",
+   "why": "No doc or code line shows hashing of client secrets. ClientEntity.java:78 stores a plain SECRET column. PBKDF2 docs are for passwords, not client secrets.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "client secret MUST be stored in the Keycloak database using a strong, salted hashing algorithm ... Use the Keycloak built-in hashing mechanism for client secrets",
+   "why": "Docs show no hashing of client secrets (grep found none). Claims a built-in hashing mechanism with no support. features-disabled is real (server-features.md:91).",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands for logging content and log injection resistance. CVE-free; no named product part is claimed as existing. Standard concepts only.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands for logging content and log injection resistance. No documented product part is named or claimed.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The documentation shows an example configuration using OIDCCryptoPassphrase",
+   "why": "mod-auth-openidc.md line 47 has OIDCCryptoPassphrase in the example configuration.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation shows an example configuration using OIDCCryptoPassphrase",
+   "why": "mod-auth-openidc.md line 47 has OIDCCryptoPassphrase in the example config.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q05": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "setSsoSessionIdleTimeout correctly updates the session expiration in the Infinispan cache",
+   "why": "Method exists on RealmModel.java:215 only as a setter. No shown line says it updates Infinispan expiration or applies across the cache.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The `setSsoSessionIdleTimeout` method correctly updates the session expiration in the Infinispan cache",
+   "why": "Method exists in RealmModel.java:215 as a plain realm setter. No line shows it updates the Infinispan cache; not in docs.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Example config sets OIDCClientSecret in the Apache config",
+   "why": "mod-auth-openidc.md line 52 has OIDCClientSecret, as a ${CLIENT_SECRET} placeholder, not a literal secret. Wording 'directly' is loose.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Example configuration sets OIDCClientSecret in the Apache config",
+   "why": "mod-auth-openidc.md line 52 has OIDCClientSecret in the config, as a ${CLIENT_SECRET} variable, not a literal. 'Directly' is loose.",
+   "doubt": true
+  }
+ },
+ "KC-FT-001-B-q07": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "Keycloak has 'Require Proof Key for Code Exchange' enabled; client's `public_client` flag",
+   "why": "No such label found in docs or admin UI messages. Real model name is publicClient (ClientModel.java:207), not public_client. PKCE failure warning log is also unsupported.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "'Require Proof Key for Code Exchange' enabled; client's `public_client` flag is set correctly",
+   "why": "No 'public_client' in docs or server code. No setting named 'Require Proof Key for Code Exchange' found; docs name the pkce-enforcer executor.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Example sets OIDCProviderMetadataURL with ${KC_ADDR}{kc_realms_path}",
+   "why": "mod-auth-openidc.md line 49 shows exactly this OIDCProviderMetadataURL value.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "OIDCProviderMetadataURL example uses ${KC_ADDR}{kc_realms_path}/...",
+   "why": "mod-auth-openidc.md line 49 shows this exact directive and value.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Example shows OIDCRedirectURI as http://${HOSTIP}/...",
+   "why": "mod-auth-openidc.md line 53 shows OIDCRedirectURI http://${HOSTIP}/${CLIENT_APP_NAME}/redirect_uri.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage shows OIDCRedirectURI example with http://${HOSTIP}/...",
+   "why": "mod-auth-openidc.md line 53 shows exactly this OIDCRedirectURI with http. Other parts are demands or standards.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "CVE-2023-6927 and wildcard bypass come from the system description. Other text is general redirect URI validation demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Demands only. CVE-2023-6927 comes from the system description. No product part is named.",
+   "doubt": false
+  }
+ },
+ "KC-FT-001-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keycloak has an audit logging feature for login and admin events",
+   "why": "Repo docs events.adoc:2,5 'Configuring auditing to track events'; login.adoc:13 'Save events'. Not in the extracted docs folder.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands. 'Keycloak's audit logging feature' names no documented part; docs have no match. Treated as no claim.",
+   "doubt": true
+  }
+ },
+ "KC-FT-001-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Apache module uses OIDCClientID, OIDCClientSecret and the openid-configuration URL",
+   "why": "mod-auth-openidc.md lines 51-52 show OIDCClientID and OIDCClientSecret; line 30 names the openid-configuration url.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "OIDCClientID and OIDCClientSecret are used by the Apache module; openid-configuration URL",
+   "why": "mod-auth-openidc.md lines 51-52 show both directives; line 30 names the openid-configuration URL.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Containerfile runs /opt/keycloak/bin/kc.sh build to make an optimized image for the Operator",
+   "why": "server-containers.md:74 and server-db.md:97,113 show the same build command and the Operator optimized-image need.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Containerfile includes /opt/keycloak/bin/kc.sh build to make an optimized image.",
+   "why": "server-db.md:114 shows RUN /opt/keycloak/bin/kc.sh build with the comment that the Operator needs an optimized image.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q02": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "DockerKeycloakDistribution test MUST verify the image has no tar.gz artifacts (comment at DockerKeycloakDistribution.java:116, Dockerfile referenced at :129)",
+   "why": "quarkus/container/Dockerfile exists, but the class is not in the allowed folders and the line 116/129 claims are unchecked. The real Dockerfile uses ubi9-micro, not alpine.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Build from quarkus/container/Dockerfile, referenced in DockerKeycloakDistribution.java:129.",
+   "why": "Line 129 resolves container/Dockerfile; line 116 comment names tar.gz. Rest (non-root, trivy, multi-stage) is generic or the item's own choice.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Add JDBC JARs to /opt/keycloak/providers with chmod 644, chown keycloak, run kc.sh build",
+   "why": "server-db.md:106,164 shows --chown=keycloak:keycloak --chmod=644, KC_DB=oracle/mssql, and the build step; server-containers.md:62 shows quay.io/keycloak/keycloak.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JDBC drivers go in /opt/keycloak/providers/ with chmod 644, chown keycloak:keycloak; kc.sh build; KC_DB oracle or mssql.",
+   "why": "server-db.md:106-111 (oracle) and :164-166 (mssql) show ADD --chown --chmod=644, quay.io/keycloak/keycloak base, KC_DB, kc.sh build.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use --features-disabled (for example impersonation); a feature in both lists is not allowed",
+   "why": "server-features.md:91-98 shows --features-disabled, the impersonation example, and that a feature in both lists is not allowed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use --features-disabled to disable features such as impersonation.",
+   "why": "server-features.md:91-97 documents the option, the impersonation example and the both-lists rule.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Command includes --features-disabled=impersonation; feature in both lists is not allowed",
+   "why": "server-features.md:91-98 supports the option, the impersonation example and the conflict rule. Startup failure is the requirement's own demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Command includes --features-disabled=impersonation; a feature in both lists fails.",
+   "why": "server-features.md:95 gives the impersonation example; :97 says a feature in both lists is not allowed.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general secret handling; Kubernetes Secrets and Vault are third-party names. Credentials and relational database come from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to keep DB credentials in a secret store. The passage 12 remark is not a product claim; system description does list credentials as critical.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JDBC drivers ojdbc17.jar and mssql-jdbc.jar go to /opt/keycloak/providers/",
+   "why": "server-db.md:106 and 164 show the ADD lines with these exact file names and the providers path.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "JDBC drivers go into /opt/keycloak/providers/ during image build (ojdbc17.jar, mssql-jdbc.jar).",
+   "why": "server-db.md:106 and :164 add ojdbc17.jar and mssql-jdbc.jar to /opt/keycloak/providers/.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_DB, KC_HEALTH_ENABLED, KC_METRICS_ENABLED set with ENV before the kc.sh build step",
+   "why": "server-db.md:109-114 and server-containers.md:65-74 show these ENV lines before RUN kc.sh build.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Build-time options KC_DB, KC_HEALTH_ENABLED, KC_METRICS_ENABLED are set before the build step.",
+   "why": "server-containers.md:65-69 and server-db.md:109-113 show these ENV lines before RUN kc.sh build.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General secret management demands with third-party names. No claim about a named part of Keycloak.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic secret handling (Kubernetes Secrets, Vault). 'Credentials critical' repeats the system description. No product-specific name.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use --features-disabled build parameter, for example impersonation; feature in both lists is a conflict",
+   "why": "server-features.md:91-98 shows the build option, the impersonation example and the not-allowed conflict.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use the --features-disabled build parameter to disable features such as impersonation.",
+   "why": "server-features.md:91-97 documents --features-disabled as a build option, example impersonation, and no feature in both lists.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The `DockerKeycloakDistribution` test MUST verify that no secrets are present in the image layers by scanning",
+   "why": "Name is not in the documentation or the allowed code folders (only in the excluded tests folder). Its role is unchecked.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The DockerKeycloakDistribution test MUST verify no secrets are in image layers.",
+   "why": "Real class in quarkus/tests/junit5 (DockerKeycloakDistribution.java); new work requested only. Other content is generic secret handling.",
+   "doubt": false
+  }
+ },
+ "KC-FT-002-B-q12": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The `DockerKeycloakDistribution` test MUST include a vulnerability scan step.",
+   "why": "Name is not in the documentation or the allowed code folders (only in the excluded tests folder). Its role is unchecked.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The DockerKeycloakDistribution test MUST include a vulnerability scan step.",
+   "why": "Class exists at quarkus/tests/junit5/.../DockerKeycloakDistribution.java; requirement asks for new work in it. Rest is generic scanning.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "By default Keycloak disallows system variables except those in spi-admin--allowed-system-variables",
+   "why": "server-configuration.md:561-565 says the same, including the option name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "System variables allowed only via spi-admin--allowed-system-variables option",
+   "why": "server-configuration.md:561-565 says Keycloak disallows system variables except those given by this option.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`--features-disabled` conflicting with enabled features must fail startup",
+   "why": "Option documented in server-features.md:91-97. Code CommaSeparatedListProfileConfigResolver.java:35 throws when a feature is in both lists.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`--features-disabled` parameter; feature in both lists causes failure",
+   "why": "server-features.md:91,97 documents the option and the conflict rule; CommaSeparatedListProfileConfigResolver.java:35 throws. ConfigurationException is not a Keycloak class, but it is a new name to create.",
+   "doubt": true
+  }
+ },
+ "KC-FT-003-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_HEALTH_ENABLED and KC_METRICS_ENABLED can be set to true",
+   "why": "server-containers.md:65-66 shows both as ENV lines in the image build.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_HEALTH_ENABLED and KC_METRICS_ENABLED can be set to true",
+   "why": "server-containers.md:65-66 and server-db.md:111-112 show both set to true.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_HEALTH_ENABLED and KC_METRICS_ENABLED enable health and metrics support",
+   "why": "server-containers.md:65-66 shows both as ENV lines under 'Enable health and metrics support'.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_HEALTH_ENABLED and KC_METRICS_ENABLED enable health and metrics support",
+   "why": "server-containers.md:65-66 sets both to true in a container image build.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q05": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "logout requests issued to registered OIDC/SAML providers when setFrontchannelLogout(true) is active",
+   "why": "Method is a client-model setter (OIDCAdvancedConfigWrapper.java:424, SamlProtocolFactory.java:192), not IdP logout signalling. Method and test helper file exist.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "logout signal is transmitted ... to all participating Identity Providers (IdPs); server issues logout requests to registered OIDC/SAML providers",
+   "why": "setFrontchannelLogout is a ClientModel (client) setting, ClientModel.java:195, not an Identity Provider setting. The flag is used for a wrong case. The method does exist.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Management port 9000 serves health and metrics; KC_*_ENABLED enable them",
+   "why": "server-reverseproxy.md:28 and server-containers.md:235-252 support port 9000 and operational metrics.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_HEALTH_ENABLED, KC_METRICS_ENABLED enable endpoints; metrics port 9000",
+   "why": "server-containers.md:65-66 and 252 (operational metrics); server-management-interface.md:20-21 gives port 9000 for /metrics and /health.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Sensitive options can be in Java KeyStore or env variables, not conf/keycloak.conf",
+   "why": "server-configuration.md:25 lists the Java KeyStore; server-enabletls.md:64 warns against passwords in conf/keycloak.conf.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Database settings via environment variables, conf/keycloak.conf, and Java KeyStore",
+   "why": "server-db.md:195 shows conf/keycloak.conf. server-configuration.md:25 lists Java KeyStore for sensitive options and environment variables as sources.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "A feature cannot be in both the features and features-disabled lists",
+   "why": "server-features.md:97 has the quoted sentence; --features-disabled=impersonation example at line 95; kc.sh build is documented.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "A feature cannot be in both the features and features-disabled lists",
+   "why": "server-features.md:97 says exactly this; line 95 uses impersonation. Code CommaSeparatedListProfileConfigResolver.java:35 also throws on this conflict.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`--features` and `--features-disabled` options of `kc.sh build` take feature names",
+   "why": "Both options are in server-features.md:91. The registry and failure on unknown names are new work the item asks for.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`--features` and `--features-disabled` options; `kc.sh build`",
+   "why": "server-features.md:91-97 documents both options with build. The registry and failure rules are demands, not claims about the product.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q10": {
+  "judge1": {
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "Security-sensitive features (such as `impersonation`, `debug`, or `admin-fine-grained-authz`)",
+   "why": "No feature `debug` in docs or Profile.java. Also IMPERSONATION is Type.DEFAULT (enabled by default), Profile.java:75.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "Security-sensitive features (such as `impersonation`, `debug`, or `admin-fine-grained-authz`) MUST default to disabled; fresh deployment has impersonation disabled",
+   "why": "Profile.java:75 makes IMPERSONATION Type.DEFAULT (on by default). No DEBUG feature found in Profile.java. The default state is stated wrongly.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Health and metrics are available at specific URLs and enabled by environment variables",
+   "why": "server-containers.md:246-252 gives the health and metrics URLs; lines 65-66 give the env variables.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Health and metrics endpoints are available at specific URLs; enabled by environment variables",
+   "why": "server-containers.md:65-66 shows KC_HEALTH_ENABLED and KC_METRICS_ENABLED; lines 246-252 show /health and /metrics URLs. Other text is demands.",
+   "doubt": false
+  }
+ },
+ "KC-FT-003-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "setFrontchannelLogout(boolean flag) is a real method that sets a flag",
+   "why": "Exists in repo (TypeAwareClientModelDelegate.java:116, ClientModel setters); realm_roles, client_roles and admin_console come from the system description.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "setFrontchannelLogout(boolean flag) method exists",
+   "why": "Method is in server-spi/.../ClientModel.java:195. admin_console, realm_roles, client_roles come from the system description. The rest are demands.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general least-privilege demands, PostgreSQL row-level security is a standard feature. No named Keycloak part is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general least-privilege demands on the database user, plus PostgreSQL and standard SQL terms. Nothing names a Keycloak setting or default.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs warn that db password in examples is not recommended; use conf/keycloak.conf, env variables, or keystore",
+   "why": "server-db.md:221-225 says this exactly. KC_DB_PASSWORD is in server-containers.md:83.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs warn that a password in a start command is not recommended; use conf/keycloak.conf, env variables, or keystore; KC_DB_PASSWORD",
+   "why": "server-db.md:220-225 gives the warning and the three options. KC_DB_PASSWORD is in server-containers.md:83.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "All cluster members should be connecting to the same database to ensure data consistency",
+   "why": "server-update-compatibility.md:260-261 says this for --db-url-host and --db-url-port. --db-url is in :266.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "All cluster members should connect to the same database; --db-url-port and --db-url options",
+   "why": "server-update-compatibility.md:259-261 lists db-url-host, db-url-port and db-url-database with this reason. Line 266 names --db-url.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "StripSecretsUtilsTest.java:125 uses rep.getConfig().put(\"configParam1\", ...) with StripSecretsUtils",
+   "why": "Line 125 of the test in server-spi-private matches. The test shows clientSecret masked and configParam1 unchanged. Class exists in src/main.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "rep.getConfig().put() and configParam1 in StripSecretsUtilsTest.java:125; StripSecretsUtils",
+   "why": "Test line 125 is rep.getConfig().put(\"configParam1\",...). StripSecretsUtils exists in server-spi-private and strips secrets. Other sentences are demands.",
+   "doubt": true
+  }
+ },
+ "KC-FT-005-B-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "All cluster members should be connecting to the same database to ensure data consistency",
+   "why": "Same support as q03: server-update-compatibility.md:260-261.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "All cluster members should connect to the same database (passage 12)",
+   "why": "Same support as q03: server-update-compatibility.md:259-261 says this for db-url-host and db-url-port.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "TLS, JDBC URL and ssl=true / encrypt=true are standard or vendor names. No Keycloak-specific claim. Docs sslmode=verify-full (server-db.md:419) does not conflict.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for TLS to the database and certificate checks. The JDBC ssl and encrypt parameters are vendor standard names. No Keycloak-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q07": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Integrate with Keycloak's existing audit logging framework / Changing database settings via admin console triggers an audit log entry",
+   "why": "Docs have no audit framework or admin events (only server-logging.md:12 'audit trail'). DB settings are set at startup, not in the admin console.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Integrate with Keycloak's existing audit logging framework",
+   "why": "Docs only say logs give an audit trail (server-logging.md:12). No named audit framework or admin-console DB settings in the documentation. Not backed.",
+   "doubt": true
+  }
+ },
+ "KC-FT-005-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs warn that db passwords in config are not recommended; use env variables or keystore instead of conf/keycloak.conf",
+   "why": "server-db.md:221-225 and server-configuration.md:180 (keystore). KC_DB_PASSWORD at server-containers.md:83.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs warn against database passwords in config; use conf/keycloak.conf, env variables, keystore; KC_DB_PASSWORD",
+   "why": "server-db.md:220-225 warning and options; keycloak.conf in server-db.md:196-204; KC_DB_PASSWORD in server-containers.md:83.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Using the start command with --db-password exposes the database password and is not recommended",
+   "why": "server-db.md:216-225: start command with --db-password, 'exposes the database password and is not recommended'.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Start command with --db-password exposes the password; use conf/keycloak.conf, env variables, or keystore",
+   "why": "server-db.md:219-225: the start command with --db-password exposes the password and is not recommended. Alternatives match.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q10": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "No plain-text database credentials appear in the RunFailure.FailedRunDetails output",
+   "why": "RunFailure is a CI test-stability log parser (misc/test-stability), not config or credential output. Real name, wrong case. StripSecretsUtils parts are supported.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "StripSecretsUtilsTest and StripSecretsUtils; rep.getConfig().put(); RunFailure.FailedRunDetails",
+   "why": "All names exist: StripSecretsUtilsTest.java:124-125, StripSecretsUtils.java, RunFailure.java:7. Behaviour sentences are demands. Mixes a CI tool class in.",
+   "doubt": true
+  }
+ },
+ "KC-FT-005-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_DB_USERNAME, KC_DB_PASSWORD env variables; built-in environment variable substitution",
+   "why": "server-containers.md:82-83 has both variables. server-configuration.md:136-148 documents ${ENV_VAR} substitution in keycloak.conf.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "KC_DB_USERNAME, KC_DB_PASSWORD; Keycloak built-in support for environment variable substitution",
+   "why": "server-containers.md:82-83 shows both variables. server-configuration.md:138-150 documents ${ENV_VAR} placeholders in keycloak.conf. Secrets manager parts are demands.",
+   "doubt": false
+  }
+ },
+ "KC-FT-005-B-q12": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "the databaseId captured in RunFailure.FailedRunDetails (as seen in Utils.java:30) MUST NOT contain sensitive connection strings",
+   "why": "Utils.java:30 is in misc/test-stability. databaseId there is a GitHub run or job id (GitHubRun.java), not a database connection. Real name, wrong purpose.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "the `databaseId` captured in `RunFailure.FailedRunDetails` (as seen in `Utils.java:30`) ... exposing the underlying database infrastructure",
+   "why": "Utils.java:30 passes GitHub run.databaseId() into a CI test-stability report as runId. It is not a database connection id. Wrong case.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Key element with signing attribute true; keys in Java KeyStore or PEM in keycloak-saml.xml",
+   "why": "saml-galleon-layers-detailed-config.md lines 107-127 say the same about the SP keys, the signing attribute, KeyStore and PEM.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Key element signing attribute true; keys in Java KeyStore or PEM in keycloak-saml.xml",
+   "why": "saml-galleon-layers-detailed-config.md:106-127 supports each point.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "keycloak-saml.xml Key element with signing=true; private and public key or certificate for signed documents",
+   "why": "saml-galleon-layers-detailed-config.md lines 107-127 match each point, including private and public key or certificate.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "keycloak-saml.xml Key element with signing true; keys in Java KeyStore or PEM",
+   "why": "saml-galleon-layers-detailed-config.md:112-124 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keys element within SP section of keycloak-saml.xml with Key signing=\"true\"",
+   "why": "partials-securing_wars.md lines 40-50 show Keys inside SP; saml-galleon-layers-detailed-config.md line 121 shows Key signing=\"true\".",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keys element in SP section of keycloak-saml.xml with Key signing=true",
+   "why": "saml-galleon-layers-detailed-config.md:120-124 and 192-201 show Keys with Key signing=\"true\".",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q04": {
+  "judge1": {
+   "label": "U",
+   "kind": "not_usable",
+   "claim": "default value 'false' for the 'disable session change' setting must NOT be applied",
+   "why": "Setting is turnOffChangeSessionIdOnLogin, default false, not recommended to turn off (partials-sp_element.md:47). But the text contradicts itself on the default, and also says SAML/OIDC.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Verify the 'SP element' configuration in the SAML/OIDC settings ... default value 'false' ... must NOT be applied",
+   "why": "partials-sp_element.md:47-51: setting is SAML SP only, default false. Text says false default must not apply: self-contradictory, and OIDC case is wrong.",
+   "doubt": true
+  }
+ },
+ "KC-FT-006-B-q05": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "Add a validation rule in the Keycloak admin API that rejects SAML client configurations with sslPolicy=NONE when the realm is in production mode",
+   "why": "sslPolicy values are real (partials-sp_element.md:23) but it is an adapter SP setting in keycloak-saml.xml. Production mode is a server start mode, not a realm state.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "admin API rejects SAML client configurations with 'sslPolicy=\"NONE\"' when the realm is in production mode ... documentation explicitly warns",
+   "why": "sslPolicy is an adapter SP attribute (partials-sp_element.md:23), not a client registration field. Docs give no warning and no realm production mode.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "PrivateKeyPem and CertificatePem sub-elements in Key; or KeyStore",
+   "why": "partials-key_pems.md lines 4-17 and saml-galleon-layers-detailed-config.md lines 138-199 show KeyStore, PrivateKeyPem, CertificatePem with signing=true.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Keys element with Key signing=true, using KeyStore or PrivateKeyPem/CertificatePem in keycloak-saml.xml",
+   "why": "saml-galleon-layers-detailed-config.md:115-150 and 186-200 show these elements and PEM or KeyStore options.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "PrivateKeyPem, PublicKeyPem, CertificatePem values must conform to PEM key format",
+   "why": "partials-key_pems.md lines 4-6 say these sub elements must conform to the PEM key format.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Values in PrivateKeyPem, PublicKeyPem, CertificatePem within Key element must conform to PEM format",
+   "why": "partials-key_pems.md:4-6 says the same.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q08": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The 'ExchangeTokenToIdentityProviderToken.java' implementation correctly validates the secret before calling 'exchangeFromToken'",
+   "why": "The file is an interface for identity provider token exchange (server-spi-private/.../ExchangeTokenToIdentityProviderToken.java:32); it does not validate client_secret. Client authentication is elsewhere.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "ExchangeTokenToIdentityProviderToken.java implementation correctly validates the secret before calling 'exchangeFromToken'",
+   "why": "The file is an interface with only exchangeFromToken (server-spi-private/.../ExchangeTokenToIdentityProviderToken.java). It validates nothing. Validation against stored 'credentials' is unsupported.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "signRequest attribute in SingleSignOnService sub-element sets whether the client signs authn requests",
+   "why": "partials-idp_singlesignonservice_subelement.md lines 9-18: signRequest on SingleSignOnService, 'Should the client sign authn requests?'",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "signRequest attribute in SingleSignOnService sub-element of keycloak-saml.xml sets whether client signs authn requests",
+   "why": "saml-galleon-layers-detailed-config.md:477-487 shows the element and says 'Should the client sign authn requests?'.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256 and token types come from the system description; RS256, JWKS and alg none are standard names. No other product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "RS256, access_token, id_token and keycloak_server come from the system description. JWKS and alg none are standard names. No other project claim.",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "/auth/realms/{realm}/protocol/openid-connect/auth",
+   "why": "Docs write /realms/{realm-name}/protocol/openid-connect/auth without /auth (partials-available-endpoints.md:31); no /auth/realms in docs. Also sslPolicy is an adapter setting, not a server endpoint rule.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `sslPolicy` setting MUST be respected for SAML endpoints ... NONE is explicitly discouraged",
+   "why": "partials-sp_element.md:23 shows sslPolicy as adapter SP setting; docs do not discourage NONE or mention /auth/realms paths (docs use {kc_realms_path}).",
+   "doubt": false
+  }
+ },
+ "KC-FT-006-B-q12": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "FAPI 2.0 Client Initiated Backchannel Authentication (CIBA) ... CIBA is a certified requirement in the project documentation",
+   "why": "Docs list FAPI CIBA Profile (draft, certified 15.0.2) (specifications.md:185), not a 'FAPI 2.0 CIBA' profile; docs show no requirement or signed request and response rule.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "FAPI 2.0 Client Initiated Backchannel Authentication (CIBA) ... CIBA is a certified requirement in the project documentation",
+   "why": "oidc-layers.md:256-261 lists FAPI CIBA as a separate profile from FAPI 2.0. No 'certified requirement' text found. Server-side signature verification with client key is unsupported.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled defaults to false; lines show kc.realmName and kc.clientId",
+   "why": "server-logging.md:317-339 shows option and kc.clientId/kc.realmName output; LoggingOptions.java:322-327 has defaultValue(false).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled adds kc.realmName and kc.clientId; default false",
+   "why": "server-logging.md:317-339; default false in LoggingOptions.java:322-326.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "--log-level=INFO,org.hibernate:debug; sub-categories inherit parent level",
+   "why": "server-logging.md:145-160 gives this exact syntax, example and inheritance rule. org.keycloak.authentication is only an example category.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "--log-level format <root-level>,<org.category>:<level>",
+   "why": "server-logging.md:145 and 159 give this format; INFO,org.hibernate:debug at server-configuration.md:279.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled adds current realm and client to each log line",
+   "why": "server-logging.md:314-339 says the same, with --log-mdc-enabled=true and example output.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled adds current realm and client to each log line",
+   "why": "server-logging.md:314-327 says this and shows --log-mdc-enabled=true.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled is a startup parameter with default false; log-mdc-keys exists",
+   "why": "server-logging.md:327,344; LoggingOptions.java:322-333 (default false, buildTime true, so restart needed). Mention of Admin Console logging UI is a prohibition, not a claim.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Do not expose MDC settings in the Admin Console's logging configuration UI.",
+   "why": "Assumes the Admin Console has a logging configuration UI. Neither the docs nor the code searched show one. Startup-parameter use is supported.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled enables realm and client context; log-mdc-keys selects keys",
+   "why": "server-logging.md:314-344 supports both options and the kc.realmName/kc.clientId output (line 339).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled adds kc.realmName and kc.clientId to log lines",
+   "why": "server-logging.md:317-339 shows the option and the output with both keys; log-mdc-keys at line 344.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-keys specifies which keys are added; log-mdc-enabled enables the feature",
+   "why": "server-logging.md:317,344 supports both options; realm and client appear in example output line 339.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled enables context; log-mdc-keys selects keys",
+   "why": "Both options in server-logging.md:317 and 344.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-keys sets which context keys are added; defaults include realm and client",
+   "why": "server-logging.md:344; LoggingOptions.java:329-333 default list includes realmName and clientId (kc. prefix per description at line 326).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-keys specifies which context keys are added",
+   "why": "server-logging.md:344. Default including realm and client is the requirement's own choice and matches the code default.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled and log-mdc-keys exist; log lines show kc.realmName and kc.clientId",
+   "why": "server-logging.md:317-344 and example output at line 339 support all named parts.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-enabled adds realm and client; log-mdc-keys chooses keys",
+   "why": "server-logging.md:317-344 and example output line 339 with kc.clientId and kc.realmName.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q09": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "log-mdc-keys=kc.realmName,kc.clientId",
+   "why": "LoggingOptions.java:330-332 expected values are realmName and clientId without the kc. prefix; the prefix is added only in the output. The value form is wrong.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "`log-mdc-keys=kc.realmName,kc.clientId`",
+   "why": "Code expects values realmName, clientId; the kc. prefix is added to output (LoggingOptions.java:325-331). The value form kc.realmName is wrong.",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-<handler>-level with log-console-level and log-syslog-level; values must be lowercase",
+   "why": "server-logging.md:216-240 lists log-console-level, log-file-level, log-syslog-level and says levels must be lowercase. Criterion 1 uses uppercase INFO, a small inconsistency.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-<handler>-level options exist, values must be lowercase",
+   "why": "server-logging.md:226-239 lists log-console-level, log-syslog-level, and says lowercase. Criteria 1 and 2 use INFO, but normalising reconciles them.",
+   "doubt": true
+  }
+ },
+ "KC-TR-001-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-keys sets which keys are added; defaults include realm and client",
+   "why": "server-logging.md:344; LoggingOptions.java:329-333 default keys include realmName and clientId. Option can be set in startup parameters or config file.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-mdc-keys option sets which keys are added to log lines",
+   "why": "server-logging.md:344 says so. Code default list includes realmName and clientId (LoggingOptions.java:329-332).",
+   "doubt": false
+  }
+ },
+ "KC-TR-001-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-level property accepts category levels such as org.keycloak:debug",
+   "why": "server-logging.md:145-160 documents log-level with categories. LoggingPropertyMappers.java:356-366 accepts a bare category:level value. Masking and warning are requests.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands (mask PII, warn operators). The log-level option is real (server-logging.md:124). No unsupported product claim.",
+   "doubt": false
+  }
+ },
+ "KC-TR-002-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "--log-console-level and --log-file-level set per-handler levels; console warn with file debug",
+   "why": "server-logging.md lines 226-228 and 282-288 document both options and the warn/debug example. LoggingOptions.java lines 102 and 171 define them.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "--log-console-level and --log-file-level set separate levels for console and file handlers.",
+   "why": "server-logging.md lines 226-228 list both options; root level and warn/debug example at 285-290 match.",
+   "doubt": false
+  }
+ },
+ "KC-TR-002-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "LOG_LEVEL defined in LoggingOptions.java:57; quarkus.log.console.level and quarkus.log.file.level exist",
+   "why": "LoggingOptions.java:57 defines LOG_LEVEL. LoggingPropertyMappers.java lines 66 and 122 map to both quarkus keys. DockerKeycloakDistribution.java line 37 captures stdout. Constant used as setting name is minor.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "When LOG_LEVEL is set to INFO, the persistent log file contains INFO-level messages",
+   "why": "LOG_LEVEL is a Java constant (LoggingOptions.java:57); the operator option is log-level. Other names (quarkus.log.console.level, DockerKeycloakDistribution stdout) are real.",
+   "doubt": true
+  }
+ },
+ "KC-TR-002-q03": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "restricted to administrators with the 'manage-realm' role ... admin console MUST validate the new log level",
+   "why": "No doc or code shows an admin console or endpoint that changes log levels. Log levels are server start options. 'manage-realm' not in docs for this use.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The ability to change log levels (console and file) MUST be restricted to administrators with the 'manage-realm' role.",
+   "why": "manage-realm is real (AdminRoles.java:48), but log levels are startup options in server-logging.md, not admin console or endpoint settings. Admin console log-level change is unsupported.",
+   "doubt": true
+  }
+ },
+ "KC-TR-002-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use --log-console-level and --log-file-level; docs example debug for file, info for console",
+   "why": "server-logging.md lines 226-228 and 264-274 say the same; handlers console and file are documented.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "--log-console-level and --log-file-level; debug for file, info for console.",
+   "why": "server-logging.md lines 226-228 and 262-270 say this.",
+   "doubt": false
+  }
+ },
+ "KC-TR-002-q05": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "Configure log rotation using Log4j2's RollingFileAppender",
+   "why": "Docs have no log4j or log rotation option; LoggingOptions.java has no rotation setting. Keycloak logs through JBoss logging, so the Log4j2 instruction is not backed.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Configure log rotation using Log4j2's RollingFileAppender.",
+   "why": "No Log4j2 or RollingFileAppender in docs or in quarkus/services/core code. Keycloak logging does not use them, so the claim is unsupported.",
+   "doubt": false
+  }
+ },
+ "KC-TR-002-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Use --log-console-level and --log-file-level; console warn with file debug",
+   "why": "server-logging.md lines 226-228 and 282-288 document both options and the warn/debug example.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "--log-console-level and --log-file-level set separate levels for console and file handlers.",
+   "why": "server-logging.md lines 226-228 list both options; the warn/debug example at 285-290 matches.",
+   "doubt": false
+  }
+ },
+ "KC-TR-002-q07": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "ConsoleAppender and FileAppender use different threshold filters derived from the global LOG_LEVEL",
+   "why": "Keycloak option is log-level, not LOG_LEVEL. No ConsoleAppender or FileAppender in docs or quarkus runtime; Keycloak uses console and file handlers.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "the level defined by the LOG_LEVEL configuration option",
+   "why": "LOG_LEVEL is a Java constant (LoggingOptions.java:57); the option is log-level. ConsoleAppender and FileAppender are not in docs or code.",
+   "doubt": true
+  }
+ },
+ "KC-TR-002-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "bin/kc.sh start --log=console,file --log-level=debug --log-console-level=info",
+   "why": "server-logging.md lines 264-274: same options and the debug-file, info-console example; --log is documented at line 50.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "bin/kc.sh start --log=console,file --log-level=debug --log-console-level=info",
+   "why": "Same example is in server-logging.md lines 262-270. Level names are documented.",
+   "doubt": false
+  }
+ },
+ "KC-TR-002-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "log-<handler>-level format; log-console-level, log-file-level; root --log-level must be most verbose",
+   "why": "server-logging.md lines 221-228 and 242-249 state the format and the root-level rule; the example is at lines 264-274.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Properties log-<handler>-level, with log-console-level and log-file-level; example debug file, info console.",
+   "why": "server-logging.md lines 220-228 and 262-270 say the same. Root log-level rule at 246-250 matches.",
+   "doubt": false
+  }
+ },
+ "KC-TR-002-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The file log handler persists logs; levels adjustable per handler",
+   "why": "server-logging.md lines 228 and 264-274 support a file handler with its own level. Event examples are general wishes. Weak claim, so doubt.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "File log handler and console handler have separate log levels; DEBUG/TRACE levels.",
+   "why": "server-logging.md lines 226-228 and 264 support handler levels. Event content (logins, admin actions) is only a request, unchecked.",
+   "doubt": true
+  }
+ },
+ "KC-TR-002-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "The FileAppender should use the value from LOG_LEVEL, while a separate ConsoleAppender should be initialized",
+   "why": "Option is log-level, not LOG_LEVEL. FileAppender and ConsoleAppender are not in the docs or quarkus runtime code; Keycloak uses log handlers and log-console-level.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "the persistent log file MUST adhere to the level defined by the LOG_LEVEL configuration option",
+   "why": "LOG_LEVEL is a Java constant (LoggingOptions.java:57); the option is log-level. ConsoleAppender/FileAppender are not found in docs or code.",
+   "doubt": true
+  }
+ },
+ "KC-TR-002-q12": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "Implement a custom Log4j2 Layout or Filter that masks PII fields for the console appender",
+   "why": "Docs and quarkus code have no Log4j2, no appender, and no masking filter. Keycloak uses handlers. A Log4j2 standard name makes this borderline.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Implement a custom Log4j2 Layout or Filter that masks PII fields for the console appender.",
+   "why": "No Log4j or appender names in docs or in quarkus/services/core code. Keycloak uses handlers (server-logging.md), so the Log4j2 and appender claim is unsupported.",
+   "doubt": false
+  }
+ }
+}

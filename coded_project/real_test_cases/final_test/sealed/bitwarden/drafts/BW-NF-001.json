@@ -1,0 +1,32 @@
+{
+ "id": "BW-NF-001",
+ "kind": "new_feature",
+ "title": "Temporarily block sign-in after repeated wrong passwords",
+ "story": "As a security administrator, I want an account to be blocked for a short time after many wrong password attempts, so that attackers cannot guess passwords without limit.",
+ "acceptance_criteria": [
+  "The system counts wrong password attempts for each account and starts a block when the count passes a set limit.",
+  "A blocked account cannot sign in, even with the correct password, until the block time ends.",
+  "The real owner learns that the account is blocked and when it will open again.",
+  "Every block is recorded so that the security team can review it later."
+ ],
+ "not_in_documentation": "I searched the documentation text for lockout, locked out, rate limit, throttle, failed attempts, brute force and block, and I found no description of a block after repeated wrong passwords.",
+ "fact_sheet": {
+  "source_files": [
+   "deep-dives/authentication/index.md",
+   "deep-dives/authentication/two-factor-auth.md"
+  ],
+  "identifiers": [
+   "invalid_grant"
+  ],
+  "generic_terms": [
+   "IdentityServer",
+   "JWT"
+  ],
+  "facts": [
+   "Every login request is sent with POST to the /connect/token endpoint on the Identity server.",
+   "The ResourceOwnerPasswordValidator issues tokens for the password grant type.",
+   "A password request is valid only if the master password hash matches the database record of the user, or a valid Login with Device access code is given.",
+   "When two-factor authentication is required, the /connect/token endpoint returns HTTP status code 400 with an Error value of invalid_grant."
+  ]
+ }
+}

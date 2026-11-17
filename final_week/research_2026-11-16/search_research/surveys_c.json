@@ -1,0 +1,468 @@
+{
+ "domain": {
+  "topic": "Retrieval for security requirements, requirements engineering and threat modelling with LLMs, plus RAG over software and API documentation (2023 to 2026)",
+  "methods": [
+   {
+    "name": "BM25 channel with identifier-aware tokens, fused with the dense channel",
+    "what_it_is": "Build a keyword index (BM25) over sections and over code files. Split text on words and on code identifiers (camelCase, snake_case, dotted names, option keys). Merge the BM25 list and the dense list by rank fusion. Exact names then match by string, not by meaning.",
+    "change_for_this_tool": "Add a BM25 index next to the dense index, built from story title, sentence and criteria with no keyword list. Fuse by RRF, then rerank. Use BM25 on code files to pick which files to read. The grep agent stays but gets better hints.",
+    "evidence": [
+     {
+      "claim": "BM25 with word splitting beat a dense E5-large retriever by about 10 points of exact match at contexts above 2,000 tokens in code completion, and was about 14 times faster. For natural-language to code (bug localisation) dense was only slightly better: NDCG 0.59 vs 0.57.",
+      "number": "EM 0.55 vs 0.39 at 4K tokens; NDCG 0.574 (BM25) vs 0.590 (E5-large)",
+      "setting": "Long Code Arena, Kotlin and Python repos, DeepSeek-Coder-1.3B; not security, not documentation",
+      "source_title": "Practical Code RAG at Scale: Task-Aware Retrieval Design Choices under Compute Budgets",
+      "url": "https://arxiv.org/html/2510.20609v1",
+      "year": "2025"
+     },
+     {
+      "claim": "Adding a BM25 list to dense retrieval cut failed retrievals. Contextual embeddings alone: 5.7% to 3.7% (top 20). Adding BM25: 2.9%. Authors say BM25 catches exact strings such as an error code that embeddings miss.",
+      "number": "failure rate 3.7% to 2.9% (about 22% relative) when BM25 added",
+      "setting": "Vendor test on codebases, fiction, arXiv and science papers, Gemini embeddings, top 20 chunks; not independent",
+      "source_title": "Introducing Contextual Retrieval (Anthropic engineering blog)",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+      "year": "2024"
+     },
+     {
+      "claim": "Counter evidence: hybrid dense plus BM25 fusion gave no gain with equal weights and only unstable gains with 2x dense weight. Authors dropped it.",
+      "number": "no exact figures reported",
+      "setting": "Qiskit code generation, 151 tasks, OpenAI models, docs and code corpora",
+      "source_title": "Revisiting Quantum Code Generation: Where Should Domain Knowledge Live?",
+      "url": "https://arxiv.org/html/2603.22184",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. 100 to 950 sections is tiny. Index builds in seconds. BM25 needs no training data.",
+    "fits_exact_names": "Yes. This is the main reason to use it. It matches option keys and class names by string. It does not tell which component a name belongs to.",
+    "runs_on_one_mac": "Yes. Pure CPU, no model. Use rank_bm25 or bm25s.",
+    "build_hours": "3 to 6",
+    "cost_at_run_time": "Milliseconds per query. No extra tokens.",
+    "risks": "Yes, it can add off-topic passages: common words and shared option names (the 'truststore' case) match pages about other components. Fusion with a bad weight can hurt (see the Qiskit result). Keep the reranker after fusion and test on the keys.",
+    "test_with_no_llm": "For each story, run old search and new search. Count answer-key names found in the top passages within 3,000 and 6,000 tokens (recall at budget), and the share of tokens from pages that the key does not name (waste). Compare on all 15 stories with a paired sign test.",
+    "verdict": "strong candidate",
+    "why": "Cheap, fits exact names, and the author's own simulation already shows 94 to 99 of 100 names. Outside evidence is mixed, so measure it on the keys first."
+   },
+   {
+    "name": "Contextual sections: heading path and a short LLM summary added before indexing",
+    "what_it_is": "Before indexing, add to each section its page title, heading path and one or two sentences that say what component and product area it covers. Index this text in both BM25 and dense. This helps tell apart pages that share words.",
+    "change_for_this_tool": "One offline pass with the local 27B model (or a hosted model) over 100 to 950 sections per product. Store a prefix like 'Adapter docs > truststore option: configures the client adapter, not the server'. Embed prefix plus text. Cheap and run once.",
+    "evidence": [
+     {
+      "claim": "Prepending LLM-written chunk context cut top-20 failures: baseline 5.7%, contextual embeddings 3.7% (35% fewer), plus BM25 2.9% (49% fewer), plus reranking 1.9% (67% fewer).",
+      "number": "5.7% to 1.9% failure at top 20",
+      "setting": "Vendor test, many domains incl. codebases, Gemini embeddings, Cohere reranker on top 150; one-time cost about 1 USD per million document tokens with Claude 3 Haiku",
+      "source_title": "Introducing Contextual Retrieval (Anthropic engineering blog)",
+      "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. Total corpus is 0.09 to 0.94 MB, so context generation is small. The same post says a base under about 200,000 tokens could go whole into a prompt, which does not fit 16,384 tokens here.",
+    "fits_exact_names": "Partly. It helps disambiguate by component, which is the observed fault. It does not add names. The LLM summary can itself state a wrong fact, so keep it short and label it as an index aid, never show it to the generator as documentation.",
+    "runs_on_one_mac": "Yes for the run. The offline pass takes minutes to an hour on the 27B model. Hosted model is also allowed for tests.",
+    "build_hours": "4 to 8",
+    "cost_at_run_time": "None per query. The prefix is used only for indexing.",
+    "risks": "Summary may be wrong or generic. Prefix may make many sections look alike. The result is vendor data, not independent. Gain on 15 stories may be too small to see.",
+    "test_with_no_llm": "Rebuild the index with and without prefix. Measure recall of answer-key names at 3,000 and 6,000 tokens, and rate of same-word passages from the wrong component (label wrong-component pages in the keys once, then count automatically).",
+    "verdict": "candidate",
+    "why": "Targets the wrong-component fault. Evidence is one vendor post. Low cost, so worth a test, but only as an index aid."
+   },
+   {
+    "name": "Cut long sections into pieces that fit 384 word pieces, with heading prefix",
+    "what_it_is": "Today 13 to 23 of 100 sections are cut at 384 word pieces, so the tail is never embedded. Split long sections at paragraph or list boundaries, keep each piece under the limit, add the heading path to each piece. Or use a long-context embedder.",
+    "change_for_this_tool": "Change the chunker: sections over about 350 pieces become several pieces, each with its heading path. Merge pieces of one section back before the prompt, or show each piece with its heading. Optional: test a long-context embedding model.",
+    "evidence": [
+     {
+      "claim": "Truncation can hide most of a long text. In an Italian retriever study, only 20.2% of corpus tokens were inside the 512-token window, and truncation was the main weakness. This is the same fault, but a different language and model.",
+      "number": "20.2% of tokens encoded (median doc 2,666 tokens, window 512)",
+      "setting": "MLDR-it long-document retrieval; read only through a search summary, not the full paper",
+      "source_title": "ItColBERT: An Italian-Specialised Late-Interaction Retriever",
+      "url": "https://arxiv.org/pdf/2609.26856",
+      "year": "2026"
+     },
+     {
+      "claim": "Late chunking (embed the whole text with a long-context model, then pool per chunk) needs no training and beats naive chunking, most on long texts. No numbers found; on short texts the two were identical.",
+      "number": "no source found for the size of the gain",
+      "setting": "Abstract page only",
+      "source_title": "Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models",
+      "url": "https://arxiv.org/abs/2409.04701",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. Only 13 to 23% of sections change.",
+    "fits_exact_names": "Yes. Names in the tail of a long section become findable. This is a direct fix for a measured fault.",
+    "runs_on_one_mac": "Yes. Re-embedding 1,000 pieces on CPU takes minutes.",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "None, but more pieces means the reranker scores more items.",
+    "risks": "Small pieces lose context (fix with the heading prefix). Pieces of one long page may fill all top slots with the same page. Cap pieces per page.",
+    "test_with_no_llm": "Mark which answer-key names sit after word piece 384 in their section. Measure how many of those are found before and after the split (recall at budget). Also count passages per page in the top 5.",
+    "verdict": "strong candidate",
+    "why": "Fixes a measured fault with no model cost. Outside evidence is indirect, but the logic is plain: text that is not embedded cannot be found."
+   },
+   {
+    "name": "Code hits as definitions with neighbour lines, not single lines",
+    "what_it_is": "Return the enclosing function, class or config block for each code hit, with file path, and rank non-test files first. Use symbol-level units, not single lines. Optionally follow the symbols that the hit refers to.",
+    "change_for_this_tool": "After grep, expand each hit to the enclosing block (about 20 to 60 lines, by indentation or a tree-sitter parse). Drop or down-rank test files (43 of 100 hits). Add the option key plus its default value line. Keep 2 to 3 blocks, not 4 single lines.",
+    "evidence": [
+     {
+      "claim": "Chunk size matters with budget: 32 to 64 line chunks were best at small budgets, 8 to 16 line chunks were worst, and line-based chunks matched syntax-aware chunks.",
+      "number": "EM 0.55 (BM25, 4K budget); chunks of 8 to 16 lines worst",
+      "setting": "Long Code Arena code completion, Kotlin and Python, DeepSeek-Coder-1.3B",
+      "source_title": "Practical Code RAG at Scale: Task-Aware Retrieval Design Choices under Compute Budgets",
+      "url": "https://arxiv.org/html/2510.20609v1",
+      "year": "2025"
+     },
+     {
+      "claim": "Retrieving the definitions that the target code depends on beat BM25 and dense retrieval. Recall of needed symbols: 0.92 vs about 0.53 (BM25) on RepoExec; variable recall for BM25 only about 0.32.",
+      "number": "recall 0.9223 (DAR) vs 0.5378 (BM25), RepoExec",
+      "setting": "Python function generation in repos, RepoExec 355 problems, DevEval 117 repos, Qwen2.5-Coder and GPT-4.1 mini; uses a fine-tuned model",
+      "source_title": "Do Not Treat Code as Natural Language: Implications for Repository-Level Code Generation and Beyond",
+      "url": "https://arxiv.org/html/2602.11671v1",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Not about corpus size. It works on large repos because grep or BM25 narrows files first.",
+    "fits_exact_names": "Yes. Option names and defaults live in code. Neighbour lines give the default and the type.",
+    "runs_on_one_mac": "Yes. Grep and parsing are CPU only.",
+    "build_hours": "6 to 12",
+    "cost_at_run_time": "More tokens per hit (about 100 to 400 each). Needs a fixed budget.",
+    "risks": "Larger blocks fill the 3,000 to 6,000 token budget fast. Code from another component with the same option name can still appear. Test-file ranking rules need care.",
+    "test_with_no_llm": "For each story, check if the answer-key names that are in code appear in the hits, and if the default value or the describing sentence is inside the hit text. Count tokens per hit and share of hits from test files.",
+    "verdict": "candidate",
+    "why": "Matches the faults seen (one-line hits, test files). Evidence is from code completion, not security. Build is larger than the first three methods."
+   },
+   {
+    "name": "Shallow depth and pruning of off-topic passages",
+    "what_it_is": "Keep the number of passages small and drop passages that do not match the story. Use the reranker score or a margin from the best score, not a cosine cut before reranking. Limit passages per page and per component.",
+    "change_for_this_tool": "Move the cut after the reranker, using a relative rule (keep passages within a margin of the top score) and a minimum of 3. Cap 2 passages per page. Optionally drop a passage if its heading path names another component than the story.",
+    "evidence": [
+     {
+      "claim": "Larger k (10, 20, 30) consistently hurt; k=4 worked best. Reranker and hybrid fusion were dropped as they gave no stable gain. Docs and source together beat docs alone; a smaller code corpus beat a bigger one.",
+      "number": "k=4 best; gains 11 to 44 points Pass@1 over zero-shot",
+      "setting": "Qiskit-HumanEval, 151 tasks, OpenAI models, FAISS dense",
+      "source_title": "Revisiting Quantum Code Generation: Where Should Domain Knowledge Live?",
+      "url": "https://arxiv.org/html/2603.22184",
+      "year": "2026"
+     },
+     {
+      "claim": "Related passages that do not answer the question hurt LLM accuracy. Random passages did not, and raised accuracy by up to 35%. No other number found on this page.",
+      "number": "up to 35% (random documents); no figure for the harm",
+      "setting": "Abstract only, open question answering",
+      "source_title": "The Power of Noise: Redefining Retrieval for RAG Systems",
+      "url": "https://arxiv.org/abs/2401.14887",
+      "year": "2024"
+     },
+     {
+      "claim": "LLM relevance filtering and iterative retrieval gave no uniform win over standard RAG. Iterative gave SQL exact match 15.3% vs 11.6%, but API mock execution fell to 50.5% from 75.8% on mixed docs.",
+      "number": "EM 15.32 vs 11.56 (SQL); mock 50.53 vs 75.79 (API)",
+      "setting": "SAP banking docs, 631 test cases, GPT-5, 218 chunks",
+      "source_title": "RAG Strategies for Natural Language-Based SQL Query and REST API Call Generation",
+      "url": "https://arxiv.org/html/2602.07086",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Yes. Nothing to train.",
+    "fits_exact_names": "Indirect. It does not find names. It lowers the wrong-fact risk from near-miss passages.",
+    "runs_on_one_mac": "Yes.",
+    "build_hours": "2 to 4",
+    "cost_at_run_time": "None. Fewer tokens in the prompt.",
+    "risks": "A cut that is too strict lowers recall of names (recall is already 31 to 87 of 100). Only use it after recall is raised by methods 1 to 3. LLM filtering adds cost and showed no gain.",
+    "test_with_no_llm": "Sweep the cut and the page cap. Plot recall of key names against waste (tokens from pages the key does not name) at 3,000 and 6,000 tokens. Pick the point with the best recall per waste. Check that the wrong-component pages drop.",
+    "verdict": "candidate",
+    "why": "Cheap and supported by three papers, but no paper tests it on security text. Value depends on fixing recall first."
+   },
+   {
+    "name": "Security standard (OWASP ASVS) as a second corpus",
+    "what_it_is": "Put a standard such as ASVS in a second index. Retrieve matching standard items for the story and show them with the product passages. The LLM can then use standard wording and skip items that do not fit.",
+    "change_for_this_tool": "Index the roughly 280 ASVS items as short units. Retrieve 2 to 3 for the story. Mark them in the prompt as 'standard, not product fact'. Product names still must come from the product passages.",
+    "evidence": [
+     {
+      "claim": "Grounding generation in retrieved ASVS items gave more specific requirements than plain GPT-4. Human specificity score (1 to 5): 4.04 vs 3.37 (ePurse), 4.08 vs 3.62, 4.30 vs 3.77. A trained ColBERT retriever found a relevant item in 80.4% of cases (172 of 214); without training 59.8%.",
+      "number": "specificity +0.46 to +0.67; retriever accuracy 80.4%",
+      "setting": "Three small case projects, GPT-4, 22 raters, 213 tuples; no product code or exact names measured",
+      "source_title": "Incorporating Verification Standards for Security Requirements Generation from Functional Specifications",
+      "url": "https://arxiv.org/html/2505.11857v1",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes. The standard is about 240 to 280 items.",
+    "fits_exact_names": "No. It gives generic security wording, not product names or defaults. It may push the LLM to write generic requirements, which is the current weakness, not the cure.",
+    "runs_on_one_mac": "Yes. Small index. The paper's trained retriever is not needed to test a plain version.",
+    "build_hours": "3 to 5",
+    "cost_at_run_time": "About 300 to 600 tokens of the 3,000 to 6,000 budget.",
+    "risks": "Yes. It takes budget from product passages and adds passages that are about other things. The generation prompt is fixed and asks for documented facts, so standard items may cause claims with no product source.",
+    "test_with_no_llm": "Check that answer-key names are not displaced: measure key-name recall inside the budget with and without the 2 to 3 ASVS items. Any drop is a cost. Gain cannot be measured without generation.",
+    "verdict": "weak",
+    "why": "Raises specificity in other work, but the task here needs product names. It spends budget and cannot be scored without an LLM. Try last."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "Contextual Retrieval: failure at top 20 fell from 5.7% to 3.7% with context added, to 2.9% with BM25 added, and to 1.9% with a reranker on top 150 (vendor test, Gemini embeddings, mixed domains incl. codebases).",
+    "number": "5.7% to 1.9%",
+    "url": "https://www.anthropic.com/engineering/contextual-retrieval",
+    "weight": "high"
+   },
+   {
+    "claim": "BM25 with word splitting beat dense E5-large by about 10 points of exact match at contexts above 2,000 tokens in code completion; for natural-language to code, dense was only slightly better (NDCG 0.59 vs 0.57) and BM25 was about 40 times faster.",
+    "number": "EM 0.55 vs 0.39 (4K); NDCG 0.574 vs 0.590",
+    "url": "https://arxiv.org/html/2510.20609v1",
+    "weight": "high"
+   },
+   {
+    "claim": "In Qiskit code generation, k=4 was best and larger k (10 to 30) hurt; BM25 fusion and cross-encoder reranking gave no stable gain; docs plus code beat docs alone. Shows added stages can fail.",
+    "number": "k=4 best; 11 to 44 points over zero-shot",
+    "url": "https://arxiv.org/html/2603.22184",
+    "weight": "high"
+   },
+   {
+    "claim": "Security requirements grounded in retrieved ASVS items were more specific than plain GPT-4 (specificity 4.04 to 4.30 vs 3.37 to 3.77 on a 5-point scale). Retriever trained on synthetic pairs: 80.4% relevant vs 59.8% untrained.",
+    "number": "+0.46 to +0.67 points; 80.4% vs 59.8%",
+    "url": "https://arxiv.org/html/2505.11857v1",
+    "weight": "medium"
+   },
+   {
+    "claim": "Retrieving the definitions that code depends on had recall 0.92 vs 0.54 for BM25 and 0.55 for dense on RepoExec; BM25 recall of variables was only about 0.32.",
+    "number": "0.9223 vs 0.5378",
+    "url": "https://arxiv.org/html/2602.11671v1",
+    "weight": "medium"
+   },
+   {
+    "claim": "No retrieval setting won everywhere in SAP SQL and REST API generation. Iterative retrieval raised SQL exact match (15.32% vs 11.56%) but cut API mock execution (50.53% vs 75.79%) on mixed docs. Matches the author's May finding that agents gave no gain.",
+    "number": "EM 15.32 vs 11.56; mock 50.53 vs 75.79",
+    "url": "https://arxiv.org/html/2602.07086",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Rebuild the index so that every part of every section can be found: split long sections to fit the embedder, add heading path and a short component summary, and add a BM25 channel with identifier-aware tokens fused with the dense one. Measure each step with the answer keys (recall of names inside 3,000 and 6,000 tokens, and share of off-key tokens) before any LLM run.",
+  "notes": "The field has little work that matches this task. I found no paper that retrieves from product documentation and source code to write security requirements and measures retrieval quality by exact names. Closest: the ASVS paper (retrieval over a standard, not product docs), and access-control extraction from user stories with RAG (seen only in a search snippet, not read). Threat modelling with LLMs (STRIDE, CAPEC, ATT&CK mapping, cloud diagrams) is mostly classification and mapping with small hand-labelled sets; I found no study of retrieval design choices or of wrong-fact rates in generated threat models. I did not read the papers on RAG-ATT&CK, TechniqueRAG, ACSE-Eval or the SBC CWE study beyond search snippets, so I give no numbers from them. Not found: a clean benchmark of BM25 vs dense vs hybrid for exact identifiers in documentation (the Qiskit paper says hybrid gave no gain but gives no figures); numbers for late chunking (abstract page gave none); any source on whether a cosine cut before a reranker is harmful (I found none; testing a cut after the reranker is only my suggestion); long-context embedders (bge-m3, nomic-embed) were not checked. The ItColBERT truncation figure was taken from a search summary, not the full paper. Contextual Retrieval numbers are from the vendor and were not replicated. The Power of Noise page gave only the abstract. Knowledge graphs and agents: no security-requirement study with numbers found; the SAP paper shows iterative retrieval is mixed. Most results use code tasks scored by tests, so they only suggest effects on documentation names. All gains must be confirmed on the 15 stories with the no-LLM tests, using a paired test, because 15 stories is small."
+ },
+ "name-index": {
+  "topic": "Index of names with their defining sentence: identifier and option catalogue, entity-centric index, document expansion with generated questions",
+  "methods": [
+   {
+    "name": "Name catalogue with defining sentences, scoped by component, matched by exact and sub-token BM25",
+    "what_it_is": "At indexing time, a script finds names in each page (code spans, bold terms, table rows, flags, env vars, config keys). It stores each name with its defining sentence, default, and page path. Aliases for one option form one entry. The index is searched by name match.",
+    "change_for_this_tool": "Add a second index of entries next to the section index. Match story words and criteria to names (exact, then CamelCase and snake_case sub-tokens). Add the best entries as short lines to the prompt, each with its component label, besides the 4 sections.",
+    "evidence": [
+     {
+      "claim": "Dense retrievers are much weaker than BM25 on questions about rare names; the gap is largest for rare entities",
+      "number": "Top-20 accuracy on EntityQuestions: BM25 72.0 percent, DPR (trained on NQ) 49.7 percent, DPR (4 datasets) 56.7 percent; largest single gap 19.2 vs 85.0 percent",
+      "setting": "Open-domain QA over Wikipedia, 24 relation types, macro average",
+      "source_title": "Simple Entity-Centric Questions Challenge Dense Retrievers",
+      "url": "https://ar5iv.arxiv.org/html/2109.08535",
+      "year": "2021"
+     },
+     {
+      "claim": "Identifier-aware BM25 keeps the full compound token and adds sub-tokens; split must run before lowercasing. Only implementation notes, no benchmark.",
+      "number": "no source found for a measured gain",
+      "setting": "Rust BM25 libraries for code search (documentation of libraries)",
+      "source_title": "ripvec-core bm25.rs documentation",
+      "url": "https://docs.rs/crate/ripvec-core/3.1.2/source/src/bm25.rs",
+      "year": "2025"
+     }
+    ],
+    "fits_small_corpus": "Yes. 17 to 70 files give a few hundred to a few thousand entries. Extraction by patterns is cheap and exact.",
+    "fits_exact_names": "Very good. It stores names exactly and keeps the defining sentence and default beside the name.",
+    "runs_on_one_mac": "Yes. Pure Python, regex plus BM25. No GPU needed.",
+    "build_hours": "8 to 16",
+    "cost_at_run_time": "Milliseconds per story. Adds about 300 to 800 tokens to the prompt.",
+    "risks": "Yes, it can add lines about other things: a generic name such as 'timeout' or 'truststore' appears in many components. Needs a component label per entry and a filter by the component in the story. Pattern extraction may miss names in plain prose. A defining sentence cut from its page may lose its condition.",
+    "test_with_no_llm": "For each story, take the answer key names. Build the entry index from the docs only. Measure recall of key names among the top-N entries, and the share of key names inside the 3,000 to 6,000 token budget, against today's passages (87, 46, 31 of 100). Also count entries from components not in the key (noise).",
+    "verdict": "strong candidate",
+    "why": "Targets the measured fault directly (names missing from passages) and is cheap. Evidence is indirect (rare-entity result is on Wikipedia, not docs), so measure it with the answer keys."
+   },
+   {
+    "name": "Contextual headers on each section and entry, plus BM25 over the same text",
+    "what_it_is": "Before indexing, add a short header to each chunk: product, component, page title, heading path. An LLM may write one sentence of context per chunk. Index this text in both the dense and the BM25 index, then fuse ranks.",
+    "change_for_this_tool": "Prefix each section and each catalogue entry with product, component and heading path. Embed and BM25 the prefixed text. This also separates 'adapter truststore' from 'server truststore'. Keep the rank fusion and cross-encoder after it.",
+    "evidence": [
+     {
+      "claim": "Adding chunk context before embedding and BM25 lowers the share of missed relevant chunks",
+      "number": "Top-20 failure rate 5.7 percent baseline; 3.7 percent (-35 percent) with contextual embeddings; 2.9 percent (-49 percent) with contextual BM25 added; 1.9 percent (-67 percent) with reranking added",
+      "setting": "Vendor test on 4 domains (code repositories, fiction, arXiv, science papers), top-20 chunks; about 1.02 USD per million document tokens with a hosted model",
+      "source_title": "Introducing Contextual Retrieval",
+      "url": "https://www.anthropic.com/news/contextual-retrieval",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. 0.1 to 0.9 MB per product means a few hundred to 1,000 LLM calls at indexing, once.",
+    "fits_exact_names": "Good for keeping components apart. It does not store the name's definition by itself.",
+    "runs_on_one_mac": "Yes. Header from path needs no LLM. LLM context can use the local 27B model or a hosted model at indexing.",
+    "build_hours": "4 to 8",
+    "cost_at_run_time": "None at run time. A one-time indexing run of minutes to an hour.",
+    "risks": "Vendor source, not a paper; the dataset is not named and the gain was not measured on configuration docs. A generated context sentence can state a wrong fact. Header from the path only is safe. Longer chunk text still hits the 384 word-piece limit.",
+    "test_with_no_llm": "Rebuild the index with and without headers. Measure key-name recall in the top 5 and the share of retrieved sections from pages the key does not name. Check the test case with the same word in two components.",
+    "verdict": "strong candidate",
+    "why": "Cheap, no run-time cost, and it targets the component mix-up. The header from the path needs no LLM. Numbers come from a vendor test, so confirm locally."
+   },
+   {
+    "name": "Entity-centric hybrid lookup: entity linking from story to catalogue, then expand to the entry's page",
+    "what_it_is": "Find entry names, aliases and fuzzy matches in the story text. Link them to catalogue entries. Then add the entry's section or page neighbours. Entity linking can use exact, fuzzy and embedding matches. Aliases (flag, env var, config key) map to one entry id.",
+    "change_for_this_tool": "Build an alias table (flag, env, key, camelCase) during extraction. Link story words to entries by exact match, fuzzy match and embedding of the name plus sentence. Use linked entries as extra query terms and as a boost for their pages.",
+    "evidence": [
+     {
+      "claim": "A hybrid approach that links entities to nodes uses fuzzy string match and embedding match for top-m candidates",
+      "number": "no number given for this step in the search result; no source found for a measured gain on technical docs",
+      "setting": "Knowledge-graph QA (BYOKG-RAG), not documentation",
+      "source_title": "BYOKG-RAG: Multi-Strategy Graph Retrieval for Knowledge Graph Question Answering",
+      "url": "https://arxiv.org/pdf/2507.04127",
+      "year": "2025"
+     },
+     {
+      "claim": "Retrieval units of one fact each raise recall on entity questions",
+      "number": "EntityQuestions Recall@5: DPR 47.5 to 59.4; SimCSE 28.4 to 49.5; Contriever 36.3 to 51.7 (proposition vs passage)",
+      "setting": "Wikipedia, 5 QA datasets, unsupervised and supervised dense retrievers; LLM-made propositions",
+      "source_title": "Dense X Retrieval: What Retrieval Granularity Should We Use?",
+      "url": "https://arxiv.org/html/2312.06648v3",
+      "year": "2023"
+     }
+    ],
+    "fits_small_corpus": "Yes, with a hand-checked alias table the size is small.",
+    "fits_exact_names": "Good if aliases are exact. Weak for names written differently in a story.",
+    "runs_on_one_mac": "Yes. Fuzzy match and the existing mpnet model are enough.",
+    "build_hours": "12 to 24",
+    "cost_at_run_time": "Under 1 second per story.",
+    "risks": "Yes. Fuzzy links to wrong entries bring passages about other things. Story words like 'password' or 'session' link to many entries. Needs a stop list and a score cut.",
+    "test_with_no_llm": "Take the answer key names. Check if the linker finds each key name from the story text alone (link recall and precision). Then count key names covered inside the token budget with and without the expansion.",
+    "verdict": "candidate",
+    "why": "Sound idea, but the evidence is indirect and the linking step is the weak point. Build it only after the plain catalogue (method 1) shows a gain."
+   },
+   {
+    "name": "Proposition or one-fact units with generated questions (document expansion)",
+    "what_it_is": "An LLM splits each section into short self-contained statements, or writes a few questions each section answers. These are indexed, and a hit points back to the full section. A relevance filter removes bad generated questions.",
+    "change_for_this_tool": "At indexing, run the local LLM on each section to write up to 5 questions and one-fact statements naming the options. Index them by BM25 and dense search, map hits to the source section, and filter low-scoring questions.",
+    "evidence": [
+     {
+      "claim": "Filtering generated queries before indexing improves retrieval and shrinks the index",
+      "number": "up to +16 percent effectiveness, -33 percent index size, -23 percent query time",
+      "setting": "Doc2Query with a relevance filter on a passage-ranking collection (abstract only; datasets not read)",
+      "source_title": "Doc2Query--: When Less is More",
+      "url": "https://arxiv.org/abs/2301.03266",
+      "year": "2023"
+     },
+     {
+      "claim": "Topic-coverage questions generated by an LLM give gains over plain BM25",
+      "number": "BM25 nDCG@10 FiQA 0.2466 to 0.2972; NFCorpus 0.3223 to 0.3415; SciFact 0.6776 to 0.6945; dense Contriever nDCG@10 SCIDOCS 0.1459 to 0.1726",
+      "setting": "5 BEIR subsets, LLaMA-3.1-8B-Instruct temperature 0.8",
+      "source_title": "Doc2Query++: Topic-Coverage based Document Expansion and its Application to Dense Retrieval via Dual-Index Fusion",
+      "url": "https://arxiv.org/html/2510.09557v1",
+      "year": "2025"
+     },
+     {
+      "claim": "Atoms plus synthetic questions beat plain chunks",
+      "number": "BiPaR R@5 with all-mpnet-base-v2: 54.7 to 73.3; SQuAD R@5: 89.3 to 91.2",
+      "setting": "2,067 chunks (SQuAD), 375 chunks (BiPaR); ChatGPT 3.5 made atoms and up to 15 questions per atom",
+      "source_title": "Question-Based Retrieval using Atomic Units for Enterprise RAG",
+      "url": "https://arxiv.org/html/2405.12363v2",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes. Indexing cost is small. Gains are larger when sections are long and the query style differs from the text.",
+    "fits_exact_names": "Medium. Questions describe a topic; they may drop the exact name. Statements that keep the name work better.",
+    "runs_on_one_mac": "Yes, but slow with a 27B model: hundreds to a few thousand calls per product. A hosted model at indexing is allowed.",
+    "build_hours": "10 to 20",
+    "cost_at_run_time": "None at run time. Index size grows several times.",
+    "risks": "Generated questions can state wrong facts (hallucinated queries are known). Many questions per section add near-duplicates. The author's own May test found no gain from HyDE and query rewriting, which is the same family. No result on configuration documentation found.",
+    "test_with_no_llm": "Generate questions once and store them. Then measure key-name recall in the top 5 sections and the share of text from non-key pages, with and without the questions, using the answer keys only.",
+    "verdict": "candidate",
+    "why": "Evidence is real but from open-domain tasks, not configuration docs. Gains are modest on lexical-rich sets. Expected value is below method 1 and 2. Try after them."
+   },
+   {
+    "name": "Glossary lookup: detect names in the story and add only the matching definitions",
+    "what_it_is": "Scan the story for terms that exist in a glossary. Add only the matching definitions to the prompt. A full glossary is not added. A jargon step can also expand abbreviations before search.",
+    "change_for_this_tool": "Use the catalogue as a glossary. Scan the story and criteria for known names and aliases. Put the matching entries (name, definition, default, component) in a short block before the retrieved sections.",
+    "evidence": [
+     {
+      "claim": "Identifying jargon and adding its definitions to the query context beat plain RAG",
+      "number": "Total score out of 58 questions: Llama3-70B 27.0 to 38.0 (+40.7 percent); average +35.0 percent over three LLMs",
+      "setting": "Multiple-choice questions from engineer training documents, human graded, 58 questions, 5 runs; whole system, no ablation of the glossary step",
+      "source_title": "Golden-Retriever: High-Fidelity Agentic Retrieval Augmented Generation for Industrial Knowledge Base",
+      "url": "https://arxiv.org/html/2408.00798v1",
+      "year": "2024"
+     }
+    ],
+    "fits_small_corpus": "Yes.",
+    "fits_exact_names": "Good for names that appear in the story. It cannot add a needed name the story does not mention.",
+    "runs_on_one_mac": "Yes.",
+    "build_hours": "4 to 8 after the catalogue exists",
+    "cost_at_run_time": "Negligible. 100 to 400 tokens.",
+    "risks": "Only helps names the story already uses. A small test (58 questions) and no ablation. A wrong alias gives a wrong definition in the prompt.",
+    "test_with_no_llm": "Count how many key names appear in the story text and are found in the catalogue. The gain is bounded by that count.",
+    "verdict": "weak",
+    "why": "Evidence is thin and the step cannot add names the story lacks. It is a small add-on for method 1, not a separate method."
+   },
+   {
+    "name": "Knowledge graph of API or option facts extracted by an LLM",
+    "what_it_is": "An LLM reads docs and writes triples (option, belongs to component, default, effect). Queries run over the graph. Entities are merged by embedding similarity of type, name and description.",
+    "change_for_this_tool": "Extract triples per page with the local LLM, merge duplicates, and answer by looking up linked entities and their neighbours. Use it instead of passages for facts.",
+    "evidence": [
+     {
+      "claim": "A graph improved API-call accuracy and cut errors over vector RAG",
+      "number": "no source found for a number (the PDF could not be read)",
+      "setting": "API calls with a knowledge graph (KG2data); numbers not read",
+      "source_title": "Enhancing the Capabilities of Large Language Models for API calls through Knowledge Graphs",
+      "url": "https://arxiv.org/pdf/2507.10630",
+      "year": "2025"
+     },
+     {
+      "claim": "LLM-extracted facts about APIs are not fully accurate",
+      "number": "Smallest model: 84.9 percent accurate API documents (from a search summary, source page not read)",
+      "setting": "AutoDoc, LLM-extracted API knowledge",
+      "source_title": "Search summary of AutoDoc (page not read)",
+      "url": "https://www.arxiv.org/pdf/2601.08036",
+      "year": "2026"
+     }
+    ],
+    "fits_small_corpus": "Costly for the size. Extraction errors weigh more than the gain.",
+    "fits_exact_names": "Good in principle, but an LLM may change names or invent defaults.",
+    "runs_on_one_mac": "Yes but slow.",
+    "build_hours": "30 to 60",
+    "cost_at_run_time": "Low",
+    "risks": "Extracted wrong facts go into the prompt and the thesis says a wrong statement is the worst case. Entity merging can fuse two components.",
+    "test_with_no_llm": "Compare extracted triples with the answer keys (precision of name and default). Also measure coverage. Needs hand checks.",
+    "verdict": "not for this tool",
+    "why": "Many build hours, extraction errors, and no verified gain on small documentation sets. Pattern extraction (method 1) keeps the original sentence, which is safer."
+   }
+  ],
+  "key_claims": [
+   {
+    "claim": "Dense retrievers lose to BM25 on questions about rare names: 49.7 percent (DPR) against 72.0 percent (BM25) top-20 accuracy on EntityQuestions; the gap reaches 65.8 points for one relation. This supports an exact-name index.",
+    "number": "72.0 vs 49.7 percent",
+    "url": "https://ar5iv.arxiv.org/html/2109.08535",
+    "weight": "high"
+   },
+   {
+    "claim": "Adding chunk context before embedding and BM25, then reranking, cut missed relevant chunks from 5.7 to 1.9 percent (-67 percent) at top-20, at about 1.02 USD per million document tokens. Vendor test, includes code repositories.",
+    "number": "5.7 to 1.9 percent",
+    "url": "https://www.anthropic.com/news/contextual-retrieval",
+    "weight": "high"
+   },
+   {
+    "claim": "Indexing one-fact units instead of passages raised Recall@5 on EntityQuestions: DPR 47.5 to 59.4, SimCSE 28.4 to 49.5, Contriever 36.3 to 51.7.",
+    "number": "+12 to +21 points",
+    "url": "https://arxiv.org/html/2312.06648v3",
+    "weight": "high"
+   },
+   {
+    "claim": "Filtering generated queries in document expansion gives up to +16 percent effectiveness and a 33 percent smaller index (abstract only).",
+    "number": "+16 percent, -33 percent",
+    "url": "https://arxiv.org/abs/2301.03266",
+    "weight": "medium"
+   },
+   {
+    "claim": "Questions plus atoms with all-mpnet-base-v2 raised BiPaR R@5 from 54.7 to 73.3 and SQuAD R@5 from 89.3 to 91.2; gain is large only when chunks are long and noisy.",
+    "number": "54.7 to 73.3",
+    "url": "https://arxiv.org/html/2405.12363v2",
+    "weight": "medium"
+   },
+   {
+    "claim": "For API documentation, example code helped LLMs most; RAG raised performance 83 to 220 percent on less common libraries. Descriptions and parameter lists helped less. Suggests keeping code examples next to names.",
+    "number": "83 to 220 percent",
+    "url": "https://arxiv.org/abs/2503.15231",
+    "weight": "medium"
+   }
+  ],
+  "best_idea_in_two_sentences": "Build a catalogue of names by patterns from the docs (name, aliases, defining sentence, default, component label), and search it by exact and sub-token match next to the section index. Prefix every section and entry with product, component and heading path, so same-word options from different components stay apart; then measure key-name recall with the answer keys and no LLM.",
+  "notes": "Not found: a benchmark that measures retrieval of configuration option names from product documentation; a measured gain for identifier splitting in BM25 (only library notes); a measured result of doc2query on configuration or API documentation. Not read in full: Doc2Query-- (abstract only, datasets unknown), KG2data (PDF unreadable), AutoDoc (search summary only), BYOKG-RAG (search summary only). The Anthropic result is a vendor test, not peer reviewed. Dense X and EntityQuestions numbers come from Wikipedia QA, not documentation, so gains on this tool are a hypothesis. The configuration-dependency RAG paper (https://arxiv.org/html/2410.08801v1) was read: it used hybrid search for option names, but it did not measure option-name retrieval, and unrefined RAG gave F1 0.66 against 0.73 for plain GPT-4o. Not searched: documentation-specific entity-linking tools, SPAR and other lexical-model hybrids in depth, and CLI flag or env var alias extraction tools. Component separation is supported by the header idea (method 2) and by a component label per entry; no paper tested this on documentation, so it needs a local test."
+ }
+}

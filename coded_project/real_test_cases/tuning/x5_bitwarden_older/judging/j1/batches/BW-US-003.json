@@ -1,0 +1,151 @@
+{
+ "story_id": "BW-US-003",
+ "project": "bitwarden",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "BW-US-003-q01",
+   "text": "**Title.** Biometric key must be stored securely on the device\n\n**Description.** The biometric unlock key (or the key used to decrypt the vault via biometric) must be stored in the device's secure hardware enclave (e.g., Secure Enclave, TEE) and must not be stored in plaintext in application memory or local storage accessible to other applications.\n\n**Rationale.** The user story acceptance criteria states 'Biometric key is securely stored on device'. The system context indicates 'Critical - handles highly sensitive credential data' and 'Vault encryption keys' are critical data sensitivity. Storing keys in secure hardware prevents extraction via malware or physical access to the file system.\n\n**Acceptance criteria.**\n- Biometric-related keys are stored in the OS-provided secure keychain or hardware enclave\n- Keys are not written to disk in plaintext\n- Keys are not accessible via standard file system APIs by other applications\n\n**Implementation notes.** Use platform-specific secure storage APIs (e.g., iOS Keychain with kSecAttrAccessibleWhenUnlockedThisDeviceOnly, Android Keystore with hardware-backed keys).\n"
+  },
+  {
+   "qid": "BW-US-003-q02",
+   "text": "**Title.** Biometric Unlock Requires Prior Master Password Auth\n\n**Description.** Biometric unlock must only be enabled after the user has successfully authenticated with their master password on the device.\n\n**Rationale.** The user story states that the user must have previously authenticated with the master password. This ensures that the biometric key is only established after the user's identity and vault access rights are verified by the server.\n\n**Acceptance criteria.**\n- Biometric unlock option is disabled until a successful master password login occurs.\n- Biometric unlock cannot be enabled on a fresh device without prior master password authentication.\n\n**Implementation notes.** Track authentication state locally to gate the biometric setup UI.\n"
+  },
+  {
+   "qid": "BW-US-003-q03",
+   "text": "**Title.** Biometric unlock key must be protected with a password-protected envelope\n\n**Description.** The biometric unlock key stored on the device must be protected using a PasswordProtectedKeyEnvelope or equivalent mechanism that handles brute-force protection. The key should be encrypted with a key derived from the user's master password or a secure local secret, ensuring that the biometric data itself does not directly decrypt the vault keys without the proper cryptographic envelope.\n\n**Rationale.** The documentation states that PasswordProtectedKeyEnvelope allows storing a key with a low-entropy password or PIN and handles brute-force protection (passage 14). While biometrics are not a password, the principle of protecting the key with a robust envelope that includes brute-force resistance is applicable to ensure the biometric unlock key is not trivially extractable or brute-forced if the device is compromised.\n\n**Acceptance criteria.**\n- The biometric unlock key is stored in an encrypted envelope on the device.\n- The envelope includes mechanisms to resist brute-force attacks on the key material.\n- The biometric data is not used as the sole cryptographic key without additional protection layers.\n\n**Implementation notes.** Utilize the SDK's PasswordProtectedKeyEnvelope or similar secure key storage abstraction. Ensure the biometric prompt is required to unlock the envelope, but the envelope itself provides cryptographic protection.\n"
+  },
+  {
+   "qid": "BW-US-003-q04",
+   "text": "**Title.** Biometric Unlock via User Verification\n\n**Description.** The biometric unlock mechanism must utilize the user's unlock methods, such as biometric unlock, to provide user verification.\n\n**Rationale.** The documentation states that user verification support will be added via the user's unlock methods, such as a PIN or biometric unlock (passage 13).\n\n**Acceptance criteria.**\n- Biometric unlock is successfully triggered by the device's biometric sensor.\n- The system verifies the user's identity through the biometric unlock method.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q05",
+   "text": "**Title.** Secure Local Storage of Biometric Keys\n\n**Description.** The biometric key used for unlocking must be stored securely on the local device.\n\n**Rationale.** General security requirement for protecting sensitive authentication material on a device.\n\n**Acceptance criteria.**\n- The biometric key is not stored in plaintext.\n- The biometric key is stored within a secure enclave or protected storage area of the device.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q06",
+   "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** Biometric unlock must function without network access. The decryption process triggered by biometric authentication must rely solely on locally stored keys and data, ensuring the vault can be decrypted offline.\n\n**Rationale.** The user story acceptance criteria explicitly state 'Biometric unlock works without network access'. The system context describes a zero-knowledge architecture where the server never has plaintext access, implying local decryption capabilities.\n\n**Acceptance criteria.**\n- Vault unlocks successfully with biometric scan while device is in airplane mode\n- No network requests are made during the biometric unlock process\n- Decryption keys required for vault access are available locally\n\n**Implementation notes.** Ensure the local key derivation or retrieval logic does not depend on API calls to the Identity server or Vault server.\n"
+  },
+  {
+   "qid": "BW-US-003-q07",
+   "text": "**Title.** Secure Local Storage of Biometric Keys\n\n**Description.** The biometric key used for unlocking must be stored securely on the local device.\n\n**Rationale.** General security requirement for sensitive credential data handling.\n\n**Acceptance criteria.**\n- Biometric keys are not stored in plaintext.\n- Biometric keys are stored within a secure enclave or protected storage on the device.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q08",
+   "text": "**Title.** Biometric Key Protection with Low-Entropy Password\n\n**Description.** If the biometric key is protected by a PIN or low-entropy password, it must use a PasswordProtectedKeyEnvelope to handle brute-force protection.\n\n**Rationale.** The documentation states that PasswordProtectedKeyEnvelope allows storing a key with a low-entropy password or PIN and handles brute-force protection (passage 1). This is relevant if the biometric unlock is backed by a PIN fallback.\n\n**Acceptance criteria.**\n- If a PIN is used to protect the biometric key, it is wrapped in a PasswordProtectedKeyEnvelope.\n- Brute-force attempts on the PIN are throttled or locked out.\n\n**Implementation notes.** Use the PasswordProtectedKeyEnvelope from the Bitwarden SDK to wrap the biometric key if a PIN is involved.\n"
+  },
+  {
+   "qid": "BW-US-003-q09",
+   "text": "**Title.** Biometric Unlock Requires Prior Master Password Authentication\n\n**Description.** Biometric unlock can only be enabled after the user has successfully authenticated with their master password. This ensures that the biometric unlock key is only created and stored after the user's identity has been verified via the primary authentication method.\n\n**Rationale.** The acceptance criteria state that the user has previously authenticated with the master password. This is a security best practice to ensure that only the legitimate owner of the account can enable biometric unlock, preventing unauthorized users from setting up biometric access on a compromised device.\n\n**Acceptance criteria.**\n- Biometric unlock cannot be enabled until the user has successfully authenticated with their master password.\n- The biometric unlock key is only generated and stored after successful master password authentication.\n- If the user has not authenticated with the master password, the option to enable biometric unlock is not available.\n\n**Implementation notes.** Gate the 'Enable Biometric Unlock' feature behind a successful master password authentication session. Ensure that the biometric unlock key generation and storage process is only triggered after the master password has been verified.\n"
+  },
+  {
+   "qid": "BW-US-003-q10",
+   "text": "**Title.** Biometric Unlock Implementation via User Verification\n\n**Description.** The system shall support biometric unlock as a method for user verification.\n\n**Rationale.** The documentation states that full support for user verification will be added via the user's unlock methods, such as a PIN or biometric unlock (passage 6).\n\n**Acceptance criteria.**\n- User can successfully unlock the vault using fingerprint or face recognition.\n- Biometric unlock is treated as a user verification method.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q11",
+   "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** The biometric unlock mechanism must function without requiring network access to the server.\n\n**Rationale.** The user story requires that biometric unlock works without network access.\n\n**Acceptance criteria.**\n- The user can successfully unlock the vault using biometrics while the device is in airplane mode or has no connectivity.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q12",
+   "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** Biometric unlock must function without network access. The decryption of the vault using the biometric unlock key must be performed locally on the device, relying only on locally stored encrypted data and the biometric match.\n\n**Rationale.** The acceptance criteria state that biometric unlock works without network access. The system context describes a zero-knowledge architecture where the server never has plaintext access, implying that decryption keys are managed client-side. Passage 7 mentions that cryptographic APIs are used for end-to-end encrypted storage, supporting local decryption capabilities.\n\n**Acceptance criteria.**\n- Vault can be unlocked via biometric authentication while the device is in airplane mode or offline.\n- No network requests are made to the server during the biometric unlock process.\n- Decryption of vault items occurs locally on the device.\n\n**Implementation notes.** Ensure that the necessary cryptographic keys and encrypted vault data are cached locally on the device in a secure manner. The biometric unlock flow should trigger local decryption using the stored keys, bypassing any server-dependent authentication steps.\n"
+  },
+  {
+   "qid": "BW-US-003-q13",
+   "text": "**Title.** User must be able to disable biometric unlock\n\n**Description.** The system must provide a mechanism for the user to disable biometric unlock. Upon disabling, the biometric key must be securely deleted from the device, and the user must be required to use their master password for subsequent unlocks.\n\n**Rationale.** The user story acceptance criteria states 'User can disable biometric unlock'. This is a critical security control that allows users to revoke biometric access if their device is compromised, lost, or if they change their security preferences.\n\n**Acceptance criteria.**\n- A 'Disable Biometric Unlock' option is available in the security settings\n- Disabling biometric unlock removes the biometric key from secure storage\n- After disabling, the next vault access requires master password authentication\n- Disabling biometric unlock does not require network connectivity\n\n**Implementation notes.** Implement a 'Disable Biometric' action that calls the platform's secure storage deletion API. Update the local authentication state to require master password. Ensure the deletion is irreversible from the application's perspective.\n"
+  },
+  {
+   "qid": "BW-US-003-q14",
+   "text": "**Title.** User must be able to disable biometric unlock\n\n**Description.** The user must have the ability to disable biometric unlock at any time. Disabling biometric unlock must securely delete or invalidate the biometric unlock key stored on the device, ensuring it cannot be used to access the vault.\n\n**Rationale.** The user story acceptance criteria state 'User can disable biometric unlock'. This is a standard security requirement for revoking access methods. The documentation does not specify the deletion mechanism, so this is a general requirement.\n\n**Acceptance criteria.**\n- User can navigate to settings and disable biometric unlock.\n- After disabling, the biometric unlock key is securely erased from the device storage.\n- Biometric authentication no longer works for vault access after disabling.\n\n**Implementation notes.** Implement a secure deletion routine for the biometric unlock key. Ensure that the key is overwritten or cryptographically erased from the device's secure storage.\n"
+  },
+  {
+   "qid": "BW-US-003-q15",
+   "text": "**Title.** Biometric Unlock via User Verification\n\n**Description.** The system shall support biometric unlock as a method of user verification.\n\n**Rationale.** The documentation states that full support for user verification will be added via the user's unlock methods, such as a PIN or biometric unlock (passage 13).\n\n**Acceptance criteria.**\n- User can successfully unlock the vault using fingerprint or face recognition.\n- Biometric unlock is treated as a user verification method.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q16",
+   "text": "**Title.** Biometric unlock must work offline\n\n**Description.** The system shall allow the user to unlock the vault using biometric authentication without an active network connection to the Bitwarden server.\n\n**Rationale.** The user story acceptance criteria states 'Biometric unlock works without network access'. This is essential for convenience and availability, ensuring the user is not locked out of their local vault data when offline.\n\n**Acceptance criteria.**\n- Vault can be unlocked via biometric authentication while the device is in airplane mode or has no internet connection.\n- No network calls are required to the Bitwarden server during the biometric unlock process.\n\n**Implementation notes.** Ensure the local vault data and necessary cryptographic keys are cached securely on the device to allow offline decryption and access.\n"
+  },
+  {
+   "qid": "BW-US-003-q17",
+   "text": "**Title.** Biometric Unlock via User Verification\n\n**Description.** The system shall support biometric unlock as a method of user verification to access the vault.\n\n**Rationale.** The documentation states that user verification support will be added via the user's unlock methods, such as a PIN or biometric unlock (passage 13).\n\n**Acceptance criteria.**\n- User can successfully unlock the vault using fingerprint or face recognition.\n- Biometric unlock is treated as a user verification method.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q18",
+   "text": "**Title.** Biometric Unlock Implementation\n\n**Description.** The system shall support user verification for unlocking the vault using biometric unlock methods.\n\n**Rationale.** The documentation states that full support for user verification will be added via the user's unlock methods, such as a PIN or biometric unlock (passage 6).\n\n**Acceptance criteria.**\n- User can successfully unlock the vault using fingerprint or face recognition.\n- Biometric unlock is presented as a valid user verification method.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q19",
+   "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** Biometric unlock must function without network access by using locally stored decryption keys to decrypt the vault symmetric key.\n\n**Rationale.** The user story explicitly requires biometric unlock to work without network access. The documentation states that client-side storage is required for synced credentials and that the server never has plaintext access, implying local decryption capability is necessary for offline use.\n\n**Acceptance criteria.**\n- Vault can be unlocked via biometrics with network connectivity disabled.\n- No API calls are required to perform the biometric unlock operation.\n\n**Implementation notes.** Ensure the local vault cache is encrypted with a key derivable from the biometric-protected key.\n"
+  },
+  {
+   "qid": "BW-US-003-q20",
+   "text": "**Title.** Offline Biometric Vault Access\n\n**Description.** The biometric unlock mechanism must allow the user to access their vault without requiring an active network connection.\n\n**Rationale.** General requirement for mobile/local convenience and availability.\n\n**Acceptance criteria.**\n- The user can successfully unlock the vault using biometrics while the device is in airplane mode.\n- No network requests are sent to the Identity server during the biometric unlock process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q21",
+   "text": "**Title.** Offline Biometric Authentication\n\n**Description.** The biometric unlock mechanism must function without an active network connection.\n\n**Rationale.** The user story requires biometric unlock to work without network access to ensure convenience and availability.\n\n**Acceptance criteria.**\n- User can unlock the vault using biometrics while the device is in airplane mode or has no connectivity.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q22",
+   "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** The system must allow the user to unlock the vault using biometric authentication without requiring network access.\n\n**Rationale.** The user story requires that biometric unlock works without network access.\n\n**Acceptance criteria.**\n- Vault access is granted via biometrics in an offline state.\n- No network request is triggered during the biometric unlock process.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q23",
+   "text": "**Title.** Biometric unlock requires prior master password authentication\n\n**Description.** The system must enforce that biometric unlock can only be enabled after the user has successfully authenticated using their master password. Biometric unlock must not be available as a primary authentication method without prior master password verification.\n\n**Rationale.** The user story acceptance criteria states 'User has previously authenticated with master password'. This ensures that the biometric template is bound to a verified identity and prevents unauthorized users from setting up biometric unlock on a compromised or new device without knowing the master password.\n\n**Acceptance criteria.**\n- Biometric unlock option is disabled or hidden until master password authentication succeeds\n- Attempting to enable biometric unlock without prior master password authentication fails\n- Biometric unlock cannot be used to log in for the first time on a new device\n\n**Implementation notes.** Track authentication state in the client session. Only expose the 'Enable Biometric Unlock' UI element after a successful master password login event. Store a flag indicating biometric unlock is enabled only after this condition is met.\n"
+  },
+  {
+   "qid": "BW-US-003-q24",
+   "text": "**Title.** Secure Client-Side Storage of Biometric Keys\n\n**Description.** The biometric key used for vault access must be stored in persistent storage embedded in the client or client device.\n\n**Rationale.** The documentation states that client-side storage is required and is the only way to support synced credentials across multiple devices (passage 2).\n\n**Acceptance criteria.**\n- The biometric key is stored locally on the device.\n- The key is stored in persistent storage embedded in the client or device.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q25",
+   "text": "**Title.** Biometric Unlock Revocation\n\n**Description.** Users must be able to disable biometric unlock, which should remove the local biometric key and require master password authentication for subsequent unlocks.\n\n**Rationale.** The acceptance criteria state 'User can disable biometric unlock'. Disabling must ensure that the convenience feature does not leave residual keys that could be exploited if the device is compromised later.\n\n**Acceptance criteria.**\n- User can toggle off biometric unlock in settings.\n- Upon disabling, the local biometric key is securely deleted.\n- Next unlock attempt requires master password.\n\n**Implementation notes.** Implement a secure deletion routine for the biometric key when the feature is disabled.\n"
+  },
+  {
+   "qid": "BW-US-003-q26",
+   "text": "**Title.** Secure Client-Side Storage of Biometric Keys\n\n**Description.** The biometric key used for vault access must be stored in persistent storage embedded in the client or client device.\n\n**Rationale.** The documentation states that client-side storage is required and is the only way to support synced credentials across multiple devices (passage 2).\n\n**Acceptance criteria.**\n- The biometric key is stored locally on the device.\n- The key is stored in persistent storage embedded in the client or device.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q27",
+   "text": "**Title.** Biometric Unlock Fallback to Master Password\n\n**Description.** If biometric authentication fails or is unavailable, the system must allow the user to fall back to master password authentication to access the vault. The biometric unlock feature must not lock the user out of their account.\n\n**Rationale.** The system context lists 'Master passwords (never stored plaintext)' as critical data and 'Biometric unlock' as a feature. Standard security practice for convenience features like biometrics requires a fallback mechanism to prevent denial of service due to biometric sensor failure or user injury.\n\n**Acceptance criteria.**\n- User can enter master password if biometric scan fails\n- User can enter master password if biometric sensor is disabled\n- Vault access is granted via master password after biometric failure\n\n**Implementation notes.** Ensure the master password authentication flow remains fully functional and independent of the biometric unlock state.\n"
+  },
+  {
+   "qid": "BW-US-003-q28",
+   "text": "**Title.** Biometric Unlock Implementation\n\n**Description.** The system shall support user verification for unlocking the vault using biometric unlock methods.\n\n**Rationale.** The documentation states that full support for user verification will be added via the user's unlock methods, such as a PIN or biometric unlock (passage 6).\n\n**Acceptance criteria.**\n- User can successfully unlock the vault using fingerprint or face recognition.\n- Biometric unlock is presented as an option after the user has authenticated with the master password.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q29",
+   "text": "**Title.** Offline Biometric Unlock\n\n**Description.** The biometric unlock mechanism must function without requiring an active network connection.\n\n**Rationale.** The user story requires that biometric unlock works without network access.\n\n**Acceptance criteria.**\n- The user can unlock the vault using biometrics while the device is in airplane mode or has no connectivity.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q30",
+   "text": "**Title.** User must be able to disable biometric unlock\n\n**Description.** The system shall provide a mechanism for the user to disable biometric unlock, which will remove the biometric unlock capability and require master password authentication for subsequent vault access.\n\n**Rationale.** The user story acceptance criteria states 'User can disable biometric unlock'. This allows users to revoke access if they change their mind, lose their device, or if their biometric data changes (e.g., injury, aging).\n\n**Acceptance criteria.**\n- User can navigate to settings and disable biometric unlock.\n- After disabling, the user must use master password to unlock the vault.\n- The biometric key material is securely deleted from the device upon disabling.\n\n**Implementation notes.** Implement a 'Disable Biometric Unlock' option in the security settings. Upon confirmation, securely wipe the biometric key from the secure storage and update the local authentication state.\n"
+  },
+  {
+   "qid": "BW-US-003-q31",
+   "text": "**Title.** Biometric Key Storage in Secure Enclave\n\n**Description.** The biometric unlock key must be stored in the device's secure hardware enclave (e.g., Secure Enclave, TEE) and must not be stored in plaintext in general-purpose storage or sent to the server.\n\n**Rationale.** The documentation states that client-side credentials are stored in persistent storage embedded in the client device (passage 2). To ensure the biometric key is not extractable by malware or physical theft, it must reside in hardware-protected storage.\n\n**Acceptance criteria.**\n- Biometric key is stored in the device's secure enclave.\n- Biometric key is not present in general-purpose file system storage.\n- Biometric key is not transmitted to the Bitwarden server.\n\n**Implementation notes.** Use platform-specific secure storage APIs (e.g., iOS Keychain with kSecAttrAccessibleWhenUnlockedThisDeviceOnly, Android Keystore) to store the biometric key.\n"
+  },
+  {
+   "qid": "BW-US-003-q32",
+   "text": "**Title.** User must be able to disable biometric unlock\n\n**Description.** The system must provide a mechanism for the user to disable biometric unlock. Upon disabling, the biometric key association must be removed from the device's secure storage, and the user must be required to use their master password for subsequent unlocks.\n\n**Rationale.** The user story acceptance criteria states 'User can disable biometric unlock'. This allows users to revoke biometric access if they suspect compromise or change their security preferences.\n\n**Acceptance criteria.**\n- A 'Disable Biometric Unlock' option is available in the settings\n- Disabling biometric unlock removes the biometric key from secure storage\n- After disabling, the next unlock attempt requires the master password\n\n**Implementation notes.** Implement a clear UI toggle. Ensure the cryptographic key associated with the biometric template is securely deleted from the secure enclave upon disabling.\n"
+  },
+  {
+   "qid": "BW-US-003-q33",
+   "text": "**Title.** Secure Client-Side Storage of Biometric Keys\n\n**Description.** The biometric key used for vault access must be stored in persistent storage embedded in the client or client device.\n\n**Rationale.** The documentation states that client-side storage is required and is the only way to support synced credentials across multiple devices (passage 2).\n\n**Acceptance criteria.**\n- The biometric key is stored locally on the device.\n- The key is stored in persistent storage embedded in the client/device.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q34",
+   "text": "**Title.** Offline Biometric Unlock\n\n**Description.** The biometric unlock mechanism must function without requiring an active network connection.\n\n**Rationale.** The user story requires that biometric unlock works without network access to ensure availability.\n\n**Acceptance criteria.**\n- The user can unlock the vault using biometrics while the device is in airplane mode or has no internet connectivity.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q35",
+   "text": "**Title.** Offline Biometric Unlock Capability\n\n**Description.** The biometric unlock mechanism must function without requiring network access to the server.\n\n**Rationale.** The user story requires that biometric unlock works without network access.\n\n**Acceptance criteria.**\n- The user can successfully unlock the vault using biometrics while the device is in airplane mode or has no connectivity.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-003-q36",
+   "text": "**Title.** Biometric Key Storage Security\n\n**Description.** The biometric unlock key must be securely stored in the device's secure enclave or hardware-backed keystore, ensuring it is not accessible to other applications or processes on the device.\n\n**Rationale.** Biometric unlock relies on a key that grants access to the vault. If this key is stored in insecure memory or file system, it can be extracted by malware or physical access, bypassing the biometric protection. The system context indicates 'Vault encryption keys' are critical data sensitivity.\n\n**Acceptance criteria.**\n- Biometric key is stored in OS-provided secure storage (e.g., iOS Keychain, Android Keystore).\n- Key is not written to plain text files or standard shared preferences.\n- Key access is restricted to the Bitwarden application process.\n\n**Implementation notes.** Use platform-specific secure storage APIs for key persistence. Ensure the key is bound to the specific biometric credential if supported by the platform.\n"
+  }
+ ]
+}

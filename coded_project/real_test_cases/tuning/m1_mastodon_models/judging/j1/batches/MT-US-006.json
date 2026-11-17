@@ -1,0 +1,55 @@
+{
+ "story_id": "MT-US-006",
+ "project": "mastodon",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "MT-US-006-q01",
+   "text": "**Title.** OAuth Flow Redirection\n\n**Description.** The system must redirect users to the configured OIDC provider during the OAuth flow.\n\n**Rationale.** The documentation states that OAuth flow redirects to the provider (passage 12).\n\n**Acceptance criteria.**\n- When a user selects the OIDC login option, they are redirected to the configured OIDC provider.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-006-q02",
+   "text": "**Title.** Validate OAuth Tokens and Identity\n\n**Description.** Validate ID tokens and access tokens from OIDC provider to ensure authenticity and integrity before account linking.\n\n**Rationale.** The documentation states that tokens are validated as part of the OAuth flow implementation (passage 15) and security considerations require token validation (passage 17).\n\n**Acceptance criteria.**\n- ID tokens are validated using cryptographic signature verification\n- Access tokens are checked for proper scope and expiration\n- Token validation follows OpenID Connect specification requirements\n\n**Implementation notes.** Implement token validation logic using provider's public keys and nonce verification as per OpenID Connect standards.\n"
+  },
+  {
+   "qid": "MT-US-006-q03",
+   "text": "**Title.** Support for PKCE in OAuth Flow\n\n**Description.** The system must support Proof Key for Code Exchange (PKCE) in the OAuth flow to enhance security.\n\n**Rationale.** The documentation states that PKCE is supported for increased security in the OAuth flow (passage 16).\n\n**Acceptance criteria.**\n- The OAuth flow supports PKCE for enhanced security.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-006-q04",
+   "text": "**Title.** OAuth Flow Redirection to Provider\n\n**Description.** The system shall redirect users to the configured OIDC provider during the OAuth flow.\n\n**Rationale.** The user story requires that the OAuth flow redirects to the provider for authentication.\n\n**Acceptance criteria.**\n- Users are redirected to the OIDC provider's login page when initiating the OAuth flow.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-006-q05",
+   "text": "**Title.** Validate OIDC Authentication Response\n\n**Description.** Mastodon must validate ID tokens and access tokens from OIDC provider.\n\n**Rationale.** Passage 10 mentions OAuth flow redirects to provider and tokens are validated for account linking (passage 10).\n\n**Acceptance criteria.**\n- ID token signature and claims are verified\n- Access token scope is checked\n- Token expiration is enforced\n- Invalid tokens trigger authentication failure\n\n**Implementation notes.** Implement token validation against OIDC provider's public keys and configuration\n"
+  },
+  {
+   "qid": "MT-US-006-q06",
+   "text": "**Title.** Handle OIDC Provider Configuration Errors\n\n**Description.** Mastodon must provide clear error messages for invalid OIDC configuration.\n\n**Rationale.** Passage 10 warns about security risks when configuring unsafe authentication providers (passage 10).\n\n**Acceptance criteria.**\n- Invalid provider configuration rejects startup\n- Missing required fields are detected\n- Invalid redirect URI formats are rejected\n- Clear error messages are displayed in logs\n\n**Implementation notes.** Add configuration validation before provider registration\n"
+  },
+  {
+   "qid": "MT-US-006-q07",
+   "text": "**Title.** Support for PKCE in OAuth Flow\n\n**Description.** The system shall support Proof Key for Code Exchange (PKCE) in the OAuth flow to enhance security.\n\n**Rationale.** The documentation states that PKCE is supported by Mastodon 4.3.0 and above (passage 16).\n\n**Acceptance criteria.**\n- The OAuth flow implements PKCE for enhanced security.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-006-q08",
+   "text": "**Title.** Validate OAuth Tokens\n\n**Description.** Mastodon must validate ID tokens and access tokens from the OIDC provider.\n\n**Rationale.** Token validation is part of the OAuth 2.0 implementation in Mastodon which ensures secure authentication (passage 15).\n\n**Acceptance criteria.**\n- ID tokens are validated according to OIDC specifications\n- Access tokens are verified for proper signature and scope\n- Token expiration and audience claims are checked\n\n**Implementation notes.** Implement proper token validation including signature verification and claim validation\n"
+  },
+  {
+   "qid": "MT-US-006-q09",
+   "text": "**Title.** Account Linking\n\n**Description.** The system must link user accounts to the OIDC provider after successful authentication.\n\n**Rationale.** The documentation states that account is linked to provider (passage 12).\n\n**Acceptance criteria.**\n- User accounts are successfully linked to the OIDC provider after authentication.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-006-q10",
+   "text": "**Title.** Configure OIDC Provider Settings\n\n**Description.** Allow administrators to configure OpenID Connect provider credentials including client ID, secret, discovery URL, and scopes for identity provider integration.\n\n**Rationale.** The documentation states that Mastodon supports external authentication with OmniAuth providers and mentions OIDC as one of the supported protocols (passage 10).\n\n**Acceptance criteria.**\n- OIDC provider configuration fields are available in environment configuration\n- Provider discovery and credential validation work correctly\n- Administrators can save and test provider configurations\n\n**Implementation notes.** Implement OIDC strategy in OmniAuth configuration with proper validation of discovery endpoints and required parameters.\n"
+  },
+  {
+   "qid": "MT-US-006-q11",
+   "text": "**Title.** Token Validation\n\n**Description.** The system must validate tokens received from the OIDC provider.\n\n**Rationale.** The user story requires that tokens from the OIDC provider are validated.\n\n**Acceptance criteria.**\n- Tokens received from the OIDC provider are validated before use.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-006-q12",
+   "text": "**Title.** Configure OIDC Provider Settings\n\n**Description.** Mastodon must support configuration of OpenID Connect providers through environment variables for secure authentication flows.\n\n**Rationale.** The documentation states that Mastodon supports external authentication providers including OmniAuth and mentions OIDC configuration capabilities (passage 10).\n\n**Acceptance criteria.**\n- OIDC provider endpoints can be configured via environment variables\n- Provider discovery and configuration are supported\n- Client ID and secret management is available\n\n**Implementation notes.** Use OmniAuth configuration framework to integrate OIDC providers with proper security validations\n"
+  }
+ ]
+}

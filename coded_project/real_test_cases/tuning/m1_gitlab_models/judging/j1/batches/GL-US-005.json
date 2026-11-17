@@ -1,0 +1,55 @@
+{
+ "story_id": "GL-US-005",
+ "project": "gitlab",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "GL-US-005-q01",
+   "text": "**Title.** Protected Environments for CI/CD\n\n**Description.** CI/CD pipelines must be restricted to protected environments to prevent unauthorized access and modifications.\n\n**Rationale.** The documentation states that different users with different roles and responsibilities can trigger pipelines that can interact with those environments, and these environments should be restricted (passage 19).\n\n**Acceptance criteria.**\n- CI/CD pipelines are restricted to protected environments.\n- Unauthorized access and modifications to protected environments are prevented.\n\n**Implementation notes.** Implement mechanisms to restrict CI/CD pipelines to protected environments and prevent unauthorized access and modifications.\n"
+  },
+  {
+   "qid": "GL-US-005-q02",
+   "text": "**Title.** Audit Logging for CI/CD Variables\n\n**Description.** Changes to CI/CD variables must be logged for audit purposes.\n\n**Rationale.** The documentation states that audit logs should be reviewed for any suspicious modifications to user and project settings (passage 6).\n\n**Acceptance criteria.**\n- All changes to CI/CD variables are logged.\n- Audit logs can be reviewed to identify modifications to CI/CD variables.\n\n**Implementation notes.** Ensure that all changes to CI/CD variables are logged and that these logs are accessible for review.\n"
+  },
+  {
+   "qid": "GL-US-005-q03",
+   "text": "**Title.** Secure variable access control\n\n**Description.** Variables are accessible only to authorized project roles and respect branch protection settings.\n\n**Rationale.** The documentation mentions protected variables respecting branch protection and variable security considerations (passage 2, passage 6).\n\n**Acceptance criteria.**\n- Only users with Maintainer or Owner roles can create/modify variables\n- Variables are masked by default unless explicitly allowed\n- Protected variables require protected branch configuration\n- Variable access is restricted to protected branches only\n\n**Implementation notes.** Implement role-based variable access controls\n"
+  },
+  {
+   "qid": "GL-US-005-q04",
+   "text": "**Title.** Masking of CI/CD Variables\n\n**Description.** CI/CD variables should be masked to prevent them from being displayed in job logs.\n\n**Rationale.** The documentation states that when secrets stored as CI variables are not masked, they might be exposed in the job logs (passage 6).\n\n**Acceptance criteria.**\n- Variables marked as masked are not displayed in job logs.\n\n**Implementation notes.** Ensure that the masking feature is implemented for CI/CD variables to prevent exposure in logs.\n"
+  },
+  {
+   "qid": "GL-US-005-q05",
+   "text": "**Title.** Variable Access Control Based on Project Permissions\n\n**Description.** CI/CD variable access must be restricted according to project role permissions and protection settings.\n\n**Rationale.** The documentation states that variables are accessible to users with Maintainer or Owner roles who can view protected CI/CD variables (passage 4).\n\n**Acceptance criteria.**\n- Variable visibility restricted to appropriate project roles\n- Protected variables require protected branch access\n- Access attempts logged for unauthorized role attempts\n\n**Implementation notes.** Implement role-based access control for variable management interface.\n"
+  },
+  {
+   "qid": "GL-US-005-q06",
+   "text": "**Title.** Revocation of Exposed Secrets\n\n**Description.** Exposed secrets in CI/CD variables must be revoked and rotated to mitigate security risks.\n\n**Rationale.** The documentation states that exposed secrets should be revoked and rotated (passage 2).\n\n**Acceptance criteria.**\n- Exposed secrets are revoked and rotated promptly.\n- New secrets are generated and securely stored.\n\n**Implementation notes.** Implement a mechanism to revoke and rotate exposed secrets.\n"
+  },
+  {
+   "qid": "GL-US-005-q07",
+   "text": "**Title.** Secure Variable Storage and Transmission\n\n**Description.** CI/CD secrets are stored and transmitted securely to prevent interception or unauthorized access.\n\n**Rationale.** The documentation states that secrets exposed through misconfigured CI/CD can be mitigated by masking and protecting variables (passage 6).\n\n**Acceptance criteria.**\n- Secrets are masked in job logs\n- Variables are protected from public exposure\n- Artifact retention policies prevent secret leakage\n\n**Implementation notes.** Implement masking for variables and enforce protected branch requirements for secret access.\n"
+  },
+  {
+   "qid": "GL-US-005-q08",
+   "text": "**Title.** Protected Variables Respect Branch Protection\n\n**Description.** Protected CI/CD variables must respect branch protection rules and be available only in protected branches.\n\n**Rationale.** The documentation states that protected variables ensure they are available only in protected branches (passage 6).\n\n**Acceptance criteria.**\n- Protected variables are only accessible in protected branches.\n- Attempts to access protected variables in non-protected branches fail.\n\n**Implementation notes.** Implement logic to enforce branch protection rules for protected variables.\n"
+  },
+  {
+   "qid": "GL-US-005-q09",
+   "text": "**Title.** Manage CI/CD variables securely\n\n**Description.** Project maintainers can create and manage CI/CD variables with masking and protection features respecting branch protection rules.\n\n**Rationale.** The documentation states that variables can be created, masked, and respect branch protection (passage 2).\n\n**Acceptance criteria.**\n- Variables can be created through project settings interface\n- Variables can be masked to prevent exposure in job logs\n- Protected variables are only available in protected branches\n- Variables are properly injected into pipeline jobs\n\n**Implementation notes.** Implement variable creation API with masking and protection flags\n"
+  },
+  {
+   "qid": "GL-US-005-q10",
+   "text": "**Title.** Secure Variable Access Control\n\n**Description.** CI/CD variables are accessible only to authorized pipeline jobs with appropriate permissions, preventing unauthorized access to secrets.\n\n**Rationale.** The documentation indicates CI/CD job tokens have same permissions as triggering user and require proper security practices for secret handling (passage 5).\n\n**Acceptance criteria.**\n- Variables are only accessible during pipeline execution\n- Access is restricted to jobs with appropriate permissions\n- Token exposure scenarios are documented and mitigated\n\n**Implementation notes.** Implement role-based access control for variable access and enforce least privilege principles.\n"
+  },
+  {
+   "qid": "GL-US-005-q11",
+   "text": "**Title.** Secure Variable Injection into CI/CD Jobs\n\n**Description.** CI/CD variables must be securely injected into pipeline jobs without exposing sensitive values in logs or outputs.\n\n**Rationale.** The documentation states that CI_JOB_TOKEN is not displayed in job logs but can be exposed through verbose logging or improper configuration (passage 5).\n\n**Acceptance criteria.**\n- Variables are injected into jobs without appearing in job logs\n- Masked variables are not reflected in job output\n- Pipeline jobs execute with appropriate variable scope\n\n**Implementation notes.** Ensure proper variable scoping and logging sanitization in pipeline execution.\n"
+  },
+  {
+   "qid": "GL-US-005-q12",
+   "text": "**Title.** Disable Public Pipelines\n\n**Description.** Public pipelines should be disabled to prevent public access to job logs and artifacts.\n\n**Rationale.** The documentation states that disabling public pipelines can prevent public access to job logs and artifacts (passage 6).\n\n**Acceptance criteria.**\n- Public pipelines are disabled by default.\n\n**Implementation notes.** Ensure that public pipelines are disabled to prevent unauthorized access.\n"
+  }
+ ]
+}

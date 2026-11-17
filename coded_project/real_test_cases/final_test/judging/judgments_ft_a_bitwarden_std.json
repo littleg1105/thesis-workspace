@@ -1,0 +1,982 @@
+{
+ "BW-FT-002": {
+  "final": [
+   {
+    "qid": "BW-FT-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF secret is hashed with the relying party salt to produce a 32-byte value.",
+    "why": "prf.md:25 says the same. prf extension and passkey decryption are documented. Conditional 'account requires passkey decryption' has no documented setting, so doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-002-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Extension reassigns navigator.credentials.create and get via an injected script.",
+    "why": "browser-extension.md:10-14 says the same: injected script reassigns both methods.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Implementation is based solely on WebAuthn API, without full CTAP2 protocol.",
+    "why": "browser-extension.md:19-26 says simplified FIDO2 architecture, WebAuthn only, no full CTAP2; hardware keys and CaBLE named at line 19.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Simplified FIDO2 implementation based solely on WebAuthn API, standalone use never needed.",
+    "why": "browser-extension.md:23-26 states this, including 'never be used in a standalone context' and no full CTAP2.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general integrity demands. navigator.credentials.get is a standard web API. No product name or default is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "The browser extension always requires user presence before responding to a request.",
+    "why": "browser-extension.md:92-94 says the same. FIDO2 User Interface exists (line 67, 72).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Extension keeps native functions in separate variables before reassigning, for fallback.",
+    "why": "browser-extension.md:19-21 says the same: fallback by storing references to native functions before reassigning.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Background Script directs requests to FIDO2 Client, which uses FIDO2 Authenticator, which alone reaches the Vault.",
+    "why": "browser-extension.md:70-77 diagram shows Background Script to FIDO2 Client to Authenticator to Vault; only Authenticator links to Vault.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Page Script talks to Content Script, then Background Script; Vault and FIDO2 Authenticator are in the extension.",
+    "why": "browser-extension.md:46-77 diagram shows Page Script, Content Script, Background Script, Vault and Authenticator in the Extension.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General consent demands and a new consent token. 'Use browser's native WebAuthn API to trigger prompt' is advice, not a product claim; no product names found.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-002-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General messaging-boundary demands. browser.runtime.onMessage is a standard WebExtension API, not a product name. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "PRF secret is hashed with a relying-party salt to give a 32-byte value used to decrypt the symmetric key",
+    "why": "deep-dives/passkeys/implementations/relying-party/prf.md lines 23-28 say the same: prf, RP salt, 32-byte value, encrypt/decrypt user symmetric key.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q13",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "processed by the FIDO2 Client component within the extension's Background Script",
+    "why": "browser-extension.md lines 64-77 show them as separate components; the rationale itself says Background Script interacts with the Client. No line says 'within'. Repo has no extension code.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-002-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands (prompt, origin shown, no bypass) and the standard API navigator.credentials.get(). No named part of the product is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Bitwarden implements a simplified FIDO2 based on WebAuthn only, without full CTAP2",
+    "why": "browser-extension.md lines 23-26 say this almost word for word, including that the embedded authenticator does not need full CTAP2.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Bitwarden's use case needs the prf extension",
+    "why": "prf.md lines 11-26 say Bitwarden uses prf for account decryption. Other text is general demands. prf is a standard name, so doubt whether it is a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-002-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "FIDO2 Client interacts with FIDO2 Authenticator, which interacts with the Vault",
+    "why": "browser-extension.md lines 69-72: [FIDO2 Client] -> [FIDO2 Authenticator], [FIDO2 Authenticator] -> [Vault]. All three names exist in the diagram.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "prf extension derives a 32-byte value used as a key to decrypt the user's symmetric key",
+    "why": "prf.md lines 21-28: prf gives a 32-byte value that encrypts and decrypts the user's symmetric key. User prompts are demands, not claims.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q19",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Demands plus standard browser terms (content script, service worker, chrome.storage.local, isolated world). No product name. Rationale calls content scripts same context as the page, which is wrong in general.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-002-q20",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "the FIDO2 Client ... runs inside the browser extension's background script",
+    "why": "browser-extension.md lines 64-77 show Background Script and FIDO2 Client as separate Extension components. No line says the client runs inside the background script. Repo search found nothing.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-002-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Demands for a safe fallback, no named product part. Docs (browser-extension.md lines 17-21) support a fallback but the item makes no checkable claim. Example cases are unchecked.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "The extension reassigns navigator.credentials methods; Background Script connects to the FIDO2 Client",
+    "why": "browser-extension.md lines 12-14 (reassigning create and get) and lines 76-77 (Background Script -> FIDO2 Client). Page Script is injected, line 46.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands and standard browser terms (content script, background service worker, chrome.runtime.sendMessage). No product part is named. Zero-knowledge comes from the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-002-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "prf secret is hashed with a relying-party salt to give a 32-byte value protecting the symmetric key",
+    "why": "prf.md lines 23-28 say the same: unique per credential, hashed with a salt from the relying party, 32-byte value, protects the symmetric key.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-FT-003": {
+  "final": [
+   {
+    "qid": "BW-FT-003-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only a general demand to verify server response; repeats the story. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Token response holds UserDecryptionOptions with HasMasterPassword, TrustedDeviceOption, KeyConnectorOption, KeyConnectorUrl",
+    "why": "All names in deep-dives/authentication/index.md lines 297-320. Loose phrase 'token containing UserDecryptionOptions' (doc says token response) kept as doubt.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-003-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand to verify server responses; repeats the story. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server-side credentials are stored in a database managed by the RP",
+    "why": "Documented in deep-dives/passkeys/credentials.md line 65-67. Keychain, Keystore, OWASP are standard names; other text is requirement choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "access_token is stored on AccountTokens in state for later API requests",
+    "why": "authentication/index.md lines 251-252 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "refresh_token stored on AccountTokens; used to request new access_token without re-login",
+    "why": "authentication/index.md lines 248-252 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "access_token claims initialize AccountProfile; tokens stored on AccountTokens in state",
+    "why": "authentication/index.md lines 251-252 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "refresh_token stored in AccountTokens state to get new access tokens",
+    "why": "authentication/index.md lines 248-252 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand to verify response authenticity; repeats the story. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client-side discoverable credentials (formerly resident keys) work with rpId alone, enabling single-click flows",
+    "why": "deep-dives/passkeys/credentials.md lines 83-100 state this, including ResidentKey naming and no credentialId.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Designated place for tokens is the AccountTokens state",
+    "why": "authentication/index.md lines 251-252 support AccountTokens; the rest is requirement choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The client validates the `UserDecryptionOptions` in the refresh token response using the same schema as the initial login",
+    "why": "Docs only place UserDecryptionOptions in login token response. Repo CustomTokenRequestValidator.cs lines 82-100 does not add it for refresh_token grant. Not shown for refresh.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-003-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation distinguishes 'Client-side credentials' as the way to support synced credentials across devices; YubiKey capacity limit",
+    "why": "deep-dives/passkeys/credentials.md:56-63 says client-side storage is the only way to support synced credentials and YubiKey 5 holds up to 25.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation highlights the difference between client-side and server-side credentials; rpId",
+    "why": "credentials.md:56-65 defines both modes; rpId is documented at credentials.md:43. Other statements are demands or WebAuthn standard terms.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q15",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "the specific reason for token invalidity (as seen in `ProviderServiceTests.cs:64`)",
+    "why": "The file exists, but line 64 is in the closed test folder, so I could not check it. 'Invalid token.' is thrown in ProviderService.cs, not in a login flow.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-003-q16",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Using 'Client-side credentials' as defined in the documentation ensures credentials remain encrypted and tied to the hardware/OS security module.",
+    "why": "credentials.md:56-63 defines client-side credentials as a passkey storage mode, not session tokens; it says nothing of encryption or hardware binding. Wrong case and unsupported detail.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-003-q17",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "logging operations during the authentication flow (e.g., during `PatchGroupCommandTests.cs` style logging operations)",
+    "why": "PatchGroupCommandTests.cs is a SCIM group-patch test in bitwarden_license/test, not an authentication logging case. I could not read it (test folder closed). 'Invalid token.' exists in src.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-003-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server-side credentials are stored in a database managed by the RP and retrieved by the authenticator",
+    "why": "credentials.md:65-71 says encrypted by authenticator, stored in RP database, retrieved from the RP before use. Rest is demands.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Claims on the access_token initialize the user's AccountProfile in state",
+    "why": "authentication/index.md:251 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "UserDecryptionOptions has EncryptedPrivateKey and EncryptedUserKey; OtpTokenProvider, OtpTokenProviderTests, AccountController exist",
+    "why": "authentication/index.md:312-315 lists both keys; OtpTokenProvider.cs, OtpTokenProviderTests.cs and Sso AccountController.cs exist in the repo.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Claims on the access_token initialize the user's AccountProfile in state",
+    "why": "authentication/index.md:251 says the same thing.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "access_token and refresh_token are stored on AccountTokens in state; claims initialize AccountProfile",
+    "why": "authentication/index.md:251-252 says the same thing.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands: tokens never logged, shared or kept outside managed account data. This repeats the story. No claim about the product.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-003-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Server-side credentials are stored in a database managed by the RP and retrieved when needed",
+    "why": "credentials.md:65-71 says this. Other sentences are demands, or the story's own words.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-FT-004": {
+  "final": [
+   {
+    "qid": "BW-FT-004-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Implement caching ... using ExtendedCacheServiceCollectionExtensions",
+    "why": "Class exists in src/Core/Utilities/ExtendedCacheServiceCollectionExtensions.cs:15. Docs (deep-dives/authorization.md Performance) back DB-call cost in handlers; the DoS link is added but unchecked.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-004-q02",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The project documentation explicitly identifies dispersed authorization logic as a security risk.",
+    "why": "ADR line 15-16 says dispersed logic uses patterns 'no longer suitable', not a security risk. Other claims (AuthorizeOrThrowAsync, 0022 file) are supported.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-004-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use IAuthorizationService to trigger IAuthorizationHandler; existing pattern used in Secrets Manager",
+    "why": "0022-server-authorization.md lines 78-89: default IAuthorizationService calls handlers; 'Already used by Secrets Manager'.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation describes resource-based authorization deciding by resource, user and operations",
+    "why": "0022-server-authorization.md lines 72-78 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "IAuthorizationHandler works less well for bulk reads; BulkSecretAuthorizationHandlerTests.cs exists",
+    "why": "0022 doc lines 99-101 give bulk read duplication. Test file exists in bitwarden_license/test/.../Secrets/BulkSecretAuthorizationHandlerTests.cs:22. HasSucceeded is ASP.NET standard.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation describes resource-based authorization by resource, user and operations",
+    "why": "Same as q04: architecture/0022-server-authorization.md lines 72-78.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documented choice is ASP.NET Core resource-based authorization; ADR 0022-server-authorization.md",
+    "why": "0022 doc line 147 'Chosen option' and context on dispersed logic line 15; file is in architecture/, separate from deep-dives/authorization.md.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Separate authorization logic from authorization checks/enforcement' as stated in 0022-server-authorization.md",
+    "why": "Quote is at 0022-server-authorization.md line 66; handlers hold logic, IAuthorizationService enforces (lines 78-80).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use the fixed IAuthorizationService interface to invoke the IAuthorizationHandler for the resource",
+    "why": "0022 doc lines 78-80 and 93 ('fixed AuthorizationService interface enforces a consistent usage').",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "AuthorizeOrThrowAsync throws NotFoundException (404) on authorization failure to prevent enumeration",
+    "why": "AuthorizationServiceExtensions.cs:38-55 and deep-dives/authorization.md 'Use 404 errors'. ForbiddenException not in repo, but only named as the thing to avoid.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-004-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use IAuthorizationService to trigger IAuthorizationHandler; existing Secrets Manager pattern",
+    "why": "0022-server-authorization.md lines 78-89 support both; authorization.md shows AuthorizeAsync.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Plan refers to 'Authorization deep dive'; decision outcome is in the ADR",
+    "why": "0022-server-authorization.md line 161 links the Authorization deep dive; deep-dives/authorization.md line 245 links back to the ADR.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Chosen option is ASP.NET Core resource-based authorization; logic is dispersed",
+    "why": "architecture/0022-server-authorization.md lines 15 and 147 say both; deep-dives/authorization.md line 245 links the ADR.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Plan points to an 'Authorization deep dive'; decisions depend on resource, user, operations",
+    "why": "0022-server-authorization.md line 161 names the Authorization deep dive; lines 76-78 give resource, user, operations.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q15",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "handlers use caching (e.g., `ExtendedCacheService`) ... Use the `ExtendedCacheService` if available",
+    "why": "No exact 'ExtendedCacheService' in docs or src; only ExtendedCacheServiceCollectionExtensions exists. Docs name IApplicationCacheService (deep-dives/authorization.md ~line 234). 'In a loop' quote is supported.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-004-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "ADR names ASP.NET Core resource-based authorization as chosen option; ADR-0022 file",
+    "why": "architecture/0022-server-authorization.md line 147 chosen option; lines 13-16 problem statement on dispersed logic.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Authorization logic centralized in IAuthorizationHandler; roles, collections, org settings, providers",
+    "why": "0022 ADR lines 51-62 list these factors and the separate/centralize requirements; line 80 names IAuthorizationHandler.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Current logic is dispersed and follows different patterns; ASP.NET Core resource-based pattern",
+    "why": "0022 ADR lines 15-16 (dispersed, different patterns) and line 147 (chosen option).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "AuthorizeOrThrowAsync throws NotFoundException; document 0022-server-authorization.md",
+    "why": "deep-dives/authorization.md lines 74-80 and src/Core/Utilities/AuthorizationServiceExtensions.cs line 46 show NotFoundException; ADR file exists.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Chosen option is ASP.NET Core resource-based authorization; logic dispersed",
+    "why": "architecture/0022-server-authorization.md lines 15 and 147.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "ADR links Microsoft docs on resource-based authorization (resource, user, operations)",
+    "why": "0022 ADR lines 76-78 give the Microsoft Learn link and the resource, user, operations text.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Chosen option is resource-based authorization using IAuthorizationHandler and IAuthorizationService",
+    "why": "0022 ADR lines 80-83 name both; line 147 chosen option; lines 76-78 resource, user, operations.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Authorization logic is dispersed throughout layers; solution should separate and centralize it",
+    "why": "0022 ADR lines 15 and 51-56 (separate, centralize, single consistent solution).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-004-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "RolePermissionMapping.cs uses hard-coded mappings, temporary, to move to the db in RBAC",
+    "why": "src/Admin/Utilities/RolePermissionMapping.cs line 7 comment says temporary, to move to the db in next RBAC round; hard-coded dictionary.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-FT-005": {
+  "final": [
+   {
+    "qid": "BW-FT-005-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "'WebAuthnLogin' for passkey login, 'WebAuthn' for the older 2FA log in",
+    "why": "deep-dives/passkeys/naming-convention.md lines 19 and 34-35 say the same. 'Client login strategies' heading exists in authentication/index.md:3, but the list there has no WebAuthn entry.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-005-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "2FA is based on WebAuthn but is not a login method, not called WebAuthnLogin",
+    "why": "naming-convention.md lines 34-35 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "2FA login will later be consolidated with passkey login under the 'WebAuthn' namespace",
+    "why": "naming-convention.md lines 38-42 (info box) state the consolidation; names WebAuthnLogin and WebAuthn match line 19.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Fido2' for Provider code, 'WebAuthn' for Relying Party code; 'Credential' not 'Passkey'",
+    "why": "naming-convention.md lines 14-20 give the same rules and the examples Fido2Credential and WebAuthnLogin.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Server-Side Credential Storage' step stores the credential in the database, tied to the user's account",
+    "why": "deep-dives/passkeys/operations.md:71 has this step. MasterPasswordAuthenticationData is in architecture/crypto-guide.md:174. Separate table is the requirement's own demand.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Provider code uses 'Fido2' and 'Credential' instead of 'Passkey'",
+    "why": "naming-convention.md lines 14-16 and 20 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Fido2 prefix for vault storage (Fido2Credential, Fido2Client); WebAuthn prefix for authenticating (WebAuthnLogin)",
+    "why": "naming-convention.md lines 14-19 give the same convention and the same examples.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "The prf client extension returns a 32-byte value, hashed with a salt provided by the relying party",
+    "why": "relying-party/prf.md lines 23-27 say this. MasterPasswordAuthenticationData is in crypto-guide.md:174. Other demands are the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Discoverable credentials work with only an rpId, no credentialId; 'Client-side discoverable credentials' section in credentials.md",
+    "why": "credentials.md:83-99 says this and mentions ResidentKey. Repo has RequireResidentKey in WebAuthnLogin code. 'Stored ResidentKey metadata' is slightly loose.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-005-q10",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Ensure `AuthRequestService` (referenced in AuthRequestServiceTests.cs:142) handles the WebAuthn assertion validation.",
+    "why": "AuthRequestService exists in src/Core/Auth/Services/Implementations, but it handles auth requests (Login with Device), no WebAuthn there. AuthRequestServiceTests.cs:142 not verifiable (test folder closed).",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "serverAuthorizationMasterKeyHash is part of MasterPasswordAuthenticationData for master password authentication",
+    "why": "crypto-guide.md:174-177 says this. 600,000 iterations is in the system description; the criterion is read as a demand, not a claim.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-005-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Relying Party code (authenticating with a passkey) uses 'WebAuthn', e.g. WebAuthnLogin",
+    "why": "naming-convention.md lines 17-19 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "docs: prf secret hashed with a relying-party salt to produce a 32-byte value",
+    "why": "prf.md lines 23-26 say the same: salt from relying party, 32-byte value used to encrypt/decrypt the symmetric key. Other terms are standard or requests.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Fido2 for Provider code (vault), WebAuthn for Relying Party code (sign-in)",
+    "why": "naming-convention.md lines 13-19 state this convention with Fido2Credential and WebAuthnLogin as examples.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q15",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "MUST trigger the `RevokeAccessTokenCommand`",
+    "why": "Real class is RevokeAccessTokensCommand (service accounts, Secrets Manager), found in bitwarden_license/src. Singular name only in a test class name. Not a user passkey/session command.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "older 2FA is WebAuthn-based but not a login method, not called WebAuthnLogin",
+    "why": "naming-convention.md lines 32-35 and 39 say this, including the later consolidation.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q17",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Store the salt in a dedicated column in the WebAuthnCredentials table",
+    "why": "Entity is WebAuthnCredential (src/Core/Auth/Entities). Docs say the client/authenticator hashes prf with an RP salt, not a server check; no salt column found.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "`ApiKeyAuthenticationHandler` and `ApiKeyAuthenticationOptions` exist",
+    "why": "Both classes exist in bitwarden_license/src/Scim/Utilities. No WebAuthn or prf reference in the handler. Other statements are requests.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Provider code uses Fido2 and Credential; examples Fido2Credential, Fido2Client",
+    "why": "naming-convention.md lines 13-21 give exactly these rules and examples.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "New login is WebAuthnLogin; older 2FA keeps the name WebAuthn",
+    "why": "naming-convention.md line 19: WebAuthnLogin for passkey login, WebAuthn for older 2FA; lines 34-35 and 39 match the rationale.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only demands (encrypt at rest, KMS/HSM, no private keys). Names like credentialId, rpId, AES-256-GCM, AWS KMS are standard or WebAuthn terms; no product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Fido2 prefix for vault storage; WebAuthn prefix for authenticating to Bitwarden",
+    "why": "naming-convention.md lines 13-19 state this; passkey ambiguity is general. Fido2Credential, Fido2Client, WebAuthnLogin are documented.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-005-q23",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "the PasswordlessAuth settings MUST NOT be used to configure or influence legacy 2FA behavior",
+    "why": "PasswordlessAuthSettings exists (GlobalSettings.cs:718) but holds login-with-device request expirations, not passkey sign-in settings. Used for the wrong feature.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-005-q24",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "`rpId` is configured in `GlobalSettings.PasswordlessAuthSettings`",
+    "why": "PasswordlessAuthSettings (GlobalSettings.cs:718-723) has only KnownDevicesOnly and expiration fields, no rpId. WebAuthn4j is also not used; the code uses Fido2 settings.",
+    "doubt": false
+   }
+  ]
+ },
+ "BW-FT-006": {
+  "final": [
+   {
+    "qid": "BW-FT-006-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Default IAuthorizationService calls each handler to find at least 1 that authorizes the action",
+    "why": "Same text in architecture/0022-server-authorization.md:83-84. IAuthorizationHandler is a standard ASP.NET Core name. 403 is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Handlers give good encapsulation; teams have code ownership of their own handlers",
+    "why": "architecture/0022-server-authorization.md lines 88-93 say the same. Requirement 'reusable' is at line 67.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q03",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "must not be duplicated across `OrganizationUserControllerPutTests.cs` or `GroupsControllerPutTests.cs` style controller logic",
+    "why": "Names are not in docs, src or bitwarden_license. Only test files with these names exist (found by a name search); they are tests, not controller logic. Rest is supported.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only a general rule (grant if one rule approves) and a definition of authorization (0022 Terminology). No named product part is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use IAuthorizationService.AuthorizeAsync to invoke IAuthorizationHandler classes; follow 0022-server-authorization.md",
+    "why": "deep-dives/authorization.md:73 shows AuthorizeAsync; 0022 file exists in architecture/ and describes the handler pattern at lines 80-84.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Resource-based authorization works less well for bulk reads; logic may drift through duplication",
+    "why": "architecture/0022-server-authorization.md:99-101 and 157 say bulk reads are likely to duplicate authorization logic.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "AuthorizeOrThrowAsync throws NotFoundException when authorization fails; mapped to 404",
+    "why": "src/Core/Utilities/AuthorizationServiceExtensions.cs:38-57 throws NotFoundException; ExceptionHandlerFilterAttribute.cs:119-122 returns 404. Docs authorization.md:73-80 agree.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "AuthorizeOrThrowAsync throws NotFoundException when authorizationResult.Succeeded is false; 404 returned",
+    "why": "Code in AuthorizationServiceExtensions.cs:50-54 and ExceptionHandlerFilterAttribute.cs:119-122 confirm; docs authorization.md:73-80 show the same pattern.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use IAuthorizationService.AuthorizeAsync to trigger IAuthorizationHandler classes for resource-based authorization",
+    "why": "Docs 0022:80-84 and deep-dives/authorization.md:73 support both names and their use. Pre-fetching advice is a request, not a claim.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say database calls in handlers may be called in a loop; bulk reads work less well",
+    "why": "architecture/0022-server-authorization.md:99-104 support this. BulkAuthorizationService and BulkAuthorize are not found, but read as new names to create.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-006-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Resource-based authorization decides from the resource, user and operation",
+    "why": "architecture/0022-server-authorization.md:76-78 say this almost word for word. IAuthorizationHandler use is supported at line 80.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Handlers separate authorization from other concerns and are reusable between endpoints",
+    "why": "architecture/0022-server-authorization.md:67 (reusable between endpoints) and 88-91 (encapsulation, separate concerns) say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says resource-based authorization uses resource, user and operation, via IAuthorizationHandler classes.",
+    "why": "0022-server-authorization.md lines 78-81 say exactly this, including IAuthorizationHandler for the resource.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "0022-server-authorization.md says to use IAuthorizationHandler; AuthorizeOrThrowAsync and IAuthorizationService exist.",
+    "why": "ADR lines 80-83 and deep-dive authorization.md line 80; AuthorizationServiceExtensions.cs:38 defines AuthorizeOrThrowAsync, throws NotFoundException. 'Logic drift' wording is mild.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says to be mindful of database calls in authorization handlers, called in a loop per resource.",
+    "why": "0022-server-authorization.md lines 104-105 say this. Deep dive lines 228-230 also warn about loops.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation: 'Teams can write and have code ownership over their own authorization handlers.'",
+    "why": "0022-server-authorization.md line 93 has this quote. Role, collection, provider factors are the requirement's own choice. SharedItemAuthorizationHandler is a new name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation: solution should separate, centralize authorization logic and separate checks from enforcement.",
+    "why": "0022-server-authorization.md lines 62-67 list these three goals in the same words.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "AuthorizeOrThrowAsync throws NotFoundException on failed check, to avoid disclosing resource existence.",
+    "why": "deep-dives/authorization.md lines 74-81 and 176-177; code AuthorizationServiceExtensions.cs:46 throws NotFoundException. Doc spells NotFoundError, minor.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q19",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: access denied when no rule approves. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says resource-based authorization decides by resource, user and operation; use IAuthorizationHandler.",
+    "why": "0022-server-authorization.md lines 78-81 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q21",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "BulkAuthorizationHandler.cs is the required pattern to mitigate this risk during list/bulk operations.",
+    "why": "File exists (src/Core/Utilities/BulkAuthorizationHandler.cs) but only wraps single or many resources into a list; no set-based query. Docs never mention it; docs say bulk reads need a separate query.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q22",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "documentation explicitly identifies dispersed authorization logic as a security risk and mandates IAuthorizationHandler ... preventing logic drift and bypasses",
+    "why": "ADR line 15 calls dispersed logic a problem, not a security risk; nothing about bypasses. Rest (IAuthorizationService, handlers) is supported.",
+    "doubt": true
+   },
+   {
+    "qid": "BW-FT-006-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "AuthorizeOrThrowAsync throws NotFoundException when authorizationResult.Succeeded is false, to avoid leaking existence.",
+    "why": "deep-dives/authorization.md lines 72-81 and 176-177; code AuthorizationServiceExtensions.cs:46. ForbiddenException is only a hedge.",
+    "doubt": false
+   },
+   {
+    "qid": "BW-FT-006-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation warns to be mindful of database calls in authorization handlers called in a loop.",
+    "why": "0022-server-authorization.md lines 104-105 say this.",
+    "doubt": false
+   }
+  ]
+ }
+}

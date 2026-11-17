@@ -1,0 +1,151 @@
+{
+ "story_id": "MM-US-008",
+ "project": "mattermost",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "MM-US-008-q01",
+   "text": "**Title.** Guest Access Enablement\n\n**Description.** Guest access must be explicitly enabled by a system admin before any guests can be invited.\n\n**Rationale.** The documentation states that a system admin must enable guest access before guests can be invited (passage 1).\n\n**Acceptance criteria.**\n- Verify that guests cannot be invited if guest access is disabled in the system configuration.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q02",
+   "text": "**Title.** Guest Access Enablement\n\n**Description.** Guest access must be explicitly enabled by a system admin before guests can be invited.\n\n**Rationale.** The documentation states that a system admin must enable guest access before guests can be invited (passage 1).\n\n**Acceptance criteria.**\n- Verify that guests cannot be invited if guest access is disabled in the administration settings.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q03",
+   "text": "**Title.** Prevent Guests from Inviting Users\n\n**Description.** Guest accounts must not have the permission to invite other users to teams or channels.\n\n**Rationale.** The documentation states that guests cannot invite people (passage 3). This prevents privilege escalation or unauthorized expansion of the guest population by external collaborators.\n\n**Acceptance criteria.**\n- The 'Invite User' button or API endpoint is disabled or returns a permission error for guest users.\n- Guests cannot execute slash commands that invite members.\n\n**Implementation notes.** Remove the 'invite_user' permission from the guest role. Ensure API endpoints for user invitation check for this permission.\n"
+  },
+  {
+   "qid": "MM-US-008-q04",
+   "text": "**Title.** Guest Command Restrictions\n\n**Description.** The system must restrict guest use of slash commands to exclude restricted commands such as invite members, rename channels, and change headers.\n\n**Rationale.** The documentation states guests can use slash commands excluding restricted commands such as invite members, rename channels, change headers, etc (passage 3).\n\n**Acceptance criteria.**\n- Verify a guest cannot execute restricted slash commands like 'invite members' or 'rename channels'.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q05",
+   "text": "**Title.** Enforce Guest Authentication Methods\n\n**Description.** Guest accounts must be authenticated using secure methods such as AD/LDAP, SAML 2.0, or magic link passwordless authentication. Identity validation can be further enforced by whitelisting specific guest domains.\n\n**Rationale.** The documentation states that guests can be authenticated via SAML and/or AD/LDAP to ensure only the named guest can log in, or by whitelisting domains via System Console (passage 11). It also lists AD/LDAP, SAML 2.0, and magic link as valid authentication methods (passage 3).\n\n**Acceptance criteria.**\n- Guest login requires valid credentials from a configured AD/LDAP or SAML provider, or a valid magic link.\n- If domain whitelisting is enabled, guests from non-whitelisted domains are rejected.\n\n**Implementation notes.** Ensure the guest authentication flow respects the configured SSO providers and domain whitelist settings in the System Console.\n"
+  },
+  {
+   "qid": "MM-US-008-q06",
+   "text": "**Title.** Guest Session Revocation and Deactivation\n\n**Description.** The system must provide the ability to deactivate individual guest accounts and revoke all active sessions for a guest user.\n\n**Rationale.** The documentation states system admins can deactivate individual guest accounts and that when a guest account is deactivated, they are logged out and all guest sessions are revoked (passage 7). System admins should also purge sessions by selecting Revoke Sessions when demoting a user (passage 6).\n\n**Acceptance criteria.**\n- An admin can deactivate a specific guest account.\n- Deactivating a guest account immediately logs the user out.\n- Deactivating a guest account revokes all existing sessions for that user.\n- Admins can manually revoke sessions for a user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q07",
+   "text": "**Title.** Guest Channel Access Restrictions\n\n**Description.** Guest accounts must be restricted to specific channels and prevented from discovering public channels or joining open teams.\n\n**Rationale.** The documentation states that guest accounts have restricted access to specific channels (passage 2), guests cannot discover public channels (passage 3), and guests cannot join open teams (passage 3).\n\n**Acceptance criteria.**\n- Verify guests cannot see or join public channels they are not part of.\n- Verify guests cannot join open teams.\n- Verify guests can only access channels they have been added to.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q08",
+   "text": "**Title.** Automatic Guest Role Assignment via SAML\n\n**Description.** When SAML is configured with a Guest Attribute, users whose SAML assertion matches the attribute must be automatically assigned the 'guest' role upon first login.\n\n**Rationale.** The documentation states that the Guest Attribute identifies external users whose SAML assertion is guest and applies the guest role immediately upon first login (passage 5).\n\n**Acceptance criteria.**\n- A user with a SAML assertion matching the Guest Attribute is assigned the 'guest' role on first login.\n- A user without the Guest Attribute is assigned the default member role.\n- If the Guest Attribute is removed, existing guests retain their 'guest' role.\n\n**Implementation notes.** During the SAML authentication process, check the SAML assertion for the configured Guest Attribute. If present, set the user's role to 'guest' in the Mattermost database.\n"
+  },
+  {
+   "qid": "MM-US-008-q09",
+   "text": "**Title.** Automatic Guest Role Assignment via SAML Attribute\n\n**Description.** When SAML 2.0 is configured with a Guest Attribute, users whose SAML assertion matches the attribute must be automatically assigned the 'guest' role upon first login.\n\n**Rationale.** The documentation states that the Guest Attribute identifies external users and applies the 'guest' role immediately upon first login (passage 5). This ensures consistent application of guest restrictions for SSO users, preventing privilege escalation for external identities.\n\n**Acceptance criteria.**\n- A user with a SAML assertion matching the Guest Attribute is assigned the 'guest' role on first login.\n- A user without the Guest Attribute is assigned the default member role.\n\n**Implementation notes.** During SAML assertion processing, check for the configured Guest Attribute. If present, assign the 'guest' role to the user account.\n"
+  },
+  {
+   "qid": "MM-US-008-q10",
+   "text": "**Title.** Guest Channel Access Restrictions\n\n**Description.** Guest accounts must be restricted to specific channels and prevented from discovering public channels or joining open teams.\n\n**Rationale.** The documentation states that guest accounts have restricted access to specific channels (passage 2), guests cannot discover public channels (passage 3), and guests cannot join open teams (passage 3).\n\n**Acceptance criteria.**\n- Verify a guest cannot see or join public channels they are not part of.\n- Verify a guest cannot join open teams.\n- Verify a guest can only access channels they have been added to.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q11",
+   "text": "**Title.** Guest Session Revocation\n\n**Description.** System admins must have the ability to revoke all active sessions for a demoted guest user.\n\n**Rationale.** The documentation states that system admins should purge all of the demoted guest's sessions by selecting the guest user, then selecting Revoke Sessions (passage 7).\n\n**Acceptance criteria.**\n- Verify that selecting 'Revoke Sessions' for a guest user terminates all their active sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q12",
+   "text": "**Title.** Restrict Guest Messaging Scope\n\n**Description.** Guest users must not be able to create direct messages or group messages with members who are not within the same channel as the guest.\n\n**Rationale.** The documentation states that guests cannot create direct messages or group messages with members who aren’t within the same channel (passage 3). It also states they are unable to direct message/group message users outside of the channels they are in (passage 4).\n\n**Acceptance criteria.**\n- A guest user attempting to start a DM with a user outside their shared channels is blocked.\n- A guest user attempting to start a group message with a user outside their shared channels is blocked.\n- Guests can only message users who are present in at least one common channel.\n\n**Implementation notes.** Validate the recipient's channel membership against the guest's channel memberships before allowing message creation.\n"
+  },
+  {
+   "qid": "MM-US-008-q13",
+   "text": "**Title.** Guest Session Revocation\n\n**Description.** The system must provide a mechanism to revoke guest sessions or access.\n\n**Rationale.** The user story requires that guest sessions can be revoked.\n\n**Acceptance criteria.**\n- Verify that an administrator can terminate an active guest session.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q14",
+   "text": "**Title.** Guest Session Revocation and Deactivation\n\n**Description.** The system must provide the ability to deactivate individual guest accounts and revoke all active guest sessions.\n\n**Rationale.** The documentation states that when a single guest account is deactivated, guests are marked as deactivated, are logged out of Mattermost, and all guest sessions are revoked (passage 7). System admins can also revoke sessions by selecting a guest user and selecting Revoke Sessions (passage 6).\n\n**Acceptance criteria.**\n- Verify that deactivating a guest account immediately logs the user out.\n- Verify that deactivating a guest account revokes all existing sessions for that user.\n- Verify that a system admin can manually revoke sessions for a specific guest user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q15",
+   "text": "**Title.** Identify Guest Users in UI\n\n**Description.** The system must visually identify guest users to other members via a 'GUEST' badge and display a notification in channel headers if the channel contains guests.\n\n**Rationale.** The documentation states that guest users are identified by a GUEST badge and channels with guests display a specific message in the header (passage 1).\n\n**Acceptance criteria.**\n- The profile picture and name of a guest user display a 'GUEST' badge.\n- The header of a channel containing at least one guest displays the text '*This channel has guests'.\n\n**Implementation notes.** Update the frontend components for user avatars and channel headers to check the user's role and channel membership composition.\n"
+  },
+  {
+   "qid": "MM-US-008-q16",
+   "text": "**Title.** Guest Session Revocation\n\n**Description.** The system must provide a mechanism to revoke guest sessions or access.\n\n**Rationale.** The user story requires that guest sessions can be revoked.\n\n**Acceptance criteria.**\n- Verify an admin can terminate an active guest session.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q17",
+   "text": "**Title.** Guest Session Revocation and Deactivation\n\n**Description.** The system must provide mechanisms to deactivate individual guest accounts and revoke all active guest sessions.\n\n**Rationale.** The documentation states that when a single guest account is deactivated, guests are marked as deactivated, are logged out of Mattermost, and all guest sessions are revoked (passage 7). System admins can also revoke sessions by selecting a guest user and selecting Revoke Sessions (passage 6).\n\n**Acceptance criteria.**\n- An admin can deactivate an individual guest account.\n- Deactivating a guest account immediately logs the user out.\n- Deactivating a guest account revokes all existing sessions for that user.\n- An admin can manually revoke sessions for a guest user.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q18",
+   "text": "**Title.** Guest Messaging Restrictions\n\n**Description.** Guests must be prevented from creating direct messages or group messages with members who are not within the same channel.\n\n**Rationale.** The documentation states that guests cannot create direct messages or group messages with members who aren't within the same channel (passage 3).\n\n**Acceptance criteria.**\n- Verify a guest cannot initiate a direct message with a user outside of their shared channels.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q19",
+   "text": "**Title.** Restrict Guest Communication Scope\n\n**Description.** Guest users must not be able to create direct messages or group messages with members who are not within the same channel as the guest.\n\n**Rationale.** The documentation states that guests cannot create direct messages or group messages with members who aren’t within the same channel (passage 2). This limits the attack surface for social engineering and data exfiltration to the specific collaboration context.\n\n**Acceptance criteria.**\n- A guest cannot initiate a DM with a user outside their shared channels.\n- A guest cannot create a group message including users outside their shared channels.\n- Guests can DM users within the same channel.\n\n**Implementation notes.** Validate the relationship between the guest and the target user(s) before allowing DM/Group message creation. Ensure the target user shares at least one channel with the guest.\n"
+  },
+  {
+   "qid": "MM-US-008-q20",
+   "text": "**Title.** Guest Session Revocation\n\n**Description.** System admins must have the ability to revoke all active sessions for a demoted guest user.\n\n**Rationale.** The documentation states system admins should purge all of the demoted guest's sessions by selecting the guest user and selecting Revoke Sessions (passage 7).\n\n**Acceptance criteria.**\n- Verify that selecting 'Revoke Sessions' for a guest user terminates all their active sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q21",
+   "text": "**Title.** Automatically Apply Guest Role via SSO Filters\n\n**Description.** When AD/LDAP or SAML is configured with a Guest Filter or Guest Attribute, the system must automatically apply the 'guest' role to users matching these criteria upon their first login, instead of the default member role.\n\n**Rationale.** The documentation states that the Guest Filter in AD/LDAP identifies external users and applies the guest role immediately upon first login (passage 4). Similarly, the Guest Attribute in SAML identifies users and applies the guest role immediately upon first login (passage 5).\n\n**Acceptance criteria.**\n- A user matching the AD/LDAP Guest Filter is assigned the 'guest' role on first login.\n- A user matching the SAML Guest Attribute is assigned the 'guest' role on first login.\n- Users not matching the filter/attribute are assigned the default member role.\n\n**Implementation notes.** Ensure the SSO login handler checks for the specific guest filter/attribute before assigning the default role. Log the role assignment for audit purposes.\n"
+  },
+  {
+   "qid": "MM-US-008-q22",
+   "text": "**Title.** Restrict Guest Channel Discovery and Joining\n\n**Description.** Guest users must not be able to discover public channels or join open teams. Their access is strictly limited to the specific channels they have been explicitly added to by an administrator or authorized user.\n\n**Rationale.** The documentation states that guests cannot discover public channels or join open teams, and are restricted from discovering additional channels (passage 2, passage 3). This ensures external collaborators only see intended content.\n\n**Acceptance criteria.**\n- A guest user cannot view the list of public channels they are not a member of.\n- A guest user cannot join an open team or public channel without an explicit invitation.\n- Guests can only view channels to which they have been explicitly added.\n\n**Implementation notes.** Implement server-side checks on channel listing and joining endpoints to verify the user's role is not 'guest' or that they are a member of the target channel.\n"
+  },
+  {
+   "qid": "MM-US-008-q23",
+   "text": "**Title.** Guest Identity Validation\n\n**Description.** The system must support identity validation for guests through authentication methods like SAML and AD/LDAP, or via whitelisted domains.\n\n**Rationale.** The documentation states guests can be authenticated via SAML and/or AD/LDAP to ensure only the named guest can log in, or admins can whitelist domains (passage 11).\n\n**Acceptance criteria.**\n- Guests can be authenticated using SAML or AD/LDAP.\n- Admins can configure whitelisted guest domains.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q24",
+   "text": "**Title.** Validate Guest Identity via Authentication Providers\n\n**Description.** Guest accounts must be authenticated using configured methods such as AD/LDAP, SAML 2.0, or magic links. If using AD/LDAP or SAML, specific filters or attributes must be used to identify and assign the guest role automatically upon first login.\n\n**Rationale.** The documentation states that guests can be authenticated via AD/LDAP, SAML, or magic links, and that specific filters/attributes identify external users to apply the guest role immediately (passage 3, passage 4, passage 5). This ensures only authorized external users gain access.\n\n**Acceptance criteria.**\n- A user matching the AD/LDAP Guest Filter is assigned the 'guest' role on first login.\n- A user matching the SAML Guest Attribute is assigned the 'guest' role on first login.\n- Guests can log in via magic link if configured.\n\n**Implementation notes.** Ensure the authentication middleware checks for the specific guest filter/attribute and applies the role before the user session is fully established.\n"
+  },
+  {
+   "qid": "MM-US-008-q25",
+   "text": "**Title.** Revoke Guest Sessions Upon Role Change or Deactivation\n\n**Description.** When a guest account is deactivated, demoted, or the guest feature is disabled, all active sessions for that guest must be immediately revoked, and the user must be logged out.\n\n**Rationale.** The documentation states that when a guest account is deactivated or the feature is disabled, guests are marked as deactivated, logged out, and all sessions are revoked (passage 7). It also advises system admins to purge sessions when demoting a user to guest (passage 6).\n\n**Acceptance criteria.**\n- Deactivating a guest user immediately terminates their active websocket and HTTP sessions.\n- Demoting a user to guest triggers a session revocation for that user.\n- Disabling the global guest access feature revokes sessions for all current guests.\n\n**Implementation notes.** Implement a session invalidation mechanism that broadcasts a logout event to all connected clients for the affected user ID upon role change or deactivation.\n"
+  },
+  {
+   "qid": "MM-US-008-q26",
+   "text": "**Title.** Restrict Guest Communication Scope\n\n**Description.** Guest users must not be able to create direct messages or group messages with members who are not within the same channel as the guest.\n\n**Rationale.** The documentation states that guests cannot create direct messages or group messages with members who aren’t within the same channel (passage 2). This prevents guests from bypassing channel-based access controls to communicate with internal staff outside the scope of their collaboration.\n\n**Acceptance criteria.**\n- A guest user cannot initiate a DM with a user who is not in a shared channel.\n- A guest user cannot initiate a group message with users who are not all in a shared channel with the guest.\n\n**Implementation notes.** Validate the recipient list of DMs and group messages against the guest's channel memberships before allowing the message creation.\n"
+  },
+  {
+   "qid": "MM-US-008-q27",
+   "text": "**Title.** Restrict Guest Administrative and Invitation Capabilities\n\n**Description.** The system must prevent guest users from inviting other users to teams or channels. Guests must also be prevented from using restricted slash commands such as inviting members, renaming channels, or changing headers.\n\n**Rationale.** The documentation states that guests cannot invite people and cannot use restricted commands such as invite members, rename channels, or change headers (passage 2).\n\n**Acceptance criteria.**\n- The 'Invite' button or functionality is disabled or hidden for guest users.\n- API calls to invite users from a guest account return a permission denied error.\n- Restricted slash commands return an error when executed by a guest user.\n\n**Implementation notes.** Filter the list of available slash commands based on user role. Enforce role-based access control (RBAC) on the user invitation API endpoints.\n"
+  },
+  {
+   "qid": "MM-US-008-q28",
+   "text": "**Title.** Control Guest Invitation Permissions\n\n**Description.** Only users with specific administrative permissions (defaulting to system admins) should be able to invite guest users to the system or channels.\n\n**Rationale.** The documentation states that by default, only system admins can invite guests, and this can be controlled via advanced permissions (passage 1).\n\n**Acceptance criteria.**\n- A regular user attempting to invite a guest receives a permission denied error.\n- A system admin can successfully invite a guest.\n- If permissions are modified to allow team admins to invite guests, only those specific roles can perform the action.\n\n**Implementation notes.** Verify the 'InviteGuest' permission flag in the user's role scheme before processing the invitation request.\n"
+  },
+  {
+   "qid": "MM-US-008-q29",
+   "text": "**Title.** Guest Session Revocation\n\n**Description.** System admins must have the ability to revoke all active sessions for a demoted guest user.\n\n**Rationale.** The documentation states that system admins should purge all of the demoted guest's sessions by selecting the guest user, then selecting Revoke Sessions (passage 7).\n\n**Acceptance criteria.**\n- Verify that selecting 'Revoke Sessions' for a guest user terminates all their active sessions.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q30",
+   "text": "**Title.** Restrict Guest Communication Scope\n\n**Description.** Guest users must not be able to create direct messages or group messages with users who are not within the same channel as the guest.\n\n**Rationale.** The documentation states that guests cannot create direct messages or group messages with members who aren’t within the same channel (passage 2). It also notes that guests are unable to direct message/group message users outside of the channels they are in (passage 3).\n\n**Acceptance criteria.**\n- A guest user attempting to start a DM with a user in a different channel is blocked.\n- A guest user attempting to start a group message with users outside their current channel is blocked.\n- Guests can only initiate DMs or group messages with users who share at least one channel with them.\n\n**Implementation notes.** Validate the recipient's channel membership against the sender's channel membership before allowing DM or group message creation for users with the 'guest' role.\n"
+  },
+  {
+   "qid": "MM-US-008-q31",
+   "text": "**Title.** Control Guest Invitation Permissions\n\n**Description.** Only system admins or users with specific advanced permissions should be able to invite guests. By default, only system admins can invite guests.\n\n**Rationale.** The documentation states that by default, only system admins can invite guests, and Mattermost Enterprise/Professional customers can control who can invite guests (passage 1).\n\n**Acceptance criteria.**\n- A regular user attempting to invite a guest is blocked unless they have the specific permission.\n- A system admin can successfully invite a guest.\n- The permission to invite guests is configurable for Enterprise/Professional tiers.\n\n**Implementation notes.** Implement a permission check on the guest invitation endpoint that verifies the inviter's role and specific permission flags.\n"
+  },
+  {
+   "qid": "MM-US-008-q32",
+   "text": "**Title.** Guest Access Control and Invitation\n\n**Description.** The system must allow system admins to enable guest access and control who can invite guests.\n\n**Rationale.** The documentation states that a system admin must enable guest access before guests can be invited, and Enterprise/Professional customers can control who can invite guests (passage 1).\n\n**Acceptance criteria.**\n- Guest access can be enabled or disabled by a system admin.\n- The ability to invite guests can be restricted to specific roles.\n- Guests can only be invited after guest access is enabled.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q33",
+   "text": "**Title.** Guest Access Control and Invitation\n\n**Description.** The system must allow system admins to enable guest access and control who can invite guests. Guests must be restricted from discovering public channels or joining open teams.\n\n**Rationale.** The documentation states that a system admin must enable guest access before guests can be invited, and that Mattermost Enterprise and Professional customers can control who can invite guests (passage 1). It also states guests cannot discover public channels or join open teams (passage 2).\n\n**Acceptance criteria.**\n- Verify that guests cannot be invited unless guest access is enabled by a system admin.\n- Verify that only authorized roles (as configured by the organization) can invite guests.\n- Verify that a guest user cannot discover public channels.\n- Verify that a guest user cannot join open teams.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q34",
+   "text": "**Title.** Guest Channel Access Restriction\n\n**Description.** Guest accounts must be restricted from discovering public channels and must only access assigned channels.\n\n**Rationale.** The documentation states that guests cannot discover public channels (passage 2) and that when converted to a guest, users are restricted from discovering additional channels (passage 3).\n\n**Acceptance criteria.**\n- Verify a guest user cannot see or join public channels they have not been added to.\n- Verify a guest user cannot create direct messages or group messages with members who are not in the same channel (passage 2).\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-008-q35",
+   "text": "**Title.** Guest Removal and Channel Access Cleanup\n\n**Description.** When a guest is removed from all channels within a team, the system must handle their access state correctly, directing them to a no-channel screen if they have no remaining channel assignments.\n\n**Rationale.** The documentation states that when a guest is removed from all channels on all teams, they are taken to a screen letting them know they have no channels assigned (passage 6). This prevents orphaned access states and ensures guests cannot linger in the system without valid access.\n\n**Acceptance criteria.**\n- Removing a guest from their last channel results in a 'no channels assigned' state.\n- The guest cannot access any channels after removal.\n- The guest is not automatically added to any default channel upon removal.\n\n**Implementation notes.** After removing a user from a channel, check if they have any remaining channel memberships. If not, update their UI state to reflect the lack of access.\n"
+  },
+  {
+   "qid": "MM-US-008-q36",
+   "text": "**Title.** Enforce Guest Authentication Methods\n\n**Description.** Guests must be authenticated using configured methods such as AD/LDAP, SAML 2.0, or magic link passwordless authentication, and must be provisioned correctly.\n\n**Rationale.** The documentation states that guests can be authenticated using AD/LDAP, SAML 2.0, or magic link passwordless authentication (passage 4). Proper authentication ensures that only verified external identities can access the system as guests.\n\n**Acceptance criteria.**\n- Guest login requires valid credentials from the configured IdP (AD/LDAP, SAML) or a valid magic link.\n- Guests cannot use local password authentication if it is disabled for guests.\n- Authentication failures for guests are logged.\n\n**Implementation notes.** Ensure the guest invitation flow triggers the correct authentication provider. Validate that the authenticated identity matches the invited email address.\n"
+  }
+ ]
+}

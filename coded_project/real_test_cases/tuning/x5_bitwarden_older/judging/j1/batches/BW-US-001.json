@@ -1,0 +1,151 @@
+{
+ "story_id": "BW-US-001",
+ "project": "bitwarden",
+ "n_items": 36,
+ "items": [
+  {
+   "qid": "BW-US-001-q01",
+   "text": "**Title.** RSA Key Pair Generation\n\n**Description.** The system must generate an RSA-2048 key pair for the user during account creation. The private key must be encrypted with the user's symmetric encryption key and stored on the server.\n\n**Rationale.** The documentation states that the response contains a 'PrivateKey' property which is the user's RSA private key encrypted with the user's symmetric encryption key (passage 3). The system context specifies RSA-2048 for asymmetric operations.\n\n**Acceptance criteria.**\n- An RSA-2048 key pair is generated for the new user.\n- The private key is encrypted with the User Key.\n- The encrypted private key is stored in the user's account record.\n\n**Implementation notes.** Ensure the RSA key generation uses a secure random number generator. The public key may be stored in plaintext or encrypted, but the private key must always be encrypted with the User Key.\n"
+  },
+  {
+   "qid": "BW-US-001-q02",
+   "text": "**Title.** Password Hint Must Be Stored Separately from Credential Data\n\n**Description.** If a user provides a password hint, it must be stored in a way that does not compromise the security of the master password or vault encryption keys. The hint must not be encrypted with the same key as the vault data.\n\n**Rationale.** The user story allows for an optional password hint. While no passage explicitly details hint storage, general security principles require that hints do not weaken the primary authentication mechanism. The system context lists user credentials as high sensitivity.\n\n**Acceptance criteria.**\n- Password hint is stored in a separate field from the encrypted vault key.\n- Password hint is not accessible via the same API endpoint as the vault decryption options.\n- Password hint does not reveal the master password or encryption keys.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q03",
+   "text": "**Title.** Secure Master Password and Key Protection\n\n**Description.** The system must protect the user's master password and associated keys using secure cryptographic constructions to prevent brute-force attacks.\n\n**Rationale.** The documentation states that PasswordProtectedKeyEnvelope can be used to allow storing a key with a low-entropy password or PIN and that the envelope handles brute-force protection (passage 12).\n\n**Acceptance criteria.**\n- The master password is not stored in plaintext.\n- The system uses a mechanism that provides brute-force protection for the key associated with the master password.\n\n**Implementation notes.** Consider using PasswordProtectedKeyEnvelope as described in the documentation.\n"
+  },
+  {
+   "qid": "BW-US-001-q04",
+   "text": "**Title.** Email Verification Workflow\n\n**Description.** The system must trigger an email verification process upon successful account registration.\n\n**Rationale.** The user story requires that email verification is sent.\n\n**Acceptance criteria.**\n- An email is sent to the provided email address after registration.\n- The email contains instructions or a link for verification.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q05",
+   "text": "**Title.** Password Hint Storage\n\n**Description.** If the user provides a password hint, the system must store it in the user's profile. The hint must be optional and should not reveal the master password.\n\n**Rationale.** The acceptance criteria state that a password hint can be optionally provided. The system context lists 'Password hint recovery' as a feature.\n\n**Acceptance criteria.**\n- The registration form allows an optional password hint field\n- If provided, the hint is stored in the user's profile\n- The hint is not visible to other users or in API responses unless requested by the owner\n\n**Implementation notes.** Store the hint in the User table. Ensure it is not included in default API responses to prevent information leakage.\n"
+  },
+  {
+   "qid": "BW-US-001-q06",
+   "text": "**Title.** Account Creation Response Must Include Decryption Options\n\n**Description.** The response to a successful account creation or initial authentication must include UserDecryptionOptions to inform the client how to decrypt the vault, including whether a master password is set.\n\n**Rationale.** The documentation states that the token response contains an instance of UserDecryptionOptions which describes how a user will be able to decrypt their vault (passage 14).\n\n**Acceptance criteria.**\n- API response after registration includes UserDecryptionOptions.\n- UserDecryptionOptions.HasMasterPassword is set to true for new accounts with a master password.\n- UserDecryptionOptions does not expose sensitive key material in plaintext.\n\n**Implementation notes.** Include the UserDecryptionOptions object in the registration success response (passage 14).\n"
+  },
+  {
+   "qid": "BW-US-001-q07",
+   "text": "**Title.** Zero-Knowledge Master Password Storage\n\n**Description.** The system must never store the user's master password in plaintext. Only the derived key hash (serverAuthorizationMasterKeyHash) and KDF parameters may be stored.\n\n**Rationale.** The system context states that master passwords are never stored in plaintext and that the architecture is zero-knowledge. Passage 2 notes that the serverAuthorizationMasterKeyHash is derived from the master key and sent to the server for authentication, implying the password itself is not stored.\n\n**Acceptance criteria.**\n- The database does not contain the user's master password in plaintext or reversible encryption.\n- The server stores a hash of the master key (serverAuthorizationMasterKeyHash) for authentication verification.\n- The master password is only processed in client-side memory and never transmitted to the server in plaintext.\n\n**Implementation notes.** Verify that the registration endpoint does not accept or log the master password. Ensure the server only receives the derived hash for verification purposes if applicable, or relies on client-side verification.\n"
+  },
+  {
+   "qid": "BW-US-001-q08",
+   "text": "**Title.** Secure Master Password and Key Protection\n\n**Description.** The system must protect the user's master password and associated keys using secure cryptographic constructions to prevent brute-force attacks.\n\n**Rationale.** The documentation states that PasswordProtectedKeyEnvelope handles brute-force protection when storing a key with a low-entropy password or PIN (passage 12).\n\n**Acceptance criteria.**\n- The master password is not stored in plaintext.\n- Cryptographic primitives used for key protection are high-level, safe, tested, and analyzed (passage 6).\n- The system implements brute-force protection for password-protected keys.\n\n**Implementation notes.** Use PasswordProtectedKeyEnvelope as described in the SDK examples.\n"
+  },
+  {
+   "qid": "BW-US-001-q09",
+   "text": "**Title.** Email Verification Process\n\n**Description.** The system must send an email verification to the user's provided email address during registration.\n\n**Rationale.** The user story requires email verification to be sent.\n\n**Acceptance criteria.**\n- An email is successfully dispatched to the user's email address after registration.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q10",
+   "text": "**Title.** Vault Encryption Key Generation\n\n**Description.** Upon account creation, the system must generate a symmetric encryption key for the user's vault. This key must be encrypted with the user's master password before being stored on the server.\n\n**Rationale.** The system context states that the architecture is zero-knowledge and uses AES-256-CBC for vault encryption. The documentation indicates that the 'Key' (symmetric encryption key) is encrypted with the user's master password (passage 4).\n\n**Acceptance criteria.**\n- A unique symmetric encryption key is generated for each new user.\n- The symmetric key is encrypted with the user's master password before storage.\n- The server does not store the plaintext symmetric key.\n\n**Implementation notes.** Ensure the encryption key is generated client-side or securely on the server and encrypted with the master password before persistence.\n"
+  },
+  {
+   "qid": "BW-US-001-q11",
+   "text": "**Title.** Email Verification Workflow\n\n**Description.** The system must trigger an email verification process to the user's provided email address during registration.\n\n**Rationale.** The user story requires that email verification is sent to the user.\n\n**Acceptance criteria.**\n- An email is sent to the user's email address after account creation.\n- The system provides a mechanism to verify the email address.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q12",
+   "text": "**Title.** Secure Master Password Storage\n\n**Description.** The system must ensure that master passwords are never stored in plaintext.\n\n**Rationale.** The system context specifies that master passwords are critical data and must never be stored plaintext.\n\n**Acceptance criteria.**\n- Verify that the database does not contain the plaintext master password.\n- Verify that the master password is handled according to zero-knowledge architecture principles.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q13",
+   "text": "**Title.** Encrypted Vault Creation\n\n**Description.** Upon account creation, the system must initialize an encrypted vault for the user.\n\n**Rationale.** The user story requires that an account is created with an encrypted vault.\n\n**Acceptance criteria.**\n- Verify that a new user account has an associated encrypted vault.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q14",
+   "text": "**Title.** Encrypted Vault Creation\n\n**Description.** Upon account creation, the system must initialize an encrypted vault for the user.\n\n**Rationale.** The user story requires that an account is created with an encrypted vault to ensure secure credential storage.\n\n**Acceptance criteria.**\n- A new vault is provisioned immediately upon successful registration.\n- The vault is encrypted using the user's master password-derived keys.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q15",
+   "text": "**Title.** Encrypted Vault Creation\n\n**Description.** Upon account creation, the system must initialize an encrypted vault for the user.\n\n**Rationale.** The user story requires that an account is created with an encrypted vault.\n\n**Acceptance criteria.**\n- A new vault is created for every new user.\n- The vault is encrypted using the user's credentials.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q16",
+   "text": "**Title.** Master Password KDF Configuration\n\n**Description.** The system must derive the master key from the user's master password using PBKDF2-SHA256 with 600,000 iterations and a unique salt per user.\n\n**Rationale.** The documentation states that the master key is derived through a key derivation function and that the KDF settings are part of the authentication data (passage 2). The system context specifies PBKDF2-SHA256 with 600,000 iterations for key derivation.\n\n**Acceptance criteria.**\n- The server stores the KDF type, iteration count, and salt for each user.\n- The master key derivation uses PBKDF2-SHA256.\n- The iteration count is set to 600,000.\n- A unique salt is generated for each user account.\n\n**Implementation notes.** Ensure the KDF parameters are stored in the user profile and returned to the client during registration or login to allow correct key derivation.\n"
+  },
+  {
+   "qid": "BW-US-001-q17",
+   "text": "**Title.** Email Verification Requirement\n\n**Description.** The system must send an email verification link to the user's provided email address upon account creation. The account should be marked as unverified until the user clicks the link.\n\n**Rationale.** The user story acceptance criteria explicitly state that 'Email verification is sent'. The system context lists 'email_verified' as a claim in the JWT, implying a verification state exists.\n\n**Acceptance criteria.**\n- An email containing a verification link is sent to the user's email address.\n- The user's account status is 'unverified' until the link is clicked.\n- The 'email_verified' claim in the JWT reflects the verification status.\n\n**Implementation notes.** Implement a secure token generation mechanism for the verification link to prevent guessing.\n"
+  },
+  {
+   "qid": "BW-US-001-q18",
+   "text": "**Title.** Email Verification Requirement\n\n**Description.** The system must send an email verification link to the provided email address upon account creation. The account should be in a pending state until the email is verified, or the user should be prompted to verify before full access is granted.\n\n**Rationale.** The user story acceptance criteria explicitly state that 'Email verification is sent'. This is a standard security control to ensure the user owns the email address.\n\n**Acceptance criteria.**\n- An email with a unique verification token is sent to the user's email address.\n- The account status reflects the verification state.\n- The verification token is single-use and expires after a defined period.\n\n**Implementation notes.** Ensure the verification token is cryptographically random and has a short expiration time.\n"
+  },
+  {
+   "qid": "BW-US-001-q19",
+   "text": "**Title.** Email Verification Process\n\n**Description.** The system must send an email verification to the provided email address upon registration.\n\n**Rationale.** The user story requires that email verification is sent.\n\n**Acceptance criteria.**\n- Verify that an email is sent to the user's email address after registration.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q20",
+   "text": "**Title.** Master Password KDF Configuration\n\n**Description.** The system must derive the master key from the user's master password using PBKDF2-SHA256 with 600,000 iterations and a unique salt. The KDF type and iteration count must be stored in the user's account record.\n\n**Rationale.** The documentation states that the master key is derived through a key derivation function and that the response contains 'Kdf' and 'KdfIterations' properties (passage 3). The system context specifies PBKDF2-SHA256 with 600,000 iterations for key derivation.\n\n**Acceptance criteria.**\n- The master key is derived using PBKDF2-SHA256.\n- The KDF iteration count is set to 600,000.\n- A unique salt is generated and stored for each user.\n- The KDF type and iteration count are persisted in the user profile.\n\n**Implementation notes.** Ensure the salt is cryptographically random and stored alongside the KDF parameters. Do not store the master password or the derived master key in plaintext.\n"
+  },
+  {
+   "qid": "BW-US-001-q21",
+   "text": "**Title.** Master Password Storage Prohibition\n\n**Description.** The system must not store the user's master password in plaintext or in a reversible encrypted form. Only a hash of the master password (or derived key material) may be stored for authentication purposes.\n\n**Rationale.** The system context explicitly lists 'Master passwords (never stored plaintext)' as critical data sensitivity. The documentation describes deriving a key from the password, implying the password itself is not stored (passage 12).\n\n**Acceptance criteria.**\n- Database schema does not contain a column for plaintext master passwords.\n- No logs or error messages contain the user's master password.\n- Authentication relies on verifying the derived key or hash, not the raw password.\n\n**Implementation notes.** Ensure that any temporary variables holding the master password are securely wiped from memory after key derivation.\n"
+  },
+  {
+   "qid": "BW-US-001-q22",
+   "text": "**Title.** Email Verification Process\n\n**Description.** The system must trigger an email verification process immediately after account creation.\n\n**Rationale.** The acceptance criteria of the user story requires that email verification is sent.\n\n**Acceptance criteria.**\n- Verify that an email is sent to the provided email address after successful registration.\n- Verify that the account status reflects the pending verification.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q23",
+   "text": "**Title.** Email Verification Requirement\n\n**Description.** The system must send an email verification link to the user's provided email address upon account creation. The account should be marked as unverified until the user clicks the link.\n\n**Rationale.** The user story acceptance criteria explicitly state that 'Email verification is sent'. The system context lists 'email_verified' as a claim in the access token, implying a verification state exists.\n\n**Acceptance criteria.**\n- An email containing a unique verification link is sent to the user's email address.\n- The user account is flagged as 'unverified' in the database until the link is clicked.\n- The 'email_verified' claim in the access token reflects the current verification status.\n\n**Implementation notes.** Ensure the verification link is single-use and expires after a reasonable time (e.g., 24 hours).\n"
+  },
+  {
+   "qid": "BW-US-001-q24",
+   "text": "**Title.** Encrypted Vault Creation\n\n**Description.** Upon account creation, the system must initialize an encrypted vault for the user.\n\n**Rationale.** The user story requires an encrypted vault to be created upon registration.\n\n**Acceptance criteria.**\n- A new vault is provisioned for every new user.\n- The vault is encrypted using secure cryptographic standards.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q25",
+   "text": "**Title.** Secure Master Password Storage\n\n**Description.** The system must ensure that the master password is never stored in plaintext.\n\n**Rationale.** The system handles highly sensitive credential data and must follow zero-knowledge architecture principles.\n\n**Acceptance criteria.**\n- Verify that the master password is not stored in plaintext in the database.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q26",
+   "text": "**Title.** Email Verification for Account Creation\n\n**Description.** The system must send an email verification link to the user's provided email address upon account creation to confirm ownership of the email address.\n\n**Rationale.** The user story acceptance criteria states that email verification is sent. No specific passage details the mechanism, so this is a general requirement based on the story.\n\n**Acceptance criteria.**\n- An email with a verification link is sent to the provided address.\n- Account is marked as unverified until the link is clicked.\n- Verification link is single-use and expires after a defined period.\n\n**Implementation notes.** Ensure the verification token is cryptographically random and stored securely.\n"
+  },
+  {
+   "qid": "BW-US-001-q27",
+   "text": "**Title.** Key Derivation for Master Password\n\n**Description.** The system must use a key derivation function (KDF) to derive keys from the master password.\n\n**Rationale.** The documentation states that the master-key is derived through a key derivation function (passage 1) and mentions KDF settings and salt (passage 2).\n\n**Acceptance criteria.**\n- Verify that a KDF is applied to the master password during account setup.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q28",
+   "text": "**Title.** Optional Password Hint Storage\n\n**Description.** The system must allow the user to optionally provide a password hint during registration. If provided, the hint must be stored in a manner that does not reveal the master password.\n\n**Rationale.** The user story acceptance criteria state that 'Password hint can be optionally provided'. The system context lists 'Password hint recovery' as a feature.\n\n**Acceptance criteria.**\n- The registration form includes an optional field for a password hint.\n- If a hint is provided, it is stored in the user's profile.\n- The hint does not contain or directly reveal the master password.\n\n**Implementation notes.** Validate the hint length to prevent excessive storage or abuse. Ensure the hint is not logged in server logs.\n"
+  },
+  {
+   "qid": "BW-US-001-q29",
+   "text": "**Title.** Password Hint Encryption\n\n**Description.** If a user provides a password hint during registration, the system must encrypt the hint using the user's symmetric key before storing it in the database. The plaintext hint must not be stored.\n\n**Rationale.** The user story states 'Password hint can be optionally provided'. The system context indicates a zero-knowledge architecture where the server never has plaintext access to sensitive data. Hints are considered sensitive as they aid in password guessing.\n\n**Acceptance criteria.**\n- Password hints are encrypted with the user's symmetric key before storage.\n- The database does not contain plaintext password hints.\n- The hint is only decrypted on the client side after the user authenticates.\n\n**Implementation notes.** Use the same encryption scheme as other vault items for the hint.\n"
+  },
+  {
+   "qid": "BW-US-001-q30",
+   "text": "**Title.** Password Hint Encryption\n\n**Description.** If a password hint is provided during registration, it must be encrypted using the user's vault encryption key before being stored on the server.\n\n**Rationale.** The system context states that the architecture is zero-knowledge and the server never has plaintext access. While no passage explicitly details hint encryption, the general principle of zero-knowledge and encrypted storage applies to all user-provided sensitive data like hints.\n\n**Acceptance criteria.**\n- Password hint is encrypted before storage.\n- Server cannot decrypt the password hint without the user's key.\n- Hint is not stored in plaintext in the database.\n\n**Implementation notes.** Encrypt the hint using the same symmetric key used for vault items.\n"
+  },
+  {
+   "qid": "BW-US-001-q31",
+   "text": "**Title.** Email Verification Requirement\n\n**Description.** The system must send an email verification link to the user's provided email address upon account creation. The account should be marked as unverified until the user clicks the link.\n\n**Rationale.** The acceptance criteria state that email verification is sent. This is a standard security practice to ensure the user owns the email address.\n\n**Acceptance criteria.**\n- An email with a unique verification token is sent to the provided email address\n- The user account is flagged as 'email_verified: false' until the link is clicked\n- The verification token expires after a reasonable time (e.g., 24 hours)\n\n**Implementation notes.** Generate a cryptographically secure random token for the verification link. Store the token hash in the database, not the plaintext token.\n"
+  },
+  {
+   "qid": "BW-US-001-q32",
+   "text": "**Title.** Vault Encryption upon Account Creation\n\n**Description.** The system must create an encrypted vault for the user upon account creation.\n\n**Rationale.** The user story requires an encrypted vault to store credentials securely.\n\n**Acceptance criteria.**\n- A new account is created with an associated vault that is encrypted.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q33",
+   "text": "**Title.** Email Verification Process\n\n**Description.** The system must send an email verification to the provided email address after registration.\n\n**Rationale.** The acceptance criteria for the user story requires email verification to be sent.\n\n**Acceptance criteria.**\n- Verify that an email is triggered and sent to the user's email address after account creation.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q34",
+   "text": "**Title.** Cryptographic Implementation Standards\n\n**Description.** All cryptographic implementations for the new account and vault must avoid 'rolling your own' and instead use high-level, safe, tested, and analyzed protocols and primitives.\n\n**Rationale.** The documentation states that the primary rule is: don't roll your own cryptography and that high level, safe tested and analyzed protocols and primitives need to be used (passage 6).\n\n**Acceptance criteria.**\n- No custom cryptographic algorithms are implemented for vault encryption.\n- Only approved high-level primitives or SDK-provided APIs are used for encryption.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-001-q35",
+   "text": "**Title.** Zero-Knowledge Vault Encryption\n\n**Description.** The system must ensure that the server never has access to the user's plaintext vault data or the user's symmetric encryption key in plaintext. The User Key must be encrypted with the master key (or other client-side derived key) before being stored on the server.\n\n**Rationale.** The system context defines the product as having a zero-knowledge architecture where the server never has plaintext access. Passage 3 indicates that the 'Key' property in the response is the user's symmetric encryption key encrypted with the user's master password.\n\n**Acceptance criteria.**\n- The server database does not contain the user's symmetric key in plaintext.\n- The server database does not contain vault items in plaintext.\n- Decryption of the User Key occurs only on the client side.\n\n**Implementation notes.** Ensure that the 'Key' field in the user record is the encrypted symmetric key, not the raw key.\n"
+  },
+  {
+   "qid": "BW-US-001-q36",
+   "text": "**Title.** Encrypted Vault Creation\n\n**Description.** Upon account creation, the system must initialize an encrypted vault for the user.\n\n**Rationale.** The user story requires an encrypted vault to store credentials securely.\n\n**Acceptance criteria.**\n- Verify that a new vault is created upon successful registration.\n- Verify that the vault is encrypted.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

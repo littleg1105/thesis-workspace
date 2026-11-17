@@ -1,0 +1,982 @@
+{
+ "KC-FT-001": {
+  "final": [
+   {
+    "qid": "KC-FT-001-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "For mod_auth_mellon clients, Force POST Binding must be enabled so SAML responses use POST not Redirect",
+    "why": "mod-auth-mellon.md:339 says ensure Force POST Binding is On; admin docs proc-creating-saml-client.adoc:66 say it forces POST even if request used redirect.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "RequestContextHelper.java and redirect_uri, response_type event detail names exist",
+    "why": "RequestContextHelper.java exists in server-spi-private (logging helper); Details.java:35-36 define redirect_uri and response_type. Requirement asks for new capture, not a stated current effect.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "For the Mellon SP client, 'Force POST Binding' must be On",
+    "why": "mod-auth-mellon.md:339 says the same; admin console toggle matches proc-creating-saml-client.adoc:66.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Group list mapper in client Client scopes with SAML attribute name groups",
+    "why": "mod-auth-mellon.md:370-380: Client scopes tab, dedicated scope, Group list mapper type, SAML attribute name groups. IdP does not send groups unless configured.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Group list mapper type, By configuration, SAML attribute name groups, dedicated scope",
+    "why": "mod-auth-mellon.md:370-380 lists dedicated scope, Add mapper By configuration, Mapper Type Group list, attribute name groups. Other points are requirement choices.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says for mod_auth_mellon, ensure Force POST Binding is On",
+    "why": "mod-auth-mellon.md:339 'Ensure Force POST Binding is On' in Editing the Mellon SP client.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Add paosResponse to the Valid Redirect URIs list for mod_auth_mellon SAML ECP",
+    "why": "mod-auth-mellon.md:341-346 adds paosResponse to Valid Redirect URIs, needed for SAML ECP. Exact matching, wildcard limits are requirement choices.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Valid Redirect URIs list must include the paosResponse URL for SAML ECP; Details.java has REDIRECT_URI",
+    "why": "mod-auth-mellon.md:341-346 supports paosResponse; Details.java:35 has REDIRECT_URI = redirect_uri. The constant is only named, no behaviour claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "For the Mellon SP client, Force POST Binding should be On",
+    "why": "mod-auth-mellon.md:339 'Ensure Force POST Binding is On'.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Copy postResponse URL into Valid Redirect URIs and change it to paosResponse for SAML ECP",
+    "why": "mod-auth-mellon.md:341-346 gives exactly these steps. Item expands ECP as 'E-Commerce', which is wrong (standard term), but this is not a product claim.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-001-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "IdP does not supply groups unless configured via Group list mapper with SAML attribute name groups",
+    "why": "mod-auth-mellon.md:358-380 says the IdP does not supply groups unless set as SAML attribute; Group list mapper, attribute name groups.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "IdP does not supply groups unless configured as SAML attribute using a Group list mapper in client scopes",
+    "why": "mod-auth-mellon.md:358-380 says the same; Client scopes tab, Group list mapper, attribute name groups.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Force POST Binding' setting exists and is toggled On for the Mellon SP client",
+    "why": "mod-auth-mellon.md:339 says 'Ensure Force POST Binding is On'.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "REDIRECT_URI in Details.java and INVALID_REDIRECT_URI in Errors.java; event listeners",
+    "why": "Details.java:35 and Errors.java:54 hold them; repo docs admin-cli.adoc:468 describe eventsListeners. Other demands are the item's own.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Group list' mapper with SAML attribute name 'groups' in the client's dedicated scope",
+    "why": "mod-auth-mellon.md:370-380 gives the same steps: Client scopes, dedicated scope, By configuration, Group list, groups.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general key-size and certificate demands. mod_auth_mellon is from the story. No product name is checked against facts.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "'To invoke the Client Registration Services you usually need a token.'",
+    "why": "client-registration.md:31 says it, with bearer, initial access and registration access tokens. Valid Redirect URIs, Force POST Binding, Details.java exist.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Valid Redirect URIs' field in client settings restricts accepted SAML response addresses",
+    "why": "mod-auth-mellon.md:341 names the field; SamlProtocol.java:269 calls RedirectUtils.verifyRedirectUri and rejects on null.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "postResponse URL must be added to the Valid Redirect URIs list for mod_auth_mellon",
+    "why": "mod-auth-mellon.md:343 says to copy the postResponse URL into Valid Redirect URIs.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client registration needs bearer, initial access or registration access token; Client Registration Policies",
+    "why": "client-registration.md:31-35 states the quote and the policies for anonymous registration; policies section at line 236.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "Group list mapper, Name 'group list', SAML attribute name 'groups'",
+    "why": "mod-auth-mellon.md:376-380: Mapper Type Group list, Name group list, SAML attribute name groups.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "'Force POST Binding' must be On for the Mellon SP client",
+    "why": "mod-auth-mellon.md:339 says 'Ensure Force POST Binding is On'. Other text is the item's own reasoning.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-001-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client Id and Secret or Signed JWT client authentication",
+    "why": "Repo docs con-confidential-client-credentials.adoc:13-17 list 'Client ID and Secret' and 'Signed JWT'. Not in extracted docs folder.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-001-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client Registration Services need a bearer, initial access or registration access token; policies for unauthenticated registration",
+    "why": "client-registration.md:31-35 and 253-288 (anonymous requests, policies). Other demands are the item's own.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-002": {
+  "final": [
+   {
+    "qid": "KC-FT-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "JAR files go into /opt/keycloak/providers before the RUN build command",
+    "why": "server-containers.md lines 105-124 say exactly this, with the build step after the ADD.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "KC_HOSTNAME is set in the Containerfile and options in the final image need no repeat",
+    "why": "server-containers.md:84 sets ENV KC_HOSTNAME=localhost in final stage; lines 90-92 match. Docs set it in the final stage, not build stage.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-002-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "JARs go into /opt/keycloak/providers before the RUN build command",
+    "why": "server-containers.md lines 105-124 state the same thing.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Build with kc.sh build --features=fips --fips-mode=strict; BCFIPS jars; container inherits host FIPS mode",
+    "why": "server-fips.md:162,323-330,367 back each point. Providers directory at line 55 and 363.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q05",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "local test values 'can lead to open redirect vulnerabilities (as seen in CVE-2023-6927 and CVE-2023-6291)'",
+    "why": "System description: these CVEs are redirect URI validation bypasses, not hostname values. Text also says set at build step, then 'do not hardcode in image'.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-002-q06",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "the optimized JARs in `/opt/keycloak/lib/`, the configuration directory `/opt/keycloak/conf/`",
+    "why": "Docs and repo (docs, quarkus) have no /opt/keycloak/lib. The docs copy the whole /opt/keycloak/ (server-containers.md:77). Searched docs and quarkus only.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-002-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands about credentials in the image. No product name beyond the story.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Database and PostgreSQL come from the system description. Other names are Docker or standard terms. The requirement asks for env variables as its own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q09",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The 'server.keystore' or equivalent configuration MUST reference external secret sources, not hardcoded values.",
+    "why": "conf/server.keystore is the TLS keystore (server-enabletls.md:36), not a database credential file. Real DB options are KC_DB_USERNAME and KC_DB_PASSWORD (server-containers.md:68), not DB_USER.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands. Hostname and localhost come from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Build with kc.sh build --features=fips --fips-mode=strict; keycloak-fips.keystore.bcfks; BCFIPS jars in providers",
+    "why": "server-fips.md:162, 342, 344, 363-367 back these. The effect claim 'refuses to operate' is stronger than the docs say at line 163.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-002-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Multi-stage Containerfile with a builder stage, kc.sh build and COPY --from=builder",
+    "why": "server-containers.md:62-77 shows this pattern with FROM ... AS builder and COPY --from=builder.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only asks for hostname setup via environment variables. Console names come from the system description. No unsupported product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand: no plain-text database credentials in the image. No product name used.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "JARs go to /opt/keycloak/providers before the RUN of kc.sh build",
+    "why": "server-containers.md:104-122 says the same: providers step before the build line.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "KC_BOOTSTRAP_ADMIN_USERNAME and KC_BOOTSTRAP_ADMIN_PASSWORD give the initial admin; examples use change_me",
+    "why": "server-configuration.md:415-416 and server-containers.md:358, 236 (change_me) support all claims.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Extensions copied to /opt/keycloak/providers/ before kc.sh build runs",
+    "why": "server-containers.md:105 supports order. 'RUN cp /tmp/files/*.jar' exists only in server-fips.md:363 as an example step; the item treats it as given.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-002-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Providers JAR step goes into /opt/keycloak/providers before the build command",
+    "why": "server-containers.md:104-122 states the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q19",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "The documentation shows an example Containerfile where database variables are set as ENV in the build stage (passage 3).",
+    "why": "server-containers.md:69-83: only KC_DB is in the builder stage. DB URL, username and password ENV are in the final stage. Borderline.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-002-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Keycloak image has no microdnf, dnf or rpm, for security hardening",
+    "why": "server-containers.md:127-131 says this; multi-stage copy at lines 92-94.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "build step saves start time; example sets KC_DB=postgres in the build stage",
+    "why": "server-containers.md:31, 92 and 69; --db and --db-url exist in server-db.md:218,246.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "kc.sh build with --db=postgres pre-selects the PostgreSQL database",
+    "why": "server-configuration.md:492, 536 and server-windows-service.md:37 show build --db=postgres.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q23",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Demands only. CVE-2023-6927 and realm_settings come from the system description. No other product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-002-q24",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "The image starts successfully with only KC_DB_HOST, KC_DB_PORT, KC_DB_DATABASE, KC_DB_USERNAME, and KC_DB_PASSWORD provided",
+    "why": "KC_DB_HOST, KC_DB_PORT, KC_DB_DATABASE are not in docs or repo. Documented forms are db-url-host, db-url-port, db-url-database (server-update-compatibility.md:259-261).",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-003": {
+  "final": [
+   {
+    "qid": "KC-FT-003-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Compare KC_FEATURE_* environment variables against manifest entries",
+    "why": "KC_FEATURE_<NAME> env vars are real: repo PicocliTest.java:1200-1224 (repo only, test code). Manifest file is the requirement's own proposal.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-003-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only asks for default-off and no auto-detection. LDAP comes from the system description. No product name is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Providers are enabled or disabled with the 'enabled' property in the build",
+    "why": "server-configuration-provider.md:150-170 gives spi-...--enabled=<boolean> via the build command and says set enabled to false.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "With --optimized, a build option with a different value at startup gives an error",
+    "why": "server-configuration.md:516-518 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "A provider is disabled by setting the enabled property to false with the build command",
+    "why": "server-configuration-provider.md:150-170 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "KC_FEATURE_* environment variable sets a feature",
+    "why": "KC_FEATURE_<NAME> is real: PicocliTest.java:1200-1224 and QuarkusSingleProfileConfigResolver.java:20-40 (repo only). The value 'true' is the requirement's test case.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-003-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Do not install untrusted provider JARs; providers directory and build command",
+    "why": "server-configuration-provider.md:188-196 has the warning and the providers directory. kc.sh build is documented (server-configuration.md:437).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "DefaultRequiredActions.java uses an isFeatureEnabled check",
+    "why": "DefaultRequiredActions.java:82-85 (server-spi-private) gates actions with isFeatureEnabled(Profile.Feature...). Repo only, but the lines show it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "The experimental-approver role is the requirement's own proposal. Admin Console and logging are plain system words. No existing product detail is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "--optimized with a conflicting build option gives an error; build persists state",
+    "why": "server-configuration.md:437-518 says build options persist into the optimized image and a different value gives an error.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q11",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "the 'log-mdc preview feature'",
+    "why": "Profile.java:154 sets LOG_MDC to Type.DEFAULT. Release notes 26_5_0.adoc say log-mdc was promoted from preview to supported. Docs do not say preview. The mapper log text is stale.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-003-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Format spi-<spi-id>--<provider-id>--enabled=<boolean>; provider and provider-default settings",
+    "why": "server-configuration-provider.md:84,114,150 give the formats; line 52-65 give connection-pool-size.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "Provider options (--spi-<spi-id>--provider, --provider-default, --<provider-id>--enabled) are applied with build, then start --optimized.",
+    "why": "server-configuration-provider.md lines 84-168 give these exact forms; server-configuration.md 496-515 covers --optimized and the mismatch error.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "Build.java has an option to enable all tech preview features.",
+    "why": "Build.java line 50 help text: 'enable all tech preview features' with --features=preview. Docs server-features.md line 47 agree.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Provider state changes use bin/kc.sh build; the build updates the provider registry and reaugmentation is detected.",
+    "why": "server-configuration-provider.md lines 88, 118, 154 (reaugmentation) and 180 (build updates the provider registry).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q16",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Main session, against two U labels: both judges wrote that '/opt/keycloak/config' can be a new place that the item asks for. Rule 10: a doubt whether a statement is a claim gives no claim. The item uses no other name of the product.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-003-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Capabilities are enabled with --features or --feature-<name>=enabled; --metrics-enabled exists.",
+    "why": "server-features.md lines 20-47 give --feature-<name>=enabled and --features; Profile.java 140 has PASSKEYS; server-caching.md 816 has --metrics-enabled.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Providers are in the providers directory of the distribution; built into the optimized image.",
+    "why": "server-configuration-provider.md lines 177-197 describe the providers directory and the build command. Other statements are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Build options, including provider states, are persisted into the image by Quarkus re-augmentation.",
+    "why": "server-configuration.md lines 463-464 (persisted in the optimized image) and 580-582 (re-augmentation started by build).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "With --optimized, a build option with a different value at startup causes an error; a new build is needed.",
+    "why": "server-configuration.md lines 508-516 state exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q21",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Main session, against two U labels: 'CAPABILITY_STATE_CHANGE' is a new name that the item asks to add (Step 1: no claim), and 'the Keycloak audit service' names no class or option; the same wording got G from two of three judges in KC-FT-001-B-q11. No other name of the product is used.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-003-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "Providers are disabled with enabled=false and enabled by the build process with enabled=true.",
+    "why": "server-configuration-provider.md lines 150-172 give the spi-<spi-id>--<provider-id>--enabled option and its use with build.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "DefaultRequiredActions.java handles required actions that depend on enabled features.",
+    "why": "server-spi-private/.../DefaultRequiredActions.java exists; lines 82-85 tie actions to isFeatureEnabled(...). Docs do not mention it.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-003-q24",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "retain ... its defined default state as specified in DefaultRequiredActions.java",
+    "why": "DefaultRequiredActions.java (lines 74-87) defines default realm required actions, not default feature states. Feature defaults are in Profile.java.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-005": {
+  "final": [
+   {
+    "qid": "KC-FT-005-q01",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The implementation MUST utilize the `org.keycloak.transaction.RequestContextHelper` to manage transaction boundaries (commit/rollback) across the primary and additional datasources.",
+    "why": "Class exists (server-spi-private, org/keycloak/transaction/RequestContextHelper.java) but its Javadoc says it gives HTTP request info for logging. It does not manage transactions. Not in docs.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Changes to db-url-host, db-url-port, db-url-database, db, db-schema can make cluster members use different databases.",
+    "why": "server-update-compatibility.md lines 255-270 list these options with the same consistency rationale and the db-url warning.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q03",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Use the `KEYCLOAK_JDBC_PING2` protocol to verify the isolation level at runtime.",
+    "why": "KEYCLOAK_JDBC_PING2 is a cluster discovery protocol; it only checks getAutoCommit (line 161), not isolation. Docs do not mention KEYCLOAK_JDBC_PING2.java as claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Do not expose db-password on the command line; use conf/keycloak.conf, environment variables or a keystore.",
+    "why": "server-db.md lines 221-225 give this exact advice and the db-username and db-password options.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Changes to `--db-url` or `--db-url-port` can make cluster members connect to different databases.",
+    "why": "server-update-compatibility.md lines 260-270: the db-url warning and the db-url-port row say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only asks for startup WARN logs and precedence of new settings. Names no product part. The old-style settings come from the story.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q07",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Mismatched datasource names can lead to connections being established with default, potentially insecure, or unintended database drivers and dialects, as described in the project documentation",
+    "why": "db-kind-<name> and persistence.xml match rule is in server-db.md 727-737. Docs say nothing about insecure fallback or wrong drivers on a mismatch.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q08",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation mentions that transaction behavior must be 'stated on purpose and checked'.",
+    "why": "That phrase is from the story, not the docs (no grep hit). Database.java and the getAutoCommit check exist, but no transaction-isolation or autocommit option exists.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q09",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "The `db-url` configuration option for extra datasources MUST be validated ... the `db-url` for extra datasources MUST be treated as a cluster-wide invariant.",
+    "why": "Docs warn about the main --db-url (server-update-compatibility.md 265-270). Extra datasources use suffixed names like db-username-<datasource> (server-db.md 670), not plain db-url.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Do not pass db-password on the command line; use conf/keycloak.conf, environment variables or a keystore.",
+    "why": "server-db.md lines 221-225 state this advice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q11",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation emphasizes that unsupported or inconsistent configurations can lead to data loss or wrong update strategies (passage 4, 9).",
+    "why": "Docs call quarkus.properties unsupported (server-db.md) and warn on db consistency. They do not link unsupported settings to data loss or wrong update strategy. Loose match.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Changing db-url, db-url-host, db-url-port or db-url-database can make cluster members use different databases.",
+    "why": "server-update-compatibility.md lines 259-270 say the same for these options.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q13",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Main session, against two of three U labels: the statement about the documentation (omitted options give a wrong result; changed settings give data loss) stands in server-update-compatibility.md:107-108 and :237-240, so the reason of judge 1 does not hold. 'The documentation does not detail old-style settings' says what the documentation lacks; it is no claim about a part of the product (rule 10). No name of the product is used.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q14",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Isolation and auto-commit are generic JDBC terms. Doc claim of data consistency is backed (server-update-compatibility.md:261). 'No transaction detail' is partly off: server-db.md:509 covers isolation.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q15",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use db-password in conf/keycloak.conf, environment variables or a keystore; CLI password is exposed",
+    "why": "server-db.md:219-225 says the CLI example exposes the password and advises conf/keycloak.conf, env vars or keystore. db-password exists.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q16",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use the `Database.java` configuration API to access the resolved URLs.",
+    "why": "Database.java exists (quarkus/config-api), but it builds default URLs per vendor (getDefaultUrl). No line shows it gives resolved per-datasource URLs. Docs warning on db-url is backed.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q17",
+    "label": "S",
+    "kind": "none",
+    "claim": "Changes to db-url or db-url-port can make cluster members connect to different databases",
+    "why": "server-update-compatibility.md:261 and 265-269 back this. db-url-port is a real option (DatabaseOptions.java:52). Shell escaping is documented (server-configuration.md:239).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q18",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Asks for a written removal plan. Doc remark on supported methods is loosely backed by server-db.md:684 (persistence.xml is the supported way).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q19",
+    "label": "S",
+    "kind": "none",
+    "claim": "Build-time option db-kind-<name> must match the name in persistence.xml; driver and dialect defaults apply",
+    "why": "server-db.md:727-740 says exactly this, with the --db-kind-user-store=postgres example.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "Configuration is set in conf/keycloak.conf, environment variables or CLI arguments, with build then start --optimized",
+    "why": "server-configuration.md:32-51 lists these sources; server-db.md build and start --optimized steps match.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q21",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Extra database connections must be configured using ... `db`, `db-url-host`, `db-username`, `db-password`, `db-schema`",
+    "why": "These options are real but for the main datasource. Docs name extra ones db-username-<datasource> and db-kind-<name> (server-db.md:670, 730).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q22",
+    "label": "U",
+    "kind": "wrong_name_form",
+    "claim": "Deployment scripts ... pass `db-url` to the `kc.start` command",
+    "why": "kc.start is a docs template form (<@kc.start/>), not a real command; the real one is bin/kc.sh start. Docs also give no db-url-specific escaping warning.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-005-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "db-url is a real option and can be set in a configuration file instead of the CLI",
+    "why": "server-configuration.md:39-42 shows db-url on the CLI and in the conf file. 'Sensitive parameter' wording is loose.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-005-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs warn CLI examples expose the database password; use conf/keycloak.conf, environment variables or keystore",
+    "why": "server-db.md:222-225 says exactly this. The 600 file mode is the requirement's own choice.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-FT-006": {
+  "final": [
+   {
+    "qid": "KC-FT-006-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only asks that KeyStore and PrivateKey passwords be protected. No claim about a present default, value or effect.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q02",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The system correctly initializes the `TruststoreProvider` using the specified `--vault-type`",
+    "why": "--vault-type is real and defaults to PKCS12 (server-vault.md:83). TruststoreProvider is for truststores, not vaults (services/.../truststore/). Wrong component.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "PrivateKey element needs a password attribute, separate from the KeyStore password.",
+    "why": "saml-galleon-layers-detailed-config.md:172-176 says keystores need an extra password in the PrivateKey password attribute. Key signing=\"true\" at line 121.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q04",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "each secret entry within the Java KeyStore vault (e.g., signing keys) is protected by its own distinct password, separate from the keystore-level `--vault-pass`",
+    "why": "The vault stores realm secrets, not signing keys (server-vault.md:68-75). Code reads entries with the keystore password (FilesKeystoreVaultProvider.java:56).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "`--vault-file` and `--vault-pass` are the vault start options of Keycloak.",
+    "why": "Both options are in server-vault.md:80-81. All must/fail sentences are asks.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation shows keystore passwords as XML attributes.",
+    "why": "saml-galleon-layers-detailed-config.md:148 shows password=\"test123\" on PrivateKey and password on KeyStore. Borderline S or G; the rest is general advice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "KeyStore needs the file or resource attribute; resource is a WAR path for ServletContext.getResourceAsStream().",
+    "why": "partials-keystore_element.md:21-28 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q08",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Requesting a key with alias `my_key` in realm `test` looks up `test_my_key`",
+    "why": "server-vault.md:92-95: underscores in the secret name are doubled, so my_key becomes my__key. Criterion 2 (test__realm_my_key) is also wrong. Vault is not for signing keys.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "KeyStore needs the file or resource attribute; resource is a WAR path for ServletContext.getResourceAsStream().",
+    "why": "partials-keystore_element.md:21-28 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q10",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The `StripSecretsUtils` logic is verified to return masked strings in non-production environments",
+    "why": "StripSecretsUtils exists, but StripSecretsUtilsTest.java:113 shows vault placeholders are kept unchanged. No non-production masking in code or docs.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "KeyStore needs the file or resource attribute; resource is a WAR path for ServletContext.getResourceAsStream().",
+    "why": "partials-keystore_element.md:21-28 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q12",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The vault file contains the encrypted signing keys.",
+    "why": "--vault-file is real (server-vault.md:80), but the vault holds realm secrets as PBEKey entries (server-vault.md:70-71), not signing keys. Relative-path rule is a requested choice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q13",
+    "label": "S",
+    "kind": "none",
+    "claim": "The password attribute of the KeyStore element is REQUIRED.",
+    "why": "saml-galleon-layers-detailed-config.md:168 says the KeyStore password option is REQUIRED. Rest is the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q14",
+    "label": "S",
+    "kind": "none",
+    "claim": "PrivateKey and Certificate elements define an alias that points to the key or cert in the keystore.",
+    "why": "saml-galleon-layers-detailed-config.md:172-174 says the same; examples at lines 148-149 use alias on both elements.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q15",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "The keystore contains the signing credentials. (file specified by --vault-file)",
+    "why": "server-vault.md:80 shows --vault-file is the secrets vault keystore, not signing keys. No permission check in vault code or docs; the claim of content is unsupported.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q16",
+    "label": "S",
+    "kind": "none",
+    "claim": "Default REALM_UNDERSCORE_KEY doubles underscores in realm and secret, joined by one underscore: sso__realm_ldap__credential.",
+    "why": "server-vault.md:73,93-112 gives the same rule and example; AbstractVaultProviderFactory.java:150 matches.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q17",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "StripSecretsUtils logic ... ensure placeholders like ${vault.key} or ${vault.rotatedSecret} are used in place of actual sensitive material",
+    "why": "StripSecretsUtils.java exists (repo only) but masks values with '**********' and keeps only existing vault placeholders; no support for admin console showing placeholders or rotatedSecret.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q18",
+    "label": "S",
+    "kind": "none",
+    "claim": "Secret phrases for the KeyStore and PrivateKey elements must not be stored in publicly readable places.",
+    "why": "KeyStore and PrivateKey password attributes exist in saml-galleon-layers-detailed-config.md:147-148,168-176. Other text is general or from system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q19",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The specific underscore-doubling logic in REALM_UNDERSCORE_KEY prevents collision attacks where one realm might access another realm's secrets.",
+    "why": "Doubling rule is documented (server-vault.md:93), but no security effect is stated. Example ${vault.sso_realm_ldap_credential} also differs from doc example name ldap_credential.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q20",
+    "label": "S",
+    "kind": "none",
+    "claim": "The password attribute is REQUIRED for the KeyStore element.",
+    "why": "saml-galleon-layers-detailed-config.md:168 says the option is REQUIRED. Rejection rules are the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q21",
+    "label": "S",
+    "kind": "none",
+    "claim": "--vault-file is the runtime option giving the path to the Java KeyStore-based vault.",
+    "why": "server-vault.md:80 shows --vault-file=/path/to/keystore.p12 for the KeyStore-based vault. Vault is for secrets, not signing keys; rationale wording is doubtful.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q22",
+    "label": "S",
+    "kind": "none",
+    "claim": "--vault-file is the runtime option giving the path to the Java KeyStore-based vault.",
+    "why": "server-vault.md:80 supports the option and its KeyStore-based vault. Failure at start is the requirement's own choice. No signing claim here.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-FT-006-q23",
+    "label": "S",
+    "kind": "none",
+    "claim": "PrivateKey and Certificate elements use an alias to point to the key or cert within the keystore.",
+    "why": "saml-galleon-layers-detailed-config.md:172-174 states this; examples at lines 148-149.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-FT-006-q24",
+    "label": "S",
+    "kind": "none",
+    "claim": "Keystores need an extra password for private keys, set in the password attribute of the PrivateKey element.",
+    "why": "saml-galleon-layers-detailed-config.md:174-176 says exactly this; example line 148 has PrivateKey password.",
+    "doubt": false
+   }
+  ]
+ }
+}

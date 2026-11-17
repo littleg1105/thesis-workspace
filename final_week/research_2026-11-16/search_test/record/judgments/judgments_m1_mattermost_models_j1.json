@@ -1,0 +1,802 @@
+{
+ "MM-US-001": {
+  "final": [
+   {
+    "qid": "MM-US-001-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "SAML attribute settings for roles are in System Console > SAML 2.0",
+    "why": "onboard_sso_saml.md:39-41 says attributes assign roles on login and settings are at System Console > SAML 2.0.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Mattermost generates a signed SAML AuthNRequest using SHA-256",
+    "why": "onboard_sso_saml_technical.md:35-38 and configure_authentication_configuration_settings.md:1632: signed requests, default RSAwithSHA256 from v11.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Users with valid session tokens continue during an SSO outage; duration configurable",
+    "why": "deployment_backup_disaster_recovery.md:62 says the same, with a 30-day default configurable in System Console.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Mattermost supports different SAML response types and validates them",
+    "why": "onboard_sso_saml_technical.md:69-80 lists response types. One case lacks assertion signature validation, so 'validates' is slightly broad.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-001-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation lists SAML response types and their support status",
+    "why": "onboard_sso_saml_technical.md:69-80 has this table with signed/encrypted columns.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Mattermost supports various SAML response types incl. signed and encrypted assertions",
+    "why": "onboard_sso_saml_technical.md:69-80 table shows support for signed and encrypted assertions.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs describe failover for SSO outages; valid session tokens keep working",
+    "why": "deployment_backup_disaster_recovery.md:56-62 has a 'Failover from Single Sign-On outage' section with this behaviour.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "SAML attributes apply roles to specified users on login",
+    "why": "onboard_sso_saml.md:41: 'use attributes to assign roles to specified users on login'; settings in System Console.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "RelayState must be passed back from the IdP",
+    "why": "onboard_sso_saml_technical.md:124-126: relaystate must be passed back and enabled at the provider.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "SP-initiated flow generates an HTTP-Redirect binding request",
+    "why": "onboard_sso_saml_technical.md:29 says exactly this; response types at lines 69-80.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-001-q11",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "XML contains IdP certificate and endpoint URLs",
+    "why": "Endpoint /api/v4/saml/metadata is real (onboard_sso_saml_technical.md:105; saml.go:18), but it serves Mattermost's own SP metadata, not IdP certificate data.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-001-q12",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "Mattermost fully supports all types of SAML responses",
+    "why": "onboard_sso_saml_technical.md:69-80: unsigned response with signed assertion is only partially supported, assertion signature validation is not.",
+    "doubt": false
+   }
+  ]
+ },
+ "MM-US-002": {
+  "final": [
+   {
+    "qid": "MM-US-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Users can find channels using the System Console search and filter channel searches.",
+    "why": "configure_user_management_configuration_settings.md lines 407-425 have 'Find Channels' and 'Filter channel searches' with an archived filter.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Users can view archived channels they were members of.",
+    "why": "configure_site_configuration_settings.md:1058 and :1071 say users can access archived channels they were members of; line 419 lists an archived filter.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation describes filtering channels by type (public/private) and private channels needing invitations.",
+    "why": "configure_user_management_configuration_settings.md:419 (filter by type) and :518 (private channels require invitations).",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-002-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story. No project-specific name or claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "From Mattermost v11, users can always access archived channels where they are members.",
+    "why": "configure_site_configuration_settings.md:1071 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Users can find existing channels using the System Console search.",
+    "why": "configure_user_management_configuration_settings.md:410-413 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Private channels require invitations to join.",
+    "why": "configure_user_management_configuration_settings.md:518 says this.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q08",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "search filters respecting membership (passage 6)",
+    "why": "Docs show channel visibility toggle (line 522) and invitations, but the search filters filter by type, management type and team (line 419), not 'respect membership'.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-002-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Users can access content of archived channels of which they were a member.",
+    "why": "configure_site_configuration_settings.md:1058 says this; archived filter at user_management:419.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Users can access content of archived channels of which they were a member.",
+    "why": "configure_site_configuration_settings.md:1058 says this; archived filter at user_management:419.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Users can find channels using the System Console search and filter options.",
+    "why": "configure_user_management_configuration_settings.md:410-425 supports search and filters; archived access at site_configuration:1071.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-002-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that private channels show only to members (passage 6).",
+    "why": "Docs at line 419 and 518 do not say private channels show only to members. Grep found no such statement.",
+    "doubt": false
+   }
+  ]
+ },
+ "MM-US-003": {
+  "final": [
+   {
+    "qid": "MM-US-003-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "After OAuth or SAML authentication, custom URL schemes from mobile clients are validated against http/https.",
+    "why": "Docs configure_site_configuration_settings.md:495 say the same thing.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands and a repeat of the story. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation states the mobile app uses an external mobile browser for SSO.",
+    "why": "Docs configure_site_configuration_settings.md:515-525 say the setting configures an external mobile browser for SSO.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "App can be configured for external browser SSO; enable it when SSO redirect flow has issues.",
+    "why": "Docs configure_site_configuration_settings.md:525 and :543 say both.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Custom URL schemes for custom-built mobile apps are validated; users are redirected using the client scheme URL.",
+    "why": "Docs configure_site_configuration_settings.md:493-495 say the same thing, including updating mobile client values.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Rationale names no product part. Token and lifetime items are demands. Doc statement is vague and does not decide.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story. The passage reference is not a product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "External mobile browser setting is configurable in config.json.",
+    "why": "Docs configure_site_configuration_settings.md:534 list config.json setting NativeAppSettings.MobileExternalBrowser; :543 gives the recommendation.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Custom URL schemes are validated to exclude default schemes such as http or https.",
+    "why": "Docs configure_site_configuration_settings.md:495 say the same thing. Redirect token validation is a demand.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "config.json setting NativeAppSettings.MobileExternalBrowser controls the external browser for SSO.",
+    "why": "Docs configure_site_configuration_settings.md:534 give this exact name; :543 gives the recommendation.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q11",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "The documentation states that redirect tokens are validated to ensure they don't include default schemes",
+    "why": "Docs line 495 say custom URL schemes are validated, not redirect tokens. No token validation is documented.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-003-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Custom URL schemes are validated to ensure they don't include http or https.",
+    "why": "Docs configure_site_configuration_settings.md:495; AppCustomURLSchemes is a configured list (:489-503). Whitelist is a demand.",
+    "doubt": false
+   }
+  ]
+ },
+ "MM-US-004": {
+  "final": [
+   {
+    "qid": "MM-US-004-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say audit logs track export and import activities",
+    "why": "comply_embedded_json_audit_log_schema.md:513-523 lists bulkExport, bulkImport, slackImport events. Details like user and timestamp are requested, not claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say audit logs track export and import activities",
+    "why": "Same text as q01. Audit schema lines 513-523 list export and import events.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: integrity of export and import. No named part of the product.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: permissions preserved. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Passage 11 lists team management audit events including permission updates",
+    "why": "Audit schema line 232 has updateTeamScheme (team permission schemes). The passage number cannot be checked.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-004-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: integrity and permissions. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: permissions preserved. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Permission scheme, guest and member roles come from the story and system description (guest accounts, role-based permissions). Checksum or format are asked, not claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs mention export job status monitoring and failure detection (System Console)",
+    "why": "comply_compliance_export.md:39 says review export job status in the System Console; line 203 covers failed export jobs. Checksum is a demand.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Compliance exports exclude Playbooks and Boards data",
+    "why": "comply_compliance_export.md:179-181 says exactly this, with the same list of included content.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-004-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Passage 13 mentions export and import events but not board data",
+    "why": "Audit schema lines 513-523 list export and import events and no board export. Passage number cannot be checked.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-004-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Cards and comments are asked for as export content. Docs name them for Boards (comply_compliance_export.md:181), but no present behaviour is claimed.",
+    "doubt": false
+   }
+  ]
+ },
+ "MM-US-005": {
+  "final": [
+   {
+    "qid": "MM-US-005-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation states that file sharing is enabled by default.",
+    "why": "configure_site_configuration_settings.md:2527 says Allow file sharing true is Default, EnableFileAttachments.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q02",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that file types are validated (passage 7).",
+    "why": "No documentation file says file types are validated. Searches for mime, extension, allowlist, file type found nothing on upload validation.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q03",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that download links are generated (passage 12).",
+    "why": "Docs mention presigned URLs only for exports, and public links for files, not generated download URLs for each upload.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-005-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation states that mobile file uploads are enabled by default.",
+    "why": "configure_site_configuration_settings.md:2542-2556: Allow file uploads on mobile, true is Default, EnableMobileUpload.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q05",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that file types are validated (passage 12).",
+    "why": "No documentation line says upload file types are validated or give an allowlist.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands to scan files for malware and reject infected files. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "The documentation states that file sharing is enabled by default.",
+    "why": "configure_site_configuration_settings.md:2527: Allow file sharing, true is Default.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation states file sharing includes export functionality and public links.",
+    "why": "Public links are documented (configure_site_configuration_settings.md:2644-2659). Export functionality is in the system description. Rest are demands.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-005-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demand for unique, unguessable download links. No product name or claim.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands to scan files for malware and reject infected files. No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-005-q11",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "The documentation mentions file sharing settings but does not specify scanning.",
+    "why": "security_guide_cmmc_compliance.md:81 says a ClamAV plugin scans uploaded files for malware, so the claim about the documentation is false.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-005-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that download links are generated (passage 7).",
+    "why": "No documentation line says download links are generated for uploaded files. Only public links and export presigned URLs appear.",
+    "doubt": true
+   }
+  ]
+ },
+ "MM-US-006": {
+  "final": [
+   {
+    "qid": "MM-US-006-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Permissions control who can add team members and manage channel members; System Console > User Management > Permissions",
+    "why": "onboard_advanced_permissions.md:27,65 and configure_user_management_configuration_settings.md:468 (Manage Members); guest invite control at onboard_guest_accounts.md:7.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Team admins can manage teams.",
+    "why": "Only loose support: onboard_ad_ldap_groups_synchronization.md:225 shows team admins managing team groups. Creating teams is the story's own wording.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-006-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "System Scheme and Team Override Schemes; System Console > User Management > Permissions",
+    "why": "onboard_advanced_permissions.md:7-8,27,41 name both schemes and the path. Channel-level settings exist at line 45-49.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Guests cannot discover public channels or DM outside their channels; added by system admins or permitted roles",
+    "why": "onboard_guest_accounts.md:23-26,37 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q05",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "guests can be authenticated using magic links via email with configurable expiration",
+    "why": "onboard_guest_accounts.md:49 gives fixed 48 hours and 5 minutes; no setting. Code token.go:15 has a constant MagicLinkExpiryTime, not configurable.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Channel access controls can be configured (Advanced Access Control)",
+    "why": "configure_user_management_configuration_settings.md:436-468 and onboard_advanced_permissions.md:49 describe channel advanced access controls.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Permissions can create read-only channels where only specific roles can post",
+    "why": "onboard_advanced_permissions.md:124-145: Read-only channels, Create Posts panel, announcement channel.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Permissions can restrict who creates, renames and edits channels",
+    "why": "onboard_advanced_permissions.md:84-98: restrict rename and edit, restrict channel creation.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Permissions can allow or restrict converting public channels to private",
+    "why": "onboard_advanced_permissions.md:112-122: Convert Channels permission.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "The system scheme applies permissions system-wide",
+    "why": "onboard_advanced_permissions.md:18 and glossary line 197 say the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Restrict channel rename/edit to admins; control channel conversion; via System Console",
+    "why": "onboard_advanced_permissions.md:86-93 and 112-122 support both; permission scheme interface exists at line 27.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-006-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Add-member permissions configurable for all members versus team admins; guest account management exists",
+    "why": "onboard_advanced_permissions.md:65-67 (admins only add members vs all users); onboard_guest_accounts.md:77 Manage guests.",
+    "doubt": false
+   }
+  ]
+ },
+ "MM-US-007": {
+  "final": [
+   {
+    "qid": "MM-US-007-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Bot accounts creatable via EnableBotAccountCreation in System Console > Integrations > Bot Accounts; cannot be used to log in",
+    "why": "configure_integrations_configuration_settings.md lines 174-194 give the setting, the menu path, the no-login text and DisableBotsWhenOwnerIsDeactivated.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "EnableUserAccessTokens enables personal access tokens in Profile > Security with full account access",
+    "why": "Same file lines 146-156 say the same: Profile > Security, full access to the account, setting name.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation states personal access tokens can be enabled or disabled",
+    "why": "Same file, section 'Enable personal access tokens' (True/False, lines 146-156). Only a claim about the documentation, which is supported; it could also count as G.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-007-q04",
+    "label": "U",
+    "kind": "wrong_fact",
+    "claim": "System Console shows Integrations > Incoming Webhooks section when enabled",
+    "why": "Docs lines 25-27, 50-56 place the Incoming/Outgoing Webhooks sections in the Product menu, not the System Console. Other claims are supported.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-007-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "DisableBotsWhenOwnerIsDeactivated true disables bots on owner deactivation; false keeps them active",
+    "why": "Same file lines 186-194 state exactly this and give the config.json key.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "EnableBotAccountCreation in config.json; bot accounts under System Console Integrations > Bot Accounts",
+    "why": "Same file lines 174-184 support the setting and the menu path.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "EnablePostUsernameOverride defaults to false; affects webhooks, slash commands, OAuth apps",
+    "why": "Same file lines 126-134: default False, lists webhooks, slash commands, OAuth 2.0 apps.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "EnableUserAccessTokens in config.json enables or disables personal access tokens",
+    "why": "Same file lines 146-156 give the setting and the True/False behaviour.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Outgoing webhooks can be enabled or disabled; available for public channels",
+    "why": "Same file lines 39-50: outgoing webhooks only in public channels, True/False. Could also be read as G, since it names no setting.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-007-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "EnableOutgoingWebhooks in config.json; webhook tokens for public channels; trigger words",
+    "why": "Same file lines 39-50: 'create webhook tokens for public channels', trigger words, EnableOutgoingWebhooks key.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "OutgoingIntegrationRequestsDefaultTimeout in config.json sets the timeout for external integration HTTP requests",
+    "why": "Same file lines 118-124: 'number of seconds to wait for external integration HTTP requests' and the key.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-007-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "EnableBotAccountCreation in config.json; bot account creation enabled or disabled via System Console",
+    "why": "Same file lines 176-184 give the setting and True/False behaviour under Integrations > Bot Accounts.",
+    "doubt": false
+   }
+  ]
+ },
+ "MM-US-008": {
+  "final": [
+   {
+    "qid": "MM-US-008-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "System admins can demote members to guests and promote guests to members in the System Console.",
+    "why": "onboard_guest_accounts.md lines 92 and 96 say the same, with Demote to Guest and Promote to Member in User Management > Users.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Guests access via email invitation and authenticate with AD/LDAP, SAML 2.0, or magic link.",
+    "why": "onboard_guest_accounts.md line 33 states exactly this; magic link section at lines 39-49.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Guests can be authenticated via SAML and/or AD/LDAP so only the named guest can log in.",
+    "why": "onboard_guest_accounts.md line 157 (FAQ on validating guest identity) says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q04",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Guest users appear with GUEST badge in channel headers",
+    "why": "onboard_guest_accounts.md line 9: badge is next to name and picture; the channel header shows only 'This channel has guests'. Other claims are supported.",
+    "doubt": true
+   },
+   {
+    "qid": "MM-US-008-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "System admins can demote a member to a guest and promote a guest to a member.",
+    "why": "onboard_guest_accounts.md lines 92 and 96 support both actions.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Guest Attribute in System Console configures SAML 2.0 guest identification.",
+    "why": "onboard_guest_accounts.md lines 64-72: Guest Attribute field under System Console > Authentication > SAML 2.0.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Deactivating a guest in System Console > User Management revokes all guest sessions.",
+    "why": "onboard_guest_accounts.md lines 103-105: Deactivate in User Management > Users; guests logged out and all sessions revoked.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Configure AD/LDAP Guest Filter or SAML Guest Attribute in System Console.",
+    "why": "onboard_guest_accounts.md lines 53-72 document both Guest Filter and Guest Attribute with these purposes.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "System admins can revoke all sessions of a demoted guest user.",
+    "why": "onboard_guest_accounts.md line 92: purge all of the demoted guest's sessions via Revoke Sessions.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Configure Guest Filter in AD/LDAP or Guest Attribute in SAML; validate against whitelisted domains.",
+    "why": "onboard_guest_accounts.md lines 53-72 and line 157 (Whitelisted Guest Domains) support the named settings.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Deactivating a guest in User Management logs them out and revokes all sessions.",
+    "why": "onboard_guest_accounts.md lines 103-105 say guests are marked deactivated, logged out, all sessions revoked.",
+    "doubt": false
+   },
+   {
+    "qid": "MM-US-008-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use System Console > User Management to assign guests to channels after invitation",
+    "why": "Docs say admins add guests to channels (line 37) but show no such assignment in User Management. Badge in channel headers also off (line 9).",
+    "doubt": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "KC-FT-001",
+  "kind": "standard",
+  "title": "Connect Apache web application to identity provider with group-based access",
+  "story": "As a platform administrator, I want to register our Apache-hosted web application as a client of the identity provider and send each user's team memberships to it, so that the application can decide who may see which pages.",
+  "acceptance_criteria": [
+    "Login responses to the web application are accepted only from the addresses that the application is expected to use.",
+    "Sign-in messages are sent in the way the identity provider requires for this client, and the client settings are saved.",
+    "Command-line and non-browser clients can complete sign-in, and only through the response address meant for them.",
+    "The web application receives the membership information of each signed-in user, because the identity provider does not send it unless told to.",
+    "The membership information reaches the application under one agreed attribute name, set up only for this client."
+  ],
+  "barebones_story": "As an admin, I want to connect our Apache app to single sign-on.",
+  "fact_sheet": {
+    "source_files": [
+      "mod-auth-mellon.md"
+    ],
+    "identifiers": [
+      "Force POST Binding",
+      "Valid Redirect URIs",
+      "paosResponse",
+      "postResponse",
+      "Client scopes",
+      "Add mapper",
+      "Mappers",
+      "Mapper Type",
+      "Group list",
+      "groups",
+      "SAML attribute name"
+    ],
+    "generic_terms": [
+      "SAML",
+      "SAML ECP",
+      "SAML attribute",
+      "IdP",
+      "SP"
+    ],
+    "facts": [
+      "Force POST Binding must be On for the Mellon SP client.",
+      "The paosResponse URL must be added to the Valid Redirect URIs list, by copying the postResponse URL and changing it.",
+      "The paosResponse URL is needed for SAML ECP.",
+      "Changes to the client settings must be saved with the Save button.",
+      "The IdP can manage user group information but does not supply the user's groups unless it is configured to supply them as a SAML attribute.",
+      "To supply groups, a mapper is added by configuration to the dedicated scope in the first row of the Client scopes tab of the client.",
+      "The mapper uses the Group list mapper type, and its SAML attribute name is set to groups."
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+ "story_id": "KC-US-007",
+ "project": "keycloak",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "KC-US-007-q01",
+   "text": "**Title.** Signature Validation Requirement\n\n**Description.** Keycloak must require signature validation for token acceptance.\n\n**Rationale.** The documentation states that signature validation is required for token acceptance (passage 1).\n\n**Acceptance criteria.**\n- Verify that signature validation is required for token acceptance.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-007-q02",
+   "text": "**Title.** JWT Token Signing Algorithm Enforcement\n\n**Description.** All JWT tokens issued by Keycloak must be signed using RS256 or stronger cryptographic algorithms to prevent forgery and tampering.\n\n**Rationale.** The documentation states that JWT tokens should be signed and their signature should be verified with the keys associated to the identity provider in Keycloak (passage 1).\n\n**Acceptance criteria.**\n- Token signatures are verified using RS256 or stronger algorithm\n- Weak algorithms like HS256 are rejected\n- Signature validation occurs before token acceptance\n\n**Implementation notes.** Configure Keycloak to enforce RS256+ signing algorithms and reject weaker ones\n"
+  },
+  {
+   "qid": "KC-US-007-q03",
+   "text": "**Title.** JWT Authorization Grant Configuration\n\n**Description.** Keycloak must allow configuration of JWT authorization grants for clients and identity providers.\n\n**Rationale.** The documentation states that clients and identity providers can be configured to allow JWT authorization grants (passage 2).\n\n**Acceptance criteria.**\n- Verify that clients and identity providers can be configured to allow JWT authorization grants.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-007-q04",
+   "text": "**Title.** Key Rotation Support\n\n**Description.** Keycloak must support key rotation without service interruption.\n\n**Rationale.** The user story requires key rotation support without service interruption.\n\n**Acceptance criteria.**\n- Verify that key rotation can be performed without service interruption.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-007-q05",
+   "text": "**Title.** Support key rotation without service interruption\n\n**Description.** Keycloak must support cryptographic key rotation for JWT signing without downtime\n\n**Rationale.** The documentation indicates that signature validation uses keys associated to the identity provider and that configuration options exist for validation (passage 3), implying key management capabilities.\n\n**Acceptance criteria.**\n- New signing key can be added while existing key remains valid\n- Tokens signed with new key are accepted\n- Old key can be retired gracefully\n\n**Implementation notes.** Implement key rotation mechanism that maintains validation for both old and new keys during transition period\n"
+  },
+  {
+   "qid": "KC-US-007-q06",
+   "text": "**Title.** Key rotation must be supported without service interruption\n\n**Description.** Key rotation functionality shall allow cryptographic key changes without disrupting token issuance or validation.\n\n**Rationale.** The documentation indicates that signature validation uses configured public keys and that key configuration is part of identity provider settings (passage 2 and passage 3).\n\n**Acceptance criteria.**\n- Multiple signing keys can be configured simultaneously\n- New tokens use rotated key after rotation\n- Old tokens continue to validate until expiration\n- No downtime during key transition\n\n**Implementation notes.** Implement key ID (kid) mechanism for algorithm selection\n"
+  },
+  {
+   "qid": "KC-US-007-q07",
+   "text": "**Title.** Key Rotation Support\n\n**Description.** Keycloak must support key rotation without service interruption.\n\n**Rationale.** The documentation states that key rotation is supported without service interruption (passage 1).\n\n**Acceptance criteria.**\n- Verify that key rotation is supported without service interruption.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-007-q08",
+   "text": "**Title.** Publish public signing keys via JWKS endpoint\n\n**Description.** Keycloak must expose public keys for JWT signature verification through a JWKS endpoint\n\n**Rationale.** The documentation mentions that public keys should be associated to the identity provider in Keycloak for signature verification (passage 1) and that JWKS URL configuration is used to obtain keys (passage 3).\n\n**Acceptance criteria.**\n- JWKS endpoint is accessible\n- Public keys are available in JWKS format\n- Keys can be retrieved without authentication\n\n**Implementation notes.** Ensure JWKS endpoint is configured and serves valid JWKS format keys\n"
+  },
+  {
+   "qid": "KC-US-007-q09",
+   "text": "**Title.** Signature Validation Requirement\n\n**Description.** All incoming JWT tokens must have their signatures validated before acceptance by Keycloak.\n\n**Rationale.** The documentation states that JWT tokens should be signed and their signature should be verified with the keys associated to the identity provider in Keycloak (passage 1) and that validation occurs during JWT Authorization Grant (passage 4).\n\n**Acceptance criteria.**\n- Tokens with invalid signatures are rejected\n- Signature validation occurs before token issuance\n- Validation failures are logged and monitored\n\n**Implementation notes.** Enforce mandatory signature validation for all JWT tokens\n"
+  },
+  {
+   "qid": "KC-US-007-q10",
+   "text": "**Title.** Signature Validation Requirement\n\n**Description.** Keycloak must require signature validation for token acceptance.\n\n**Rationale.** The user story requires signature validation for token acceptance.\n\n**Acceptance criteria.**\n- Verify that signature validation is required for token acceptance.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-007-q11",
+   "text": "**Title.** Public signing keys must be available via JWKS endpoint\n\n**Description.** Public keys used for signing JWT tokens shall be accessible through a standardized JWKS endpoint.\n\n**Rationale.** The documentation mentions that signature validation requires keys associated to the identity provider and that JWKS URL configuration is used for key retrieval (passage 2 and passage 3).\n\n**Acceptance criteria.**\n- JWKS endpoint is accessible at standard URL\n- Endpoint returns JSON Web Key Set format\n- Keys are rotated without service interruption\n\n**Implementation notes.** Configure JWKS endpoint URL in identity provider settings\n"
+  },
+  {
+   "qid": "KC-US-007-q12",
+   "text": "**Title.** JWT Token Signing Algorithm\n\n**Description.** Keycloak must sign JWT tokens using RS256 or a stronger algorithm.\n\n**Rationale.** The documentation states that tokens are signed using RS256 or stronger algorithm (passage 1).\n\n**Acceptance criteria.**\n- Verify that JWT tokens are signed using RS256 or a stronger algorithm.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

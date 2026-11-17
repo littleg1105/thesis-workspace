@@ -1,0 +1,383 @@
+{
+ "project": "mastodon",
+ "docs_dir": "mastodon/docs",
+ "repo_dir": "mastodon",
+ "status": "sealed for the final test (written by agents that saw the documentation only)",
+ "stories": [
+  {
+   "id": "MT-FT-001",
+   "kind": "standard",
+   "title": "Deliver messages to people mentioned on other servers",
+   "story": "As a developer of a social server that talks to Mastodon, I want to deliver posts to people on other servers who are mentioned by their handle, so that the correct remote accounts receive them.",
+   "acceptance_criteria": [
+    "Before sending a post to a remote account, the system must work out where that account lives from its handle.",
+    "Two accounts with the same user name on different servers must never be mixed up during delivery.",
+    "Finding a remote account must work with only its handle, and must reach the remote server over a secure connection.",
+    "A name given without any server part must only ever match accounts on the sender's own server.",
+    "When a remote account cannot be found by its handle, searches and deliveries for it must fail safely and visibly."
+   ],
+   "barebones_story": "As a developer, I want to send posts to users on other servers.",
+   "fact_sheet": {
+    "source_files": [
+     "spec_webfinger.md"
+    ],
+    "identifiers": [
+     "/.well-known/webfinger",
+     "resource",
+     "acct:",
+     "@username@domain",
+     "username@domain"
+    ],
+    "generic_terms": [
+     "WebFinger",
+     "ActivityPub",
+     "HTTPS",
+     "URI",
+     "RFC 7033",
+     "RFC 7565"
+    ],
+    "facts": [
+     "A full mention of a user has both the username and the domain, so the same username on different domains is a different user.",
+     "If the domain is missing from a mention, Mastodon tries to find a local user with that username.",
+     "To deliver over ActivityPub, a mention must first be translated to an HTTPS URI so the remote actor's inbox and outbox can be found.",
+     "The WebFinger lookup is directed at the endpoint /.well-known/webfinger with a resource query parameter.",
+     "The resource URI used with Mastodon is the acct: URI, with the username of a profile hosted on a particular domain.",
+     "WebFinger is required for fully interoperating with Mastodon, because its internal logic depends almost completely on acct: URIs or username@domain forms.",
+     "Searching for objects or profiles from an ActivityPub implementation without WebFinger fails because the author cannot be converted to a user in the local database."
+    ]
+   }
+  },
+  {
+   "id": "MT-FT-002",
+   "kind": "standard",
+   "title": "Connect a social server to a company identity provider",
+   "story": "As an administrator, I want to let our staff sign in to our social media server through the company identity provider, so that people use one trusted login and no one can fake an identity.",
+   "acceptance_criteria": [
+    "Only login statements that carry a valid signature from the company identity provider are accepted, and unsigned ones are rejected.",
+    "The identity provider's public certificate or its fingerprint is configured, so the server can check who really sent each login statement.",
+    "The server's own private key and certificate are stored safely and are never shown in logs or shared with users.",
+    "Sensitive parts of the login statement can be hidden from anyone who intercepts it, by turning on encryption of these statements.",
+    "Each account is linked to a stable user identifier, and the email address is trusted as verified only when this is a deliberate choice."
+   ],
+   "barebones_story": "As an admin, I want to set up single sign-on for our staff.",
+   "fact_sheet": {
+    "source_files": [
+     "admin_config.md"
+    ],
+    "identifiers": [
+     "SAML_ENABLED",
+     "SAML_ACS_URL",
+     "SAML_ISSUER",
+     "SAML_IDP_SSO_TARGET_URL",
+     "SAML_IDP_CERT",
+     "SAML_IDP_CERT_FINGERPRINT",
+     "SAML_CERT",
+     "SAML_PRIVATE_KEY",
+     "SAML_SECURITY_WANT_ASSERTION_SIGNED",
+     "SAML_SECURITY_WANT_ASSERTION_ENCRYPTED",
+     "SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED",
+     "SAML_UID_ATTRIBUTE",
+     "SAML_NAME_IDENTIFIER_FORMAT"
+    ],
+    "generic_terms": [
+     "SAML"
+    ],
+    "facts": [
+     "The section lists SAML_ENABLED as a setting under the SAML external authentication heading.",
+     "The section lists SAML_IDP_CERT and SAML_IDP_CERT_FINGERPRINT as two separate settings.",
+     "The section lists SAML_CERT and SAML_PRIVATE_KEY as two separate settings.",
+     "The section lists SAML_SECURITY_WANT_ASSERTION_SIGNED and SAML_SECURITY_WANT_ASSERTION_ENCRYPTED as two separate settings.",
+     "The section lists SAML_SECURITY_ASSUME_EMAIL_IS_VERIFIED as a security setting.",
+     "The section lists SAML_ACS_URL, SAML_ISSUER and SAML_IDP_SSO_TARGET_URL as settings."
+    ]
+   }
+  },
+  {
+   "id": "MT-FT-003",
+   "kind": "standard",
+   "title": "Move media files to an external cloud storage bucket",
+   "story": "As an administrator, I want to store my server's uploaded media in an external cloud storage bucket with a dedicated service account, so that media stays available to visitors without exposing more data than needed.",
+   "acceptance_criteria": [
+    "Visitors can fetch a single media file if they know its address, but nobody can browse or enumerate the bucket contents.",
+    "The service account used by the server gets only the rights it needs for the bucket, and no rights on other resources.",
+    "Buckets created long ago are checked for old public-access settings that could override the new rules.",
+    "Large media uploads from the server complete reliably without failed or partial transfers.",
+    "Access rules for public visitors and for the server account are kept separate and are easy to review."
+   ],
+   "barebones_story": "As an admin, I want to move our media uploads to cloud storage.",
+   "fact_sheet": {
+    "source_files": [
+     "admin_optional_object_storage.md"
+    ],
+    "identifiers": [
+     "S3_FORCE_SINGLE_REQUEST",
+     "mastodon-readwrite",
+     "s3:GetObject",
+     "s3:*"
+    ],
+    "generic_terms": [
+     "S3",
+     "Wasabi",
+     "IAM policy",
+     "Access Control"
+    ],
+    "facts": [
+     "The bucket policy should allow objects to be anonymously readable but not listable.",
+     "The public policy grants only the s3:GetObject action on objects in the bucket.",
+     "Old buckets must not give Everyone read access through Wasabi's legacy Access Control settings.",
+     "Legacy Access Control read access allows listing objects and takes precedence over the IAM policy.",
+     "A separate mastodon-readwrite policy grants read and write access to the bucket using s3:*.",
+     "A dedicated mastodon user is created and the mastodon-readwrite policy must be enabled for it.",
+     "S3_FORCE_SINGLE_REQUEST must be set to true to handle large uploads properly."
+    ]
+   }
+  },
+  {
+   "id": "MT-FT-004",
+   "kind": "standard",
+   "title": "Onboarding an outside volunteer to send code changes safely",
+   "story": "As a project maintainer, I want to bring a new outside volunteer onto the team to send code fixes and language translations, so that the project and its users are not put at risk.",
+   "acceptance_criteria": [
+    "The volunteer knows and accepts the rules for how code changes are prepared and reviewed before any of their work is merged.",
+    "The volunteer agrees to the rules for respectful behavior in the community, so that collaboration stays safe and fair for all members.",
+    "The volunteer builds a local test setup by following the official project instructions, so that experiments never touch real user data.",
+    "Translation work is done only through the project's approved outside service, so that unreviewed text does not enter the code by other routes.",
+    "The volunteer understands the open-source license terms that apply to everything they submit, so that the project keeps a clear legal status."
+   ],
+   "barebones_story": "As a maintainer, I want to onboard a new volunteer contributor.",
+   "fact_sheet": {
+    "source_files": [
+     "README.md"
+    ],
+    "identifiers": [
+     "CONTRIBUTING.md",
+     "CODE_OF_CONDUCT.md",
+     "docs/DEVELOPMENT.md",
+     "README.md",
+     "CONTRIBUTING",
+     "DEVELOPMENT",
+     "CODE OF CONDUCT",
+     ".github"
+    ],
+    "generic_terms": [
+     "AGPLv3",
+     "Crowdin",
+     "open-source software"
+    ],
+    "facts": [
+     "The project is free, open-source software licensed under AGPLv3.",
+     "Contributors should read the overall contributing guide, which covers the development processes.",
+     "Contributors should also read and understand the code of conduct, which keeps the community welcoming and inclusive.",
+     "Setting up a development environment is described in the development documentation.",
+     "Translation help is done on Crowdin."
+    ]
+   }
+  },
+  {
+   "id": "MT-FT-005",
+   "kind": "standard",
+   "title": "Handle remote cut-off notices for local users on federated server",
+   "story": "As a developer of a federated social server, I want to handle incoming notices that a local user has been cut off by a remote account, so that the local user is protected from that account's profile, posts and mentions.",
+   "acceptance_criteria": [
+    "Incoming cut-off notices are acted on only when the targeted account belongs to the local domain, and are ignored in every other case.",
+    "The sender of each notice is verified as its real origin before anything changes in what a local user can see.",
+    "After a notice is processed, the remote account's public pages and messages are no longer visible to the affected local user.",
+    "The affected local user cannot mention the remote account once the cut-off is recorded, and attempts to do so are refused.",
+    "Outgoing notices are sent to a remote account when a local user cuts off that remote user, in the agreed federation message format."
+   ],
+   "barebones_story": "As a developer, I want to handle remote user cut-off notices in our server.",
+   "fact_sheet": {
+    "source_files": [
+     "spec_activitypub.md"
+    ],
+    "identifiers": [
+     "Block",
+     "actor",
+     "type"
+    ],
+    "generic_terms": [
+     "ActivityPub",
+     "ActivityStreams",
+     "C2S",
+     "S2S",
+     "JSON"
+    ],
+    "facts": [
+     "ActivityPub defines the Block activity for client-to-server use-cases but not for server-to-server use.",
+     "ActivityPub recommends that servers SHOULD NOT deliver Block activities to their object.",
+     "Mastodon sends a Block activity when a local user blocks a remote user.",
+     "When Mastodon receives a Block activity whose object is an actor on the local domain, it treats this as a signal to hide the actor's profile and posts from the local user.",
+     "On receiving such a Block activity, Mastodon also disallows mentions of that actor by that local user."
+    ]
+   }
+  },
+  {
+   "id": "MT-FT-006",
+   "kind": "standard",
+   "title": "Set up text search for members without exposing others",
+   "story": "As a server administrator, I want to turn on advanced text lookup for our community's posts, so that members can find their own content while strangers cannot be hunted down through it.",
+   "acceptance_criteria": [
+    "Only people who are signed in can use the post lookup, and anonymous visitors get no results from it.",
+    "A member can only find posts that they wrote, saved, liked or were mentioned in, never arbitrary posts from the whole server.",
+    "Nobody can search the whole stored collection for charged words in order to track down and target the authors.",
+    "Queries that combine several filters behave predictably, and a member cannot widen results beyond what the combination allows.",
+    "When someone enters the complete web address of a post or account hosted elsewhere, our server handles it safely."
+   ],
+   "barebones_story": "As an admin, I want to enable search on our server.",
+   "fact_sheet": {
+    "source_files": [
+     "user_network.md"
+    ],
+    "identifiers": [
+     "in:",
+     "library",
+     "from:",
+     "from:me",
+     "is:",
+     "has:",
+     "language:"
+    ],
+    "generic_terms": [
+     "ISO 639-1",
+     "ISO8601",
+     "UTC"
+    ],
+    "facts": [
+     "Basic search is available to logged-in users only.",
+     "Searching for the full URL of a remote post or account makes the server fetch it if it is not already in the database.",
+     "Admins may optionally install full-text search.",
+     "Full-text search lets logged-in users find results only from their own posts, favourites, bookmarks and mentions.",
+     "Full-text search is limited for safety reasons so that nobody can search any text across the whole database, which prevents people from searching for controversial terms to find and harass others.",
+     "The in: prefix with library covers posts the user interacted with, public is the global full text search index, and the default searches both when in: is omitted.",
+     "Prefixes are combined with AND, so one cannot search for posts in multiple languages at once."
+    ]
+   }
+  },
+  {
+   "id": "MT-TR-001",
+   "kind": "trivial",
+   "title": "Change the name shown next to my posts",
+   "story": "As a member, I want to change the name that other people see beside my posts, so that it matches how I like to be called.",
+   "acceptance_criteria": [
+    "I can type a new name and save it from my own account area.",
+    "Other people see the new name beside my posts after I save.",
+    "A name that is too long is refused with a clear message."
+   ],
+   "fact_sheet": {
+    "source_files": [
+     "user_profile.md"
+    ],
+    "identifiers": [
+     "Public profile",
+     "Edit profile"
+    ],
+    "generic_terms": [],
+    "facts": [
+     "The display name is shown to other users before the address of the account.",
+     "A display name can have up to 30 characters by default."
+    ]
+   }
+  },
+  {
+   "id": "MT-TR-002",
+   "kind": "trivial",
+   "title": "Swap my profile picture for a newer photo",
+   "story": "As a member, I want to replace my small profile picture with a newer photo, so that people recognise me more easily.",
+   "acceptance_criteria": [
+    "I can choose a photo from my device and save it as my picture.",
+    "The new picture shows next to my posts after I save.",
+    "A file that is too large or of a wrong type is refused."
+   ],
+   "fact_sheet": {
+    "source_files": [
+     "user_profile.md"
+    ],
+    "identifiers": [
+     "Public profile",
+     "Edit profile"
+    ],
+    "generic_terms": [
+     "WEBP",
+     "PNG",
+     "GIF",
+     "JPG"
+    ],
+    "facts": [
+     "The avatar is an icon shown next to the posts of the user.",
+     "An avatar can be uploaded as a WEBP, PNG, GIF, or JPG image up to 2MB in size.",
+     "The avatar image is downscaled to 400x400."
+    ]
+   }
+  },
+  {
+   "id": "MT-NF-001",
+   "kind": "new_feature",
+   "title": "Unreadable private messages even for server operators",
+   "story": "As a journalist, I want my private messages to other users to be unreadable by anyone who runs the servers, so that my sources can share sensitive details safely.",
+   "acceptance_criteria": [
+    "Only the sender and the chosen recipients can read the text of a private message.",
+    "People who run the sender's server or the recipient's server cannot read the stored message text.",
+    "A user can restore access to old private messages after signing in on a new device.",
+    "Replies between the same people stay grouped so the user can follow the exchange in order."
+   ],
+   "not_in_documentation": "I searched the documentation for the words end-to-end, e2e, encrypt, encrypted messaging, key, and direct message, and I found no description of a private message feature that hides the text from server operators.",
+   "fact_sheet": {
+    "source_files": [
+     "user_posting.md",
+     "user_network.md"
+    ],
+    "identifiers": [
+     "Specific People",
+     "Private Mentions",
+     "mention only"
+    ],
+    "generic_terms": [
+     "Signal",
+     "Matrix"
+    ],
+    "facts": [
+     "The Specific People level sends a post only to the users who are mentioned in it.",
+     "A post with the Specific People level does not appear in the home timeline and cannot be boosted.",
+     "The documentation states that Mastodon is not an encrypted messaging app, and the database administrators of the sender's and recipient's servers may obtain access to the text.",
+     "Private mentions are posts that have the mention only visibility, and the Private Mentions column lists each conversation that holds such a post."
+    ]
+   }
+  },
+  {
+   "id": "MT-NF-002",
+   "kind": "new_feature",
+   "title": "Write a post now and publish it at a later time",
+   "story": "As a community manager, I want to write a post today and pick a later date and time for it to go out, so that announcements reach my audience when most people are online.",
+   "acceptance_criteria": [
+    "The author can set a future date and time when composing a post, and the post stays hidden until then.",
+    "The author can see a list of waiting posts and can change or cancel each one before it goes out.",
+    "At the chosen time the post is published once, with the text, attachments and audience that the author set.",
+    "Only the author of a waiting post can see or change it."
+   ],
+   "not_in_documentation": "I searched the documentation for the words schedule, scheduled, scheduling, later, future, queue, and timer, and I found no description of delayed publishing of posts; schedule appears only for announcements.",
+   "fact_sheet": {
+    "source_files": [
+     "user_posting.md"
+    ],
+    "identifiers": [
+     "Public",
+     "Quiet Public",
+     "Followers",
+     "Specific People",
+     "Content Warning"
+    ],
+    "generic_terms": [
+     "Unicode",
+     "ALT text"
+    ],
+    "facts": [
+     "The default character limit of a post is 500 characters.",
+     "Each post has one of four privacy levels, and the privacy level is per-post rather than account-wide.",
+     "There is no way to make past public posts private.",
+     "A post can carry up to 4 images, one animated GIF, one video or one audio file, and a poll can be attached instead of files.",
+     "Polls can be set to expire in 5 minutes, 30 minutes, 1 hour, 6 hours, 1 day, 3 days, or 7 days."
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "story_id": "MT-US-007",
+ "project": "mastodon",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "MT-US-007-q01",
+   "text": "**Title.** Follow Request via ActivityPub\n\n**Description.** The system must send follow requests to remote instances using the ActivityPub protocol.\n\n**Rationale.** The documentation states that the system supports the Follow activity for indicating interest in receiving status updates from a profile (passage 2).\n\n**Acceptance criteria.**\n- Follow requests are sent via ActivityPub protocol.\n- Remote users can be followed successfully.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-007-q02",
+   "text": "**Title.** Follow Request Transmission\n\n**Description.** The system must send follow requests via ActivityPub to remote instances.\n\n**Rationale.** The documentation states that the system supports the Follow activity for profile federation (passage 2).\n\n**Acceptance criteria.**\n- Follow requests are successfully sent to remote instances via ActivityPub.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-007-q03",
+   "text": "**Title.** Federated Interactions\n\n**Description.** The system must federate interactions such as replies, boosts, and favourites with remote instances.\n\n**Rationale.** The documentation states that interactions with posts, such as replies, boosts, and favourites, are supported (passage 11).\n\n**Acceptance criteria.**\n- Interactions with remote posts are correctly federated.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-007-q04",
+   "text": "**Title.** Display remote posts in local timeline\n\n**Description.** The system shall display posts from followed remote users in the local timeline.\n\n**Rationale.** The documentation states that when browsing Live Feeds > Other Servers, you see public posts from across the fediverse, and your server shows posts it knows about through various methods (passage 10).\n\n**Acceptance criteria.**\n- Remote posts from followed users appear in timeline\n- Posts maintain original author attribution\n- Posts retain original visibility settings when federated\n\n**Implementation notes.** Ensure ActivityPub-delivered posts are rendered in local timeline\n"
+  },
+  {
+   "qid": "MT-US-007-q05",
+   "text": "**Title.** Follow Request Delivery and Handling\n\n**Description.** The system shall properly send and process Follow activity requests between instances.\n\n**Rationale.** The documentation states that Follow activities indicate interest in receiving status updates, and Accept/Reject activities are used to approve or deny follow requests (passage 2).\n\n**Acceptance criteria.**\n- Follow request is sent as ActivityPub Follow activity\n- Remote server processes and responds with Accept or Reject\n- Follow relationship is established upon acceptance\n- No errors occur during activity delivery\n\n**Implementation notes.** Implement ActivityPub Follow activity sender and receiver logic with proper response handling\n"
+  },
+  {
+   "qid": "MT-US-007-q06",
+   "text": "**Title.** Interactions with Remote Posts\n\n**Description.** The system must allow users to interact with posts from remote instances, including replying, boosting, favouriting, and bookmarking.\n\n**Rationale.** The documentation states that users can perform actions such as replying, boosting, favouriting, and bookmarking on posts (passage 11).\n\n**Acceptance criteria.**\n- Users can successfully interact with posts from remote instances.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-007-q07",
+   "text": "**Title.** Follow Request Transmission\n\n**Description.** The system must send follow requests via ActivityPub to remote instances.\n\n**Rationale.** The documentation states that the system supports the Follow activity for profile federation (passage 2).\n\n**Acceptance criteria.**\n- Follow requests are successfully sent to remote instances via ActivityPub.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-007-q08",
+   "text": "**Title.** Remote Interaction Federation\n\n**Description.** The system shall federate user interactions (like, boost, reply) with remote users to maintain consistent social graph across instances.\n\n**Rationale.** Passage 11 lists interaction actions including Boost and Quote which are federated activities, and passage 1 states Like transforms into favourite and Announce into boost (passage 1).\n\n**Acceptance criteria.**\n- Local boost of remote post creates remote boost activity\n- Local favourite of remote post creates remote favourite activity\n- Local reply creates threaded response in remote conversation\n- Interaction counts update on both local and remote posts\n- Undo functionality works for remote interactions\n\n**Implementation notes.** Implement ActivityPub transformations for Like, Announce, and Undo activities\n"
+  },
+  {
+   "qid": "MT-US-007-q09",
+   "text": "**Title.** Remote User Follow via ActivityPub\n\n**Description.** The system shall allow local users to follow remote users on other Mastodon instances using ActivityPub Follow activity, with proper handling of Accept/Reject responses.\n\n**Rationale.** The documentation states that Follow activities are used to indicate interest in receiving status updates from a profile, and Accept/Reject activities approve or deny follow requests (passage 2).\n\n**Acceptance criteria.**\n- Local user can search for remote users by handle\n- Follow request is sent as ActivityPub Follow activity\n- Remote server responds with Accept or Reject activity\n- Followed remote user's posts appear in local timeline\n\n**Implementation notes.** Implement ActivityPub Follow activity handling with proper Accept/Reject logic and remote timeline integration\n"
+  },
+  {
+   "qid": "MT-US-007-q10",
+   "text": "**Title.** Search remote users across instances\n\n**Description.** The system shall provide functionality to search for users on remote Mastodon instances.\n\n**Rationale.** The documentation states that when visiting a public page on another Mastodon site, you can copy the URL of that profile and paste it into the search function (passage 13).\n\n**Acceptance criteria.**\n- User can search for remote users by username or handle\n- Search returns results from federated network\n- Search results include remote instance users\n\n**Implementation notes.** Implement search endpoint that queries remote instances via ActivityPub\n"
+  },
+  {
+   "qid": "MT-US-007-q11",
+   "text": "**Title.** Federated Interactions\n\n**Description.** The system must allow users to interact with posts from remote users, including replying, boosting, and favouriting.\n\n**Rationale.** The documentation states that users can perform actions such as replying, boosting, and favouriting posts directly from the timeline (passage 11).\n\n**Acceptance criteria.**\n- Users can reply to posts from remote users.\n- Users can boost posts from remote users.\n- Users can favourite posts from remote users.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MT-US-007-q12",
+   "text": "**Title.** Remote Post Delivery to Local Timeline\n\n**Description.** The system shall deliver public posts from remote instances to local users' timelines through federated timeline aggregation.\n\n**Rationale.** Passage 10 describes that browsing 'Other Servers' in Live Feeds shows public posts from across the fediverse, indicating remote posts are federated into local timelines (passage 10).\n\n**Acceptance criteria.**\n- Remote public posts appear in local Live Feed timeline\n- Posts from followed remote users are delivered via federation\n- Timeline updates in real-time with new remote posts\n- Non-followed remote posts are not delivered unless public\n\n**Implementation notes.** Implement federated timeline delivery for public posts from remote instances\n"
+  }
+ ]
+}

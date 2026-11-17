@@ -1,0 +1,61 @@
+{
+ "identifiers": [
+  {
+   "name": "S3_FORCE_SINGLE_REQUEST",
+   "ok": true,
+   "why": "Documented Mastodon setting required for properly handling large uploads."
+  },
+  {
+   "name": "mastodon-readwrite",
+   "ok": true,
+   "why": "Documented policy name for the server account's bucket access."
+  },
+  {
+   "name": "s3:GetObject",
+   "ok": true,
+   "why": "Documented permission granting public access to individual media objects."
+  },
+  {
+   "name": "s3:*",
+   "ok": true,
+   "why": "Documented permission used in the server account's bucket policy."
+  }
+ ],
+ "facts": [
+  {
+   "number": 1,
+   "ok": true,
+   "why": "Documentation explicitly requires anonymously readable but not listable objects."
+  },
+  {
+   "number": 2,
+   "ok": true,
+   "why": "Public policy specifies only s3:GetObject for objects within the bucket."
+  },
+  {
+   "number": 3,
+   "ok": true,
+   "why": "Documentation explicitly warns against Everyone read access on old buckets."
+  },
+  {
+   "number": 4,
+   "ok": true,
+   "why": "Documentation states legacy read access allows listing and overrides IAM policy."
+  },
+  {
+   "number": 5,
+   "ok": true,
+   "why": "Separate mastodon-readwrite policy explicitly uses s3:* for bucket objects."
+  },
+  {
+   "number": 6,
+   "ok": true,
+   "why": "Documentation instructs creating mastodon user and enabling mastodon-readwrite policy."
+  },
+  {
+   "number": 7,
+   "ok": true,
+   "why": "Documentation explicitly requires S3_FORCE_SINGLE_REQUEST=true to properly handle large uploads."
+  }
+ ]
+}

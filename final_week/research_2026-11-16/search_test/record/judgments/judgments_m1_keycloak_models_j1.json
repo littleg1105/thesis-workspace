@@ -1,0 +1,802 @@
+{
+ "KC-US-001": {
+  "final": [
+   {
+    "qid": "KC-US-001-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story criterion; no named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Doc claim (Authorization Code flow redirects user agent) matches oidc-layers.md:20, and repeats the story. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "General demands: token validation, scope checks, no user credentials. No named product part beyond story wording.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Same as q01: repeats the story only.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "'sub' claim and signature/expiry checks are OIDC standard. Doc says ID Token is issued (oidc-layers.md:22). No product-specific claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Authorization endpoint is /realms/{realm-name}/protocol/openid-connect/auth, authentication by redirecting the user agent",
+    "why": "partials-available-endpoints.md:31-35 gives the same path and the same redirect statement. PKCE is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Tokens are verified with the public keys of the realm.",
+    "why": "Main session: three different labels (G, U, S). The certificate endpoint gives the public keys of the realm for the check of tokens (partials-available-endpoints.md:92-98). 'An ID token holds identity information' is the standard meaning of a standard name, not a claim about the product.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-001-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs recommend valid, specific redirect URIs; use HTTPS in production",
+    "why": "oidc-layers.md:427-428 and partials-recommendations.md:42.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs recommend valid redirect URIs, as specific as possible, https in production",
+    "why": "oidc-layers.md:427-428 and partials-recommendations.md:42 support specific URIs and https; open redirects named at oidc-layers.md:432.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "After authentication a code is created, user agent redirected back, code used to get tokens",
+    "why": "oidc-layers.md:20-25 says exactly this, including the three tokens.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Token endpoint exchanges authorization codes for tokens; client_id and client_secret in request",
+    "why": "partials-available-endpoints.md:45 (token endpoint, exchange of code); oidc-layers.md:20-24 (code plus credentials gives three tokens); oidc-layers.md:123 shows client_id and client_secret.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-001-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Same as q02: doc statement matches oidc-layers.md:20 and repeats the story.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-US-002": {
+  "final": [
+   {
+    "qid": "KC-US-002-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say redirect URIs should be as specific as possible to prevent open redirects and unauthorized entry",
+    "why": "oidc-layers.md:428-436 says exactly this (open redirects, unauthorized entry).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Redirect URIs are configured per client; special redirect URIs exist for native applications",
+    "why": "oidc-layers.md:427-451 covers redirect URIs for clients and the native application URI. Client settings UI exists in docs repo con-basic-settings.adoc.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story (wildcards for subdomains). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Authorization Code flow redirects the user agent back to the application after authentication",
+    "why": "oidc-layers.md:20-23 says the user agent is redirected back to the application. redirect_uri is a standard OIDC parameter.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q05",
+    "label": "U",
+    "kind": "name_not_found",
+    "claim": "Implement redirect after token exchange using authorized_uri",
+    "why": "'authorized_uri' not found in the docs or the repository (searched without testsuite, tests). Docs also say the redirect comes before the token exchange (oidc-layers.md:22-24).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q06",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states invalid redirect URIs should be rejected (passage 8)",
+    "why": "oidc-layers.md:427-436 says to use valid, specific redirect URIs and names the risks. It does not say invalid URIs are rejected.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-002-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story (wildcards for subdomains). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation says redirect URIs can be specified for clients; Keycloak client settings UI",
+    "why": "oidc-layers.md:427 mentions valid redirect URIs for clients. Client settings docs exist in con-basic-settings.adoc. Comma-separated input is the requirement's own choice.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-002-q09",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story (multiple redirect URIs per client). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q10",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say failing to use specific redirect URIs could result in unauthorized entry and open redirects",
+    "why": "oidc-layers.md:428-436 says the same.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story (wildcards for subdomains). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-002-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Docs say failing to use valid redirect URIs could result in open redirects and unauthorized entry",
+    "why": "oidc-layers.md:427-436 says the same. Rejection and logging are requested behaviour.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-US-003": {
+  "final": [
+   {
+    "qid": "KC-US-003-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "The introspection endpoint is used to retrieve the active state of a token.",
+    "why": "partials-available-endpoints.md:110 says exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "Public keys are obtained from the certificate endpoint; access tokens can be validated locally with the realm public key.",
+    "why": "partials-available-endpoints.md:92-96 (certs returns realm public keys); oidc-layers.md:416 says local validation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "The token revocation endpoint revokes both refresh and access tokens and revokes user consent for refresh tokens.",
+    "why": "partials-available-endpoints.md:140-146 says this. Propagation to services is a demand, not a claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "'exp' is a standard JWT claim. The docs do not say tokens must be checked for expiry, but that is a demand, not a product claim.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-003-q05",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The token revocation endpoint revokes both refresh and access tokens, affecting all services (passage 10).",
+    "why": "Endpoint effect is supported (partials-available-endpoints.md:142), but 'affecting all services' has no support; grep for all/across services found nothing.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-003-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story: introspection endpoint and local validation, reject expired tokens. No other project claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Access tokens are JWTs signed with RS256 and can be validated locally using the realm's public key from the certificate endpoint.",
+    "why": "RS256 is in the system description; oidc-layers.md:416 and endpoints.md:92 back local validation. JWKS is a standard name (server-hostname.md:227).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "The introspection endpoint retrieves the active state of a token; it can validate an access or refresh token.",
+    "why": "partials-available-endpoints.md:110-112 says this nearly word for word.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Access tokens are JWTs signed with RS256, validated locally with the public key from the certificate endpoint.",
+    "why": "Same support as q07: system description for RS256, oidc-layers.md:416, endpoints.md:92-96.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story only: invalidate revoked tokens across services. No project-specific name or behaviour is claimed.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "The token revocation endpoint revokes tokens, both refresh tokens and access tokens.",
+    "why": "partials-available-endpoints.md:142-145 says both token types are supported.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-003-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "Access tokens are JWTs signed with RS256, validated locally with the realm's public key; keys come from the JWKS endpoint.",
+    "why": "oidc-layers.md:416, system description RS256; JWKS endpoint is a standard name and the certs endpoint exists (endpoints.md:94).",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-US-004": {
+  "final": [
+   {
+    "qid": "KC-US-004-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only general demands and words from the story. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story (conditional MFA by role or risk). No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q03",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story (enroll TOTP). TOTP is a standard name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story. WebAuthn and FIDO2 are standard names.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Backup codes as MFA method come from the system description (mfa_methods). Storage and one-time use are its own choices.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q06",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "MFA enabled, TOTP, WebAuthn, backup codes and realm settings all appear in the system description. Rest is its own demands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "Documentation details temporary admin account recovery using OTP credentials.",
+    "why": "server-bootstrap-admin-recovery.md lines 120-145 describe admin recovery by removing the OTP credential. Other lines are demands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "WebAuthn as MFA method and account console are in the system description. 'Keycloak authentication services' names no specific part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q09",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation describes credential classification with MFA methods stored as critical data (passage 1, passage 14).",
+    "why": "Description marks 'credentials' critical (passwords, client_secrets, signing_keys), not MFA methods. Docs folder has no such classification (grep 'classif' found none).",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-004-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "MFA enabled and TOTP/WebAuthn come from the system description. No other named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q11",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story. No named product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-004-q12",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story (enroll TOTP). No named product part.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-US-005": {
+  "final": [
+   {
+    "qid": "KC-US-005-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault secrets can supply the LDAP Bind Credential in the Admin Console.",
+    "why": "server-vault.md lines 21-26 list the LDAP Bind Credential as a vault use in the Administration Console.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "The Admin Console can use a vault secret as LDAP bind credential for user federation.",
+    "why": "server-vault.md lines 123-151 give this exact example for the Admin Console.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Bind credentials can be loaded from vault placeholders in the Admin Console.",
+    "why": "server-vault.md lines 148-151: use a vault placeholder as the Bind Credential value in LDAP User Federation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q04",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault secrets can supply the LDAP Bind Credential for LDAP-based User Federation.",
+    "why": "server-vault.md line 26 says it. The other criteria only repeat the story.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Use ${vault.ldapBc} as the value for the Bind Credential in LDAP User federation.",
+    "why": "server-vault.md lines 150-151 say exactly this.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "LDAP bind credentials can come from the vault in LDAP-based User Federation.",
+    "why": "server-vault.md line 26. Token issuance and rejection of bad credentials are general demands.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q07",
+    "label": "S",
+    "kind": "none",
+    "claim": "A vault secret can be used for the LDAP bind credential in the Admin Console.",
+    "why": "server-vault.md lines 123-151 give this example.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault secrets can be used for LDAP configuration in the Admin Console.",
+    "why": "server-vault.md lines 21-26 list the LDAP Bind Credential as a vault use in the Administration Console.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q09",
+    "label": "U",
+    "kind": "wrong_purpose_or_case",
+    "claim": "Configure group membership mapper in LDAP federation settings (to map groups to Keycloak roles).",
+    "why": "repos docs ldap.adoc line 152: the Group Mapper maps LDAP groups to Keycloak groups. The Role Mapper (line 146) maps roles. No 'group membership mapper' name.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-005-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only asks for attribute mapping in the Admin Console. The rationale that the documentation lacks details is true: no LDAP attribute text in the docs folder.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Vault secrets can be used to obtain the LDAP Bind Credential for LDAP User Federation.",
+    "why": "server-vault.md:26 says the same; realm-scoped vault in server-vault.md:59 and 86.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-005-q12",
+    "label": "S",
+    "kind": "none",
+    "claim": "LDAP users and attributes (email, first name, last name) are imported, on login or by periodic sync.",
+    "why": "repos docs ldap.adoc lines 7, 26, 101: import at first login or on demand or periodic; default mapping of email and names.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-US-006": {
+  "final": [
+   {
+    "qid": "KC-US-006-q01",
+    "label": "S",
+    "kind": "none",
+    "claim": "The `default` provider uses Client Representation format, configuring clients like the admin console, including protocol mappers.",
+    "why": "client-registration.md lines 121-125 say exactly this. Grant type sentences are requested behaviour, not claims.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q02",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story criterion (public or confidential). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Response to client creation includes a registration access token.",
+    "why": "client-registration.md lines 82-85 and 130-131 say the response includes the registration access token.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q04",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "/realms/{realm}/clients-registrations/default endpoint to create clients, which returns generated client ID and secret",
+    "why": "Endpoint is documented. Code returns a generated secret (RepresentationToModel.java:588), but client ID comes from the request (line 339), not generated. Docs example sets the ID.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-006-q05",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story criterion (public or confidential). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q06",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation mentions that client representations can be configured with protocol mappers and grant types (passage 5)",
+    "why": "client-registration.md line 125 names protocol mappers only. No grant types in that file (grep 'grant' finds nothing). ROPC enablement part is supported (oidc-layers.md:103).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story criterion (public or confidential). No product name.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "Client registration policies provide a way to limit who can register new clients.",
+    "why": "client-registration.md lines 236-262: Client Registration Policy SPI limits who can register new clients and under which conditions.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "The system supports OAuth 2.1 client profiles for confidential and public clients.",
+    "why": "oidc-layers.md lines 371-378 name the oauth-2-1-for-confidential-client and oauth-2-1-for-public-client profiles.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q10",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation indicates token lifetime customization is possible per client (passage 3).",
+    "why": "Documentation folder has no per-client token lifetime text (grep lifespan, lifetime, expiration, per client). Only the Java repo has access.token.lifespan, not documented.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-006-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Registering a client returns a Client Representation, and registration access tokens are provided for client management.",
+    "why": "client-registration.md lines 82-90 and 130-131 support both. Confidential secret generation matches code (RepresentationToModel.java:588). Last implementation note is vague.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-006-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use ClientRegistration.create() API method to generate identifiers",
+    "why": "client-registration.md:225 shows create() only as a builder. The client sets its own ID there. Docs do not say it generates identifiers.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-US-007": {
+  "final": [
+   {
+    "qid": "KC-US-007-q01",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that signature validation is required for token acceptance",
+    "why": "jwt-authorization-grant.md:101 and the warning at line 183 say this only for JWT grant assertions, not for token acceptance in general. Different case.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-007-q02",
+    "label": "S",
+    "kind": "none",
+    "claim": "JWT tokens should be signed and signature verified with keys associated to the identity provider",
+    "why": "jwt-authorization-grant.md:101 says the same. HS256 rejection and RS256 are the requirement's own choice.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q03",
+    "label": "S",
+    "kind": "none",
+    "claim": "Clients and identity providers can be configured to allow JWT authorization grants",
+    "why": "jwt-authorization-grant.md:84 and lines 111-129 give both settings.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q04",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story. Rationale names no product part.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Signature validation uses keys associated to the identity provider; validation config options exist",
+    "why": "jwt-authorization-grant.md:101 and 160-180 (JWKS URL, validating public key options).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "Signature validation uses configured public keys; key configuration is part of identity provider settings",
+    "why": "jwt-authorization-grant.md:175-180 and 235. kid is a standard JWT header, also at line 172.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q07",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that key rotation is supported without service interruption",
+    "why": "No documentation line says this. Grep of the docs for rotation finds only SAML client key rotation and TLS, caching rotation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q08",
+    "label": "S",
+    "kind": "none",
+    "claim": "JWKS URL configuration is used to obtain keys for signature verification",
+    "why": "jwt-authorization-grant.md:164-170 (Use JWKS URL, JWKS URL).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "Validation occurs during JWT Authorization Grant; JWT signed and verified with identity provider keys",
+    "why": "jwt-authorization-grant.md:101 and 183-186 say signatures are always validated for the grant.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Repeats the story only. Rationale cites the story, not the documentation.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "JWKS URL configuration is used for key retrieval in identity provider settings",
+    "why": "jwt-authorization-grant.md:164-170 and 235 (keys via JWKS URL in the Identity Provider).",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-007-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that tokens are signed using RS256 or stronger algorithm",
+    "why": "The documentation folder has no RS256 text. Only an ES256 header example appears in jwt-authorization-grant.md:239, for an incoming assertion.",
+    "doubt": false
+   }
+  ]
+ },
+ "KC-US-008": {
+  "final": [
+   {
+    "qid": "KC-US-008-q01",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story. No product name or claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-008-q02",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation states that concurrent session limits can be enforced through configuration (passage 3).",
+    "why": "grep 'concurrent' in docs folder finds only DB boot text. The code has user-session-limits, but no documentation says it. Alerts and user attributes also unbacked.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-008-q03",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Use existing session cache endpoints in admin console",
+    "why": "No 'session cache endpoints' in docs or code searches. server-caching.md:235 says sessions are cached, not that they can be managed through endpoints.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-008-q04",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "Implement session revocation via existing client session APIs",
+    "why": "Docs only mention destruction on logout and token revocation (server-caching.md:235). 'client session APIs' is not a named documented API; repo only has ClientResource user-sessions.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-008-q05",
+    "label": "S",
+    "kind": "none",
+    "claim": "Logout in clustered environment needs proper handling of SAML session mappings; replicated SAML session cache.",
+    "why": "partials-logout.md:11-49 says the SAML adapter keeps a session mapping and a replicated cache is recommended.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-008-q06",
+    "label": "S",
+    "kind": "none",
+    "claim": "User sessions are tracked and stored; admin REST interface exists.",
+    "why": "server-caching.md:244-322 says sessions are stored in the database and cached. Admin REST API appears in server-hostname.md:170. 'Session management APIs' is generic.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-008-q07",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story. Admin console is in the system description.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-008-q08",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story and asks for admin console options. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-008-q09",
+    "label": "S",
+    "kind": "none",
+    "claim": "User sessions are stored in caches and can be managed.",
+    "why": "server-caching.md:244 lists session caches. Managing sessions is in repo docs administering.adoc:1-40, not in the extracted docs.",
+    "doubt": true
+   },
+   {
+    "qid": "KC-US-008-q10",
+    "label": "G",
+    "kind": "none",
+    "claim": "",
+    "why": "Only repeats the story. No product claim.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-008-q11",
+    "label": "S",
+    "kind": "none",
+    "claim": "Multi-cluster logout needs special handling; SAML session cache replicated via standalone Infinispan/JDG.",
+    "why": "partials-logout.md:50-79 says the same: special handling, replicate SAML session cache across data centers via standalone Infinispan/JDG.",
+    "doubt": false
+   },
+   {
+    "qid": "KC-US-008-q12",
+    "label": "U",
+    "kind": "unsupported_detail",
+    "claim": "The documentation describes global session management capabilities (passage 3, 5).",
+    "why": "Extracted docs have no global session termination text; only data-center logout in partials-logout.md:62. The real console action is 'Sign out all active sessions' (repo docs), not this button name.",
+    "doubt": true
+   }
+  ]
+ }
+}

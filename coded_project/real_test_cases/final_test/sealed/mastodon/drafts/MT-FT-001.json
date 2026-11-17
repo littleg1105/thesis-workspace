@@ -1,0 +1,43 @@
+{
+  "id": "MT-FT-001",
+  "kind": "standard",
+  "title": "Deliver messages to people mentioned on other servers",
+  "story": "As a developer of a social server that talks to Mastodon, I want to deliver posts to people on other servers who are mentioned by their handle, so that the correct remote accounts receive them.",
+  "acceptance_criteria": [
+    "Before sending a post to a remote account, the system must work out where that account lives from its handle.",
+    "Two accounts with the same user name on different servers must never be mixed up during delivery.",
+    "Finding a remote account must work with only its handle, and must reach the remote server over a secure connection.",
+    "A name given without any server part must only ever match accounts on the sender's own server.",
+    "When a remote account cannot be found by its handle, searches and deliveries for it must fail safely and visibly."
+  ],
+  "barebones_story": "As a developer, I want to send posts to users on other servers.",
+  "fact_sheet": {
+    "source_files": [
+      "spec_webfinger.md"
+    ],
+    "identifiers": [
+      "/.well-known/webfinger",
+      "resource",
+      "acct:",
+      "@username@domain",
+      "username@domain"
+    ],
+    "generic_terms": [
+      "WebFinger",
+      "ActivityPub",
+      "HTTPS",
+      "URI",
+      "RFC 7033",
+      "RFC 7565"
+    ],
+    "facts": [
+      "A full mention of a user has both the username and the domain, so the same username on different domains is a different user.",
+      "If the domain is missing from a mention, Mastodon tries to find a local user with that username.",
+      "To deliver over ActivityPub, a mention must first be translated to an HTTPS URI so the remote actor's inbox and outbox can be found.",
+      "The WebFinger lookup is directed at the endpoint /.well-known/webfinger with a resource query parameter.",
+      "The resource URI used with Mastodon is the acct: URI, with the username of a profile hosted on a particular domain.",
+      "WebFinger is required for fully interoperating with Mastodon, because its internal logic depends almost completely on acct: URIs or username@domain forms.",
+      "Searching for objects or profiles from an ActivityPub implementation without WebFinger fails because the author cannot be converted to a user in the local database."
+    ]
+  }
+}

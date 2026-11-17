@@ -1,0 +1,79 @@
+{
+ "method": "Small-piece index with parent expansion and a token budget (small-to-big, page-then-section)",
+ "recipe": "1. Cut each file at headings 1 to 3 (sections). Cut sections into pieces: one paragraph, list item, table row or definition, 40 to 200 tokens (tiktoken 0.14.0 count). Merge pieces under 30 tokens into the next one. Prefix each piece with \"file title > heading path\".\n2. Index pieces twice: all-mpnet-base-v2 (sentence-transformers 6.3.0, max 384 pieces fits now) and BM25 (bm25s 0.3.16, tokenise on identifiers: keep dots, dashes, underscores, and also split them). Vectors in chromadb 1.5.9.\n3. Query = story sentence + title + criteria. Drop the fixed keyword list.\n4. Take top 60 pieces per index, fuse with RRF k=60. No cosine cut before the reranker.\n5. Rerank the top 40 pieces with cross-encoder/ms-marco-MiniLM-L-6-v2 (CPU).\n6. Page score = best piece score + 0.3 x second best. Keep 4 best pages. Cap one page at 1,200 tokens.\n7. For each kept piece, send its section (cap 700 tokens; if longer, send the piece plus its 2 neighbours). A page under 800 tokens goes whole.\n8. Drop sections with cosine above 0.92 to a kept one. Fill 4,000 tokens by rank (hard stop 5,000).\n9. Order: best passage first, second best last, rest between (reordering). Keep the code hits after the docs.",
+ "evidence_for": [
+  {
+   "claim": "Structure-aligned chunk boundaries gave the largest gain; a real heading-path prefix beat a shuffled placebo prefix (so the gain is content, not extra tokens). Supports the file title + heading path on each piece.",
+   "number": "cov-nDCG@10 A0 to A2 +0.041 (Wikipedia), +0.019 (QASPER); real vs placebo path +0.0099 and +0.0161",
+   "setting": "Two corpora, bge-small/large embedders, no parent expansion tested",
+   "url": "https://arxiv.org/html/2610.10170",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "Hard negatives (passages ranked high but not useful) hurt long-context LLMs more than random passages, and quality rises then falls as passages are added. Supports fewer, cleaner passages and a budget.",
+   "number": "No exact peak numbers in text (shown only in a figure); hard-negative order e5 > BM25 > random",
+   "setting": "Gemma-2 9B, Mistral-Nemo 12B, Gemini-1.5-pro on NQ and PopQA",
+   "url": "https://arxiv.org/html/2410.05983v1",
+   "year": "2024",
+   "independent": "yes"
+  },
+  {
+   "claim": "Two-stage document-then-passage retrieval removed distracting documents that harmed passage retrieval (ablation). Supports page-first choice. Old (2021) and open-domain QA, not technical text.",
+   "number": "no number read",
+   "setting": "Open-domain QA on NQ and others",
+   "url": "https://arxiv.org/pdf/2110.15439",
+   "year": "2021",
+   "independent": "yes"
+  },
+  {
+   "claim": "Indexing by small units (propositions) improved retrieval and QA with fewer input tokens. Supports small index units, not parent expansion.",
+   "number": "+12.0 Recall@5 average (secondary summary, not checked in the paper)",
+   "setting": "Wikipedia, 5 QA datasets, unsupervised retrievers",
+   "url": "https://arxiv.org/abs/2312.06648",
+   "year": "2023",
+   "independent": "no: vendor or authors"
+  }
+ ],
+ "evidence_against": [
+  {
+   "claim": "Two-stage routing (section first, then chunk) lost to flat search on both corpora. The loss shrank with a reranker. Direct warning for page-first choice by aggregated scores.",
+   "number": "C4 routing minus flat: -0.0326 (Wikipedia), -0.0147 (QASPER), both p<0.001; Recall@50 0.293 vs 0.302 on QASPER",
+   "setting": "Two corpora, bge embedders, small effect sizes (dz -0.17, -0.11)",
+   "url": "https://arxiv.org/html/2610.10170",
+   "year": "2026",
+   "independent": "yes"
+  },
+  {
+   "claim": "Longer input alone lowers accuracy even when the evidence is found perfectly. Larger parents and bigger budgets cost accuracy. A recite-first prompt cuts the loss (our prompt already writes a note per passage, which may help).",
+   "number": "13.9% to 85% drop; Llama-3.1-8B 24.2% drop at 30k tokens with 970 of 1,000 evidence found",
+   "setting": "5 models, math, QA, code; padded inputs of 30k tokens (longer than our 3k to 6k)",
+   "url": "https://arxiv.org/html/2510.05381v1",
+   "year": "2025",
+   "independent": "yes"
+  },
+  {
+   "claim": "Parent retrieval is not a clear win in practice. Results are blog-level and conflict: one shows parent retrieval at about the same precision as small chunks, one shows lower precision than small chunks (75% vs 78%), one shows hierarchical with higher recall (0.86) but lower precision (0.79) than propositions (0.84). No peer-reviewed controlled test found.",
+   "number": "precision@5 0.87 vs 0.88; 75% vs 78%; 0.79 vs 0.84",
+   "setting": "Customer support and mixed corpora, vendor or practitioner posts",
+   "url": "https://dev.to/gabrielanhaia/the-rag-chunking-strategy-that-beat-all-the-trendy-ones-in-production-1en2",
+   "year": "2025",
+   "independent": "unknown"
+  },
+  {
+   "claim": "Small chunks raise relevance but lower faithfulness in one test; best size was 1024 tokens. Another blog found 128 best. Best size depends on the data, so size must be tuned here.",
+   "number": "no number read",
+   "setting": "LlamaIndex chunk-size blog, one corpus",
+   "url": "https://frutik.github.io/awesome-search/Articles/Evaluating-the-Ideal-Chunk-Size-for-a-RAG-System-using-LlamaIndex",
+   "year": "2024",
+   "independent": "unknown"
+  }
+ ],
+ "conditions_for_gain_here": "1. Needed names sit in few pages, and the best page by piece score is a needed page. Script: per story, rank pages by the page-score rule; count the share of answer-key pages in the top 4. Need 70% or more.\n2. Pieces carry the name AND its describing sentence, so a piece match gives the sentence. Script: for each answer-key name, check that the name and its definition sentence are in the same piece or same section (target 80% or more of names).\n3. Sections are small enough that expansion adds few off-topic tokens. Script: median and 90th percentile of section tokens; the 13 to 23% sections over 384 tokens must be cut into pieces.\n4. Hard negatives (same words, other component) are not pulled in by whole pages. Script: for the truststore-type cases, check the wrong-component section is not in the final prompt.\n5. Budget fill beats top 5: plot needed names found against tokens (2k to 6k) with no LLM and find the knee.\n6. Check the BM25 identifier tokeniser on the answer-key names (name found in top 60 pieces).",
+ "expected_effect_here": "Attacks the fault \"passages hold only 87, 46, 31 of 100 needed names while the folder holds 98 to 100\", and the 384 word piece limit. Estimate: moderate. Most of the gain will come from the cheap parts (no cosine cut before the reranker, BM25 fusion, story sentence in the query, heading path prefix), which have better evidence. The parent-expansion and page-score parts are unproven: moderate at best, possibly none or small harm. The no-LLM BM25 simulation (94 to 99 of 100 in 6,000 tokens) is optimistic because the stories came from these pages. The share of off-key passages (a third to a half) may fall only a little, since whole sections add neighbour text.",
+ "new_risks": "More off-topic text per matched piece (whole sections, whole small pages). Wrong-component pages that share words can enter as a whole page, which raises wrong statements. A budget of 4,000 to 5,000 tokens is more than today (557 to 1,743), so a 27B model at 16k context may lose accuracy (length alone hurts). Lost names if pieces are too small to match or tokeniser splits identifiers badly. Page-score tuning on 15 stories can overfit. New dependencies: bm25s, a tokeniser, piece index (about 10 times more vectors; CPU embedding of a few thousand pieces takes minutes, rerank of 40 pieces is fast). Dedup threshold can drop a needed near-twin section. Prompt note-per-passage step takes longer with more passages.",
+ "kill_test": "No LLM. On the 15 labelled stories, compute: (a) share of answer-key names (with describing sentence in the same passage) inside the first 4,000 tokens, and (b) share of those tokens from pages not named by the answer key. Compare against two baselines: today's search and the cheap version (BM25+dense fusion, no cosine cut, heading prefix, flat top sections, same 4,000 tokens). Drop the method (keep only the cheap version) if it does not beat the cheap version by at least 5 points of names found, or if (b) is not lower by at least 5 points, on at least 2 of 3 products. Also drop the page-score rule alone if best-section-only ranking finds the same names.",
+ "verdict": "build after the cheap steps",
+ "confidence": "medium",
+ "notes": "Looked for and not found: a peer-reviewed, controlled test of parent-document (small-to-big) retrieval; any test on small sets of technical documents with exact names and a 27B open model; evidence for page-level score aggregation in RAG (only older document ranking work: max-pooling and PARADE-style top-k aggregation, secondary summaries only); a controlled sentence-window study (only blogs with conflicting numbers). Claims of the first survey: \"parent-document evidence is thin\" CONFIRMED. \"Open mid-size models peak at 4,000 to 8,000 tokens\" NOT CONFIRMED: the Jin et al. text gives no peak values (figure only, I could not read it); the Liu et al. lost-in-the-middle test used 10, 20, 30 documents (about 2k, 4k, 6k tokens) with closed and older models. \"Distractors hurt more than random\" CONFIRMED in Jin et al. (hard negatives vs random). \"Placebo study found section routing lost\" CONFIRMED (arXiv 2610.10170), but the loss is small and it did not test parent expansion; the same paper supports heading-path prefixes. I read the search summaries for Dense X, Mix-of-Granularity, Chroma context rot, DHR and the chunking benchmark (arXiv 2603.06976, which says nothing on parents); I did not read their tables. Package versions came from PyPI today: sentence-transformers 6.3.0, bm25s 0.3.16, rank-bm25 0.2.2, chromadb 1.5.9, tiktoken 0.14.0, transformers 5.23.0. The chunking size numbers in the recipe (40 to 200 piece, 700 section, 1,200 page cap, 0.3 weight, 0.92 dedup) are my design guesses, not from a source; tune them with the kill test. Chroma context rot page: https://trychroma.com/research/context-rot (vendor report, only search summary read). Lost in the middle: https://aclanthology.org/2024.tacl-1.9.pdf (search summary only).\""
+}

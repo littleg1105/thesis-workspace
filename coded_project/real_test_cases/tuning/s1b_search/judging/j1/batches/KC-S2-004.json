@@ -1,0 +1,199 @@
+{
+ "story_id": "KC-S2-004",
+ "project": "keycloak",
+ "n_items": 48,
+ "items": [
+  {
+   "qid": "KC-S2-004-q01",
+   "text": "**Title.** Protect keystore and truststore passwords\n\n**Description.** Keystore and truststore passwords must not be placed on the command line in plaintext. They should be provided via environment variables, secure configuration files, or other secure mechanisms.\n\n**Rationale.** The user story requires that passwords are not exposed on the command line. The system context classifies 'credentials' as critical sensitivity. Passage 2 shows a CLI example using a password variable, implying the need for secure handling.\n\n**Acceptance criteria.**\n- The command line arguments do not contain plaintext passwords for keystores or truststores.\n- The server starts successfully using the secure password mechanism.\n\n**Implementation notes.** Use environment variables or a secure vault to inject passwords into the Keycloak configuration.\n"
+  },
+  {
+   "qid": "KC-S2-004-q02",
+   "text": "**Title.** Mandatory Client Certificate Authentication (mTLS)\n\n**Description.** Keycloak must require a valid client certificate for all requests made to its endpoints.\n\n**Rationale.** The documentation states that setting the --https-client-auth value to 'required' sets up Keycloak to always ask for certificates and fail if no certificate is provided in a request (passage 2).\n\n**Acceptance criteria.**\n- Requests without a client certificate are rejected.\n- Requests with a valid client certificate are accepted.\n\n**Implementation notes.** Use bin/kc.sh start --https-client-auth=required\n"
+  },
+  {
+   "qid": "KC-S2-004-q03",
+   "text": "**Title.** HTTPS Configuration with PEM Certificates\n\n**Description.** Keycloak must serve HTTPS using a certificate and private key provided in PEM format.\n\n**Rationale.** The documentation states that Keycloak can be configured to use a pair of matching certificate and private key files in PEM format using the --https-certificate-file and --https-certificate-key-file options (passage 10).\n\n**Acceptance criteria.**\n- Keycloak successfully starts and serves traffic over HTTPS using the provided PEM files.\n\n**Implementation notes.** Use bin/kc.sh start --https-certificate-file=/path/to/certfile.pem --https-certificate-key-file=/path/to/keyfile.pem\n"
+  },
+  {
+   "qid": "KC-S2-004-q04",
+   "text": "**Title.** Automatic certificate and key reloading\n\n**Description.** Keycloak must reload certificates, keys, and keystores without requiring a server restart.\n\n**Rationale.** The documentation states that by default Keycloak will reload the certificates, keys, and keystores specified in https-* options every hour (passage 8).\n\n**Acceptance criteria.**\n- Updated certificate files are recognized by the server without a restart.\n\n**Implementation notes.** The reload interval can be overridden via the https-certificates-reload-period option (passage 8).\n"
+  },
+  {
+   "qid": "KC-S2-004-q05",
+   "text": "**Title.** Protection of Keystore and Truststore Passwords\n\n**Description.** Keystore and truststore passwords must not be passed as plaintext on the command line.\n\n**Rationale.** General security requirement to prevent credential exposure in process lists or command history.\n\n**Acceptance criteria.**\n- Passwords for keystores and truststores are not visible in plaintext in the command line arguments.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q06",
+   "text": "**Title.** Secure keystore and truststore passwords\n\n**Description.** Passwords for keystores and truststores must not be placed on the command line in plaintext or in the `conf/keycloak.conf` file in plaintext. Instead, a vault or mounted secret mechanism must be used to provide these credentials securely.\n\n**Rationale.** The documentation states to avoid setting a password in plaintext by using the CLI or adding it to `conf/keycloak.conf` file, and instead use good practices such as using a vault / mounted secret (passage 5).\n\n**Acceptance criteria.**\n- No keystore or truststore passwords are visible in the process command line.\n- No keystore or truststore passwords are stored in plaintext in `conf/keycloak.conf`.\n- The application successfully retrieves passwords from the configured vault or secret store.\n\n**Implementation notes.** Configure Keycloak to use a vault (e.g., HashiCorp Vault, Kubernetes Secrets) for sensitive configuration values like `https-key-store-password`.\n"
+  },
+  {
+   "qid": "KC-S2-004-q07",
+   "text": "**Title.** Secure Keystore Credential Management\n\n**Description.** Keystore passwords must not be provided in plaintext via the CLI or in the configuration file.\n\n**Rationale.** The documentation advises to avoid setting a password in plaintext by using the CLI or adding it to conf/keycloak.conf and suggests using a vault or mounted secret (passage 5).\n\n**Acceptance criteria.**\n- No keystore passwords are visible in process lists or configuration files in plaintext.\n\n**Implementation notes.** Use a vault or mounted secret (passage 5).\n"
+  },
+  {
+   "qid": "KC-S2-004-q08",
+   "text": "**Title.** Load server certificate and key from PEM files\n\n**Description.** The Keycloak server must be configured to load the server certificate and private key from PEM files specified via the `https-*` options to serve HTTPS traffic.\n\n**Rationale.** The user story requires serving HTTPS with a specific PEM certificate. Passage 1 confirms that Keycloak uses `https-*` options to specify certificates and keys.\n\n**Acceptance criteria.**\n- Keycloak starts successfully with the specified PEM certificate and key files.\n- The server presents the correct certificate to clients connecting via HTTPS.\n\n**Implementation notes.** Use the `https-certificate` and `https-key` options pointing to the PEM files.\n"
+  },
+  {
+   "qid": "KC-S2-004-q09",
+   "text": "**Title.** TLS Protocol Security\n\n**Description.** Keycloak must not use deprecated TLS protocols.\n\n**Rationale.** The documentation states that by default, Keycloak does not enable deprecated TLS protocols (passage 14).\n\n**Acceptance criteria.**\n- Connection attempts using deprecated TLS protocols are rejected.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q10",
+   "text": "**Title.** Secure keystore and truststore passwords\n\n**Description.** Passwords for keystores and truststores must not be placed on the command line in plaintext. Instead, secure practices such as using a vault or mounted secrets should be employed to provide these passwords.\n\n**Rationale.** The documentation states that one should avoid setting a password in plaintext by using the CLI or adding it to `conf/keycloak.conf` file, and instead use good practices such as using a vault / mounted secret (passage 13).\n\n**Acceptance criteria.**\n- No keystore or truststore passwords are visible in the command line arguments.\n- No keystore or truststore passwords are stored in plaintext in `conf/keycloak.conf`.\n- Passwords are provided via a secure mechanism like a vault or mounted secret.\n\n**Implementation notes.** Use a vault or mounted secret to provide keystore and truststore passwords.\n"
+  },
+  {
+   "qid": "KC-S2-004-q11",
+   "text": "**Title.** Trust Internal CA for Client Certificates\n\n**Description.** The Keycloak server must be configured to trust the internal Certificate Authority (CA) for validating incoming client certificates. This ensures that only clients with certificates issued by the internal CA are accepted.\n\n**Rationale.** The user story states that 'Our internal CA is trusted for both incoming client certificates and outgoing connections'. To validate client certificates, the server must have the internal CA in its trust store.\n\n**Acceptance criteria.**\n- The internal CA certificate is present in the Keycloak trust store.\n- Client certificates signed by the internal CA are validated successfully.\n- Client certificates signed by external CAs are rejected.\n\n**Implementation notes.** Add the internal CA certificate to the Java trust store used by Keycloak for client certificate validation. This may involve configuring the `--https-trust-store-file` or similar option if supported for client auth, or ensuring the default trust store includes the internal CA.\n"
+  },
+  {
+   "qid": "KC-S2-004-q12",
+   "text": "**Title.** Load server certificate and key from PEM files\n\n**Description.** The Keycloak server must be configured to load the server certificate and private key from PEM files for the main HTTPS listener.\n\n**Rationale.** The user story requires serving HTTPS with a specific PEM certificate. The system context identifies the server as a web application requiring secure communication.\n\n**Acceptance criteria.**\n- The server starts successfully with the specified PEM certificate and key files.\n- The TLS handshake presents the correct certificate chain from the PEM files.\n\n**Implementation notes.** Configure the https-cert and https-key options to point to the PEM files.\n"
+  },
+  {
+   "qid": "KC-S2-004-q13",
+   "text": "**Title.** Secure keystore and truststore passwords\n\n**Description.** Passwords for keystores and truststores must not be placed on the command line in plaintext. They should be managed using a vault or mounted secrets.\n\n**Rationale.** The documentation states to avoid setting a password in plaintext by using the CLI or adding it to `conf/keycloak.conf` file, and instead use good practices such as using a vault / mounted secret (passage 13). The user story requires that passwords are not placed on the command line in plaintext.\n\n**Acceptance criteria.**\n- No plaintext passwords for `--https-key-store-password` or `--https-trust-store-password` appear in the startup command or configuration files.\n- Passwords are retrieved from a secure vault or environment variable.\n\n**Implementation notes.** Use Keycloak's vault feature or environment variables to inject secrets.\n"
+  },
+  {
+   "qid": "KC-S2-004-q14",
+   "text": "**Title.** Disable deprecated TLS protocol versions\n\n**Description.** Keycloak must not enable deprecated TLS protocol versions. Only modern, secure TLS versions (such as TLSv1.2 and TLSv1.3) should be enabled. If specific protocols need to be restricted, use the `--https-protocols` option to explicitly list only the allowed versions.\n\n**Rationale.** The documentation states that by default, Keycloak does not enable deprecated TLS protocols (passage 6). The user story requires that deprecated TLS protocol versions stay disabled.\n\n**Acceptance criteria.**\n- TLS handshake attempts using deprecated protocols (e.g., TLSv1.0, TLSv1.1) are rejected.\n- TLS handshake attempts using TLSv1.2 or TLSv1.3 are accepted.\n\n**Implementation notes.** Verify that `--https-protocols` is not set to include deprecated versions, or explicitly set it to `TLSv1.2,TLSv1.3` if needed.\n"
+  },
+  {
+   "qid": "KC-S2-004-q15",
+   "text": "**Title.** Keep deprecated TLS protocols disabled\n\n**Description.** Keycloak must not enable deprecated TLS protocol versions. Only modern, secure TLS protocols (such as TLSv1.2 and TLSv1.3) should be enabled.\n\n**Rationale.** The documentation states that by default, Keycloak does not enable deprecated TLS protocols (passage 6). The user story requires that deprecated TLS protocol versions stay disabled.\n\n**Acceptance criteria.**\n- Keycloak does not accept connections using TLSv1.0 or TLSv1.1.\n- Keycloak accepts connections using TLSv1.2 and TLSv1.3.\n- The `--https-protocols` option, if used, does not include deprecated protocols.\n\n**Implementation notes.** Ensure that the `--https-protocols` option is not set to include deprecated protocols, or is explicitly set to only secure protocols like `TLSv1.2,TLSv1.3`.\n"
+  },
+  {
+   "qid": "KC-S2-004-q16",
+   "text": "**Title.** Mutual TLS and Truststore Configuration\n\n**Description.** Keycloak must support client certificate authentication and trust an internal CA for outgoing connections.\n\n**Rationale.** The documentation states that the truststore contains one or more trusted host certificates or certificate authorities and is required unless disableTrustManager is true (passage 10). For two-way SSL, a clientKeystore can be used (passage 11).\n\n**Acceptance criteria.**\n- Keycloak validates client certificates against the configured truststore.\n- Outgoing HTTPS communications use the configured truststore to verify hosts.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q17",
+   "text": "**Title.** Internal CA Trust Configuration\n\n**Description.** Keycloak must be configured with a truststore containing the internal Certificate Authority to validate client certificates and outgoing connections.\n\n**Rationale.** The documentation states that to validate client certificates and enable mTLS, a truststore with certificates or the CA that signed them must be set (passage 1, passage 6). A dedicated truststore can be configured using --https-trust-store-file and --https-trust-store-password (passage 3).\n\n**Acceptance criteria.**\n- Keycloak validates client certificates signed by the internal CA.\n- Keycloak uses the configured truststore for certificate validation.\n\n**Implementation notes.** Ensure the truststore file is in a recognized format like .p12, .jks, or .pem (passage 3).\n"
+  },
+  {
+   "qid": "KC-S2-004-q18",
+   "text": "**Title.** Protect keystore and truststore passwords from command line exposure\n\n**Description.** Passwords for keystores and truststores must not be passed as plaintext arguments on the command line. They should be provided via environment variables, secure configuration files, or other secure mechanisms.\n\n**Rationale.** The user story acceptance criteria explicitly state that keystore and truststore passwords must not be placed on the command line in plaintext to prevent exposure via process listings.\n\n**Acceptance criteria.**\n- The command line used to start Keycloak does not contain plaintext passwords for keystores or truststores.\n- Keycloak starts successfully using the secure method for providing passwords.\n\n**Implementation notes.** Use environment variables or a secure vault integration to provide keystore/truststore passwords instead of command-line arguments.\n"
+  },
+  {
+   "qid": "KC-S2-004-q19",
+   "text": "**Title.** Disable deprecated TLS protocol versions\n\n**Description.** Keycloak must be configured to disable deprecated TLS protocol versions. Only modern, secure TLS versions (e.g., TLSv1.2, TLSv1.3) should be enabled.\n\n**Rationale.** The documentation states that by default, Keycloak does not enable deprecated TLS protocols. It advises upgrading clients if they only support deprecated protocols, but allows enabling them as a temporary work-around via `--https-protocols` (passage 6). To meet the security requirement, deprecated protocols must remain disabled.\n\n**Acceptance criteria.**\n- TLSv1.0 and TLSv1.1 connections are rejected.\n- TLSv1.2 and TLSv1.3 connections are accepted.\n- The `--https-protocols` option, if used, does not include deprecated versions.\n\n**Implementation notes.** Verify the default behavior or explicitly set `--https-protocols=TLSv1.2,TLSv1.3` to ensure only secure versions are active.\n"
+  },
+  {
+   "qid": "KC-S2-004-q20",
+   "text": "**Title.** Automatic Certificate and Key Rotation\n\n**Description.** Keycloak must automatically reload certificates, keys, and keystores without requiring a server restart.\n\n**Rationale.** The user story requires that rotated certificates are picked up without a restart. The documentation states that by default Keycloak will reload the certificates, keys, and keystores specified in https-* options every hour (passage 8).\n\n**Acceptance criteria.**\n- Changes to the PEM files or keystore files are reflected in the server without a restart.\n\n**Implementation notes.** The reload interval can be overridden via the https-certificates-reload-period option (passage 8).\n"
+  },
+  {
+   "qid": "KC-S2-004-q21",
+   "text": "**Title.** Disable Deprecated TLS Protocols\n\n**Description.** The system must disable deprecated TLS protocol versions.\n\n**Rationale.** The user story requires that deprecated TLS protocol versions stay disabled.\n\n**Acceptance criteria.**\n- Only secure, modern TLS protocols are accepted by the server.\n- Connection attempts using deprecated TLS versions are rejected.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q22",
+   "text": "**Title.** Mandatory Client Certificate Authentication\n\n**Description.** The main HTTP listener must require a valid client certificate for incoming requests.\n\n**Rationale.** General security requirement to ensure only authorized, certificate-bearing clients can access the service.\n\n**Acceptance criteria.**\n- Requests without a valid client certificate are rejected by the server.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q23",
+   "text": "**Title.** Disable Deprecated TLS Protocols\n\n**Description.** Keycloak must not use deprecated TLS protocols.\n\n**Rationale.** The user story requires that deprecated TLS protocol versions stay disabled. The documentation states that by default Keycloak does not enable deprecated TLS protocols (passage 6).\n\n**Acceptance criteria.**\n- Connection attempts using deprecated TLS protocols are rejected.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q24",
+   "text": "**Title.** Mandatory Client Certificate Authentication (mTLS)\n\n**Description.** Keycloak must require a valid client certificate for all requests made to its endpoints.\n\n**Rationale.** The user story requires rejecting requests without a valid client certificate. The documentation states that setting --https-client-auth to 'required' sets up Keycloak to always ask for certificates and fail if no certificate is provided in a request (passage 20).\n\n**Acceptance criteria.**\n- Requests without a client certificate are rejected.\n- Requests with an invalid client certificate are rejected.\n- Requests with a valid client certificate are accepted.\n\n**Implementation notes.** Use bin/kc.sh start --https-client-auth=required (passage 20).\n"
+  },
+  {
+   "qid": "KC-S2-004-q25",
+   "text": "**Title.** Trust Internal CA for Incoming Client Certificates\n\n**Description.** Keycloak must trust the organization's internal Certificate Authority (CA) for validating incoming client certificates. A dedicated truststore containing the internal CA certificate must be configured.\n\n**Rationale.** The documentation states that a dedicated truststore for mTLS can be configured using the `--https-trust-store-file` and `--https-trust-store-password` options (passage 21). This allows Keycloak to validate client certificates against the internal CA rather than just the system truststore.\n\n**Acceptance criteria.**\n- A truststore file containing the internal CA certificate is provided.\n- Keycloak is started with `--https-trust-store-file` pointing to this truststore.\n- Client certificates signed by the internal CA are accepted for mTLS validation.\n\n**Implementation notes.** Use `bin/kc.sh start --https-trust-store-file=/path/to/internal-ca-truststore.jks --https-trust-store-password=<value>`.\n"
+  },
+  {
+   "qid": "KC-S2-004-q26",
+   "text": "**Title.** Protect keystore and truststore passwords from command line exposure\n\n**Description.** Passwords for keystores and truststores must not be passed as plaintext arguments on the command line. They should be provided via environment variables, secure configuration files, or other secure mechanisms.\n\n**Rationale.** The user story requires that keystore and truststore passwords are not placed on the command line in plaintext. Command line arguments are often visible in process lists and logs, posing a security risk.\n\n**Acceptance criteria.**\n- Keystore and truststore passwords are not visible in the process command line.\n- Passwords are retrieved from a secure source (e.g., environment variable or file with restricted permissions).\n\n**Implementation notes.** Use environment variables or a secure configuration file with restricted permissions for keystore/truststore passwords.\n"
+  },
+  {
+   "qid": "KC-S2-004-q27",
+   "text": "**Title.** Secure Credential Management for Keystores\n\n**Description.** Keystore and truststore passwords must not be provided in plaintext via the command line or configuration files.\n\n**Rationale.** The documentation advises to avoid setting a password in plaintext by using the CLI or adding it to conf/keycloak.conf and suggests using practices such as a vault or mounted secret (passage 13).\n\n**Acceptance criteria.**\n- No passwords for keystores or truststores are visible in the process list or configuration files in plaintext.\n\n**Implementation notes.** Use a vault or mounted secret to provide passwords.\n"
+  },
+  {
+   "qid": "KC-S2-004-q28",
+   "text": "**Title.** Client Certificate Authentication and Truststore Configuration\n\n**Description.** Keycloak must require client certificates for incoming requests and use a truststore for outgoing connections to internal systems.\n\n**Rationale.** The documentation states that a truststore contains one or more trusted host certificates or certificate authorities and is required for outgoing HTTPS communications unless disableTrustManager is true (passage 10). For two-way SSL, a clientKeystore can be used (passage 11).\n\n**Acceptance criteria.**\n- Incoming requests without a valid client certificate are rejected.\n- Outgoing HTTPS communications successfully validate internal systems using the configured truststore.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q29",
+   "text": "**Title.** Load server certificate and key from PEM files\n\n**Description.** The Keycloak server must be configured to load the server certificate and private key from PEM format files using the `--https-certificate-file` and `--https-certificate-key-file` options.\n\n**Rationale.** The documentation states that when using a pair of matching certificate and private key files in PEM format, Keycloak is configured by running the command with `--https-certificate-file` and `--https-certificate-key-file` (passage 10). The user story explicitly requires loading from PEM files.\n\n**Acceptance criteria.**\n- Keycloak starts successfully with `--https-certificate-file` and `--https-certificate-key-file` pointing to valid PEM files.\n- The server presents the correct certificate during the TLS handshake.\n\n**Implementation notes.** Use `bin/kc.sh start --https-certificate-file=/path/to/certfile.pem --https-certificate-key-file=/path/to/keyfile.pem`.\n"
+  },
+  {
+   "qid": "KC-S2-004-q30",
+   "text": "**Title.** Automatic Certificate and Key Rotation\n\n**Description.** Keycloak must automatically reload certificates, keys, and keystores without requiring a server restart.\n\n**Rationale.** The documentation states that by default Keycloak will reload the certificates, keys, and keystores specified in https-* options every hour (passage 8).\n\n**Acceptance criteria.**\n- Updated certificate files are recognized by the server without a restart.\n\n**Implementation notes.** The reload interval can be overridden via the https-certificates-reload-period option (passage 8).\n"
+  },
+  {
+   "qid": "KC-S2-004-q31",
+   "text": "**Title.** Production HTTPS Enforcement\n\n**Description.** The system must be accessed via HTTPS in production environments to prevent token exposure.\n\n**Rationale.** The documentation notes that in a production environment, Keycloak has to be accessed with https: to avoid exposing tokens to network sniffers (passage 2).\n\n**Acceptance criteria.**\n- All production traffic to Keycloak is encrypted via HTTPS.\n- Tokens are not transmitted over unencrypted HTTP connections.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q32",
+   "text": "**Title.** Mandatory Client Certificate Authentication (mTLS)\n\n**Description.** Keycloak must be configured to require client certificates for all requests made to its endpoints.\n\n**Rationale.** The documentation states that setting the --https-client-auth value to 'required' sets up Keycloak to always ask for certificates and fail if no certificate is provided in a request (passage 2).\n\n**Acceptance criteria.**\n- Requests made to Keycloak endpoints without a client certificate are rejected.\n- Requests made to Keycloak endpoints with a valid client certificate are accepted.\n\n**Implementation notes.** Use bin/kc.sh start --https-client-auth=required\n"
+  },
+  {
+   "qid": "KC-S2-004-q33",
+   "text": "**Title.** Secure Keystore and Truststore Passwords\n\n**Description.** Passwords for the keystore and truststore must not be specified in plaintext on the command line or in configuration files. They must be retrieved from a secure vault or mounted secret.\n\n**Rationale.** The documentation advises avoiding setting passwords in plaintext by using the CLI or adding them to `conf/keycloak.conf`, and instead recommends using a vault or mounted secret (passage 5). This prevents credential exposure in process lists or logs.\n\n**Acceptance criteria.**\n- The `--https-key-store-password` and `--https-trust-store-password` options are not used with plaintext values in the startup command.\n- The Keycloak configuration references a vault or environment variable for these passwords.\n- No plaintext passwords are visible in the process command line or configuration files.\n\n**Implementation notes.** Configure a Keycloak vault (e.g., file-based or environment-based) and reference the passwords using the vault syntax in the configuration.\n"
+  },
+  {
+   "qid": "KC-S2-004-q34",
+   "text": "**Title.** Securely manage keystore and truststore passwords\n\n**Description.** Passwords for keystores and truststores must not be placed on the command line in plaintext. They should be managed using a vault or mounted secrets.\n\n**Rationale.** The documentation states that one should avoid setting a password in plaintext by using the CLI or adding it to `conf/keycloak.conf` file, and instead use good practices such as using a vault / mounted secret (passage 5). This prevents credential exposure in process lists or configuration files.\n\n**Acceptance criteria.**\n- No plaintext passwords for `--https-key-store-password` or `--https-trust-store-password` appear in the startup command.\n- Passwords are retrieved from a secure vault or environment variable injected by the container orchestrator.\n- Configuration files do not contain plaintext passwords for these stores.\n\n**Implementation notes.** Use Keycloak's vault integration or environment variables to inject the passwords securely.\n"
+  },
+  {
+   "qid": "KC-S2-004-q35",
+   "text": "**Title.** Trust Internal CA for Outgoing Connections\n\n**Description.** Keycloak must trust the organization's internal CA for outgoing HTTPS connections to internal systems. The HTTP client configuration must be updated to use a truststore containing the internal CA.\n\n**Rationale.** The documentation states that for outgoing HTTP requests, such as to brokered identity providers, the HttpClient must be configured with the right certificates in the keystore and truststore (passage 22). Specifically, the `truststore` attribute in the IDP HttpClient configuration defines the trusted host certificates for outgoing HTTPS communications (passage 10).\n\n**Acceptance criteria.**\n- The Keycloak HTTP client configuration includes a truststore containing the internal CA.\n- Outgoing HTTPS requests to internal systems validate successfully against the internal CA.\n\n**Implementation notes.** Configure the `truststore` attribute in the relevant HttpClient configuration (e.g., in `keycloak-saml.xml` or via SPI configuration) to point to a truststore containing the internal CA.\n"
+  },
+  {
+   "qid": "KC-S2-004-q36",
+   "text": "**Title.** Outgoing HTTPS Truststore Configuration\n\n**Description.** Keycloak must use a truststore for outgoing HTTPS communications to verify the host of the server it is talking to.\n\n**Rationale.** The documentation states that the truststore is used for outgoing HTTPS communications to the Keycloak server and is required unless disableTrustManager is true (passage 3, passage 4).\n\n**Acceptance criteria.**\n- Outgoing HTTPS requests to internal systems use a configured truststore.\n- The truststore contains the necessary trusted host certificates or certificate authorities.\n\n**Implementation notes.** The truststore path can be prefixed with 'classpath:' to obtain it from the deployment's classpath.\n"
+  },
+  {
+   "qid": "KC-S2-004-q37",
+   "text": "**Title.** Secure keystore and truststore passwords from plaintext CLI\n\n**Description.** Keystore and truststore passwords must not be placed on the command line in plaintext. Instead, secure practices such as using a vault or mounted secrets must be used to provide these passwords.\n\n**Rationale.** The documentation states that one should avoid setting a password in plaintext by using the CLI or adding it to `conf/keycloak.conf` file, and instead use good practices such as using a vault / mounted secret (passage 5).\n\n**Acceptance criteria.**\n- The `--https-key-store-password` option is not used with a plaintext value on the command line.\n- The `--https-trust-store-password` option is not used with a plaintext value on the command line.\n- Passwords are provided via a vault, environment variable, or mounted secret file.\n\n**Implementation notes.** Use Keycloak's vault feature or environment variables to provide keystore and truststore passwords. For example, use `--https-key-store-password=${ENV_VAR_NAME}` or configure a vault.\n"
+  },
+  {
+   "qid": "KC-S2-004-q38",
+   "text": "**Title.** TLS Protocol Security\n\n**Description.** Deprecated TLS protocols must remain disabled.\n\n**Rationale.** The user story requires deprecated TLS versions to stay disabled. The documentation states that by default Keycloak does not enable deprecated TLS protocols (passage 6).\n\n**Acceptance criteria.**\n- Connection attempts using deprecated TLS protocols are rejected.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q39",
+   "text": "**Title.** Trust internal CA for incoming client certificates\n\n**Description.** The internal Certificate Authority (CA) certificate must be added to the truststore used for validating incoming client certificates. This can be done by placing the CA certificate in the `conf/truststores` directory or by specifying a dedicated truststore file using `--https-trust-store-file`.\n\n**Rationale.** The documentation states that to properly validate client certificates for mTLS, a trust store with all the certificates the server should be trusting must be set (passage 1). It also states that the existing Java default truststore certs will always be trusted, and additional certificates for internal CAs can be included in the `conf/truststores` directory or via `--truststore-paths` (passage 7). For mTLS specifically, a dedicated truststore can be configured via `--https-trust-store-file` (passage 3).\n\n**Acceptance criteria.**\n- The internal CA certificate is present in the configured truststore.\n- Client certificates signed by the internal CA are accepted by the main HTTP listener.\n- Client certificates signed by untrusted CAs are rejected.\n\n**Implementation notes.** Place the internal CA certificate in `conf/truststores` or use `--https-trust-store-file=/path/to/truststore` with the internal CA included.\n"
+  },
+  {
+   "qid": "KC-S2-004-q40",
+   "text": "**Title.** HTTPS Configuration with PEM Certificates\n\n**Description.** Keycloak must be configured to use HTTPS by providing a certificate and a private key in PEM format.\n\n**Rationale.** The documentation states that Keycloak can be configured to use a pair of matching certificate and private key files in PEM format using the --https-certificate-file and --https-certificate-key-file options (passage 2).\n\n**Acceptance criteria.**\n- Keycloak successfully starts using PEM certificate and key files.\n- Endpoints are served over HTTPS.\n\n**Implementation notes.** Use bin/kc.sh start --https-certificate-file=/path/to/certfile.pem --https-certificate-key-file=/path/to/keyfile.pem (passage 2).\n"
+  },
+  {
+   "qid": "KC-S2-004-q41",
+   "text": "**Title.** Load server certificate and key from PEM files\n\n**Description.** The Keycloak server must be configured to load the server certificate and private key from PEM files for the main HTTPS listener.\n\n**Rationale.** The user story requires serving HTTPS with a specific PEM certificate. The system context identifies 'signing_keys' and 'credentials' as critical data classification categories.\n\n**Acceptance criteria.**\n- The server starts successfully with the specified PEM certificate and key files.\n- The HTTPS endpoint presents the correct certificate chain to clients.\n\n**Implementation notes.** Configure the https-cert and https-key options to point to the PEM files.\n"
+  },
+  {
+   "qid": "KC-S2-004-q42",
+   "text": "**Title.** Trust internal CA for incoming client certificates\n\n**Description.** The internal Certificate Authority (CA) certificate must be added to the truststore used for validating incoming client certificates. This can be done by placing the CA certificate in the `conf/truststores` directory or by specifying a dedicated truststore file using `--https-trust-store-file`.\n\n**Rationale.** The documentation states that to validate client certificates, a trust store with all the certificates the server should be trusting must be set (passage 1). It also states that additional certificates for internal CAs can be included in the `conf/truststores` directory (passage 7) or a dedicated truststore can be configured (passage 3).\n\n**Acceptance criteria.**\n- The internal CA certificate is present in the configured truststore.\n- Client certificates signed by the internal CA are accepted.\n- Client certificates signed by untrusted CAs are rejected.\n\n**Implementation notes.** Place the internal CA certificate in `conf/truststores` or use `--https-trust-store-file` with a truststore containing the internal CA.\n"
+  },
+  {
+   "qid": "KC-S2-004-q43",
+   "text": "**Title.** HTTPS Configuration with PEM Certificates\n\n**Description.** Keycloak must be configured to use certificate and private key files in PEM format.\n\n**Rationale.** The documentation states that Keycloak can be configured to use a pair of matching certificate and private key files in PEM format using the --https-certificate-file and --https-certificate-key-file options (passage 2).\n\n**Acceptance criteria.**\n- Keycloak successfully starts using PEM certificate and key files.\n- Endpoints are served over HTTPS.\n\n**Implementation notes.** Use bin/kc.sh start --https-certificate-file=/path/to/certfile.pem --https-certificate-key-file=/path/to/keyfile.pem (passage 2).\n"
+  },
+  {
+   "qid": "KC-S2-004-q44",
+   "text": "**Title.** Disable deprecated TLS protocols\n\n**Description.** Keycloak must not use deprecated TLS protocols.\n\n**Rationale.** The documentation states that by default Keycloak does not enable deprecated TLS protocols (passage 6).\n\n**Acceptance criteria.**\n- Deprecated TLS protocols are not accepted by the server.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-S2-004-q45",
+   "text": "**Title.** Configure Server Certificate via PEM Files\n\n**Description.** The Keycloak server must be configured to load the server certificate and private key from PEM format files using the `--https-certificate-file` and `--https-certificate-key-file` options. When both PEM files and a Java Keystore are configured, the PEM files must take precedence.\n\n**Rationale.** The documentation states that Keycloak can be configured to load certificate infrastructure using files in PEM format, and when both alternatives are configured, the PEM files take precedence over the Java Keystores (passage 1). It also specifies the command to use PEM files: `bin/kc.sh start --https-certificate-file=/path/to/certfile.pem --https-certificate-key-file=/path/to/keyfile.pem` (passage 2).\n\n**Acceptance criteria.**\n- Keycloak starts successfully with `--https-certificate-file` and `--https-certificate-key-file` pointing to valid PEM files.\n- If both PEM files and a keystore are configured, the PEM files are used for the server certificate.\n- The server presents the correct certificate from the PEM file during the TLS handshake.\n\n**Implementation notes.** Use `bin/kc.sh start --https-certificate-file=/path/to/certfile.pem --https-certificate-key-file=/path/to/keyfile.pem`. Ensure the PEM files contain the full certificate chain and the corresponding private key.\n"
+  },
+  {
+   "qid": "KC-S2-004-q46",
+   "text": "**Title.** Enable Automatic Certificate Reloading\n\n**Description.** Keycloak must be configured to automatically reload certificates, keys, and keystores when they are rotated, without requiring a server restart.\n\n**Rationale.** The documentation states that by default, Keycloak will reload the certificates, keys, and keystores specified in `https-*` options every hour (passage 8). This allows for frequent rotation without downtime.\n\n**Acceptance criteria.**\n- The `https-certificates-reload-period` is set to a value greater than 30 seconds (or left at default).\n- Replacing the PEM certificate and key files on disk results in Keycloak using the new certificate within the reload period.\n- No server restart is required for the new certificate to take effect.\n\n**Implementation notes.** Ensure the file paths for `--https-certificate-file` and `--https-certificate-key-file` point to locations where the files can be atomically replaced. The default reload period is 1 hour.\n"
+  },
+  {
+   "qid": "KC-S2-004-q47",
+   "text": "**Title.** Secure keystore and truststore passwords\n\n**Description.** Passwords for keystores and truststores must not be placed on the command line in plaintext. Instead, secure practices such as using a vault or mounted secrets must be used to provide these passwords.\n\n**Rationale.** The documentation states that one should avoid setting a password in plaintext by using the CLI or adding it to `conf/keycloak.conf` file, and instead use good practices such as using a vault / mounted secret (passage 13).\n\n**Acceptance criteria.**\n- No keystore or truststore passwords are visible in the command line arguments of the Keycloak process.\n- No keystore or truststore passwords are stored in plaintext in `conf/keycloak.conf`.\n- Passwords are provided via a vault or mounted secret mechanism.\n\n**Implementation notes.** Use Keycloak's vault feature or environment variables/mounted secrets to provide `https-key-store-password` and `https-trust-store-password`.\n"
+  },
+  {
+   "qid": "KC-S2-004-q48",
+   "text": "**Title.** Disable Insecure TLS Settings in Production\n\n**Description.** The system must not use disableTrustManager or allowAnyHostname settings in production environments.\n\n**Rationale.** The documentation states that disableTrustManager and allowAnyHostname should only be used during development and never in production as they disable or partly disable verification of SSL certificates (passage 3, passage 4).\n\n**Acceptance criteria.**\n- disableTrustManager is set to false in production.\n- allowAnyHostname is set to false in production.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

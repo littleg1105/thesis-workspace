@@ -1,0 +1,1538 @@
+{
+ "MT-FT-002-B-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general SSO demands. No named part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general SSO demands and story words. No product name.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-B-q02": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `Account` model's session management MUST ensure that the session token is rotated after SSO login.",
+   "why": "Account model has no session code (grep 'session' in app/models/account.rb and concerns/account: no hits). The claim treats Account as holding session management.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The `Account` model's session management MUST ensure that the session token is rotated after SSO login.",
+   "why": "Sessions sit on User (user.rb:130 session_activations), not Account; account.rb has no session code. Account is made to own session management.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Tokens generated via `to_sgid(for: 'unsubscribe')` in notification emails",
+   "why": "notification_mailer.rb:73 uses @user.to_sgid(for: 'unsubscribe'); mail_subscriptions_controller.rb:23 verifies it. MessageVerifier is a Rails standard.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`to_sgid(for: 'unsubscribe')` token is used for unsubscription",
+   "why": "Repo only: notification_mailer.rb:73 uses it for the unsubscribe URL. SSO framing is the item's own choice, so doubt.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-B-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General secrets rules. 'Private signing keys' and 'OAuth tokens' repeat the system description. Rails, Vault, AWS are standard names.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic secrets rules; Rails, Vault, AWS are standard names. Data sensitivity facts repeat the system description.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-B-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General HTTPS and HSTS demands. 'High security profile' is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General HTTPS and HSTS demands; no product part named.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-B-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general SSO demands. No named part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general SSO demands and story words.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-B-q07": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to validate SSO assertions. No named part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to reject tampered assertions; no product name.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-B-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Redis is in the system description. Account model, TTL and logging are requested, not claimed. EXPIRE is a Redis standard command.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Account, Redis and Mastodon session are system description words; tracking login time and TTL are the item's own demands.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`confirmation_instructions` method and `user_mailer.rb` handle a confirmation token",
+   "why": "app/mailers/user_mailer.rb:21 defines confirmation_instructions(user, token, ...). It receives the token and does not make it; the SSO use is requested.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The `confirmation_instructions` method MUST generate a high-entropy token for verifying identity during SSO setup or account linking.",
+   "why": "user_mailer.rb:21 is the Devise email confirmation mailer and receives the token. Omniauth marks email confirmed (omniauthable.rb:81). Not an SSO linking step.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-B-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General validation demands. OIDC, SAML, issuer, audience are standard names. Account provisioning rules are requested.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "OIDC, SAML, issuer, audience are standard names; the rest are requirements.",
+   "doubt": false
+  }
+ },
+ "MT-FT-002-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`Account::Associations` holds the associations of the `Account` model",
+   "why": "account.rb:88 includes Account::Associations, which has has_one :user (line 42). Real SSO links sit in identities, but the requirement asks for new work.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "map the external SSO identifier to the local `Account` model using the associations defined in `Account::Associations`",
+   "why": "Account::Associations exists (associations.rb:3) but holds no identity or SSO link; has_one :user only (line 42). SSO identity maps through Identity on User.",
+   "doubt": true
+  }
+ },
+ "MT-FT-002-B-q12": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "The system context includes 'Access Control' as a key feature.",
+   "why": "The system description has no 'Access Control' feature (see evidence file, features list). A false statement about the given context. The 'staff' role is the story word.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "The system context includes 'Access Control' as a key feature.",
+   "why": "The system description in the evidence file has no 'Access Control' feature. No 'staff' role found in docs or app/models.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "nginx config uses proxy_set_header Authorization '' and proxy_hide_header Set-Cookie and Access-Control headers",
+   "why": "admin_optional_object_storage_proxy.md lines 49-53 show these directives, lines 88-89 the quoted effects, line 71 the own ACAO header.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "nginx config uses proxy_set_header Authorization '', proxy_hide_header Set-Cookie and hides Access-Control-Allow-* headers",
+   "why": "All directives and the quoted 'Prevents...' lines are in mastodon/docs/admin_optional_object_storage_proxy.md lines 49-53 and 88-89.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q02": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general presigned URL demands. Redis comes from the system description. No named part of the product is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general presigned URL, TTL, logging and Redis (from system description) demands. No named part of the product. Values are its own choice.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "app/lib/attachment_batch.rb limits S3 batch delete size; limit comment at line 4",
+   "why": "attachment_batch.rb lines 4-7 hold the S3 limit comment and LIMIT constant; line 112 uses each_slice(LIMIT).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "app/lib/attachment_batch.rb:4 states the S3 batch delete object limit",
+   "why": "File exists. Line 4 is the comment on the maximum objects per S3 API call (LIMIT, line 7). each_slice is a requested approach.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bucket must support ACLs; Object Ownership 'ACLs enabled'; S3_PERMISSION variable",
+   "why": "admin_config.md:813 gives the ACL and Object Ownership text; S3_PERMISSION is at admin_config.md:856.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Bucket must support ACLs; Object Ownership set to 'ACLs enabled'; S3_PERMISSION variable",
+   "why": "mastodon/docs/admin_config.md:813 says the same. S3_PERMISSION is documented with value private (admin_optional_object_storage.md:180-189).",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "AWS_SECRET_ACCESS_KEY, SWIFT_PASSWORD and .env.production are credential and config names",
+   "why": "admin_config.md lines 823-870 list the AWS and SWIFT variables; admin_config.md:12 documents .env.production.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs list AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, SWIFT_USERNAME, SWIFT_PASSWORD; .env.production",
+   "why": "All names are in admin_config.md (lines 823-870). .env.production is documented at admin_config.md:12. Environment variables are the documented config method.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SiteUpload.where(var: key).first_or_initialize(var: key) with a unique index on var",
+   "why": "app/models/form/admin_settings.rb:119 has this exact line; db/schema.rb:1102 has the unique index on site_uploads.var.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "SiteUpload.where(var: key).first_or_initialize(var: key) pattern",
+   "why": "Exact line at app/models/form/admin_settings.rb:119, keys from UPLOAD_KEYS. A unique index on var exists (db/schema.rb:1102).",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q07": {
+  "judge1": {
+   "label": "U",
+   "kind": "not_usable",
+   "claim": "When ENV['S3_PERMISSION'] is unset or empty, the dump attachment is uploaded with 'private' permissions",
+   "why": "Contradicts itself: the description says an empty value is the exception. backup.rb:21 gives nil for empty. Public value warning also contradicts 'any value gives private'.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "not_usable",
+   "claim": "private unless ENV['S3_PERMISSION'] is explicitly set to an empty string. If it contains any value, default to private",
+   "why": "Self-contradiction: empty string gives non-private in the description and in backup.rb:21, but the criterion says unset or empty gives private. Code facts are correct.",
+   "doubt": true
+  }
+ },
+ "MT-FT-003-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Proxy adds Content-Security-Policy default-src 'none'; form-action 'none' and X-Content-Type-Options nosniff",
+   "why": "admin_optional_object_storage_proxy.md lines 73-74 show both add_header lines exactly.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Proxy adds Content-Security-Policy default-src 'none'; form-action 'none' and X-Content-Type-Options nosniff",
+   "why": "admin_optional_object_storage_proxy.md lines 73-74 show both add_header lines exactly.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q09": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "Configure the Rails 'ActiveStorage' service to use signed URLs for private media",
+   "why": "config/application.rb:8 has active_storage/engine commented out; docs and code use Paperclip. It treats ActiveStorage as present.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "Configure the Rails 'ActiveStorage' service to use signed URLs for private media. Set 'expires_in' to 300 seconds.",
+   "why": "Not in docs. config/application.rb:8 has active_storage/engine commented out; Mastodon uses Paperclip (backup.rb:21 has_attached_file). No ActiveStorage use found in app.",
+   "doubt": true
+  }
+ },
+ "MT-FT-003-B-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and SWIFT_PASSWORD are storage credentials",
+   "why": "admin_config.md lines 823-870 list these variables as storage configuration.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs list AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and SWIFT_PASSWORD as S3 and Swift credentials",
+   "why": "Names are in admin_config.md:823-870 and admin_optional_object_storage.md:64. The rest is a demand.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon uses environment variables for configuration; storage credentials listed",
+   "why": "admin_config.md:12 describes .env.production and environment variables; lines 823-870 list the credentials.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon uses environment variables for configuration; docs list AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, SWIFT_PASSWORD",
+   "why": "admin_config.md:10 says Mastodon uses environment variables as its configuration. Credential names at lines 823-870.",
+   "doubt": false
+  }
+ },
+ "MT-FT-003-B-q12": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General private bucket and signed URL demands. Visibility levels and media upload come from the system description; s3:ListBucket is a standard name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Demands for a private bucket, signed URLs, own TTL values. Visibility levels come from the system description. S3 policy names are standard. No product name claim.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Suspending a server removes follow relationships between local accounts and its accounts; not restored on un-suspend.",
+   "why": "admin_moderation.md:74 says exactly this.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Suspending a server removes follow relationships between local and its accounts; not restored on un-suspend.",
+   "why": "admin_moderation.md:74 says exactly this.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q02": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "hide the local actor's profile and posts from the remote user and disallow mentions of that local actor by the remote user",
+   "why": "spec_activitypub.md:375 says hidden from the local user, mentions by that local user. Item reverses the direction. Doc wording is unclear, so doubt.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "hide the local actor's profile and posts from the remote user and disallow mentions of that local actor by the remote user",
+   "why": "spec_activitypub.md:375 says hidden from the local user. Code block.rb blocks the remote account against the local one. Also 'update visibility settings' is unbacked.",
+   "doubt": true
+  }
+ },
+ "MT-FT-005-B-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only MUST demands, a new config flag and an admin role. No product name is stated as existing or working.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for rejection, 403, log and a new config flag. 'Admin' role is documented (admin_roles.md:14) and only used generally. No unsupported product claim.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General authorization demand. 'actor' is an ActivityPub term; 'policy engine' is a new component. No product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general authorization demands, a new 'policy engine' to build, and ActivityPub 'actor' (standard term). No named product part.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Rate limiting demand. Redis is in the system description; Sidekiq is a third-party library. No product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Redis is in the system description. Sidekiq is a third-party library (also in docs). 429, thresholds and queueing are the requirement's own choices.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon interprets a remote Block activity on a local actor as a signal to hide profile and posts and disallow mentions.",
+   "why": "Repeats spec_activitypub.md:375 closely. The doc's actor wording is ambiguous, so doubt.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Block activity with local object: hide actor's profile and posts from local user, disallow mentions.",
+   "why": "Repeats spec_activitypub.md:375 closely. Meaning of 'target actor' is unclear and may be reversed against code (block.rb), so doubt.",
+   "doubt": true
+  }
+ },
+ "MT-FT-005-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The existing Account model has a `domain` attribute that holds the account's domain.",
+   "why": "db/schema.rb:156 accounts table has string 'domain'. Not in the docs folder. Other parts are demands or new names.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Account model has a `domain` attribute that identifies the user's home server.",
+   "why": "db/schema.rb:154-156 accounts table has string column domain; app/models/account.rb exists. Other sentences are requirements.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "ActivityPub objects carry a 'suspended' property (http://joinmastodon.org/ns#suspended); suspended remote accounts return empty data.",
+   "why": "spec_activitypub.md:323 and 703-717 say the same; process_account_service.rb:165-170 reads json['suspended'].",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'suspended' property, namespace http://joinmastodon.org/ns#suspended; remote suspended account cannot be unsuspended locally, returns empty data.",
+   "why": "spec_activitypub.md:323,705,712 back all of it. process_account_service.rb:165-168 sets suspension from json['suspended'].",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demand to check domain-level actions. Allowlist/blocklist and instance moderation come from the system description. No product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Allowlist/blocklist and Instance-level moderation come from the system description. The rest is general authorization demands. No product name claim.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Mastodon interprets a remote Block activity on a local actor as hide profile and posts, and disallow mentions.",
+   "why": "Matches spec_activitypub.md:375. Item calls the hidden actor the remote one; the doc reading is ambiguous, so doubt.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Block activity with local object: hide actor's profile and posts from local user, disallow mentions.",
+   "why": "spec_activitypub.md:375 says it. Code block.rb makes remote account block local target, so 'remote actor' reading fits. Doc wording is ambiguous.",
+   "doubt": true
+  }
+ },
+ "MT-FT-005-B-q11": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Idempotency demand. 'updated_at' is a Rails standard column; the unique constraint and status records are new work. No product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only requirement choices (idempotency, unique constraint, updated_at timestamp). No product part is stated as existing. 'cut-off' is story wording.",
+   "doubt": false
+  }
+ },
+ "MT-FT-005-B-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "A remote account marked suspended via the remote 'suspended' flag cannot be unsuspended locally.",
+   "why": "spec_activitypub.md:705 says it; account_policy.rb:24 allows unsuspend only if suspension_origin_local.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Remote account marked suspended via 'suspended' flag cannot be unsuspended locally; Update from remote removing the flag lifts it.",
+   "why": "spec_activitypub.md:705 says it. Code: process_account_service.rb:163-169 unsuspends only on missing flag; account_policy.rb:24 unsuspend needs local origin.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Rack::Attack is a third-party library; the rest asks for new limits. No product part is claimed as existing.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Rack::Attack is a third-party library name. Other text is demands and own choices (429, per user and IP). Elasticsearch is in the system description.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts do not appear in search results, even with full text search opt-in.",
+   "why": "user_posting.md:96-101 says the same, including the opt-in case.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts do not appear in search results, even with full text search opt-in.",
+   "why": "docs/user_posting.md:96-101 says the same.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "status.searchable_text feeds field(:text, analyzer: 'verbatim') in app/chewy/statuses_index.rb.",
+   "why": "statuses_index.rb:60 holds this exact field; searchable_text is in status/search_concern.rb:26 and joins status parts.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "searchable_text in app/chewy/statuses_index.rb feeds the verbatim text field; it aggregates status components.",
+   "why": "statuses_index.rb:60 matches. status/search_concern.rb:26-33 joins spoiler text, plain text, poll options and media descriptions.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Block, mute and Redis come from the system description. The rest are requested behaviours and values. No product name is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Block, mute and Redis come from the story or system description. The rest are demands and own values.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says basic and full-text search allow logged-in users to find results.",
+   "why": "user_network.md:78 and :86 say this. Requiring login is the requirement's own demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Documentation says basic and full-text search allow logged-in users to find results.",
+   "why": "docs/user_network.md:78 and :86 say this. The anonymous block is the requirement's own demand.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "statuses_index.rb:60 defines the text field with the 'verbatim' analyzer, fed by status.searchable_text.",
+   "why": "Line 60 of app/chewy/statuses_index.rb matches exactly; Chewy is used (app/chewy).",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "statuses_index.rb:60 text field uses the 'verbatim' analyzer and status.searchable_text.",
+   "why": "app/chewy/statuses_index.rb:60 matches exactly. Chewy is a third-party library.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Posts with the Quiet Public level do not appear in search results.",
+   "why": "user_posting.md:101 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts must not appear in search results (documentation says so).",
+   "why": "docs/user_posting.md:101 states this for Quiet Public.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Instance blocklist, allowlist and Elasticsearch come from the system description. All other text is requested behaviour. No product name is claimed.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Instance blocklist and allowlist come from the system description. Everything else is demands. Elasticsearch filters are generic.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "status.searchable_text feeds the field(:text, ...) with the verbatim analyzer at statuses_index.rb:60.",
+   "why": "statuses_index.rb:60 matches; 'content' analyzer exists as the stemmed sub-field; Chewy is used.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "status.searchable_text feeds field(:text) with verbatim analyzer at app/chewy/statuses_index.rb:60.",
+   "why": "Line 60 of statuses_index.rb matches exactly. searchable_text exists in status/search_concern.rb:26.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q10": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "This implies that search is a feature restricted to authenticated users",
+   "why": "Docs say logged-in users, but api/v2/search_controller.rb allows anonymous search; only pagination and remote resolve return 401. Unsure if the sentence is a claim.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "This implies that search is a feature restricted to authenticated users.",
+   "why": "Docs user_network.md:78 only say logged-in users can search. Code api/v2/search_controller.rb uses authorize_if_got_token! and has anonymous branches, so anonymous search seems possible.",
+   "doubt": true
+  }
+ },
+ "MT-FT-006-B-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts do not appear in search results, even with full text search opt-in.",
+   "why": "user_posting.md:101 says the same.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Quiet Public posts do not appear in search results, even with full text search opt-in.",
+   "why": "docs/user_posting.md:96-101 says the same for Quiet Public.",
+   "doubt": false
+  }
+ },
+ "MT-FT-006-B-q12": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Elasticsearch is in the system description. All else is general hardening advice and requested configuration. No product claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Elasticsearch comes from the system description. Only general hardening demands. No product-specific claim.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q01": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only new-feature demands (recovery passphrase, Argon2id, log, rate limit). No existing named part is claimed. 'E2EE messages' is read as the target. Nothing found for recovery key in docs or code.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic key recovery demands. Argon2id and scrypt are standard names. 'E2EE messages' is read as a target, not a claim.",
+   "doubt": true
+  }
+ },
+ "MT-NF-001-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Private mentions are shown as conversations that load as a thread.",
+   "why": "docs/user_network.md:111-115 says the private mentions column lists conversations and clicking loads the thread. Chronological order is unchecked.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Private mention conversations are shown as threads",
+   "why": "user_network.md:111-115 describes private mentions and conversation threads. Rest is a demand.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Replies to a private mention are displayed in a thread.",
+   "why": "docs/user_network.md:111-115 supports private mentions and thread loading. The encryption part is a demand, not a claim.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Replies to a private mention display in a thread",
+   "why": "Private mentions and their threads are in user_network.md:115. The encryption demand is a target.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs say Mastodon is not an encrypted messaging app; admins may access the text; 'Specific People' visibility.",
+   "why": "docs/user_posting.md:132 has the quote word for word. 'Specific People' is at user_posting.md:122. Rest are demands. Signal Protocol and AES are standard names.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Docs warn Mastodon is not an encrypted messaging app; 'Specific People' visibility",
+   "why": "Quote is exact in user_posting.md:132. 'Specific People' is in user_posting.md:122.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only demands: no logging of keys or plaintext, redacted logs, custom log filter (new). No existing product part is named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general logging demands. No product name checked as a claim.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Private mentions column lists conversations; clicking one loads the thread.",
+   "why": "Quote matches docs/user_network.md:115 word for word. Conversation id plus participants exists in app/models/account_conversation.rb:75. 'Private Mentions' is in en.json.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Private mentions column shows a list of conversations; clicking loads the thread",
+   "why": "Quote is exact in user_network.md:115.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q07": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The 'thread_by_conversation!' method does not access the 'body' attribute of the status object",
+   "why": "Method and lines 11, 96 are real (notification_mailer.rb). But Status has no 'body' attribute (it has 'text'). The method only sets mail headers and uses a bigint id, not a UUID.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_name_form",
+   "claim": "The 'thread_by_conversation!' method does not access the 'body' attribute of the status object",
+   "why": "Status has a 'text' column, no 'body' (db/schema.rb:1166). The lines :11 and :96 and the method are correct. Only the attribute name is doubtful.",
+   "doubt": true
+  }
+ },
+ "MT-NF-001-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "The 'private mentions' view shows grouped conversations; 'Specific People' posts; conversation_id field.",
+   "why": "docs/user_network.md:115 and user_posting.md:122 support. statuses.conversation_id exists (app/models/status.rb:20). 'thread_id' is offered as an alternative new name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Private mentions view lists conversations; loads the thread when clicked",
+   "why": "user_network.md:115 matches. 'Specific People' is in user_posting.md:122. conversation_id exists in db/schema.rb:1177.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q09": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "thread_by_conversation! in notification_mailer.rb groups replies in a thread.",
+   "why": "app/mailers/notification_mailer.rb:11,96-104 sets In-Reply-To and References from the conversation id. Other text is a demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "thread_by_conversation! method in notification_mailer.rb manages grouping of replies",
+   "why": "notification_mailer.rb:11 and :96 exist; headers built from conversation id only.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "thread_by_conversation! in app/mailers/notification_mailer.rb groups replies for private messages.",
+   "why": "Method exists at notification_mailer.rb:96 and sets threading headers from the conversation. UUID and no-plaintext points are demands.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "thread_by_conversation! in app/mailers/notification_mailer.rb groups replies",
+   "why": "notification_mailer.rb:96 sets In-Reply-To and References headers from conversation id; no body used. The UUID is the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q11": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "the content of 'Specific People' posts is E2EE, the metadata (sender, recipients, timestamp) is visible to the server",
+   "why": "docs/user_posting.md:132 says Mastodon is not an encrypted messaging app and admins may read the text. So the content is not E2EE now.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "While the content of 'Specific People' posts is E2EE, the metadata is visible to the server",
+   "why": "Docs user_posting.md:132 say Mastodon is not encrypted; admins may read the text. No E2EE in docs or code (grep).",
+   "doubt": false
+  }
+ },
+ "MT-NF-001-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Clicking a conversation in the private mentions column loads the associated thread.",
+   "why": "docs/user_network.md:113-115 says the private mentions column lists conversations and clicking loads the thread.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Private mentions column; clicking a conversation loads the associated thread",
+   "why": "mastodon/docs/user_network.md:115 says the same.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q01": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "verify the user is valid by checking `@resource.active_for_authentication?`; suspended or deactivated users must be denied",
+   "why": "Name exists (user.rb:220) but it only returns !account.memorial?, not suspended or deactivated. Used for a different purpose. Mailer use only.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "active_for_authentication? is a Devise method (third-party); exists in repo only in user_mailer.rb:25. Requirement asks for new checks, no claim about current behaviour.",
+   "doubt": true
+  }
+ },
+ "MT-NF-002-q02": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Visibility levels Public, Quiet Public, Followers, Specific People and their feed distribution",
+   "why": "user_posting.md lines 78-110 give the four levels and the timeline and home feed rules the item uses.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Visibility levels Public, Quiet Public, Followers, Specific People exist",
+   "why": "docs/user_posting.md lines 81-83 and 96, 122 list these levels. Other sentences are requirements.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Followers permalink needs login on the same website as a follower",
+   "why": "Quote matches user_posting.md line 109. Public timelines and Specific People rules match lines 78-84.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Followers-post permalink requires being logged in on the same website as a follower",
+   "why": "Quote matches docs/user_posting.md:109. Levels Public, Followers, Specific People exist in user_posting.md lines 81-126.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands on logs, backups and errors. Sensitivity classes come from the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General data protection demands. 'Direct messages' and 'Specific People' come from system description and docs without added claims.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Followers visibility rules are in user_posting.md (logged in on same site)",
+   "why": "user_posting.md exists; lines 105-110 state the Followers permalink rule and the Public timeline rule.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Follower-only permalink needs login on same site, per user_posting.md",
+   "why": "docs/user_posting.md:109 says permalink needs login on same website as a follower or mentioned person. File exists.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q06": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "`UPDATE posts SET published = true ...`; `scheduled_at` set to nil on publication, 'as seen in the announcement.rb model pattern'",
+   "why": "announcement.rb:51 matches, but it is the Announcement model. No posts table (schema has statuses) and no published column for posts.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "`scheduled_at` set to nil on publish, as in announcement.rb model pattern (line 51)",
+   "why": "app/models/announcement.rb:51 has update!(published: true, published_at: Time.now.utc, scheduled_at: nil). Table name 'posts' in the SQL is an e.g. example.",
+   "doubt": true
+  }
+ },
+ "MT-NF-002-q07": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story: author-only access to waiting posts. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats story criterion 4 and 2. No product-specific claim.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story: scheduled posts stay hidden. No product name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: hidden until publication. No named product part.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q09": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The documentation shows `update!(published: true, published_at: Time.now.utc, scheduled_at: nil)` in `announcement.rb`",
+   "why": "Grep of docs finds no announcement.rb or update!. Line is only in the repo (announcement.rb:51). Also `Post` model is not in Mastodon.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The documentation shows `update!(published: true, published_at: Time.now.utc, scheduled_at: nil)` in `announcement.rb`",
+   "why": "Line exists only in app/models/announcement.rb:51, not in the documentation folder. Also invents Post.where and post.scheduled?.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General demands on exactly-once publication, retry and idempotency. No product-specific name.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General idempotency and transaction demands. No product-specific name.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q11": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Repeats the story: hidden until publication time. Only general visibility words.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only repeats the story and generic hiding behaviour. No named product part.",
+   "doubt": false
+  }
+ },
+ "MT-NF-002-q12": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Own choices: 10 per hour, HTTP 429, new Redis key. rack-attack is a third-party library; Redis is in the system description.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Limit values and key name are the requirement's own choice. rack-attack is a third-party library, redis is in the system description.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q01": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'List-ID' header built in notification_mailer.rb:90 as <#{@type}.#{@me.username}.#{Rails.configuration.x.local_domain}>",
+   "why": "Code line app/mailers/notification_mailer.rb:90 matches exactly; local_domain set in config/initializers/1_hosts.rb:12.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "List-ID header built in notification_mailer.rb:90 from type, username, local_domain",
+   "why": "notification_mailer.rb:90 holds exactly this List-ID format string with @me.username and Rails.configuration.x.local_domain.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q02": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands; the 50-100 limit is an e.g. choice. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General length validation; the 50-100 limit is the requirement's own example choice. No named product parts.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q03": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "30-character limit for display_name as in user profile documentation; Rails length validation",
+   "why": "docs/user_profile.md:18 says up to 30 characters by default; account.rb:125 validates length maximum 30.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "30-character display_name limit as in user profile documentation",
+   "why": "user_profile.md:18 says up to 30 characters by default; account.rb:125 has the length validation. React and Rails come from the system description.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q04": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General owner-only authorization with 401/403 as own choice. No named part of the product.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General authorization requirement. Status codes are the requirement's own choice; no named product parts.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q05": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General owner-only update requirement; no project-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General owner-only authorization demand; no project-specific names.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q06": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General owner-only update requirement; no project-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General owner-only authorization demand; no project-specific names.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q07": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "30-character limit for display_name as in user profile documentation; Rails model validation",
+   "why": "docs/user_profile.md:18 says 30 characters by default; account.rb:125 validates maximum 30. Database limit is a demand.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "30-character display_name limit as in user profile documentation",
+   "why": "user_profile.md:18 says display name up to 30 characters by default; account.rb:125 validates display_name length.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q08": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General owner-only update requirement; no project-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General owner-only authorization demand; no project-specific names.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q09": {
+  "judge1": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The project documentation shows `skip_before_action :update_user_sign_in` in `instance_actors_controller.rb`",
+   "why": "Code has it (instance_actors_controller.rb:12), but the docs folder has no such text. `Accounts::ProfileController` exists nowhere in app or config.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "The project documentation shows `skip_before_action :update_user_sign_in` in `instance_actors_controller.rb`",
+   "why": "Code has it at instance_actors_controller.rb:12, but the documentation folder has no match for update_user_sign_in. The claim about the documentation is unsupported.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q10": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Reserved-name check is a general demand; 'Mastodon' comes from the system description. No product part named.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Reserved-word list is the requirement's own choice. 'Mastodon' comes from the system description. No product claim.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q11": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Escaping demand; Rails h, sanitize, raw, html_safe are framework names. The 'name' property fact is in spec_activitypub.md:243-244, and the passage label is not decisive.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "'name' is the display name property",
+   "why": "spec_activitypub.md:244 says name is used as profile display name. Escaping helpers are Rails standard names.",
+   "doubt": false
+  }
+ },
+ "MT-TR-001-q12": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Audit-log demand with own fields; ActiveSupport::Notifications is a framework name. No product part claimed as existing.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Asks for an audit log with fields; names no existing product part. ActiveSupport::Notifications is a Rails standard name.",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q01": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "supported image formats are PNG, JPG, HEIF, WEBP, and AVIF, with a limit of up to 16MB (passage 15)",
+   "why": "user_posting.md:52 gives this for post images. user_profile.md:26 says avatars are WEBP, PNG, GIF, JPG up to 2MB. Wrong case.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "supported image formats are PNG, JPG, HEIF, WEBP, and AVIF, with a limit of up to 16MB (passage 15)",
+   "why": "user_posting.md:52 gives this for post images. For avatars the docs say WEBP, PNG, GIF, JPG up to 2MB (user_profile.md:26).",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q02": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "image processing pipeline (triggered by 'file.content_type == 'image/gif'' in app/models/concerns/account/avatar.rb)",
+   "why": "avatar.rb:14 only adds a static PNG style for GIFs. It does not trigger the pipeline. File, convert_options and vips exist.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Pipeline triggered by file.content_type == 'image/gif' in app/models/concerns/account/avatar.rb; convert_options",
+   "why": "avatar.rb:14 has that condition and convert_options '-coalesce'. Docs admin_config.md:224 say Mastodon uses ImageMagick by default.",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q03": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general logging demands. Rails logger and ELK are standard names. No product-specific claim.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Logging demands with own values (WARN, 90 days). Rails logger and ELK are stack or third-party names.",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q04": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "passage 15 lists formats for post attachments, not profile pictures",
+   "why": "user_posting.md:52 lists these formats for post images. Allow-list and 5MB are its own choices.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic validation demand. Formats are 'e.g.' and the 5MB limit is its own choice. The rationale itself says passage 15 is for post attachments.",
+   "doubt": true
+  }
+ },
+ "MT-TR-002-q05": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Only WEBP, PNG, GIF, or JPG formats; 2MB; onboarding.profile.upload_avatar",
+   "why": "user_profile.md:26 says the same. Key onboarding.profile.upload_avatar exists in app/javascript locales. Code limit may be 8MB with vips.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Only WEBP, PNG, GIF, or JPG permitted, 2MB limit; onboarding.profile.upload_avatar",
+   "why": "user_profile.md:26 gives the formats and 2MB. onboarding.profile.upload_avatar exists in onboarding/profile.tsx:35.",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q06": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "avatar.rb:14 shows logic branching on file.content_type; allow-list webp, png, gif, jpeg",
+   "why": "avatar.rb:6 has these four MIME types and line 14 branches on content_type. Paperclip is in Gemfile (kt-paperclip). marcel is standard.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "avatar.rb:14 branches on file.content_type; allow-list image/webp, png, gif, jpeg",
+   "why": "app/models/concerns/account/avatar.rb:6 has the same four MIME types, and line 14 branches on file.content_type. 'Project documentation' wording is loose.",
+   "doubt": true
+  }
+ },
+ "MT-TR-002-q07": {
+  "judge1": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "images can be PNG, JPG, HEIF, WEBP, or AVIF and have a limit of up to 16MB (passage 15)",
+   "why": "user_posting.md:52 is about post images. user_profile.md:26 says avatars are WEBP, PNG, GIF, JPG up to 2MB.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "images can be PNG, JPG, HEIF, WEBP, or AVIF and have a limit of up to 16MB (passage 15)",
+   "why": "user_posting.md:52 says this for post attachments. Avatars: WEBP, PNG, GIF, JPG up to 2MB (user_profile.md:26; avatar.rb:6-7).",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q08": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Per user_profile.md, only WEBP, PNG, GIF, or JPG formats are permitted",
+   "why": "user_profile.md:26 says so. account.rb:89 includes Account::Avatar. upload_button.label exists as a locale key, but its link to avatars is vague.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "rather than relying solely on the client-provided extension or the 'upload_button.label' context",
+   "why": "upload_button.label is the compose button text for post media (upload_button.jsx:13), not avatars. Docs say 2MB (user_profile.md:26), but avatar.rb:7 gives 8MB with vips.",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q09": {
+  "judge1": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Only general demands about storage and display, repeating the story. No named product part.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "General storage and display demands. Names no part of the product.",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q10": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Passage 15 mentions that images are downscaled",
+   "why": "user_posting.md:52 says images are downscaled to 8.3 megapixels. ImageMagick and Sharp are third-party names.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Sanitize and re-encode demand. 'Images are downscaled' matches user_posting.md:52. ImageMagick and Sharp are third-party names.",
+   "doubt": false
+  }
+ },
+ "MT-TR-002-q11": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "passage 15 details limits for post attachments",
+   "why": "user_posting.md:52 gives limits for post images. Format list is given as 'such as' for platform support, which holds for posts.",
+   "doubt": true
+  },
+  "judge2": {
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "why": "Generic validation demand. 'such as' formats come from posts docs (user_posting.md:52), but the text asks for them as a choice; avatar allows only WEBP/PNG/GIF/JPG. Unclear.",
+   "doubt": true
+  }
+ },
+ "MT-TR-002-q12": {
+  "judge1": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Rails controller update action scoped to current_account for the avatar endpoint",
+   "why": "app/controllers/api/v1/accounts/credentials_controller.rb:9,14 use current_account and permit :avatar. 403 is its own choice.",
+   "doubt": false
+  },
+  "judge2": {
+   "label": "S",
+   "kind": "none",
+   "claim": "Update action scoped to `current_account`, not a user-supplied ID",
+   "why": "current_account is used in settings/profiles_controller.rb:27 and api/v1/accounts/credentials_controller.rb:9 for profile updates. 403 is the requirement's own choice.",
+   "doubt": false
+  }
+ }
+}

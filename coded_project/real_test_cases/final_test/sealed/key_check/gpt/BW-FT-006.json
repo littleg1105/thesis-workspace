@@ -1,0 +1,56 @@
+{
+ "identifiers": [
+  {
+   "name": "IAuthorizationHandler",
+   "ok": true,
+   "why": "Named handler interface used to define resource authorization rules."
+  },
+  {
+   "name": "IAuthorizationService",
+   "ok": true,
+   "why": "Named service interface whose default implementation evaluates authorization handlers."
+  },
+  {
+   "name": "AuthorizationService",
+   "ok": true,
+   "why": "Named authorization implementation with a consistent interface across teams."
+  }
+ ],
+ "facts": [
+  {
+   "number": 1,
+   "ok": true,
+   "why": "Decisions explicitly consider the resource, user, and requested operations."
+  },
+  {
+   "number": 2,
+   "ok": true,
+   "why": "Developers explicitly implement one or more handlers for the resource."
+  },
+  {
+   "number": 3,
+   "ok": true,
+   "why": "Default service calls handlers to find at least one approving handler."
+  },
+  {
+   "number": 4,
+   "ok": true,
+   "why": "Bulk reads fit poorly and likely duplicate authorization logic elsewhere."
+  },
+  {
+   "number": 5,
+   "ok": true,
+   "why": "Per-resource handler loops explicitly require care with database calls."
+  },
+  {
+   "number": 6,
+   "ok": true,
+   "why": "Server-only authorization requires clients to maintain UI flow logic."
+  },
+  {
+   "number": 7,
+   "ok": true,
+   "why": "Additional handlers explicitly support sources such as scoped user API keys."
+  }
+ ]
+}

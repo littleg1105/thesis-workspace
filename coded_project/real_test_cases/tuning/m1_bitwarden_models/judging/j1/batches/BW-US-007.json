@@ -1,0 +1,55 @@
+{
+ "story_id": "BW-US-007",
+ "project": "bitwarden",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "BW-US-007-q01",
+   "text": "**Title.** Centralized Authorization Logic\n\n**Description.** The system must centralize authorization logic in a single location or pattern.\n\n**Rationale.** The documentation states that authorization logic should be centralized (passage 5).\n\n**Acceptance criteria.**\n- Verify that authorization logic is centralized and consistently applied across the system.\n\n**Implementation notes.** Use ASP.NET Core resource-based authorization to centralize authorization logic.\n"
+  },
+  {
+   "qid": "BW-US-007-q02",
+   "text": "**Title.** Revocable access to shared credentials\n\n**Description.** Administrators must be able to revoke access to shared credentials.\n\n**Rationale.** The acceptance criteria explicitly require that access can be revoked (passage 5 implies authorization decisions must support revocation through role modifications).\n\n**Acceptance criteria.**\n- Access can be revoked\n\n**Implementation notes.** Revoke access by modifying user roles or collection memberships within the authorization system (passage 5).\n"
+  },
+  {
+   "qid": "BW-US-007-q03",
+   "text": "**Title.** Role-Based Access Control for Collections\n\n**Description.** The system must enforce role-based access control for collections within an organization.\n\n**Rationale.** The documentation states that authorization logic decides whether a user is permitted to carry out an action (passage 3).\n\n**Acceptance criteria.**\n- Verify that organization admins can assign roles to users.\n- Verify that access to collections is granted based on user roles.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-007-q04",
+   "text": "**Title.** Revoke access to shared collections\n\n**Description.** Access to shared collections must be revocable by administrators.\n\n**Rationale.** The acceptance criteria require access revocation, and the documentation mentions that authorization decisions can depend on organization settings and relationships (passage 5).\n\n**Acceptance criteria.**\n- Access can be revoked\n\n**Implementation notes.** Implement revocation by updating collection membership and role assignments within the authorization system.\n"
+  },
+  {
+   "qid": "BW-US-007-q05",
+   "text": "**Title.** Revocation of access to shared collections\n\n**Description.** Administrators must be able to revoke access to shared collections and items.\n\n**Rationale.** The acceptance criteria explicitly require that access can be revoked (passage 5 implies authorization decisions can be dynamic).\n\n**Acceptance criteria.**\n- Access can be revoked\n\n**Implementation notes.** Implement revocation logic within authorization handlers to invalidate access tokens for collections (passage 6).\n"
+  },
+  {
+   "qid": "BW-US-007-q06",
+   "text": "**Title.** Secure Encryption Key Sharing\n\n**Description.** The system must securely share encryption keys when items are added to collections.\n\n**Rationale.** The documentation states that encryption keys are shared securely (passage 13).\n\n**Acceptance criteria.**\n- Encryption keys are shared using secure methods.\n- Only authorized users can access the shared encryption keys.\n\n**Implementation notes.** Use content-encryption-keys and key wrap mechanisms to securely share encryption keys.\n"
+  },
+  {
+   "qid": "BW-US-007-q07",
+   "text": "**Title.** Authorization Logic Separation\n\n**Description.** The system must separate authorization logic from other concerns.\n\n**Rationale.** The documentation states that a solution to the authorization problem should separate authorization logic from other concerns (passage 5).\n\n**Acceptance criteria.**\n- Authorization logic is centralized and separate from other concerns.\n- Authorization checks are handled by a dedicated service.\n\n**Implementation notes.** Use ASP.NET Core resource-based authorization to separate authorization logic.\n"
+  },
+  {
+   "qid": "BW-US-007-q08",
+   "text": "**Title.** Secure Encryption Key Sharing\n\n**Description.** The system must securely share encryption keys for items within collections.\n\n**Rationale.** The documentation states that content-encryption-keys are used for vault items and file attachments (passage 16).\n\n**Acceptance criteria.**\n- Verify that encryption keys are securely shared and accessible only to authorized users.\n\n**Implementation notes.** Use content-encryption-keys and key wrap mechanisms to securely share encryption keys.\n"
+  },
+  {
+   "qid": "BW-US-007-q09",
+   "text": "**Title.** Collection-based credential sharing with role-based access control\n\n**Description.** Items must be shareable to collections and access must be granted based on user roles within those collections.\n\n**Rationale.** The documentation states that authorization decisions for organization resources may depend on the user's role, their collection relationships, organization settings, provider relationships, and other factors (passage 5).\n\n**Acceptance criteria.**\n- Items can be shared to collections\n- Collection access is role-based\n- Access can be revoked\n\n**Implementation notes.** Implement role-based authorization using ASP.NET Core resource-based authorization handlers for collection resources (passage 6).\n"
+  },
+  {
+   "qid": "BW-US-007-q10",
+   "text": "**Title.** Share credentials with collections via role-based access\n\n**Description.** Items must be shareable to collections with role-based access control for organization vaults.\n\n**Rationale.** The documentation states that authorization logic uses role-based authorization in organizational contexts and that collection management enhances permission structures (passage 4).\n\n**Acceptance criteria.**\n- Items can be shared to collections\n- Collection access respects role-based permissions\n- Access can be revoked\n\n**Implementation notes.** Implement role-based authorization using ASP.NET Core resource-based authorization handlers (passage 6) and centralize logic as recommended (passage 5).\n"
+  },
+  {
+   "qid": "BW-US-007-q11",
+   "text": "**Title.** Resource-Based Authorization\n\n**Description.** The system must use ASP.NET Core resource-based authorization for managing access to collections.\n\n**Rationale.** The documentation states that ASP.NET Core resource-based authorization is used for managing access to resources (passage 6).\n\n**Acceptance criteria.**\n- Verify that ASP.NET Core resource-based authorization is implemented for managing access to collections.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-007-q12",
+   "text": "**Title.** Collection-based credential sharing with role-based access\n\n**Description.** Items must be shareable to collections and access must be granted based on user roles within the organization.\n\n**Rationale.** The documentation states that authorization decisions can depend on the user's role, their collection relationships, organization settings, provider relationships, and other factors (passage 5).\n\n**Acceptance criteria.**\n- Items can be shared to collections\n- Collection access is role-based\n- Access can be revoked\n\n**Implementation notes.** Implement role-based authorization handlers for collection resources using ASP.NET Core resource-based authorization (passage 6).\n"
+  }
+ ]
+}

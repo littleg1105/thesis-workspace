@@ -1,0 +1,55 @@
+{
+ "story_id": "MM-US-007",
+ "project": "mattermost",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "MM-US-007-q01",
+   "text": "**Title.** Bot Account Creation and Management\n\n**Description.** Bot accounts must be creatable through the system console with proper configuration options.\n\n**Rationale.** The documentation states that bot accounts can be created when EnableBotAccountCreation is set to true (passage 10).\n\n**Acceptance criteria.**\n- Bot accounts can be created via System Console > Integrations > Bot Accounts\n- Bot accounts cannot be used for login\n- Bot account creation setting can be toggled in config.json\n\n**Implementation notes.** Configuration must respect EnableBotAccountCreation setting and DisableBotsWhenOwnerIsDeactivated behavior\n"
+  },
+  {
+   "qid": "MM-US-007-q02",
+   "text": "**Title.** Enable personal access tokens for integration authentication\n\n**Description.** Personal access tokens must be configurable for integration authentication workflows.\n\n**Rationale.** The documentation states that personal access tokens can be enabled through the System Console when the setting 'EnableUserAccessTokens' is set to true (passage 8).\n\n**Acceptance criteria.**\n- Configuration setting EnableUserAccessTokens can be set to true\n- Users can create personal access tokens in Profile > Security\n- Tokens can be used to authenticate against the API with full account access\n\n**Implementation notes.** Configure config.json setting 'EnableUserAccessTokens': true\n"
+  },
+  {
+   "qid": "MM-US-007-q03",
+   "text": "**Title.** Enable Personal Access Tokens\n\n**Description.** The system shall allow the configuration of whether users can create personal access tokens for integrations.\n\n**Rationale.** The documentation states that personal access tokens can be enabled or disabled (passage 8).\n\n**Acceptance criteria.**\n- The system allows enabling or disabling personal access tokens via the System Console.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-007-q04",
+   "text": "**Title.** Allow integrations to configure webhooks\n\n**Description.** Incoming and outgoing webhooks must be configurable by system administrators\n\n**Rationale.** The documentation confirms that incoming webhooks can be enabled/disabled and that outgoing webhooks have configurable settings (passages 3, 4, 5, 6).\n\n**Acceptance criteria.**\n- System Console shows Integrations > Incoming Webhooks section when enabled\n- System Console shows Integrations > Outgoing Webhooks section when enabled\n- Configuration values for webhook settings are accessible via config.json\n- Webhook timeout setting can be adjusted (passage 6)\n\n**Implementation notes.** Ensure webhook enablement settings are configurable and properly secured\n"
+  },
+  {
+   "qid": "MM-US-007-q05",
+   "text": "**Title.** Disable bot accounts when owner is deactivated\n\n**Description.** Bot accounts must be automatically disabled when their owner user account is deactivated.\n\n**Rationale.** The documentation states that bot accounts can be disabled when owner is deactivated through the setting 'DisableBotsWhenOwnerIsDeactivated' (passage 11).\n\n**Acceptance criteria.**\n- Configuration setting DisableBotsWhenOwnerIsDeactivated can be set to true\n- When enabled, bot accounts are disabled upon user deactivation\n- Bot accounts remain active when setting is disabled\n\n**Implementation notes.** Configure config.json setting 'DisableBotsWhenOwnerIsDeactivated': true\n"
+  },
+  {
+   "qid": "MM-US-007-q06",
+   "text": "**Title.** Enable bot account creation\n\n**Description.** Bot accounts must be creatable by administrators through the System Console\n\n**Rationale.** The documentation states that bot account creation can be enabled via the System Console (passage 10).\n\n**Acceptance criteria.**\n- Bot accounts appear in the System Console under Integrations > Bot Accounts when enabled\n- Administrators can create new bot accounts through the UI\n- Created bot accounts are listed with proper identification\n\n**Implementation notes.** Configure 'EnableBotAccountCreation' to true in config.json\n"
+  },
+  {
+   "qid": "MM-US-007-q07",
+   "text": "**Title.** Integration Permission Scoping\n\n**Description.** Integration permissions must be configurable to control username override capabilities.\n\n**Rationale.** The documentation states that username override for integrations is controlled by EnablePostUsernameOverride setting (passage 7).\n\n**Acceptance criteria.**\n- Integrations can be configured to allow username override\n- Default behavior prevents username override when setting is false\n- Configuration affects webhooks, slash commands, and OAuth apps\n\n**Implementation notes.** Permission scoping must respect EnablePostUsernameOverride setting and default behavior\n"
+  },
+  {
+   "qid": "MM-US-007-q08",
+   "text": "**Title.** Enable Personal Access Tokens\n\n**Description.** The system shall allow the configuration of personal access tokens for integrations.\n\n**Rationale.** The documentation states that personal access tokens can be enabled or disabled (passage 8).\n\n**Acceptance criteria.**\n- The system allows enabling or disabling personal access tokens via the System Console.\n\n**Implementation notes.** The `EnableUserAccessTokens` setting in `config.json` should be configurable.\n"
+  },
+  {
+   "qid": "MM-US-007-q09",
+   "text": "**Title.** Enable Outgoing Webhooks\n\n**Description.** The system shall allow the configuration of outgoing webhooks for public channels.\n\n**Rationale.** The documentation states that outgoing webhooks can be enabled or disabled (passage 4).\n\n**Acceptance criteria.**\n- The system allows enabling or disabling outgoing webhooks via the System Console.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-007-q10",
+   "text": "**Title.** Enable Outgoing Webhooks\n\n**Description.** The system must allow the creation of webhook tokens for public channels.\n\n**Rationale.** The documentation states that outgoing webhooks can be enabled to allow external integrations to be triggered by specific words in public channels (passage 4).\n\n**Acceptance criteria.**\n- The system allows the creation of webhook tokens for public channels.\n\n**Implementation notes.** Configure the `EnableOutgoingWebhooks` setting in the `config.json` file to `true`.\n"
+  },
+  {
+   "qid": "MM-US-007-q11",
+   "text": "**Title.** Set Integration Request Timeout\n\n**Description.** The system must allow the configuration of the timeout for external integration HTTP requests.\n\n**Rationale.** The documentation states that the timeout for external integration HTTP requests can be configured (passage 6).\n\n**Acceptance criteria.**\n- The system allows the configuration of the timeout for external integration HTTP requests.\n\n**Implementation notes.** Configure the `OutgoingIntegrationRequestsDefaultTimeout` setting in the `config.json` file.\n"
+  },
+  {
+   "qid": "MM-US-007-q12",
+   "text": "**Title.** Enable Bot Account Creation\n\n**Description.** The system shall allow the creation of bot accounts for integrations.\n\n**Rationale.** The documentation states that bot account creation can be enabled or disabled (passage 10).\n\n**Acceptance criteria.**\n- The system allows enabling or disabling bot account creation via the System Console.\n\n**Implementation notes.** The `EnableBotAccountCreation` setting in `config.json` should be configurable.\n"
+  }
+ ]
+}

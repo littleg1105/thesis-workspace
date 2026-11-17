@@ -1,0 +1,55 @@
+{
+ "story_id": "BW-US-002",
+ "project": "bitwarden",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "BW-US-002-q01",
+   "text": "**Title.** Derive vault decryption key from master password\n\n**Description.** Derive vault decryption key from entered master password using PBKDF2-SHA256 with 600,000 iterations.\n\n**Rationale.** Passage 6 states master-key is derived from user's master password using PBKDF2 or Argon2id with email as salt and synchronized KDF parameters producing a 256-bit key (passage 6).\n\n**Acceptance criteria.**\n- Vault decryption key is derived using PBKDF2-SHA256 with 600,000 iterations\n- Derived key length is 256-bit\n- Derivation uses email address as salt and synchronized KDF parameters\n\n**Implementation notes.** Use PBKDF2-SHA256 with 600,000 iterations and email salt as specified in crypto guide\n"
+  },
+  {
+   "qid": "BW-US-002-q02",
+   "text": "**Title.** Track and lock account after excessive failed attempts\n\n**Description.** Implement rate limiting and lockout mechanism for master password authentication failures.\n\n**Rationale.** The acceptance criteria require failed attempts to be tracked (user story).\n\n**Acceptance criteria.**\n- Track failed authentication attempts per account\n- Lock account temporarily after configurable number of failures\n- Return appropriate error message to user\n\n**Implementation notes.** Implement authentication failure tracking as standard security practice\n"
+  },
+  {
+   "qid": "BW-US-002-q03",
+   "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The system must decrypt vault items client-side using the derived vault decryption key.\n\n**Rationale.** The documentation states that the user key is used to decrypt the user's vault (passage 10).\n\n**Acceptance criteria.**\n- The system must decrypt vault items using the derived vault decryption key.\n- The decryption must occur client-side.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-002-q04",
+   "text": "**Title.** Vault unlock using master password\n\n**Description.** Derive vault decryption key from master password using PBKDF2-SHA256 with 600,000 iterations.\n\n**Rationale.** Passage 6 states master-key derivation uses PBKDF2-SHA256 with 600,000 iterations for key stretching (passage 6).\n\n**Acceptance criteria.**\n- Vault decryption key is derived using PBKDF2-SHA256 with exactly 600,000 iterations\n- Derived key length is 256 bits\n- KDF uses user's email address as salt and synchronized KDF parameters\n\n**Implementation notes.** Use PBKDF2-SHA256 with 600,000 iterations and email salt as documented\n"
+  },
+  {
+   "qid": "BW-US-002-q05",
+   "text": "**Title.** Client-side vault decryption after master password verification\n\n**Description.** Decrypt vault items client-side using derived decryption key after password authentication.\n\n**Rationale.** Passage 10 describes userKey being stored in account state after token response processing (passage 10).\n\n**Acceptance criteria.**\n- Vault items are decrypted using client-side derived key after authentication\n- Decryption occurs before any server interaction\n- No plaintext vault data is transmitted to server\n\n**Implementation notes.** Implement client-side decryption using userKey from account state\n"
+  },
+  {
+   "qid": "BW-US-002-q06",
+   "text": "**Title.** Decrypt vault items client-side after key derivation\n\n**Description.** Decrypt all vault items using the derived key as content-encryption-key.\n\n**Rationale.** The documentation states that content-encryption-keys decrypt vault items (passage 2).\n\n**Acceptance criteria.**\n- Each vault item is decrypted using its associated content-encryption-key\n- Decryption occurs entirely client-side without server involvement\n- Encrypted items remain encrypted at rest on server\n\n**Implementation notes.** Implement content-encryption-key usage as described in passage 2\n"
+  },
+  {
+   "qid": "BW-US-002-q07",
+   "text": "**Title.** Track and limit failed vault unlock attempts\n\n**Description.** Track failed unlock attempts and enforce account recovery policies.\n\n**Rationale.** Passage 7 mentions serverAuthorizationMasterKeyHash is derived and sent to server for authentication, implying authentication failures are handled by server (passage 7).\n\n**Acceptance criteria.**\n- Failed unlock attempts are recorded server-side\n- Account recovery options are available after failed attempts\n- Rate limiting applies to unlock attempts\n\n**Implementation notes.** Implement failure tracking based on authentication flow described in passage 7\n"
+  },
+  {
+   "qid": "BW-US-002-q08",
+   "text": "**Title.** Failed Attempt Tracking\n\n**Description.** The system must track and log failed vault unlock attempts.\n\n**Rationale.** The user story specifies that failed attempts must be tracked.\n\n**Acceptance criteria.**\n- System tracks failed unlock attempts\n- Failed attempts are logged\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-002-q09",
+   "text": "**Title.** Failed Attempt Tracking\n\n**Description.** The system must track and log failed vault unlock attempts.\n\n**Rationale.** The user story specifies that failed attempts must be tracked.\n\n**Acceptance criteria.**\n- The system must log each failed vault unlock attempt.\n- The system must provide a mechanism to review logged failed attempts.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-002-q10",
+   "text": "**Title.** Master Password Authentication\n\n**Description.** The system must allow users to authenticate using their master password.\n\n**Rationale.** The documentation states that the system uses MasterPasswordAuthenticationData to authenticate with a master password (passage 7).\n\n**Acceptance criteria.**\n- User can enter master password\n- System verifies the master password\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-002-q11",
+   "text": "**Title.** Client-Side Vault Decryption\n\n**Description.** The system must decrypt vault items client-side using the derived vault decryption key.\n\n**Rationale.** The documentation states that the user key is used to decrypt the user's vault (passage 10).\n\n**Acceptance criteria.**\n- The system must decrypt vault items correctly using the derived vault decryption key.\n- The system must not decrypt vault items with an incorrect vault decryption key.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "BW-US-002-q12",
+   "text": "**Title.** Master Password Authentication\n\n**Description.** The system must allow users to authenticate using their master password.\n\n**Rationale.** The documentation states that the system uses MasterPasswordAuthenticationData for authenticating with a password (passage 7).\n\n**Acceptance criteria.**\n- The system must accept a valid master password and authenticate the user.\n- The system must reject an invalid master password and prevent authentication.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "MT-FT-003",
+  "kind": "standard",
+  "title": "Move media files to an external cloud storage bucket",
+  "story": "As an administrator, I want to store my server's uploaded media in an external cloud storage bucket with a dedicated service account, so that media stays available to visitors without exposing more data than needed.",
+  "acceptance_criteria": [
+    "Visitors can fetch a single media file if they know its address, but nobody can browse or enumerate the bucket contents.",
+    "The service account used by the server gets only the rights it needs for the bucket, and no rights on other resources.",
+    "Buckets created long ago are checked for old public-access settings that could override the new rules.",
+    "Large media uploads from the server complete reliably without failed or partial transfers.",
+    "Access rules for public visitors and for the server account are kept separate and are easy to review."
+  ],
+  "barebones_story": "As an admin, I want to move our media uploads to cloud storage.",
+  "fact_sheet": {
+    "source_files": ["admin_optional_object_storage.md"],
+    "identifiers": ["S3_FORCE_SINGLE_REQUEST", "mastodon-readwrite", "s3:GetObject", "s3:*"],
+    "generic_terms": ["S3", "Wasabi", "IAM policy", "Access Control"],
+    "facts": [
+      "The bucket policy should allow objects to be anonymously readable but not listable.",
+      "The public policy grants only the s3:GetObject action on objects in the bucket.",
+      "Old buckets must not give Everyone read access through Wasabi's legacy Access Control settings.",
+      "Legacy Access Control read access allows listing objects and takes precedence over the IAM policy.",
+      "A separate mastodon-readwrite policy grants read and write access to the bucket using s3:*.",
+      "A dedicated mastodon user is created and the mastodon-readwrite policy must be enabled for it.",
+      "S3_FORCE_SINGLE_REQUEST must be set to true to handle large uploads properly."
+    ]
+  }
+}

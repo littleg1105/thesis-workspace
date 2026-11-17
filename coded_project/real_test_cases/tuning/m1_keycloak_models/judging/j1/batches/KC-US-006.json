@@ -1,0 +1,55 @@
+{
+ "story_id": "KC-US-006",
+ "project": "keycloak",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "KC-US-006-q01",
+   "text": "**Title.** Grant Type Configuration\n\n**Description.** The system shall allow specification of allowed grant types during client registration\n\n**Rationale.** The documentation states that the `default` provider uses Keycloak Client Representation format which supports configuring clients exactly as configured through the admin console, including protocol mappers (passage 5).\n\n**Acceptance criteria.**\n- Registration API accepts grant types configuration\n- Registered clients can be configured with specific grant types\n- API validates grant type specifications\n\n**Implementation notes.** Use client representation to store grant type configurations\n"
+  },
+  {
+   "qid": "KC-US-006-q02",
+   "text": "**Title.** Client Type Configuration\n\n**Description.** The system shall allow configuration of clients as public or confidential during registration.\n\n**Rationale.** The user story requires that clients can be configured as public or confidential.\n\n**Acceptance criteria.**\n- The system shall allow configuration of clients as public or confidential.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-006-q03",
+   "text": "**Title.** Registration Access Token\n\n**Description.** The system shall provide a registration access token upon successful client registration.\n\n**Rationale.** The documentation states that the response will include a registration access token (passage 3).\n\n**Acceptance criteria.**\n- The system shall return a registration access token in the response upon successful client registration.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-006-q04",
+   "text": "**Title.** Client ID and secret generation during registration\n\n**Description.** During client registration, Keycloak must generate a unique client ID and secret automatically.\n\n**Rationale.** The documentation states that the Client Registration Service provides built-in support for Keycloak Client Representations and returns a registration access token (passage 1).\n\n**Acceptance criteria.**\n- Client ID is generated automatically upon registration\n- Client secret is generated automatically upon registration\n- Both values are included in the registration response\n\n**Implementation notes.** Use the /realms/{realm}/clients-registrations/default endpoint to create clients, which returns generated client ID and secret (passage 5).\n"
+  },
+  {
+   "qid": "KC-US-006-q05",
+   "text": "**Title.** Client Configuration Options\n\n**Description.** The system shall allow configuration of clients as public or confidential during registration.\n\n**Rationale.** The user story requires that clients can be configured as public or confidential.\n\n**Acceptance criteria.**\n- The system shall provide an option to configure a client as public or confidential during registration.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-006-q06",
+   "text": "**Title.** Allowed grant types specification during registration\n\n**Description.** Clients must be configurable with specific allowed grant types during registration.\n\n**Rationale.** The documentation mentions that client representations can be configured with protocol mappers and grant types (passage 5), and the Resource Owner Password Credentials grant requires explicit enablement (passage 12).\n\n**Acceptance criteria.**\n- Registration response includes allowed grant types configuration\n- Client can be restricted to specific grant types\n- Configuration is persisted in client representation\n\n**Implementation notes.** Specify grant types in the client representation during creation (passage 5).\n"
+  },
+  {
+   "qid": "KC-US-006-q07",
+   "text": "**Title.** Client Type Configuration\n\n**Description.** The system shall allow configuration of clients as public or confidential during registration.\n\n**Rationale.** The user story specifies that clients can be configured as public or confidential.\n\n**Acceptance criteria.**\n- The system allows configuration of clients as public or confidential.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-006-q08",
+   "text": "**Title.** Client Registration Policies\n\n**Description.** The system shall enforce client registration policies to limit who can register new clients and under which conditions.\n\n**Rationale.** The documentation states that client registration policies provide a way to limit who can register new clients (passage 10).\n\n**Acceptance criteria.**\n- The system enforces client registration policies.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-006-q09",
+   "text": "**Title.** OAuth 2.1 Compliance\n\n**Description.** The system shall support OAuth 2.1 client profiles for confidential and public clients.\n\n**Rationale.** The documentation states that the system supports OAuth 2.1 client profiles (passage 15).\n\n**Acceptance criteria.**\n- The system shall support OAuth 2.1 client profiles for confidential and public clients.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-006-q10",
+   "text": "**Title.** Customizable Token Lifetimes\n\n**Description.** Token lifetimes can be customized per client during registration\n\n**Rationale.** The documentation indicates token lifetime customization is possible per client (passage 3).\n\n**Acceptance criteria.**\n- Registration API allows specifying access token expiration\n- Refresh token expiration can be configured per client\n- Default token lifetimes can be overridden via client settings\n\n**Implementation notes.** Set token expiration values in client representation during creation\n"
+  },
+  {
+   "qid": "KC-US-006-q11",
+   "text": "**Title.** Client ID and Secret Generation\n\n**Description.** The system shall automatically generate client ID and secret during registration\n\n**Rationale.** The documentation indicates that registering a client through the service returns a Client Representation including client configuration (passage 5) and that registration access tokens are provided for client management (passage 3).\n\n**Acceptance criteria.**\n- Newly registered clients receive a unique client ID\n- Confidential clients receive a generated client secret\n- Secrets are stored securely in the database\n\n**Implementation notes.** Use the existing client representation creation flow to generate identifiers\n"
+  },
+  {
+   "qid": "KC-US-006-q12",
+   "text": "**Title.** Client ID and Secret Generation\n\n**Description.** During client registration, Keycloak must generate unique client ID and secret\n\n**Rationale.** The documentation states that client registration creates clients with generated identifiers (passage 1).\n\n**Acceptance criteria.**\n- Client creation response includes generated client_id\n- Client creation response includes generated client_secret\n- Newly created clients appear in admin console with assigned IDs\n\n**Implementation notes.** Use ClientRegistration.create() API method to generate identifiers\n"
+  }
+ ]
+}

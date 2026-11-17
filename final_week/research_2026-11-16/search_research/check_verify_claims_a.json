@@ -1,0 +1,131 @@
+{
+ "checks": [
+  {
+   "n": 1,
+   "result": "partly",
+   "what_the_source_says": "Table shows convex (alpha 0.8) above RRF on 4 datasets: SciFact 0.753 vs 0.730, FiQA 0.496 vs 0.464, HotpotQA 0.699 vs 0.675, FEVER 0.744 vs 0.721. nDCG@1000 (SciFact @100). Out-of-domain, MiniLM dense.",
+   "caveat": "Only 4 datasets read, 9 and the +0.015 low end not checked. Gains are small. Tuned weight needs a labeled set, which you have only in small size."
+  },
+  {
+   "n": 2,
+   "result": "confirmed",
+   "what_the_source_says": "HotpotQA BM25 0.682, dense MiniLM 0.520; FEVER 0.689 vs 0.558; FiQA dense 0.467 vs BM25 0.315. Convex 0.699 (HotpotQA), 0.744 (FEVER). nDCG@1000, zero-shot.",
+   "caveat": "MiniLM is a small model and the sets are Wikipedia and finance, not product docs. Direction is useful, size is not."
+  },
+  {
+   "n": 3,
+   "result": "confirmed",
+   "what_the_source_says": "Model card: Qwen3-Reranker-0.6B MTEB-R 65.80, MTEB-Code 73.42; 4B 69.76 and 81.20; BGE-reranker-v2-m3 57.03 and 41.38. Top-100 from Qwen3-Embedding-0.6B, authors' own runs.",
+   "caveat": "Vendor numbers, not independent. Code score is for code retrieval tasks, not docs. Test on your own data and check local runtime support."
+  },
+  {
+   "n": 4,
+   "result": "confirmed",
+   "what_the_source_says": "Table 7, MTEB English v2 retrieval: Qwen3-Embedding-0.6B 61.83, gte-Qwen2-7B-instruct 58.09, multilingual-e5-large-instruct 53.47. Table 1 lists 32K length. all-mpnet-base-v2 is not in the paper.",
+   "caveat": "Authors' own benchmark. No mpnet comparison, so the gain over your current model is unknown. 384-token limit for mpnet is from model docs, not this paper."
+  },
+  {
+   "n": 5,
+   "result": "confirmed",
+   "what_the_source_says": "MLDR nDCG@10 averages: dense 52.5, sparse 62.2, multi-vector 57.6, dense+sparse 64.8. MIRACL dev: dense 69.2, dense+sparse 70.4. The paper calls the model M3-Embedding.",
+   "caveat": "MLDR is long documents in many languages. Gain on short product-doc sections is likely nearer the small MIRACL gain."
+  },
+  {
+   "n": 6,
+   "result": "confirmed",
+   "what_the_source_says": "bge-large, no reranker, cov-nDCG@10: structure cut +0.041 (Wiki), +0.019 (QASPER); heading path vs placebo +0.0099 and +0.0161; LLM context vs placebo -0.012 and +0.005; routing -0.0326 and -0.0147.",
+   "caveat": "Structure-cut and LLM-context figures are derived from Table 2, not pre-registered tests. Wikipedia and QASPER are not product docs. The LLM-context sign flips."
+  },
+  {
+   "n": 7,
+   "result": "confirmed",
+   "what_the_source_says": "Top-20 failure rate 5.7%: contextual embeddings 3.7% (35% fewer); plus contextual BM25 2.9% (49% fewer); plus Cohere rerank of top 150, 1.9% (67% fewer). Gemini embeddings. Under 200,000 tokens fits in prompt.",
+   "caveat": "Vendor test on its own data. The 49% case has no reranker, as claimed. The 16,384 context limit is the student's own fact."
+  },
+  {
+   "n": 8,
+   "result": "confirmed",
+   "what_the_source_says": "Listwise LLM grader pruned about 68% of chunks, kept about 96% recall, added about 0.7 s. Pointwise fixed cutoff fails (scores not calibrated), but no figures given. Naive top-N: 7% pruned at 98% recall.",
+   "caveat": "Vendor blog, label-set size not stated. Pointwise failure is argued in words, not measured with numbers."
+  },
+  {
+   "n": 9,
+   "result": "partly",
+   "what_the_source_says": "Llama2-7B, Natural Questions: gold only 0.5642, one near distractor 0.4283. Paper says up to -0.38 (-67%) in some cases, and one distractor peaks at -25%. No '19 to 24 percent' line found.",
+   "caveat": "The 0.4283 drop is about 24% relative, so the figure is derived. The 18-distractor count is unchecked. Small 7B model, short passages."
+  },
+  {
+   "n": 10,
+   "result": "confirmed",
+   "what_the_source_says": "115 synthetic support queries, BM25+dense hybrid, K=10, 512-token chunks. Hit@10 baseline 51.30 to 47.83 with fusion and rerank. Top-3 gains not significant after correction (adj p 0.125 to 1.0). Near-duplicates blamed.",
+   "caveat": "Small set of 115 synthetic queries, one KB. Closest to product docs of all claims, but weak power."
+  },
+  {
+   "n": 11,
+   "result": "partly",
+   "what_the_source_says": "Hybrid baseline MRR@10 0.430; regex router to BM25-only 0.524 (+21.8%). Expanders and reranker alone 0.292 to 0.316 (-26% to -32%); full pipeline -40.6%, router plus expander -41.3%.",
+   "caveat": "Vendor blog. LLM conditions ran on only 2 of 12 repos, so directional. Python code queries, not docs."
+  },
+  {
+   "n": 12,
+   "result": "confirmed",
+   "what_the_source_says": "Vector-based agentic RAG won 68% of pairwise comparisons over the hierarchical node system. 1,200 SEC filings, 75 questions. Bottleneck named: retrieval at the table-of-contents level.",
+   "caveat": "Financial filings, large corpus, 75 questions. Small structured docs may behave differently. Does not test PageIndex itself exactly."
+  },
+  {
+   "n": 13,
+   "result": "confirmed",
+   "what_the_source_says": "Repo reports 98.7% on FinanceBench for Mafin 2.5, self-reported by VectifyAI. No judge model named; human annotations for ambiguous items; no independent check. Competitor results listed as not public.",
+   "caveat": "Treat as marketing. The page itself says the benchmark has ground-truth errors and mostly single-document tests."
+  },
+  {
+   "n": 14,
+   "result": "partly",
+   "what_the_source_says": "RankZephyr 7B reranking BM25 top-100: DL19 nDCG@10 0.5058 to 0.7420. Also tested DL20 to DL22, BEIR NEWS and COVID, and NovelEval.",
+   "caveat": "Number is right, but 'only web-search data' is too strong: BEIR sets are included. Still no product-doc test. A 7B listwise model is slow on local hardware."
+  },
+  {
+   "n": 15,
+   "result": "partly",
+   "what_the_source_says": "GraphRAG-Bench Novel set, fact retrieval accuracy, GPT-4o-mini: RAG+rerank 60.92, MS-GraphRAG 49.29, LightRAG 58.62, but HippoRAG2 60.14. LightRAG 100,832 tokens per query vs 879 for vanilla RAG.",
+   "caveat": "Graph methods are close or slightly below, not clearly worse. HippoRAG2 is omitted from the range. Token baseline is vanilla RAG, not reranked. Fiction novels."
+  },
+  {
+   "n": 16,
+   "result": "confirmed",
+   "what_the_source_says": "Abstract of arXiv 2608.01507 (2 Aug 2026), SWE-QA: semantic search 65.2% correct, grep subagent (deep agentic search) 46.2%. Semantic search cost under half per correct answer. Preprint, not peer-reviewed.",
+   "caveat": "Only the abstract was read. Questions are about whole repos; your exact-name lookups may differ. Not peer-reviewed."
+  },
+  {
+   "n": 17,
+   "result": "confirmed",
+   "what_the_source_says": "Pearson r between nDCG@k and utility (BERTScore change vs no context) is 'small but positive' and falls as k rises. TREC DL19/DL20, 43 and 54 queries, Llama-3-8B 8-bit. Values only in figures.",
+   "caveat": "Very few queries and web-search data. Text shows '4343 and 5454', a typo for 43 and 54. No numbers to quote."
+  },
+  {
+   "n": 18,
+   "result": "partly",
+   "what_the_source_says": "Table 1, BM25, Kendall tau: eRAG 0.301 to 0.629 over five sets (0.426 to 0.629 on NQ, TriviaQA, HotpotQA). KILT provenance 0.007 to 0.216. Answer-containing 0.232 to 0.398. Direction holds.",
+   "caveat": "Quoted ranges are wrong, so do not copy them. The conclusion that eRAG beats the label metrics holds. Short-answer tasks, T5 FiD reader; long requirements may differ."
+  },
+  {
+   "n": 19,
+   "result": "confirmed",
+   "what_the_source_says": "Llama2-7B, Natural Questions: gold only 0.5642; one near distractor 0.4283; ADORE hard negatives 0.4068, 0.3815, 0.3626 for 1, 2, 4 distractors.",
+   "caveat": "Short passages and one small model. The hard-negative setting is a different prompt layout from the near-distractor setting."
+  },
+  {
+   "n": 20,
+   "result": "partly",
+   "what_the_source_says": "Kappa over 32 prompts 0.20 to 0.64 (text also says 0.62 once). Paraphrases of best prompt: mean kappa 0.50 to 0.72. The oracle scores 0.892, 0.747, 0.864, 0.947 were not found on this page.",
+   "caveat": "Kappa part holds. The oracle and Gemini numbers need another source (maybe a different paper). Do not cite them from this one."
+  },
+  {
+   "n": 21,
+   "result": "confirmed",
+   "what_the_source_says": "Table 4, DROP: clustered SE 1.34 vs naive 0.44 (ratio about 3). Equation 9: delta 0.03, 80% power, alpha 0.05, paired, no clustering gives about 969 items. Recommends paired differences.",
+   "caveat": "969 uses fictional but reasonable inputs and no clusters. It is a rough guide. With 15 stories only large effects can show."
+  }
+ ],
+ "notes": "The weakest claims are 18 and 20: the quoted ranges in 18 are wrong, and the oracle numbers in 20 are not in the cited paper. Claim 1 says 9 datasets but only 4 were read, and claim 15 leaves out HippoRAG2, which scores close to reranked RAG. Claims 11, 13 and 7 are vendor tests, so treat them as hints, not proof."
+}

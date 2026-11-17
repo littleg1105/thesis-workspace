@@ -1,0 +1,55 @@
+{
+ "story_id": "MM-US-001",
+ "project": "mattermost",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "MM-US-001-q01",
+   "text": "**Title.** SAML Attribute Configuration Access\n\n**Description.** Administrators shall be able to configure SAML attributes for role assignment through the system console.\n\n**Rationale.** Passage 14 states that SAML attribute settings are accessed through System Console > SAML 2.0 (passage 14), and passage 13 mentions using SAML attributes to apply roles (passage 13).\n\n**Acceptance criteria.**\n- SAML attribute configuration accessible via System Console interface\n- Attribute mapping fields for role assignment are configurable\n- Validation of attribute mappings against identity provider\n\n**Implementation notes.** Implement SAML attribute configuration UI as described in passage 14\n"
+  },
+  {
+   "qid": "MM-US-001-q02",
+   "text": "**Title.** SAML Request Signature\n\n**Description.** Mattermost must generate a signed SAML request (AuthNRequest) using the SHA-256 algorithm.\n\n**Rationale.** The documentation states that Mattermost generates a signed SAML request (AuthNRequest) using the SHA-256 algorithm (passage 3).\n\n**Acceptance criteria.**\n- Verify that the SAML request (AuthNRequest) is signed using the SHA-256 algorithm.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-001-q03",
+   "text": "**Title.** Session Token Duration\n\n**Description.** Mattermost must configure the session token duration to ensure users can continue using the system during SSO outages.\n\n**Rationale.** The documentation states that users with valid session tokens can continue using Mattermost uninterrupted during an SSO outage (passage 13).\n\n**Acceptance criteria.**\n- Verify that the session token duration is configured appropriately to handle SSO outages.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-001-q04",
+   "text": "**Title.** SAML Response Validation\n\n**Description.** Mattermost must validate SAML responses from the Identity Provider (IdP) to ensure they are properly signed and encrypted.\n\n**Rationale.** The documentation states that Mattermost supports different types of SAML responses and validates them (passage 4).\n\n**Acceptance criteria.**\n- Verify that Mattermost validates SAML responses for proper signing and encryption.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-001-q05",
+   "text": "**Title.** Support SAML response validation\n\n**Description.** System must validate incoming SAML responses from identity provider\n\n**Rationale.** The documentation lists various SAML response types and their support status (passage 4).\n\n**Acceptance criteria.**\n- System validates signed and unsigned SAML responses\n- Supports encrypted and unencrypted assertions\n- Handles different response types as documented\n\n**Implementation notes.** Implement validation logic for all supported response types\n"
+  },
+  {
+   "qid": "MM-US-001-q06",
+   "text": "**Title.** Support Various SAML Response Types\n\n**Description.** Mattermost must support various SAML response types, including signed and encrypted assertions.\n\n**Rationale.** The documentation states that Mattermost supports different types of SAML responses (passage 4).\n\n**Acceptance criteria.**\n- Mattermost correctly processes and validates different types of SAML responses.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-001-q07",
+   "text": "**Title.** Implement Failover Mechanism for SSO Outages\n\n**Description.** Mattermost must implement a failover mechanism to handle SSO outages, ensuring users with valid session tokens can continue to access the system.\n\n**Rationale.** The documentation states that Mattermost supports failover mechanisms for SSO outages (passage 13).\n\n**Acceptance criteria.**\n- Users with valid session tokens can continue to access Mattermost during an SSO outage.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "MM-US-001-q08",
+   "text": "**Title.** SAML Attribute-Based Role Assignment\n\n**Description.** The system shall allow role assignment based on SAML user attributes during authentication.\n\n**Rationale.** The documentation indicates SAML attributes can be used to apply roles to specified users on login (passage 14).\n\n**Acceptance criteria.**\n- SAML attribute mapping configuration available in system console\n- Roles can be assigned based on attribute values\n- Attribute-based role assignment takes effect at login\n\n**Implementation notes.** Implement attribute mapping for role assignment in SAML configuration\n"
+  },
+  {
+   "qid": "MM-US-001-q09",
+   "text": "**Title.** Require RelayState parameter in SAML flow\n\n**Description.** System must handle RelayState parameter during SAML authentication\n\n**Rationale.** The documentation confirms RelayState must be passed back to client from identity provider (passage 8).\n\n**Acceptance criteria.**\n- RelayState parameter is processed during SAML flow\n- Error handling for missing RelayState is implemented\n- Integration with providers requiring RelayState works correctly\n\n**Implementation notes.** Configure identity provider settings to enable RelayState support\n"
+  },
+  {
+   "qid": "MM-US-001-q10",
+   "text": "**Title.** SAML Authentication Flow Support\n\n**Description.** The system shall support SP-initiated SAML authentication flow with proper request and response handling.\n\n**Rationale.** The documentation shows SAML AuthNRequest XML payload generation and response types support (passages 3 and 4).\n\n**Acceptance criteria.**\n- SP-initiated SAML request generates valid HTTP-Redirect binding\n- SAML responses are properly processed and validated\n- Signature validation works for signed assertions\n\n**Implementation notes.** Implement SAML request/response handling with support for signed assertions and encryption\n"
+  },
+  {
+   "qid": "MM-US-001-q11",
+   "text": "**Title.** SAML Metadata Endpoint Accessibility\n\n**Description.** The system shall provide a SAML metadata endpoint at /api/v4/saml/metadata for identity provider configuration.\n\n**Rationale.** Passage 6 states that SAML metadata XML can be obtained by calling the Mattermost RESTful API endpoint at /api/v4/saml/metadata (passage 6).\n\n**Acceptance criteria.**\n- Metadata endpoint returns valid XML configuration\n- Endpoint responds with HTTP 200 status\n- XML contains IdP certificate and endpoint URLs\n\n**Implementation notes.** Implement SAML metadata endpoint as documented in passage 6\n"
+  },
+  {
+   "qid": "MM-US-001-q12",
+   "text": "**Title.** SAML Response Support\n\n**Description.** Mattermost must fully support all types of SAML responses, including those with signed SAML assertions and encrypted SAML assertions.\n\n**Rationale.** The documentation states that Mattermost fully supports all types of SAML responses, including those with signed SAML assertions and encrypted SAML assertions (passage 4).\n\n**Acceptance criteria.**\n- Verify that Mattermost can process all types of SAML responses, including those with signed SAML assertions and encrypted SAML assertions.\n\n**Implementation notes.** (none)\n"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "story_id": "KC-US-003",
+ "project": "keycloak",
+ "n_items": 12,
+ "items": [
+  {
+   "qid": "KC-US-003-q01",
+   "text": "**Title.** Token Introspection Endpoint\n\n**Description.** The system shall provide an introspection endpoint to retrieve the active state of a token.\n\n**Rationale.** The documentation states that the introspection endpoint is used to retrieve the active state of a token (passage 8).\n\n**Acceptance criteria.**\n- The introspection endpoint returns the active state of a token when queried.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-003-q02",
+   "text": "**Title.** Access Token Validation Using Public Keys\n\n**Description.** The system shall allow resource servers to validate access tokens locally using public keys obtained from the certificate endpoint.\n\n**Rationale.** The documentation states that Keycloak issued access tokens are JSON Web Tokens (JWT) digitally signed and encoded using JSON Web Signature (JWS). Because they are encoded in this way, you can locally validate access tokens using the public key of the issuing realm. (passage 17)\n\n**Acceptance criteria.**\n- Resource servers can validate access tokens using public keys.\n- Public keys are obtained from the certificate endpoint.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-003-q03",
+   "text": "**Title.** Invalidate revoked tokens across services\n\n**Description.** Revoked tokens must be invalidated across all services using token revocation endpoint.\n\n**Rationale.** The documentation states that the token revocation endpoint revokes both refresh and access tokens and revokes user consent when revoking refresh tokens (passage 10).\n\n**Acceptance criteria.**\n- Revoked tokens cannot be used for API access\n- Revocation propagates to all services using the token\n- Revocation status is consistent across services\n\n**Implementation notes.** Call revocation endpoint and invalidate tokens in all relying services\n"
+  },
+  {
+   "qid": "KC-US-003-q04",
+   "text": "**Title.** Reject expired tokens\n\n**Description.** Resource servers must reject access tokens that have expired based on the token's expiration claim.\n\n**Rationale.** The documentation indicates that tokens have expiration and must be validated for expiration status (passage 17).\n\n**Acceptance criteria.**\n- Expired tokens are rejected during validation\n- Non-expired tokens are accepted\n- Clock skew is handled appropriately\n\n**Implementation notes.** Validate 'exp' claim in JWT before accepting token\n"
+  },
+  {
+   "qid": "KC-US-003-q05",
+   "text": "**Title.** Invalidate revoked tokens across services\n\n**Description.** Revoked tokens must be invalidated across all services using token revocation endpoint.\n\n**Rationale.** The token revocation endpoint revokes both refresh and access tokens, affecting all services (passage 10).\n\n**Acceptance criteria.**\n- Revoked tokens cannot be used for authentication\n- Revocation affects all services using the token\n- Revocation endpoint returns success status\n\n**Implementation notes.** Call revocation endpoint when revoking refresh tokens\n"
+  },
+  {
+   "qid": "KC-US-003-q06",
+   "text": "**Title.** Rejection of Expired Tokens\n\n**Description.** The system shall reject expired tokens when validating them through the introspection endpoint or local validation.\n\n**Rationale.** The user story specifies that expired tokens must be rejected.\n\n**Acceptance criteria.**\n- Expired tokens are rejected during validation.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-003-q07",
+   "text": "**Title.** Validate access tokens using public keys\n\n**Description.** Resource servers must validate Keycloak-issued access tokens locally using the realm's public keys without network calls.\n\n**Rationale.** The documentation states that access tokens are JWTs signed with RS256 and can be validated locally using the public key from the certificate endpoint (passage 7).\n\n**Acceptance criteria.**\n- Token validation succeeds using public key verification\n- Invalid tokens are rejected\n- Token expiration is checked\n\n**Implementation notes.** Use JWKS endpoint to fetch public keys and implement JWT validation library\n"
+  },
+  {
+   "qid": "KC-US-003-q08",
+   "text": "**Title.** Token Introspection Endpoint\n\n**Description.** The resource server must use the token introspection endpoint to retrieve the active state of a token.\n\n**Rationale.** The documentation states that the introspection endpoint is used to retrieve the active state of a token. In other words, you can use it to validate an access or refresh token. (passage 8)\n\n**Acceptance criteria.**\n- The introspection endpoint returns the active state of a token.\n- The resource server can validate tokens using the introspection endpoint.\n\n**Implementation notes.** Invoke the introspection endpoint to validate the active state of tokens.\n"
+  },
+  {
+   "qid": "KC-US-003-q09",
+   "text": "**Title.** Validate access tokens using public keys\n\n**Description.** Resource servers must validate Keycloak-issued access tokens locally using the realm's public keys without network calls.\n\n**Rationale.** The documentation states that access tokens are JWTs signed with RS256 and can be validated locally using the public key from the certificate endpoint (passage 17).\n\n**Acceptance criteria.**\n- Token validation succeeds using public key verification\n- Invalid tokens are rejected\n- Token expiration is checked\n\n**Implementation notes.** Use JWKS endpoint to fetch public keys and validate JWT signatures locally\n"
+  },
+  {
+   "qid": "KC-US-003-q10",
+   "text": "**Title.** Invalidation of Revoked Tokens\n\n**Description.** The resource server must invalidate revoked tokens across all services.\n\n**Rationale.** The user story states that revoked tokens must be invalidated across all services.\n\n**Acceptance criteria.**\n- Revoked tokens are invalidated across all services.\n\n**Implementation notes.** Ensure that revoked tokens are invalidated and cannot be used for further requests.\n"
+  },
+  {
+   "qid": "KC-US-003-q11",
+   "text": "**Title.** Token Revocation\n\n**Description.** The system shall provide an endpoint to revoke tokens, including both refresh tokens and access tokens.\n\n**Rationale.** The documentation states that the token revocation endpoint is used to revoke tokens (passage 10).\n\n**Acceptance criteria.**\n- Tokens can be revoked using the token revocation endpoint.\n\n**Implementation notes.** (none)\n"
+  },
+  {
+   "qid": "KC-US-003-q12",
+   "text": "**Title.** Validate access tokens using public keys\n\n**Description.** Resource servers must validate Keycloak-issued access tokens locally using the realm's public keys without network calls.\n\n**Rationale.** The documentation states that access tokens are JWTs signed with RS256 and can be validated locally using the realm's public key (passage 17).\n\n**Acceptance criteria.**\n- Token validation succeeds with correct public key\n- Invalid tokens are rejected\n- Token signature verification fails for tampered tokens\n\n**Implementation notes.** Use JWKS endpoint (passage 7) to retrieve public keys and implement JWT validation library\n"
+  }
+ ]
+}

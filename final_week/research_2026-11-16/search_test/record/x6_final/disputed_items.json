@@ -1,0 +1,38 @@
+{
+ "n_items": 3,
+ "stories": [
+  {
+   "story_id": "MT-US-001",
+   "project": "mastodon",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MT-US-001-q04",
+     "text": "**Title.** Secure Email Transmission\n\n**Description.** The system must transmit email verification links and any other registration-related emails over TLS to prevent interception.\n\n**Rationale.** Email addresses are high-sensitivity data. Intercepting verification emails could allow an attacker to complete the registration process for a victim's email.\n\n**Acceptance criteria.**\n- All outgoing emails containing verification links are sent over TLS.\n- The email server is configured to enforce STARTTLS or TLS.\n\n**Implementation notes.** Configure the SMTP server in Rails to use `enable_starttls_auto: true` and `openssl_verify_mode: :peer`.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MT-US-006",
+   "project": "mastodon",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MT-US-006-q30",
+     "text": "**Title.** Validate OIDC Tokens and Identities\n\n**Description.** The system must validate the ID token and access token received from the OIDC provider, including verifying the signature, issuer, audience, and expiration. The user's identity (subject) must be mapped correctly to the local account.\n\n**Rationale.** The user story acceptance criteria require that tokens are validated and the account is linked to the provider. While specific OIDC validation details are not in the provided passages, general OAuth 2 token endpoint behavior is described in passage 4, which implies token validation is part of the flow.\n\n**Acceptance criteria.**\n- The ID token signature is verified using the provider's public keys.\n- The issuer (iss) claim matches the configured OIDC provider URL.\n- The audience (aud) claim includes the Mastodon client ID.\n- The expiration (exp) and issued-at (iat) claims are within acceptable time windows.\n- The subject (sub) claim is used to link or create the local user account.\n\n**Implementation notes.** Use a trusted OIDC library to handle token validation. Ensure the JWKS (JSON Web Key Set) is fetched securely from the provider and cached appropriately.\n"
+    }
+   ]
+  },
+  {
+   "story_id": "MT-US-007",
+   "project": "mastodon",
+   "n_items": 1,
+   "items": [
+    {
+     "qid": "MT-US-007-q12",
+     "text": "**Title.** Verify HTTP Signatures for Incoming Federation Activities\n\n**Description.** The system must verify the cryptographic HTTP signatures of all incoming ActivityPub activities (such as Follow, Create, Announce, Like) from remote instances before processing them. Activities with invalid, missing, or expired signatures must be rejected and logged.\n\n**Rationale.** Federation relies on trust between servers. Without signature verification, malicious instances could impersonate users or inject fake content into timelines. The documentation implies signature verification is part of the federation protocol (System Context), and passage 9 explicitly requires HTTP signatures for specific requests, indicating the broader protocol relies on them.\n\n**Acceptance criteria.**\n- Incoming activities with valid signatures are processed.\n- Incoming activities with invalid signatures are rejected.\n- Incoming activities with missing signatures are rejected.\n- Signature verification failures are logged with the source instance identifier.\n\n**Implementation notes.** Use the existing HTTP signature verification middleware. Ensure the public key of the remote actor is fetched and cached securely. Reject requests where the signature does not match the actor's current public key.\n"
+    }
+   ]
+  }
+ ]
+}

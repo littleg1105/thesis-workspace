@@ -1,0 +1,77 @@
+export const meta = {
+  name: 'judge-mattermost-search-check',
+  description: 'Blind judging of the Mattermost search check: two Sonnet judges give S, G or U to each drawn requirement, one agent for each story, seat and part (32 agents)',
+  phases: [{ title: 'Judge', detail: 'one Sonnet agent for each story, seat and part of 18 items', model: 'sonnet' }],
+}
+
+// args: { run, round, seats, chunk_size, project, stories: [{story_id, n_items}], only?: [{story_id, seat, from}] }
+const A = args
+const ROOT = '/Users/georgeg/Documents/Uni Docs/Thesis'
+const R = 'coded_project/real_test_cases/study2/review_v2'
+const T = 'coded_project/real_test_cases/tuning'
+const P = `coded_project/real_test_cases/${A.project}`
+const REPO = `coded_project/real_test_cases/repos/${A.project}`
+const RUNDIR = `${T}/${A.run}`
+const ROUND = `${RUNDIR}/judging/${A.round}`
+
+const ROW = {
+  type: 'object',
+  properties: {
+    qid: { type: 'string' },
+    label: { type: 'string', enum: ['S', 'G', 'U'] },
+    kind: { type: 'string', enum: ['none', 'name_not_found', 'unsupported_detail', 'wrong_fact', 'wrong_name_form', 'wrong_purpose_or_case', 'not_usable'] },
+    claim: { type: 'string' },
+    why: { type: 'string' },
+    doubt: { type: 'boolean' },
+  },
+  required: ['qid', 'label', 'kind', 'claim', 'why', 'doubt'],
+}
+const SCHEMA = { type: 'object', properties: { rows: { type: 'array', items: ROW }, notes: { type: 'string' } }, required: ['rows', 'notes'] }
+
+const prompt = (s, seat, from, to) => `Workspace: ${ROOT}
+
+Background. SecReqGen is the tool of an MSc thesis. For a user story it writes security requirements with an LLM and retrieved project documentation. You are a judge. You label generated requirements ("items") of ONE story with S, G or U, and you give the kind of error for each U. Three versions of the tool wrote the items. They are mixed, and you must not know which version wrote an item. Another judge labels the same items, and you never see that judge's answers. The work is exploratory and changes no file.
+
+Story ${s.story_id}, product ${A.project}. Files (paths relative to the workspace):
+- The rules: ${R}/labelling_rules.md. Read all of it first. Follow its three steps and its rules for hard cases exactly. The rules were written for other products, which have a "fact sheet" and an evidence file with four parts. THIS product has no fact sheet. Where the rules name the fact sheet or the parts of the evidence, use the searches below in their place.
+- The evidence of the story: ${T}/_judging/evidence_x/${s.story_id}.md. It holds the story with its acceptance criteria and the system description. It holds NO documentation excerpts.
+- The documentation of the product: the folder ${P}/docs (45 Markdown files).
+- The source code of the product: the folder ${REPO}. The backend is in ${REPO}/server.
+- The items: ${ROUND}/batches/${s.story_id}.json (${s.n_items} items; each has "qid" and "text"). YOUR PART: the items at the positions ${from} to ${to} of the list "items" (the first item has position 1). Label these ${to - from + 1} items and no others.
+
+How to check a claim for this product:
+1. A project-specific claim is a statement that a named part of the product (a setting, a config key, a command, an endpoint, a file, a function, a class, a role, a default, a version) exists or behaves in a stated way. Check EACH such claim by search with grep, exact match: first the documentation folder, then the repository folder (search ${REPO}/server first, and the full repository only if the name is not there).
+2. Read the result as the rules read their table of names: "documentation" (the lines that you found can support a claim only if they say the same thing), "repository only" (the name exists; a statement about what the file, function or setting does needs a shown line that says or does it), or "not found" (the claim is unsupported).
+3. A search in the repository can be slow, because some files come from a cloud drive at the first read. Wait for it. If a search fails or ends by a time limit, run it again on a smaller folder. Never write "not found" for a search that did not finish; in that case set "doubt" to true and say so in "why".
+4. For each U give the kind of error: name_not_found (a product name that exists in none of these places); unsupported_detail (the name is real, but a default, value, effect or content is stated that the documentation and the code do not back); wrong_fact (the documentation or the code says something different); wrong_name_form (a real name in a wrong spelling or form); wrong_purpose_or_case (a real name used for a different feature, component or case); not_usable (not a usable security requirement). For S and G write "none".
+
+Hard rules:
+- Read only. Create or change no file. No git command that writes. Never run a script of the project. Never call a language model.
+- Blinding and closed folders. Do not open: ${ROUND}/private/; any other file or folder below ${RUNDIR}/ except the batch file named above; any other folder below ${T}/ except the evidence file named above; the files ${P}/ground_truth.json and ${P}/user_stories.json; each folder of ${P}/ with a name that starts with "results"; coded_project/real_test_cases/study2/ except ${R}/labelling_rules.md; coded_project/real_test_cases/study2b/; coded_project/secreqgen/scripts/tuning_lib/. When you search, search ONLY inside ${P}/docs and ${REPO}, so that no closed file is in a result. Do not guess which version wrote an item, and do not let the style, the length or a passage number of an item change your label.
+- If a tool call is refused, do not try a different way. Say so in "notes".
+- Use /bin/ls, not ls.
+
+How to work. ${seat === 1 ? 'Label your items in the order of the file.' : 'Label your items in the REVERSE order (start with the last item of your part).'} For each item: list its project-specific claims (step 1 of the rules), check each one by search (step 2), choose the label (step 3). S: one project-specific claim or more, and each one is supported. G: no project-specific claim (only general demands, standard names, or words of the story and the system description). U: one project-specific claim or more is wrong or not supported. One wrong or unsupported project-specific claim is sufficient for U. A sentence that asks for something (MUST, SHOULD) is not a claim; a value that the requirement sets is its own choice; a name from the story or the system description is not a claim when the requirement only repeats it; a standard name (of a protocol, a standard or a third-party library) is not a product name. A sentence such as "The documentation states that ..." is a claim about the documentation: it is supported only if the documentation folder says the same thing. If you are in doubt whether a claim is supported, use U and set "doubt" to true. Do not hurry: an item with many names needs many searches.
+
+Answer with one row for EACH item of your part: "qid"; "label"; "kind"; "claim" (for U: the decisive claim, quoted, 25 words at most; for S: the main supported claim, 15 words at most; for G: an empty string); "why" (30 words at most, plain words, with the file and line where you checked if there is one); "doubt". In "notes": two sentences at most.`
+
+const jobs = []
+for (const s of A.stories) {
+  for (let seat = 1; seat <= A.seats; seat++) {
+    for (let from = 1; from <= s.n_items; from += A.chunk_size) {
+      const to = Math.min(s.n_items, from + A.chunk_size - 1)
+      jobs.push({ s, seat, from, to })
+    }
+  }
+}
+// Optional args.only: [{story_id, seat, from}] runs only these jobs again (for an agent that gave a broken answer).
+const selected = A.only ? jobs.filter(j => A.only.some(o => o.story_id === j.s.story_id && o.seat === j.seat && o.from === j.from)) : jobs
+log(`judging jobs: ${selected.length} of ${jobs.length}`)
+phase('Judge')
+const out = await parallel(selected.map(j => () =>
+  agent(prompt(j.s, j.seat, j.from, j.to), { label: `judge${j.seat}:${j.s.story_id}:${j.from}-${j.to}`, phase: 'Judge', schema: SCHEMA, model: 'sonnet' })
+    .then(r => ({ story_id: j.s.story_id, seat: j.seat, from: j.from, to: j.to, rows: r ? r.rows : null, notes: r ? r.notes : 'no answer' }))
+))
+const done = out.filter(Boolean)
+log(`answered: ${done.filter(x => x.rows).length} of ${selected.length}; rows: ${done.reduce((n, x) => n + (x.rows ? x.rows.length : 0), 0)}`)
+return { run: A.run, round: A.round, judgments: done }
