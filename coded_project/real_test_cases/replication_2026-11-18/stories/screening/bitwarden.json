@@ -1,0 +1,187 @@
+{
+ "product": "bitwarden",
+ "decisions": [
+  {
+   "order": 1,
+   "id": "community.bitwarden.com/t/89352",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Organization policy change on login methods; clear and security related."
+  },
+  {
+   "order": 2,
+   "id": "community.bitwarden.com/t/56228",
+   "decision": "reject",
+   "point": "E3",
+   "reason": "Asks for an AI prompt option in the password generator; a client convenience with no clear security aspect."
+  },
+  {
+   "order": 3,
+   "id": "community.bitwarden.com/t/80296",
+   "decision": "reject",
+   "point": "E2",
+   "reason": "Asks the company to sell or recommend a hardware token; not a server behaviour."
+  },
+  {
+   "order": 4,
+   "id": "community.bitwarden.com/t/59467",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Access limits by country or IP for the vault and service accounts; clear and security related."
+  },
+  {
+   "order": 5,
+   "id": "community.bitwarden.com/t/51219",
+   "decision": "reject",
+   "point": "E4",
+   "reason": "Open question about plans for a second factor in the encryption model; no concrete behaviour to write criteria from."
+  },
+  {
+   "order": 6,
+   "id": "community.bitwarden.com/t/53214",
+   "decision": "reject",
+   "point": "E1",
+   "reason": "Describes a YubiKey failure after a time change; reads as a bug report."
+  },
+  {
+   "order": 7,
+   "id": "community.bitwarden.com/t/81569",
+   "decision": "reject",
+   "point": "E2",
+   "reason": "Asks for a browser extension setting."
+  },
+  {
+   "order": 8,
+   "id": "community.bitwarden.com/t/56054",
+   "decision": "reject",
+   "point": "E2",
+   "reason": "Client save-password prompt behaviour in the extension."
+  },
+  {
+   "order": 9,
+   "id": "community.bitwarden.com/t/90455",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Delay or block after repeated wrong passwords; clear and security related."
+  },
+  {
+   "order": 10,
+   "id": "community.bitwarden.com/t/80711",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Granular permissions assigned to groups; authorization topic and clear enough."
+  },
+  {
+   "order": 11,
+   "id": "community.bitwarden.com/t/78374",
+   "decision": "reject",
+   "point": "E4",
+   "reason": "Vague wish for safer TOTP storage with an unspecified extra verification."
+  },
+  {
+   "order": 12,
+   "id": "community.bitwarden.com/t/49088",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Several email addresses for the email two-step login; clear and security related."
+  },
+  {
+   "order": 13,
+   "id": "community.bitwarden.com/t/52823",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Alternative notification channels for emergency access requests; server behaviour, security related and clear."
+  }
+ ],
+ "stories": [
+  {
+   "id": "BW-RP-001",
+   "title": "Policy to forbid two-step login for members",
+   "story": "As an Enterprise organization admin, I want an enterprise policy that forbids users from enabling two-step login so that MFA is enforced at the identity provider and I can still help users who lost a second factor.",
+   "acceptance_criteria": [
+    "An enterprise policy exists that forbids members from enabling two-step login.",
+    "The policy can depend on the Require single sign-on authentication policy being enabled.",
+    "The policy does not apply to owners and admins of the organization.",
+    "Admins can still help members who lost a second factor."
+   ],
+   "source_id": "community.bitwarden.com/t/89352",
+   "source_url": "https://community.bitwarden.com/t/add-an-enterprise-policy-to-forbid-users-from-enabling-two-step-login/89352",
+   "source_title": "Add an Enterprise Policy to forbid users from enabling two-step-login",
+   "source_created": "2025-09-23"
+  },
+  {
+   "id": "BW-RP-002",
+   "title": "Restrict vault and service account access by IP",
+   "story": "As a secrets manager administrator, I want to restrict access to the secrets vault by country or IP and limit a service account to a set of IPs so that production secrets are only reachable from approved locations.",
+   "acceptance_criteria": [
+    "An admin can restrict access to the entire secrets vault by country or IP.",
+    "An admin can restrict a service account to a particular set of IPs.",
+    "Access from a location outside the allowed set is not permitted.",
+    "Production secrets can be reached only from the allowed locations."
+   ],
+   "source_id": "community.bitwarden.com/t/59467",
+   "source_url": "https://community.bitwarden.com/t/ip-based-access-restrictions/59467",
+   "source_title": "IP-Based access restrictions",
+   "source_created": "2023-10-27"
+  },
+  {
+   "id": "BW-RP-003",
+   "title": "Delay or block repeated wrong password attempts",
+   "story": "As a vault owner, I want to set a delay or a block after several wrong master password entries so that a brute force attacker cannot keep trying while a one-off typo is still allowed.",
+   "acceptance_criteria": [
+    "A user can set in advance how many wrong passwords are allowed.",
+    "After that number, the user must wait a set number of minutes before trying again.",
+    "A user can choose to block further attempts completely after that number.",
+    "After a complete block, the user needs the recovery phrase to log in again."
+   ],
+   "source_id": "community.bitwarden.com/t/90455",
+   "source_url": "https://community.bitwarden.com/t/denial-expiration-of-repeated-login-attempts-time-based-or-repetition-based/90455",
+   "source_title": "Denial (Expiration) of Repeated Login Attempts; time based or repetition based",
+   "source_created": "2025-10-30"
+  },
+  {
+   "id": "BW-RP-004",
+   "title": "Assign granular permissions to groups",
+   "story": "As an organization admin, I want to assign granular permissions to groups instead of to each user so that I can change access quickly when staff change positions or business needs change.",
+   "acceptance_criteria": [
+    "An admin can assign granular permissions to a group.",
+    "Members of the group get the permissions assigned to the group.",
+    "When an admin changes the permissions of a group, all members see the change.",
+    "Per-user granular permissions still work as they do today."
+   ],
+   "source_id": "community.bitwarden.com/t/80711",
+   "source_url": "https://community.bitwarden.com/t/group-permission-assignments-currently-per-user/80711",
+   "source_title": "Group permission assignments - Currently per user",
+   "source_created": "2025-02-06"
+  },
+  {
+   "id": "BW-RP-005",
+   "title": "Primary and backup email for two-step login",
+   "story": "As a user, I want to enter more than one email address in the 2FA email setup so that I have a backup email if my primary account is compromised or not available.",
+   "acceptance_criteria": [
+    "The 2FA email setup accepts a primary and a backup email address.",
+    "The user can use the backup email address to receive the login code.",
+    "The user can use this option when a mobile authenticator app is not allowed at work."
+   ],
+   "source_id": "community.bitwarden.com/t/49088",
+   "source_url": "https://community.bitwarden.com/t/2fa-primary-secondary-email-option/49088",
+   "source_title": "2FA Primary & Secondary Email Option",
+   "source_created": "2023-01-16"
+  },
+  {
+   "id": "BW-RP-006",
+   "title": "Alternative channels for emergency access notices",
+   "story": "As a vault owner, I want to set up alternative channels such as SMS or a messaging app for emergency access request notices so that I do not miss a request and my vault does not open unintentionally.",
+   "acceptance_criteria": [
+    "The vault owner can set up alternative notification channels for an emergency access request.",
+    "The channels can include SMS, WhatsApp, Signal, Telegram or a phone call.",
+    "The owner is notified on these channels when a designated user requests emergency access.",
+    "Email notification stays available as it is today."
+   ],
+   "source_id": "community.bitwarden.com/t/52823",
+   "source_url": "https://community.bitwarden.com/t/emergency-access-request-notification-via-sms-other-channels/52823",
+   "source_title": "Emergency access request notification via SMS / other channels",
+   "source_created": "2023-03-28"
+  }
+ ]
+}

@@ -1,0 +1,91 @@
+{
+  "product": "nextcloud",
+  "decisions": [
+    {"order": 1, "id": "nextcloud/server#40813", "decision": "accept", "point": "ok", "reason": "Audit log should show data classification and tags; clear, in-tree admin_audit, security reporting."},
+    {"order": 2, "id": "nextcloud/server#35945", "decision": "reject", "point": "E4", "reason": "One sentence asking for groupOfURLs support; too little detail for criteria."},
+    {"order": 3, "id": "nextcloud/server#41191", "decision": "accept", "point": "ok", "reason": "Passkey login without typing a username; authentication feature, clear enough."},
+    {"order": 4, "id": "nextcloud/server#38998", "decision": "reject", "point": "E4", "reason": "Post only quotes another issue; no description of what is wanted."},
+    {"order": 5, "id": "nextcloud/server#39519", "decision": "reject", "point": "E3", "reason": "Asks for an occ panel and index button in admin page; no security aspect stated."},
+    {"order": 6, "id": "nextcloud/server#36367", "decision": "reject", "point": "E1", "reason": "Several unrelated proposals on umask, permissions, NFS mapping and ACL sync; not one request."},
+    {"order": 7, "id": "nextcloud/server#36090", "decision": "reject", "point": "E1", "reason": "Marked as a bug report about unreadable default link password."},
+    {"order": 8, "id": "nextcloud/server#37949", "decision": "reject", "point": "E3", "reason": "Wording and style of a login notice; no security aspect."},
+    {"order": 9, "id": "nextcloud/server#54837", "decision": "accept", "point": "ok", "reason": "Map LDAP attributes to Group admin for and Manager; authorization, LDAP in tree."},
+    {"order": 10, "id": "nextcloud/server#38326", "decision": "reject", "point": "E3", "reason": "Multiple access URLs for network performance and link sharing; no security aspect requested."},
+    {"order": 11, "id": "nextcloud/server#52286", "decision": "accept", "point": "ok", "reason": "Record unshare actions in audit.log; audit records, admin_audit in tree."},
+    {"order": 12, "id": "nextcloud/server#46465", "decision": "reject", "point": "E3", "reason": "Visual design of login screen footer; no security aspect."},
+    {"order": 13, "id": "nextcloud/server#42614", "decision": "accept", "point": "ok", "reason": "Soften brute force protection on password shared links; abuse prevention, clear."}
+  ],
+  "stories": [
+    {
+      "id": "NC-RP-001",
+      "title": "Show tags and data classification in audit log",
+      "story": "As an administrator, I want the audit log to include tags and data classification of files so that I can report on file transfers by classification during security reviews.",
+      "acceptance_criteria": [
+        "Audit log entries for file access show data classification when the file has one.",
+        "Audit log entries show user tags of the file when available.",
+        "Audit log entries show system tags of the file when available.",
+        "An administrator can set which tags appear in the audit log."
+      ],
+      "source_id": "nextcloud/server#40813",
+      "source_url": "https://github.com/nextcloud/server/issues/40813",
+      "source_title": "Tags and data classification in audit log",
+      "source_created": "2023-10-07"
+    },
+    {
+      "id": "NC-RP-002",
+      "title": "Passkey login without typing a username",
+      "story": "As a user, I want to log in with a passkey without typing my username so that login is more convenient.",
+      "acceptance_criteria": [
+        "The login page offers an option to authenticate with a passkey without entering a username.",
+        "The user is logged in as the account that owns the chosen passkey.",
+        "Login without a username works only when the passkey requires user verification or PIN."
+      ],
+      "source_id": "nextcloud/server#41191",
+      "source_url": "https://github.com/nextcloud/server/issues/41191",
+      "source_title": "Passwordless login without having to type username",
+      "source_created": "2023-10-30"
+    },
+    {
+      "id": "NC-RP-003",
+      "title": "Map LDAP attributes to group admin and manager",
+      "story": "As an administrator, I want to map LDAP attributes to the Group admin for and Manager attributes of a user so that these values come from the directory.",
+      "acceptance_criteria": [
+        "The LDAP settings let an administrator map an LDAP attribute to Group admin for.",
+        "The LDAP settings let an administrator map an LDAP attribute to Manager.",
+        "A user shows the Group admin for and Manager values taken from the mapped LDAP attributes."
+      ],
+      "source_id": "nextcloud/server#54837",
+      "source_url": "https://github.com/nextcloud/server/issues/54837",
+      "source_title": "Map LDAP attributes to Nc Group Admin & Manager attributes",
+      "source_created": "2025-09-03"
+    },
+    {
+      "id": "NC-RP-004",
+      "title": "Track unshare actions in audit log",
+      "story": "As an administrator, I want the audit log to record when a share is removed so that I can see the full history of sharing changes.",
+      "acceptance_criteria": [
+        "Removing a share creates an entry in audit.log.",
+        "The entry shows that the item was unshared.",
+        "Existing entries for permission, password and expiration changes and share access remain."
+      ],
+      "source_id": "nextcloud/server#52286",
+      "source_url": "https://github.com/nextcloud/server/issues/52286",
+      "source_title": "Track unshare action in audit.log",
+      "source_created": "2025-04-22"
+    },
+    {
+      "id": "NC-RP-005",
+      "title": "Soften brute force protection on shared links",
+      "story": "As a user who shares public links, I want brute force protection to be less strict on shared links so that people with the correct password are not blocked.",
+      "acceptance_criteria": [
+        "A recipient who enters the correct link password is not blocked for making many requests or downloads.",
+        "Brute force protection on shared links can be softened.",
+        "Specific public links, especially password protected ones, can be excluded from the protection."
+      ],
+      "source_id": "nextcloud/server#42614",
+      "source_url": "https://github.com/nextcloud/server/issues/42614",
+      "source_title": "Soften the brute force protection on shared links with password or without",
+      "source_created": "2023-04-18"
+    }
+  ]
+}

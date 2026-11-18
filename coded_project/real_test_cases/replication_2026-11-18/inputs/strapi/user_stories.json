@@ -1,0 +1,60 @@
+{
+ "project": "strapi",
+ "user_stories": [
+  {
+   "id": "ST-RP-001",
+   "title": "Audit logs for all admin panel actions",
+   "story": "As an administrator, I want audit logs for all actions in the admin panel so that I can review every change made to sensitive settings.",
+   "acceptance_criteria": [
+    "Changes to API Tokens create an audit log entry.",
+    "Changes in Releases, i18n, Media Library and Single Sign-On settings create audit log entries.",
+    "Changes to Transfer Token and Webhook settings create audit log entries.",
+    "Changes to Users-Permissions settings, providers, roles and users create audit log entries.",
+    "Content API requests do not create audit log entries."
+   ]
+  },
+  {
+   "id": "ST-RP-002",
+   "title": "Password change ends active sessions",
+   "story": "As an administrator, I want a password change to revoke the access of users who are logged in so that they cannot keep using the old session.",
+   "acceptance_criteria": [
+    "An administrator changes the password of a user.",
+    "A user who was already logged in loses access after the change.",
+    "The user must log in again with the new password."
+   ]
+  },
+  {
+   "id": "ST-RP-003",
+   "title": "Permissions apply to related entities",
+   "story": "As a company administrator, I want roles and permissions to apply to related entities so that content managers only see content they are allowed to manage.",
+   "acceptance_criteria": [
+    "A role has a custom condition that limits a content manager to content they created.",
+    "When the manager links an article to tags, only the tags that the manager created are shown.",
+    "The manager does not see tags created by a content manager of another company.",
+    "The same limit applies in the other direction, from tags to articles."
+   ]
+  },
+  {
+   "id": "ST-RP-004",
+   "title": "Admin login through a central provider",
+   "story": "As an IT security administrator, I want admin panel users to log in through a provider so that I do not have to create new credentials for Strapi admins.",
+   "acceptance_criteria": [
+    "An admin user can log in to the admin panel through a custom provider.",
+    "Users managed centrally in Active Directory do not get new Strapi credentials.",
+    "The provider option works like the one that exists for standard users.",
+    "Access can be restricted by a role or permission configured within Strapi."
+   ]
+  },
+  {
+   "id": "ST-RP-005",
+   "title": "Hide fields without view permission",
+   "story": "As an administrator, I want fields that a role may not view to be hidden so that users of that role do not know the fields exist.",
+   "acceptance_criteria": [
+    "A user role has no permission to view a field of a model.",
+    "The field is completely hidden for that role in the admin panel.",
+    "The message \"No permissions to see this field\" is not shown.",
+    "The field label is not shown either."
+   ]
+  }
+ ]
+}

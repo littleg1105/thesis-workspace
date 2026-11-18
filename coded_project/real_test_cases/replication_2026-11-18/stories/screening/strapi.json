@@ -1,0 +1,187 @@
+{
+ "product": "strapi",
+ "decisions": [
+  {
+   "order": 1,
+   "id": "strapi/strapi#17166",
+   "decision": "reject",
+   "point": "E3",
+   "reason": "Asks for a text version of emails; no security aspect is stated."
+  },
+  {
+   "order": 2,
+   "id": "strapi/strapi#19442",
+   "decision": "reject",
+   "point": "E3",
+   "reason": "Asks for more user fields in email templates; no security aspect is stated."
+  },
+  {
+   "order": 3,
+   "id": "strapi/strapi#21997",
+   "decision": "reject",
+   "point": "E4",
+   "reason": "Mixed bug report and question about translated error messages; the wanted behaviour is not clear enough."
+  },
+  {
+   "order": 4,
+   "id": "strapi/strapi#23493",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Wants audit logs for all admin panel actions in the listed settings areas."
+  },
+  {
+   "order": 5,
+   "id": "strapi/strapi#18954",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Wants a password change to end the access of users who are already logged in."
+  },
+  {
+   "order": 6,
+   "id": "strapi/strapi#17627",
+   "decision": "reject",
+   "point": "E1",
+   "reason": "Bug report: an existing condition no longer works with the Media Library."
+  },
+  {
+   "order": 7,
+   "id": "strapi/strapi#18900",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Wants related entities in the admin panel to respect the permissions of the parent entity."
+  },
+  {
+   "order": 1,
+   "id": "strapi/strapi#3206",
+   "decision": "reject",
+   "point": "E5",
+   "reason": "Rate limiting is the same feature as the earlier story ST-US-006 API Rate Limiting.",
+   "list": "ext1"
+  },
+  {
+   "order": 2,
+   "id": "strapi/strapi#3093",
+   "decision": "reject",
+   "point": "E3",
+   "reason": "Asks for timestamps enabled by default in a plugin; no security aspect is stated.",
+   "list": "ext1"
+  },
+  {
+   "order": 3,
+   "id": "strapi/strapi#12260",
+   "decision": "reject",
+   "point": "E1",
+   "reason": "Bug report: a token button is missing in the documentation plugin.",
+   "list": "ext1"
+  },
+  {
+   "order": 4,
+   "id": "strapi/strapi#5188",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Wants admin panel login through a central provider, with access limited by roles.",
+   "list": "ext1"
+  },
+  {
+   "order": 5,
+   "id": "strapi/strapi#5508",
+   "decision": "reject",
+   "point": "E1",
+   "reason": "Bug report: wrong redirect link behind a reverse proxy.",
+   "list": "ext1"
+  },
+  {
+   "order": 6,
+   "id": "strapi/strapi#6822",
+   "decision": "reject",
+   "point": "E1",
+   "reason": "Bug report: a custom authentication provider redirect fails.",
+   "list": "ext1"
+  },
+  {
+   "order": 7,
+   "id": "strapi/strapi#12379",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Wants fields that a role may not view to be hidden completely in the admin panel.",
+   "list": "ext1"
+  }
+ ],
+ "stories": [
+  {
+   "id": "ST-RP-001",
+   "title": "Audit logs for all admin panel actions",
+   "story": "As an administrator, I want audit logs for all actions in the admin panel so that I can review every change made to sensitive settings.",
+   "acceptance_criteria": [
+    "Changes to API Tokens create an audit log entry.",
+    "Changes in Releases, i18n, Media Library and Single Sign-On settings create audit log entries.",
+    "Changes to Transfer Token and Webhook settings create audit log entries.",
+    "Changes to Users-Permissions settings, providers, roles and users create audit log entries.",
+    "Content API requests do not create audit log entries."
+   ],
+   "source_id": "strapi/strapi#23493",
+   "source_url": "https://github.com/strapi/strapi/issues/23493",
+   "source_title": "Tracking Issue: Audit logs do not log all actions on the admin panel",
+   "source_created": "2025-05-08"
+  },
+  {
+   "id": "ST-RP-002",
+   "title": "Password change ends active sessions",
+   "story": "As an administrator, I want a password change to revoke the access of users who are logged in so that they cannot keep using the old session.",
+   "acceptance_criteria": [
+    "An administrator changes the password of a user.",
+    "A user who was already logged in loses access after the change.",
+    "The user must log in again with the new password."
+   ],
+   "source_id": "strapi/strapi#18954",
+   "source_url": "https://github.com/strapi/strapi/issues/18954",
+   "source_title": "Users Retaining Access After Admin Password Change in Strapi",
+   "source_created": "2023-11-30"
+  },
+  {
+   "id": "ST-RP-003",
+   "title": "Permissions apply to related entities",
+   "story": "As a company administrator, I want roles and permissions to apply to related entities so that content managers only see content they are allowed to manage.",
+   "acceptance_criteria": [
+    "A role has a custom condition that limits a content manager to content they created.",
+    "When the manager links an article to tags, only the tags that the manager created are shown.",
+    "The manager does not see tags created by a content manager of another company.",
+    "The same limit applies in the other direction, from tags to articles."
+   ],
+   "source_id": "strapi/strapi#18900",
+   "source_url": "https://github.com/strapi/strapi/issues/18900",
+   "source_title": "Admin panel - Roles and permissions don't seem to apply for child entities",
+   "source_created": "2023-11-24"
+  },
+  {
+   "id": "ST-RP-004",
+   "title": "Admin login through a central provider",
+   "story": "As an IT security administrator, I want admin panel users to log in through a provider so that I do not have to create new credentials for Strapi admins.",
+   "acceptance_criteria": [
+    "An admin user can log in to the admin panel through a custom provider.",
+    "Users managed centrally in Active Directory do not get new Strapi credentials.",
+    "The provider option works like the one that exists for standard users.",
+    "Access can be restricted by a role or permission configured within Strapi."
+   ],
+   "source_id": "strapi/strapi#5188",
+   "source_url": "https://github.com/strapi/strapi/issues/5188",
+   "source_title": "Allow admin authentication through a provider",
+   "source_created": "2020-02-05"
+  },
+  {
+   "id": "ST-RP-005",
+   "title": "Hide fields without view permission",
+   "story": "As an administrator, I want fields that a role may not view to be hidden so that users of that role do not know the fields exist.",
+   "acceptance_criteria": [
+    "A user role has no permission to view a field of a model.",
+    "The field is completely hidden for that role in the admin panel.",
+    "The message \"No permissions to see this field\" is not shown.",
+    "The field label is not shown either."
+   ],
+   "source_id": "strapi/strapi#12379",
+   "source_url": "https://github.com/strapi/strapi/issues/12379",
+   "source_title": "Completely hide fields that a user role doesn't have permissions to view, instead of showing \"No permissions to see this field\".",
+   "source_created": "2022-02-02"
+  }
+ ]
+}

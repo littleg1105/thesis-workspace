@@ -1,0 +1,131 @@
+# System Context for Strapi
+# Headless CMS with API-First Design
+
+system:
+  name: "Strapi"
+  description: "Open-source headless CMS for building API-first content management systems"
+  version: "4.x"
+  type: "headless_cms"
+
+architecture:
+  type: "api_service"
+  deployment: "cloud"
+  cloud_provider: "any"
+
+  components:
+    - name: "strapi_server"
+      type: "api"
+      technology: "Node.js/Koa"
+      description: "Main Strapi application server"
+
+    - name: "admin_panel"
+      type: "spa"
+      technology: "React"
+      description: "Administration interface for content management"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL/MySQL/SQLite"
+      description: "Content storage"
+
+    - name: "media_storage"
+      type: "object_storage"
+      technology: "Local/S3/Cloudinary"
+      description: "File and media uploads"
+
+  api_types:
+    - name: "REST API"
+      description: "Primary content API"
+      authentication: "JWT"
+    - name: "GraphQL"
+      description: "Alternative query interface"
+      authentication: "JWT"
+
+security:
+  authentication:
+    methods:
+      - "local_password"
+      - "oauth_providers"
+      - "jwt_tokens"
+    mfa_enabled: false
+    session_type: "jwt"
+
+  authorization:
+    model: "rbac"
+    default_roles:
+      - name: "Public"
+        description: "Unauthenticated users"
+      - name: "Authenticated"
+        description: "Logged-in users"
+      - name: "Admin"
+        description: "Full administrative access"
+
+  data_classification:
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["admin_passwords", "jwt_secrets", "api_keys"]
+
+    - category: "user_data"
+      sensitivity: "high"
+      examples: ["user_emails", "passwords", "profiles"]
+
+    - category: "content"
+      sensitivity: "variable"
+      examples: ["articles", "products", "media"]
+
+    - category: "configuration"
+      sensitivity: "medium"
+      examples: ["content_types", "permissions", "plugins"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "OWASP API Security Top 10"
+
+  regulations:
+    - "GDPR"
+
+threat_model:
+  assets:
+    - "User credentials"
+    - "Admin access"
+    - "Content data"
+    - "API secrets"
+    - "Upload storage"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "intermediate"
+      motivation: "data_theft"
+      attack_vectors: ["mass_assignment", "injection", "broken_access"]
+
+    - category: "malicious_user"
+      capability: "low"
+      motivation: "privilege_escalation"
+      attack_vectors: ["role_manipulation", "field_tampering"]
+
+    - category: "automated_bot"
+      capability: "low"
+      motivation: "spam_abuse"
+      attack_vectors: ["rate_limit_bypass", "brute_force"]
+
+known_vulnerabilities:
+  - cve: "CVE-2023-38507"
+    severity: "High"
+    type: "Mass Assignment"
+    description: "Private fields writable in user registration"
+
+  - cve: "CVE-2023-34235"
+    severity: "High"
+    type: "Information Disclosure"
+    description: "Private field exposure via t(number) prefix"
+
+  - cve: "CVE-2023-37263"
+    severity: "Medium"
+    type: "Rate Limiting Bypass"
+    description: "Admin login rate limiting bypassable"
+
+  - cve: "CVE-2025-3930"
+    severity: "High"
+    type: "CORS Misconfiguration"
+    description: "CORS allows unauthorized cross-origin requests"

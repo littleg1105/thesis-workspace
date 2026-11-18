@@ -1,0 +1,366 @@
+{
+ "product": "discourse",
+ "n": 40,
+ "candidates": [
+  {
+   "order": 1,
+   "id": "meta.discourse.org/t/283085",
+   "url": "https://meta.discourse.org/t/allowing-category-moderators-to-have-access-to-the-full-extents-of-moderation-tools-in-their-own-category/283085",
+   "title": "Allowing category moderators to have access to the full extents of moderation tools in their own category",
+   "created": "2023-10-23",
+   "first_post": "This is something that is being done by a plugin we developed internally (and currently is broken due to a recent update in discourse :weary:).\n\nIn our opinion, moderators should have full access to all the tools to moderate content in their own category, which includes things like Set Slow for replies, add Staff Notices, Staff Colour, Change Ownership, etc etc.\n\nThe only function we understand would require more work is the ban/silence as currently bans/silences are site-wide and could be seen as a good deterrent compared to a section ban.\nHowever, a way to raise a ban request to the forum moderators would be welcome as it would save having to ping moderators (via pm or chat) every time there is an issue that requires a ban/silence.. This can be a further iteration however, so not much point in pushing this now.\n\nTo give a clear indication, from this list:\n\n![image|357x347](upload://pSaZqmKjW6ADFkxWZOArNrt77uj.png)\n\n- Moderation History\n- Add Staff Color\n- Add Staff Notice\n- Change Ownership\n- Grant Badge\n- Lock Post\n- Make Wiki\n\nFrom the above actions, the possibility to multiselect topics and perform some actions in bulk:\n\n![image|690x246](upload://9EQSQ9IvRlTS6WIAFwoYXTA7Iho.png)\n\nFrom the above list:\n\n- Set Category (move multiple topics that are in the wrong place)\n- Close Topics\n- Archive Topics\n- Notifications\n- Unlist Topics\n- Reset Bump Dates\n- Replace Tags\n- Append Tags\n- Remove all Tags\n\nThank you",
+   "first_post_cut": false
+  },
+  {
+   "order": 2,
+   "id": "meta.discourse.org/t/300502",
+   "url": "https://meta.discourse.org/t/ai-bot-add-user-token-tracking-custom-ai-personas-max-context-posts-document-loading-custom-api-urls-and-localized-chat-titles/300502",
+   "title": "[Ai Bot] Add user token tracking, custom AI personas, max context posts, document loading, custom API URLs, and localized chat titles",
+   "created": "2024-03-22",
+   "first_post": "Hello everyone!\n\nI would like to suggest a few useful features for the Discourse AI plugin:\n\n1. **Tracking token usage per user**\nThis would allow admins to monitor how many tokens each user is consuming when interacting with the AI. It could help prevent abuse and allow setting per-user or per-group token limits. Seeing detailed token usage breakdown by user would give better insight into usage patterns and costs.\nRussian language is used by us in our community to chat with AI, but the OpenAI tokenizer does not work well with the Russian language. One token can be one symbol, and it's damn expensive for us!\n\n2. **Allowing users to create custom AI personas**\nLetting users define their own AI assistant’s persona (creating custom prompts) to more engaging, personalized interactions. Giving users this flexibility would inspire more creative uses of AI on the forum.\n\n3. **Setting a default max number of posts to include as context**\nAdding a default option for all personas to limit context to a certain number of recent posts could help keep token usage under control while still giving the AI enough context to respond appropriately.\n\n4. **Ability to use text from custom data sources**\nIntegrating document loaders for sources like PDFs, webpages, Google Drive files, etc. would make it easier for users to interact with information and it doesn't seem very difficult to implement. Imagine being able to have the AI reference information from a whitepaper uploaded as a PDF, or facts from specific webpages, when engaging in a topic. This is especially useful for academic communities like mine, which often deal with articles in different formats. This could supercharge the AI’s capabilities in specialized discussions. Document loading tools like LangChain could potentially be leveraged for this: [Document Loaders — 🦜🔗 LangChain 0.0.146](https://langchain-fanyi.readthedocs.io/en/latest/modules/indexes/document_loaders.html)\n\n5. **Support for custom API base URLs for all AI models**\nCurrently, custom API URLs are only supported for OpenAI. Extending this capability to all supported AI providers would be very helpful for those who need to use a reverse proxy or other non-standard API endpoint. Many of us rely on reverse proxies for security, compliance or cost management reasons, so having the flexibility to route AI requests through our own infrastructure would make it much easier to integrate this plugin into our environments.\n\n6. **Generate localized chat titles based on user’s language**\nRight now, the [AI generates chat titles only in English](https://github.com/discourse/discourse-ai/blob/f3b3312ce04f53283dad5ca0ce967f204ac38f09/lib/ai_bot/bot.rb#L42). Having the ability to create titles in the user’s preferred language would provide a better user experience, especially for non-English speaking communities.\n\nPlease let me know what you think!",
+   "first_post_cut": false
+  },
+  {
+   "order": 3,
+   "id": "meta.discourse.org/t/292445",
+   "url": "https://meta.discourse.org/t/give-an-option-to-stop-the-bulk-user-invite-process-on-warning-and-make-that-the-default-option/292445",
+   "title": "Give an option to stop the bulk user invite process on warning (and make that the default option)",
+   "created": "2024-01-22",
+   "first_post": "I'm trying to move a group^[It's theoretically a writers' group, but we actually spend most of our time talking about family stuff.] that currently coordinates activity via email to a group on my Discourse server. I decided to use the bulk invite function and my CSV file looked something like this:\n\n```\nuser1@example.com, family_writing, 57\nuser2@example.com, family_writing, 57\n. . . \n```\n\nAfter submitting this file, I got this report:\n\n\n> Your bulk user invite file was processed, 10 invites mailed, 0 skipped and 10 warning(s).\n>\n> ```\n> [2024-01-21 05:29:08 +0000] Invalid Group ' family_writing'\n> [2024-01-21 05:29:08 +0000] Invalid Group ' family_writing'\n> ...\n\nMy error was assuming the process would strip spaces from the group name fields. Afterall, group names can't have spaces:\n\n![Screenshot 2024-01-21 at 6.28.01 PM|544x80](upload://zKryU8p9mHNkmRa649tNXTNb342.png)\n\nThankfully I was able to change the 10 invites to go to the proper group before the recipients read their mail. I couldn't find a way to edit the invites other than manually opening each invite and editing the \"Ad to groups\" field.^[Using the rails console would be the right choice for 100+ invites, but 10 is in the awkward place where manual editing is faster.] \n\nOnce the email is gone, it's gone. In retrospect, I should have tested with [the Gmail plus trick](https://gmail.googleblog.com/2008/03/2-hidden-ways-to-get-more-from-your.html) to invite myself. Still, the system saw there was a problem and yoloed the emails anyway. I'd have appreciated on option (ideally enabled by default) to not send those emails so that I could fix my file instead of fixing the invites.",
+   "first_post_cut": false
+  },
+  {
+   "order": 4,
+   "id": "meta.discourse.org/t/379830",
+   "url": "https://meta.discourse.org/t/wrap-token-issue-in-rich-text-editor-in-3-5-0-revisited-what-should-i-do-instead/379830",
+   "title": "[wrap]-token issue in rich text editor in 3.5.0 revisited | What should I do instead?",
+   "created": "2025-08-22",
+   "first_post": "I have tried to get up to speed with the \\[wrap\\]-issue in the new editor in 3.5.0. I understand the workaround to use markup-mode as stated e.g. in \n\n* https://meta.discourse.org/t/generic-wrap-markdown-it-custom-token-types-causing-errors-in-rte/377922\n* https://meta.discourse.org/t/introducing-our-new-composer-making-writing-on-discourse-easier-than-ever/369779/16?u=janbolmeson\n\nBut I still don't understand how I should replace it / what to do instead? \n\nE.g. we use it extensively for thing such as: \n\n```\n[wrap=lead]\nLead paragraph in article with different styling.\n[/wrap]\n```\n\nor\n\n```\n[wrap=alert]\nAlert in a form of banner. \n[/wrap]\n```\n\nAs said, it works in markdown-mode. But in the new rich editor mode it does not (gives the Token-error described in other posts) and nothing is shown at all. \n\nIs there an other way to solve our use case now in 3.5.0?",
+   "first_post_cut": false
+  },
+  {
+   "order": 5,
+   "id": "meta.discourse.org/t/345316",
+   "url": "https://meta.discourse.org/t/account-login-using-public-key/345316",
+   "title": "Account Login using Public Key",
+   "created": "2025-01-02",
+   "first_post": "Discourse Login No username, no email, no password. \nPublic keys do not require a password.\nSince 2FA must be maintained on both the app and the website, it can prevent bot registration and avoid forgetting the public key.\n\nSign Up ---> Generate Public key ---> Bind 2FA TOTP\n\n\n2FA is your password, 2FA as the first factor.\n\nLogin using public key+2FA. \n\nGenerate Public key\nk41d9dfe789b8881c165e50f035aad1f286f88f2b33d97d10c198a4df37ae16f756f8a6b3520f2899eb19c321ef357e3fccaf6af627527c10b7cce9af7be4dc9\n\n## What do I need\n\nI have registered more than 10 Discourse forums on Win10 browser and Android, such as F-droid, etc.\n\nBut I have forgotten my username and password, and my mail has been banned by the mail provider.",
+   "first_post_cut": false
+  },
+  {
+   "order": 6,
+   "id": "meta.discourse.org/t/374310",
+   "url": "https://meta.discourse.org/t/invite-experience-could-be-more-streamlined-with-social-logins/374310",
+   "title": "Invite experience could be more streamlined with social logins",
+   "created": "2025-07-15",
+   "first_post": "I recently set up a new instance and wanted to invite people with the lowest possible friction.\n\nOne of the ways of reducing friction for sign-ups is to add social logins. So I added Google authentication. On a normal sign-up this works well.\n\n![1|288x500](upload://zhiyG4OOV96kPQwNTZKbuOFvQKy.jpeg)\n\n\nHowever, upon testing an invite link, the user is initially forced to manually enter everything and is not given the chance to shortcut the sign-up form entry by using the Google button.\n\nCould this be improved?",
+   "first_post_cut": false
+  },
+  {
+   "order": 7,
+   "id": "meta.discourse.org/t/290963",
+   "url": "https://meta.discourse.org/t/allow-invited-users-to-create-an-account-via-a-third-party-login/290963",
+   "title": "Allow invited users to create an account via a third party login",
+   "created": "2024-01-09",
+   "first_post": "I've set up all the ways to sign/log in using a third party. Why not make things easy?\n\n![Screenshot 2024-01-08 at 10.00.37 PM|662x500, 50%](upload://m08TPkSl4fGF560giVhXWaAe3HN.png)\n\nBut when I send an invite to someone who doesn't have an account, they only get the manual option:\n\n![Screenshot 2024-01-08 at 10.00.46 PM|433x500, 50%](upload://kXpMyWtJc1EXxikuoD6eMBetmDG.png)\n\nIs there any particular reason not to have the option to use Facebook/Google/etc to log in when people are invited?",
+   "first_post_cut": false
+  },
+  {
+   "order": 8,
+   "id": "meta.discourse.org/t/290291",
+   "url": "https://meta.discourse.org/t/redirect-user-to-new-topic-after-oauth-login/290291",
+   "title": "Redirect user to new-topic after oauth login",
+   "created": "2024-01-02",
+   "first_post": "I have an oauth setup done in my discourse instance. I know we can redirect users to certain pages after login if we had sso -> ```mydiscourseurl.com/session/sso?return_path=/new-topic?title=topic```.\n\nI would like to know if this is possible after oauth login like -> ```mydiscourseurl.com/auth/oauth2_basic?return_path=/new-topic?title=topic```?",
+   "first_post_cut": false
+  },
+  {
+   "order": 9,
+   "id": "meta.discourse.org/t/370284",
+   "url": "https://meta.discourse.org/t/meta-login-option-on-discourse-try/370284",
+   "title": "Meta login option on Discourse Try",
+   "created": "2025-06-15",
+   "first_post": "Simple request, right now it is not possible to use your Meta login on try.discourse.org, I think it'd be a good feature to add the option to be able to log into Discourse Try from Meta the same way Theme Creator does.",
+   "first_post_cut": false
+  },
+  {
+   "order": 10,
+   "id": "meta.discourse.org/t/273579",
+   "url": "https://meta.discourse.org/t/missing-webhook-user-events-by-design-or-oversight/273579",
+   "title": "Missing webhook user events - by design or oversight?",
+   "created": "2023-08-02",
+   "first_post": "There are a bunch of actions that I would expect (and would like) to generate webhook *user* events, but they don't.  Before I go filing bug reports (or submitting PR's), I'd like to get a better idea of why that is.\n\n| action | expected *user* event |\n|----------|-------------|\n| account deactivated by admin | user_logged_out |\n| account anonymized by admin | user_logged_out |\n| user logs out self via \"Log out all\" button | user_logged_out |\n|---|---|\n| added to a group | user_updated |\n| removed from a group | user_updated |\n| trust level increased/decreased | user_updated |\n| moderator status granted/revoked | user_updated |\n| admin status granted/revoked | user_updated |\n| unsuspended | user_updated |\n| silenced/unsilenced | user_updated |\n\n* The first group of three are all actions that result in a global, all-sessions-invalidated logout of the user --- but unlike other similar actions (e.g., user logged out by admin), these three don't generate a *user/user_logged_out* event (or any other event).\n* Being added/removed from a group generates a *group_user* event, but not a *user* event.  The *group_user* events aren't very useful by themselves, since they only contain the internal numeric id's of groups and users.  On the other hand, the `\"user\"` record sent upon a *user* event contains really useful information for all the groups to which a user belongs, including the names of the groups and details about the user's relationships with the groups.\n* When a user's trust level is increased, a *user_promoted* event is emitted, which contains data which is very similar to, but not quite the same, as a *user* event.  When a user's trust level is decreased, no similar event is emitted at all.\n* No *user* events are emitted when moderator or admin status changes.  (There is indirect user-specific evidence of grant actions via *group_user* events; there is no user-specific evidence of revoke actions.)\n* Suspending a user does emit a *user/user_logged_out* event (with `\"suspended_reason\"` and `\"suspended_till\"` fields indicating the suspension)... but there is no event when a user is unsuspended.  No events whatsoever are emitted when a user is silenced or unsilenced.\n\nAre any of these omissions on purpose?\n\nMy general thinking is \"If the data in a *user* event `\"user\"` record would have changed, then a *user* event should be emitted.\"  That probably encompasses more situations that do not currently evoke events.  However, the few I itemized in the table above are the ones I care about the most at the moment because they all involve changes to a user's authorization status.",
+   "first_post_cut": false
+  },
+  {
+   "order": 11,
+   "id": "meta.discourse.org/t/319517",
+   "url": "https://meta.discourse.org/t/allow-users-with-access-to-discourse-staff-alias-plugin-to-send-an-initial-dm-as-a-staff-message/319517",
+   "title": "Allow users with access to discourse-staff-alias plugin to send an initial DM as a staff message",
+   "created": "2024-07-31",
+   "first_post": "I understand the presumed issue would be users sending messages as staff to other users would be unable to see those messages themselves or see responses to those messages.\n\nHowever, if an initial DM is sent to a user the system could seamlessly add the `staff alias allowed groups` to which the sending user belongs as recipient(s) to the DM.\n\nSimilarly, if users send a DM to the `staff alias username` the system could add all (or a subset of) `staff alias allowed groups` to the message, giving users one point of contact.",
+   "first_post_cut": false
+  },
+  {
+   "order": 12,
+   "id": "meta.discourse.org/t/251560",
+   "url": "https://meta.discourse.org/t/s3-storage-with-no-public-access/251560",
+   "title": "S3 Storage with no Public access",
+   "created": "2023-01-12",
+   "first_post": "In our setup we are running Discourse in an AWS EKS cluster, and expect to use an S3 Bucket in the same AWS account for media storage. The EKS pod running Discourse is provided with the Kubernetes Service Account and IAM Role. The S3 Bucket has all Public access blocked, with an ACL granting only the Bucket owner (AWS account) with read/write access.\n\nWith the Discourse Site Settings of \"*enabled s3 uploads*\", \"*s3 use iam profile*\" and \"*secure media uploads*\" enabled, we are able to use our setup for uploading media to Discourse Topics. However due to the checks in UploadCreator module, any Site Settings related uploads eg. logo, etc. are failing as they attempt to upload the media with the S3 API private_acl parameter set to \"false\". Would it not make sense that one \"*secure media uploads*\" is enabled, all content is uploaded with private_acl set to true?",
+   "first_post_cut": false
+  },
+  {
+   "order": 13,
+   "id": "meta.discourse.org/t/267101",
+   "url": "https://meta.discourse.org/t/see-only-first-post-permission-for-implementing-public-previews-for-non-members/267101",
+   "title": "\"See only first post\" - Permission for implementing public previews for non-members",
+   "created": "2023-06-03",
+   "first_post": "**Reason for request** \n Show public previews in public discourse topics leveraging the SEO benefits and still enticing both anonymous / logged in users to become paid members\n\n**Reference**\nGhost has this feature where non-members will be shown a public content preview at the top and a subscription prompt at the bottom - https://ghost.org/changelog/public-previews/\n\n**Existing Discourse Option**\nIn a limited way, it is implemented in discourse via gated topic theme ( this will work only for anonymous users but not based on specific groups )  - https://meta.discourse.org/t/gated-topics-in-category/225454\n\n**Proposed Solution**\nWhat would be ideal is a permission system like **see only first post**\n\nThis way, we can assign permissions like the following\n\n**Everyone** - **see only first post**\n**Members** - **see all posts**\n\nNow we can write a public preview content in first post and rest of the content in subsequent posts\n\nKindly indicate if there is an existing way to achieve it in discourse.",
+   "first_post_cut": false
+  },
+  {
+   "order": 14,
+   "id": "meta.discourse.org/t/349092",
+   "url": "https://meta.discourse.org/t/provide-a-way-to-access-tracked-watched-topics-outside-search/349092",
+   "title": "Provide a way to access tracked/watched topics (outside search)",
+   "created": "2025-01-26",
+   "first_post": "The ability to track topics is one of my favourite features in Discourse, but \nright now there seems to be no way to access your tracked/watched topics once you read the updates to them (I hope I didn't miss anything here, but the only thing I found was [this](https://meta.discourse.org/t/tracked-and-watched-threads-in-profile-activity/239885) older feature request, which mixes two requests in one topic).\n\nThe use case for this is that I often read the updates to tracked topics, but I don't have time to write a reply immediately. And when I come back later to do so, I have to dig up the topic either manually or via search. I think it would be quite convenient to have access to the list of tracked topics right away, without resorting to search.\n\nI was thinking that this actually could go just before Unread in the navigation header of the main content (see screenshot with annotation below). However, accessing it via the user menu would probably be fine, too.\n\n![Navigation header of main content, with annotation for tracked thread placement|690x226](upload://iL8yR3hPJCfXTQWyzF2vHm1gsV6.png)",
+   "first_post_cut": false
+  },
+  {
+   "order": 15,
+   "id": "meta.discourse.org/t/367016",
+   "url": "https://meta.discourse.org/t/send-the-email-login-link-to-the-entered-email-address-not-to-the-primary-email/367016",
+   "title": "Send the email login link to the entered email address (not to the Primary email)",
+   "created": "2025-05-21",
+   "first_post": "I had the opportunity today to watch several of my users attempt to login to our site. Several forgot their passwords, and attempted to use the email login link:\n\n![Screenshot 2025-05-21 22.16.15|580x267](upload://xDpXhr9KN2Szy1ThrCDmJMKBvOK.png)\n\n\nHowever, the expected email link never arrived. On further investigation, it was sent to their primary email, while they used a secondary email to attempt to login.\n\nWhile I can understand the primary email being used in almost all cases in Discourse (which is why it is 'primary'), this is a little different as the user actually inputs an email address - and naturally expects the link to be sent to that address.\n\nTo repro:\n1. Ensure you have a secondary email on your account\n2. Open an incognito browser session with your site\n3. Enter your secondary email into the email field on the login page\n4. Click `Skip the password; email me a login link` that appears\n5. Go hunt for the email, which is **not** in your secondary email's inbox",
+   "first_post_cut": false
+  },
+  {
+   "order": 16,
+   "id": "meta.discourse.org/t/386981",
+   "url": "https://meta.discourse.org/t/gui-for-inspecting-access-logs-and-ip-block-lists/386981",
+   "title": "GUI for inspecting access logs and IP block lists",
+   "created": "2025-10-28",
+   "first_post": "This idea comes from:\nhttps://meta.discourse.org/t/how-to-block-an-ip-range-screened-ips-not-being-blocked/386851\n\nIt’s an infrequent occurrence, but when the forum gets hit by a bot/scraper/crawler attack the admin needs to quickly identify the source's  IP address/range and mitigate it, without mucking about in a bunch of config files and arcane commands, especially not levels deep inside a Docker container with all the weird abstraction that takes place there. \n\nWhat I am used to from other forum platforms is an admin GUI with a simple list of the users or IPs with the highest number of requests during an adjustable time window, and optionally a sorted/filtered list of which users and/or IPs occupied the highest amount of CPU time. Then once identified there is an interface to add the IP address or range to a blocklist and make it throw a 403 or 404 for requests from those IPs.",
+   "first_post_cut": false
+  },
+  {
+   "order": 17,
+   "id": "meta.discourse.org/t/316641",
+   "url": "https://meta.discourse.org/t/power-automate-support-and-microsoft-teams-webhook-connector-discontinuation/316641",
+   "title": "Power Automate Support and Microsoft Teams Webhook Connector Discontinuation",
+   "created": "2024-07-16",
+   "first_post": "Microsoft announced that their Office 365 connector, which is used to post message cards to apps like Microsoft Teams, is being discontinued. After performing some internal validation, the official Chat-Integration plugin only supports Message Cards to the Office 365 Connector, meaning that Microsoft Teams webhooks via Chat-Integration will stop working in October 2024. \n\nI've forked the code and added Power Automate support (Microsoft's replacement solution). Everything works well, and I should be able to provide integration guides and perform a pull request in the coming weeks if others are interested. \n\nWhile building the Power Automate provider, I came across an opportunity to add posts and reply information as metadata to the webhook. I wonder what the community's take on how this should (or should not) be implemented. Right now, I've successfully added the categories and tags as metadata.\n\nI could see integrations where power users customize how their messages are served and presented based on conditional forks directly built into Power Automate. \n\nWhat is everyone's take on this feature idea?",
+   "first_post_cut": false
+  },
+  {
+   "order": 18,
+   "id": "meta.discourse.org/t/385998",
+   "url": "https://meta.discourse.org/t/numbered-lists-in-rich-text-auditor-auto-escape-characters-to-prevent-it/385998",
+   "title": "Numbered lists in rich text auditor: Auto-escape characters to prevent it",
+   "created": "2025-10-17",
+   "first_post": "Hi guys,\n\nWe’ve encountered a minor but persistent issue that’s causing some user frustration, this issue mostly effects German users. We realize the core problem lies within Markdown’s inherent behavior and might not be directly alterable.\n\nHowever, with the new rich text editor, is there a possibility to implement auto-escaping of characters? This would prevent unintended formatting of new lines as numbered lists.\n\nSpecifically, users in German locales often start lines with date formats like `15. Oktober...`. The editor automatically interprets this as the beginning of a numbered list, which isn’t the user’s intention.\n\nThe only workaround for our users is switching back to the Markdown editor and manually escaping the period with a backslash: `15\\. Oktober`.",
+   "first_post_cut": false
+  },
+  {
+   "order": 19,
+   "id": "meta.discourse.org/t/349366",
+   "url": "https://meta.discourse.org/t/implementing-webhooks-for-the-calendar-plugin/349366",
+   "title": "Implementing webhooks for the Calendar plugin",
+   "created": "2025-01-28",
+   "first_post": "Hello !\n\nI wanted to know if you're interested by the implementation of a few webhooks for the Calendar plugin.\n\nI can work on it if the community feels like it would be a good addition to the plugin...\n\nThat being said, it will take time as I cannot find a proper documentation on how to implement webhooks in a plugin, and will have to do some research :slight_smile:",
+   "first_post_cut": false
+  },
+  {
+   "order": 20,
+   "id": "meta.discourse.org/t/378612",
+   "url": "https://meta.discourse.org/t/allow-access-to-topic-timer-by-group/378612",
+   "title": "Allow access to topic timer by group",
+   "created": "2025-08-14",
+   "first_post": "We can allow any group to use the Shared Drafts feature but there’s no way to allow groups other than TL4 or staff to use the “Topic Timer” feature to automatically publish something. \n\nThis seems like an oversight? Any plans to allow us to choose which groups can use Topic Timer?",
+   "first_post_cut": false
+  },
+  {
+   "order": 21,
+   "id": "meta.discourse.org/t/283290",
+   "url": "https://meta.discourse.org/t/add-webhook-events-for-public-group-chat-channels/283290",
+   "title": "Add webhook events for public group chat channels?",
+   "created": "2023-10-24",
+   "first_post": "(searched, did not find previous discussion on this...)\n\ncurrently the webhook events are for post/reply and other system actions. \n\ncould dev team consider to add events to fire for public group chat channels? that will be much easier to integrate the group chat channels with other systems. and more fun...   since for public group chat, the messages are accessible to everyone, no security concern.\n(not including private chat channels for sure...)\n\nthanks...",
+   "first_post_cut": false
+  },
+  {
+   "order": 22,
+   "id": "meta.discourse.org/t/264516",
+   "url": "https://meta.discourse.org/t/show-login-first-on-invitation-form/264516",
+   "title": "Show login first on invitation form",
+   "created": "2023-05-10",
+   "first_post": "I use invitations as a link to a topic, while adding people to the right groups, using a [simple patch](https://github.com/thoka/discourse-redirect-redeemed-invites).\n\nLogged in users will be silently added to the group and redirected to the topic. \n\nUnfortunately non logged in users will be invited to create a new account, since the button \"Log me in. I allready have an account.\" follows the form.\n\nI would like to move this button up:\n\n![image|320x500](upload://dN7x6Yu4rbkbPSHc3WIBBFZKLw0.png)\n\nIs this possible by adding some css?\n\nShould this be a standard feature of discourse?",
+   "first_post_cut": false
+  },
+  {
+   "order": 23,
+   "id": "meta.discourse.org/t/327207",
+   "url": "https://meta.discourse.org/t/we-need-prompt-chains-allow-custom-ai-persona-tools-to-access-langchain-js-and-or-longer-execution-time/327207",
+   "title": "We need prompt chains: Allow custom AI persona tools to access LangChain.js and/or longer execution time",
+   "created": "2024-09-19",
+   "first_post": "While hooking up the AI bot to external APIs has been quite awesome, I think that it would be very useful for admins/devs to be able to build [prompt chains using LCEL 🔗](https://js.langchain.com/docs/concepts/#langchain-expression-language) in the custom tool editor in order to allow for more complex workflows and turbo-boosted intelligent responses. Or perhaps the custom tool editor could have a \"chain builder\" functionality that essentially just wraps up LangChain into a GUI for the admin 🧰.\n\nAlternatively, it would be super useful to allow an execution time of longer than two seconds so that a prompt chain can be hosted on a different servers and exposed to the Discourse server. 2 seconds is long enough to send the chain some data, let it \"think\" through its chain, then get an answer back 🧠. But this is more complex and niche, and less friendly for non-engineers. The first proposition makes more sense.\n\nOf course both of these options introduce potential risks, so ideally there'd be a toggle to enable with a warning/notice attached ⚠️.\n\n***But why even do this?*** Well, I'm glad you asked :D . 🤖\n\nComplex AI behavior / agency is not really achievable with a single system prompt alone, and that's precisely why LangChain was developed. I'm an AI researcher 🤓 and we're building a (for now) simple LLM-based agentic cognitive architecture which will eventually be interacting with users 🦾. Discourse would be the most ideal medium by which we can unleash this beast, especially since it can be coupled with the automations plugin — the possibilities are truly endless here and I love it 😍.\n\nI'm confident that many other companies that would benefit from being able to apply agents to their forums as well. LLMs are quite impressive, however we recognizes that elements of symbolic (logic/rule-based) AI are still applicable within larger AI systems — such as cognitive architectures which are built to optimize towards a particular goal state.\n\n❤️ I would love to hear any feedback, brainstorming, and critiques of this idea! ❤️",
+   "first_post_cut": false
+  },
+  {
+   "order": 24,
+   "id": "meta.discourse.org/t/258474",
+   "url": "https://meta.discourse.org/t/automatically-focus-the-security-key-authentication-button-after-entering-password/258474",
+   "title": "Automatically focus the security key authentication button after entering password",
+   "created": "2023-03-17",
+   "first_post": "I have a security key configured for my Discourse accounts. After entering the password, there's a prompt with a button to authenticate with my security key.\n\n![image|529x500](upload://kFPRPDdLQPNeKVGLvcm053oaFGk.png)\n\nIt's only upon clicking on that button the security key authentication flow triggers. It'd be a nice improvement to automatically highlight (not asking to automatically initiate the authentication flow) the button, so that I can just click on the `Enter` key to initiate the authentication flow.\n\nGitHub does it:\n\n![image|600x500](upload://caX1pNhVpyKkNfFyjPHbNq0zOFt.png)",
+   "first_post_cut": false
+  },
+  {
+   "order": 25,
+   "id": "meta.discourse.org/t/270178",
+   "url": "https://meta.discourse.org/t/personal-message-pm-dm-permissions/270178",
+   "title": "Personal message (PM/\"DM\") permissions",
+   "created": "2023-06-30",
+   "first_post": "While personal messaging is an important part of many communities, it can also be a very personal avenue to interact with others. We have seen from many of the larger social networks that having granular permissions surrounding personal messages (sometimes referred to as \"DMs\") has been key to reducing targeted harassment and bullying.\n\nThat being said, in many of these same social networks, the permissions are extremely coarse or reactive, and this applies to Discourse as well. You can choose to disable the receipt of _all_ personal messages, or, if you do not wish to speak with someone, place them on ignore to prevent further PMs from that user. The first option basically means you can no longer be messaged by anyone, and the second only helps _after_ you have been contacted.\n\nFor vulnerable segments of the population, having a user contact you cold can often feel like an incursion into your personal/safe space. This is especially true for users that choose to take disagreements private to continue them, and I often see these sorts of engagements flagged, even though moving such a discussion private isn't against any sort of rule or policy.\n\nSo, it's become clear to me that regardless of _intention_, the _effect_ of open PMs can very much affect the feeling of safety and security in a community.\n\nAs an administrator, I have few options to combat this. I can disable PMs for TL1/2s and restricted it to trusted members of the community, but at the price that I have effectively removed PMs from the majority of the userbase altogether (and when I say \"remove\" I mean it - Discourse literally hides the Personal message section altogether!). I can try and craft some sort of policy around PM etiquette but as this isn't at all a norm in other online communities, it's very likely this will only be read _after_ one's first infraction, which doesn't resolve the problem and remains a reactive solution.\n\nOther social networks have responded to this in various ways - only those you friend/put on an allowlist can message you, for example - but I think most of these are also insufficient, because they force someone wishing to make a new connections to publicly request it first.\n\nInstead, I'd like to propose a setup like the following:\n\n- either a sitewide or per-user option to require approval for all first-time PMs by user. Staff PMs would obviously be exempt, and an optional list of \"always allowed\" groups could be included as a config option as well.\n- with this feature enabled, any _new_ PM you receive would show a message indicating what user has sent a PM, and possibly the subject of said PM. The user can choose to accept or deny the request.\n- If the request is accepted, the PM becomes available, and the user is added to the allowlist for future messages, and conversation continues as normal\n- If the request is denied, nothing happens, the notification is removed, the PM is not shown to the recipient, and crucially the requestor _is not told their message was rejected_. This is to avoid retaliation by the requestor. \n- Optionally a checkbox could be added to the rejection option to also add the user to your ignore list to prevent future PM requests, which would cause this user to get a message that \"The user you are messaging is not accepting PMs\" going forward.\n- The allowlist and ignorelist would, of course, be editable by users to change these permissions at any time.\n\nI think this proposal solves the problem of having to ask permission to message publicly before doing so, while also ensuring that abuse/bullying/harassment potential is greatly reduced (as the body of the PM is not visible unless accepted), and avoids letting requestors be aware that they are being muted/ignored/etc. as well.",
+   "first_post_cut": false
+  },
+  {
+   "order": 26,
+   "id": "meta.discourse.org/t/260199",
+   "url": "https://meta.discourse.org/t/webhooks-on-chat-messages/260199",
+   "title": "Webhooks on chat messages?",
+   "created": "2023-04-01",
+   "first_post": "Hello! I've implemented a chatbot through OpenAi & Discourse's Webhooks.\n\nhttps://meta.discourse.org/t/how-are-we-all-feeling-about-chatgpt-and-other-llms-and-how-theyll-impact-forums/259230/18\n\nTL;DR, I created a user called Robolivier that replies when mentionned.\n\nI would like to have him reply to a specific channel & to direct messages.\n\nThere are no \"chat messages\" in the list of events sent through webhook:\n\n![image|690x302](upload://a8dtvJtCPDmNcRapoOf7Xz5dPqn.png)\n\nHow would I go about doing that? Is there a plugin available? Maybe a setting I've missed?",
+   "first_post_cut": false
+  },
+  {
+   "order": 27,
+   "id": "meta.discourse.org/t/351352",
+   "url": "https://meta.discourse.org/t/add-support-for-forgejo-access-tokens-in-urls-for-theme-component-installation/351352",
+   "title": "Add support for forgejo access tokens in URLs for theme component installation",
+   "created": "2025-02-09",
+   "first_post": "When installing a private component via a URL with an access token from forgejo it results in a 500 error and one has to switch to using git over ssh and add a key for the repo. \n\ngithub private access tokens work without a problem so I presume it has to do with the difference in style of access tokens with forgejo.\n\nExample URL:\nhttps://c273946b54a2527ac1b12640536a42d65d0b24f4@forgejo.site.org/dubwoc/custom-component\n\nError:\n![500|668x403](upload://7OZDDjdToJ0sEnl4eE9DogQdA1t.png)",
+   "first_post_cut": false
+  },
+  {
+   "order": 28,
+   "id": "meta.discourse.org/t/305043",
+   "url": "https://meta.discourse.org/t/quick-access-juggling-things-around-after-a-delay/305043",
+   "title": "Quick Access juggling things around after a delay",
+   "created": "2024-04-23",
+   "first_post": "Hi. In a Discourse site that I use daily, I am experiencing an annoyance with the Quick Access menu (the one on the top right that shows the recent notifications, etc), I click to open and then after a small but noticeable delay, the content in the menu is updated and things swap position.\n\nThis started maybe around a month ago when some update changed the way those notifications are shown. Before it could be something like...\n\n**unread notification**\nread notification\n**unread notification**\nread notification\n**unread notification**\n**unread notification**\nread notification\nread notification\n\nbut now it moves things around to become...\n\n\n**unread notification**\n**unread notification**\n**unread notification**\n**unread notification**\nread notification\nread notification\nread notification\nread notification\n\nI think I get the logic behind this, but honestly, **the experience is really terrible** at this point, because I open the menu, my brain processes it very quickly, I decide where to click, and when I am about to click, things get moved from under my mouse! I often click the wrong thing any way!\n\nI see several way of improving this\n- go back to the old way\n- make it lightning fast\n- make sure it updates before showing anything\n\nAm I the only one who finds this jarring?",
+   "first_post_cut": false
+  },
+  {
+   "order": 29,
+   "id": "meta.discourse.org/t/385229",
+   "url": "https://meta.discourse.org/t/localized-discourse-id-login-page/385229",
+   "title": "Localized discourse ID login page?",
+   "created": "2025-10-10",
+   "first_post": "Hi there,\n\nThanks for the Discourse ID, I’ve been testing it in my self-hosted instances and what I’ve observed is that [the login screen](https://id.discourse.com/login) when people get redirected is only in English, even if my users browser is in Spanish.\n\nIs this just a missing translation or Discourse ID doesn’t have localization yet?\n\nAsking because my users a very low technical users and feel even more confused by a page in English.\n\nThanks!",
+   "first_post_cut": false
+  },
+  {
+   "order": 30,
+   "id": "meta.discourse.org/t/286910",
+   "url": "https://meta.discourse.org/t/simple-login-by-email-via-deep-links-containing-a-username/286910",
+   "title": "Simple login by email via deep links containing a username",
+   "created": "2023-11-29",
+   "first_post": "I would like to lower the hurdle to login in our school forum by the following procedure:\n\n1. Links sent by mail to the (mostly non-public) forum should contain the username of the addressed user (like `forum.my.tld/t/123#user=toka`)\n\n1. If a not logged-in user opens this link, a page offers to send a login link by clicking a button.\n\n1. If clicked, a login with a login token should be sent to the user, which then allows them to open the target page without further interaction for a specific time. Otherwise, a \"resend login link\" button should be offered.\n\nHas this already been implemented somewhere?\n\nIf not: which machinery exists, which could be used to implement it?",
+   "first_post_cut": false
+  },
+  {
+   "order": 31,
+   "id": "meta.discourse.org/t/289683",
+   "url": "https://meta.discourse.org/t/api-access-to-the-embedding-s-for-a-post/289683",
+   "title": "API access to the embedding(s) for a post",
+   "created": "2023-12-24",
+   "first_post": "The Discourse AI bot utilizes RAG (Retrieval Augmented Generation) for posts, and therefore if the bot has been enabled, each post should have an associated embedding, which is a vector space representation. It would be convenient if these embeddings could be accessed through the API.\n\nhttps://docs.discourse.org/#tag/Posts\n\n---\n\nAs more of us begin to use AI in Discourse, we may desire features that aren't currently available. Since an AI typically requires post embeddings, which are already present in Discourse sites with the AI bot active, it makes sense to utilize these existing embeddings instead of duplicating them.\n\nI was hoping that the Discourse AI bot could access external data by now, but I haven't come across any information regarding that capability. Therefore, I'm exploring the creation of a [custom GPT](https://openai.com/blog/introducing-gpts) for ChatGPT Plus and would like to leverage the pre-existing embeddings.",
+   "first_post_cut": false
+  },
+  {
+   "order": 32,
+   "id": "meta.discourse.org/t/359148",
+   "url": "https://meta.discourse.org/t/add-permalinks-as-an-option-for-granular-api-access/359148",
+   "title": "Add permalinks as an option for granular API access",
+   "created": "2025-03-27",
+   "first_post": "We need to issue an API key to create and delete Permalinks. Unfortunately, because Permalinks aren't under granular control, we have to issue a global API key.\n\nFor security purposes, it would be great to have the ability to have granular scopes for reading, modifying, and deleting permalinks.",
+   "first_post_cut": false
+  },
+  {
+   "order": 33,
+   "id": "meta.discourse.org/t/319554",
+   "url": "https://meta.discourse.org/t/add-automation-script-to-invite-to-topic-upon-receiving-a-dm/319554",
+   "title": "Add automation script to \"invite to topic\" upon receiving a DM",
+   "created": "2024-07-31",
+   "first_post": "The imagined use case is a forum using `discourse-staff-alias`. If a user messages the staff alias user, the `staff alias allowed groups` could be added to the group message to handle messages which might otherwise go ignored.",
+   "first_post_cut": false
+  },
+  {
+   "order": 34,
+   "id": "meta.discourse.org/t/269511",
+   "url": "https://meta.discourse.org/t/api-key-scope-to-limit-new-topics-to-just-one-category/269511",
+   "title": "API key scope to limit new topics to just one category?",
+   "created": "2023-06-24",
+   "first_post": "Is it possible to create a granular API key that limits the key to only post in a specific category (or categories)? There's a topic_id parameter against the topics/write scope but I was hoping there might be a category_id parameter too, like the topics/update scope.",
+   "first_post_cut": false
+  },
+  {
+   "order": 35,
+   "id": "meta.discourse.org/t/260563",
+   "url": "https://meta.discourse.org/t/feature-request-password-changed-notification-or-date-password-changed/260563",
+   "title": "Feature Request: Password Changed Notification or Date Password Changed",
+   "created": "2023-04-04",
+   "first_post": "On my WordPress site, I get an email whenever someone changes their password.  (It doesn't tell me what the new password is, of course.)\n\nThere doesn't appear to be any equivalent to that on discourse.  A question came up with a user as to whether he had changed his password on one account or on a new one he set up.  \n\nWould it be possible to either have an option to be notified when a password is changed or add a field to the information admins see about a user so we know when the password was last changed?  (It doesn't appear there's a 'password changed date' in the users table, but maybe that's logged somewhere else.)",
+   "first_post_cut": false
+  },
+  {
+   "order": 36,
+   "id": "meta.discourse.org/t/315749",
+   "url": "https://meta.discourse.org/t/speak-with-the-discourse-product-team-about-invites/315749",
+   "title": "Speak with the Discourse product team about invites",
+   "created": "2024-07-10",
+   "first_post": "Hey folks 👋 We want to learn more about if / how you use Discourse’s invite feature to invite new members to your communities. \n\nTo help us get started with our research, **could you please fill out the poll below**? Note that you can select multiple answers, including **opting in to chatting with us further on this subject**. I’ll reach out directly to anyone who’d like to share more feedback.\n\n[poll type=multiple results=always min=1 max=5 public=false chartType=bar]\n# How have you used Discourse's invite feature in your community?\n* I have created an invite link.\n* I have sent an email invite.\n* I have sent bulk email invites.\n* I've never used the invite feature.\n* I'm willing to share more feedback about invites.\n[/poll]\n\n Thanks!",
+   "first_post_cut": false
+  },
+  {
+   "order": 37,
+   "id": "meta.discourse.org/t/342209",
+   "url": "https://meta.discourse.org/t/adding-social-sharing-to-invites/342209",
+   "title": "Adding social sharing to invites",
+   "created": "2024-12-13",
+   "first_post": "Hello, I'm looking to extend some features in the Create Invite modal. This is more of a check before I spend time on this.\n\nThe current invite modal doesn't have any plugin outlets or use the [Sharing API](https://github.com/discourse/discourse/blob/main/app/assets/javascripts/discourse/app/lib/sharing.js) for extensibility. I've raised a PR for adding some plugin outlets already (https://github.com/discourse/discourse/pull/30209), but wanted to ask about the Sharing API.\n\nIs there any particular reason why the Sharing API isn't being used for invites? Wanted to make sure this is simply a gap and not some specific design decision.\n\n![Screenshot 2024-12-12 at 08-53-52 QR Code Shareables - Theme component - Discourse Meta|689x311, 75%](upload://sqc7tlX1eWfoc1KcCzDOAzv1hrv.png)",
+   "first_post_cut": false
+  },
+  {
+   "order": 38,
+   "id": "meta.discourse.org/t/269790",
+   "url": "https://meta.discourse.org/t/choose-the-interface-ui-language-when-creating-an-invite-link/269790",
+   "title": "Choose the Interface UI language when creating an invite link",
+   "created": "2023-06-27",
+   "first_post": "Hi Discourse team (and community!),\n\nI hope you like the feature as the title suggests to be able to preset the language of the UI interface when creating an invitation link.\n\nOur forum is in English but since it's a global forum, we have language specific categories (as well as course discussion forums that are in different languages), so it would be nice when we're creating these invitation links to be able to choose what the default language in the UI interface will be when a person **registers** using that invitation link.\n\nAs I'm requesting this feature, I'm hoping no changes will happen to the core features and functionality of the invitation links, and I'm also hoping that if the feature is implemented it will only affect \"new users\" who register for the first time but if the person is only accepting the link (not registering for a new account) then their UI Interface language shouldn't change.\n\nI hope this is well received. Thank you!\n\nLooking forward to hearing from the community and team.",
+   "first_post_cut": false
+  },
+  {
+   "order": 39,
+   "id": "meta.discourse.org/t/273093",
+   "url": "https://meta.discourse.org/t/limit-to-who-can-invite-new-members-to-group-message-thread/273093",
+   "title": "Limit to who can invite new members to group message thread",
+   "created": "2023-07-28",
+   "first_post": "Hi, \n\nNot sure if there may already be a feature or setting for this, but just noticed that when I started a group message with a few people, and then mentioned the idea of adding some more people to that, someone in the group was able to invite a whole lot of people to the  group message thread without needing to be authorized to do that by person who started the message thread (which was me). \n\nCould be good for there to be a setting so that only the person who starts a group message is able to invite new members to the group talk.",
+   "first_post_cut": false
+  },
+  {
+   "order": 40,
+   "id": "meta.discourse.org/t/341060",
+   "url": "https://meta.discourse.org/t/color-bar-for-incoming-webhook-bot-messages-in-chat/341060",
+   "title": "Color bar for incoming webhook / bot messages in chat",
+   "created": "2024-12-07",
+   "first_post": "I would like to suggest having customizable sidebar color support for incoming messages from webhook.\n\nA classic use case is for quickly spotting failed build results.  Note how it is much easier to find the failed build:\n\n![The image shows two screenshots side by side, one labeled \"Discord\" and the other labeled \"Discourse,\" both containing messages from a bot named \"BuildBold\" with different content and formatting. (Captioned by AI)|690x448](upload://UtmeOLpquxGvgiDFJcjgPJSjqm.jpeg)\n\nHowever, it can also be useful to help differentiate different categories of messages from any external provider.  Ex: a bug system having a different color for each project or each bug status.\n\nThis would just be another parameter (ex: 'color') in which the caller could pass in the hex color code.\n\nThanks for reading :)",
+   "first_post_cut": false
+  }
+ ]
+}

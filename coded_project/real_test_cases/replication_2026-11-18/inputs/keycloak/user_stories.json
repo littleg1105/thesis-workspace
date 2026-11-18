@@ -1,0 +1,59 @@
+{
+ "project": "keycloak",
+ "user_stories": [
+  {
+   "id": "KC-RP-001",
+   "title": "Re-authenticate with exchanged token as target client",
+   "story": "As a frontend application developer, I want a public client to restart its session with a token from standard token exchange so that the Keycloak JS adapter can use the exchanged refresh and access token.",
+   "acceptance_criteria": [
+    "A client exchanges a token for a target client using standard token exchange.",
+    "The exchanged token has the target client as its AZP.",
+    "The Keycloak JS adapter restarts with the exchanged refresh token and access token.",
+    "A refresh request with the exchanged token does not fail with a client mismatch error."
+   ]
+  },
+  {
+   "id": "KC-RP-002",
+   "title": "Configurable token issuer or issuer validation",
+   "story": "As a platform operator, I want to set the token issuer value, or control its validation, so that users can use one refresh token across several subdomains.",
+   "acceptance_criteria": [
+    "An administrator can explicitly set the issuer value, for example to a URN.",
+    "When no issuer is set, Keycloak keeps its current behaviour.",
+    "A user who signed in on one subdomain can refresh the token through another subdomain.",
+    "A single page application can reach Keycloak by a relative path on the current subdomain."
+   ]
+  },
+  {
+   "id": "KC-RP-003",
+   "title": "Remember Me in reset password and register flows",
+   "story": "As a mobile app user, I want to set the remember me flag in the reset password and register flows so that my refresh token lifetime follows my choice.",
+   "acceptance_criteria": [
+    "The reset password flow lets the user set the remember me flag.",
+    "The register flow lets the user set the remember me flag.",
+    "Events for these flows show the remember_me value the user chose.",
+    "Refresh tokens issued after these flows follow the remember me choice."
+   ]
+  },
+  {
+   "id": "KC-RP-004",
+   "title": "Limit storage time of external IdP tokens",
+   "story": "As an operator under regulatory and privacy rules, I want stored external IdP tokens removed after first retrieval or after a set time so that Keycloak does not keep them forever.",
+   "acceptance_criteria": [
+    "An option removes the stored external IdP token after its first retrieval.",
+    "An option removes stored external IdP tokens after a set amount of time.",
+    "An option keeps the token only for the current session in cache, not in the database.",
+    "The destination application can still retrieve the external IdP token."
+   ]
+  },
+  {
+   "id": "KC-RP-005",
+   "title": "Events for each user changed by LDAP sync",
+   "story": "As an administrator, I want admin events with details of the users added or updated by an LDAP synchronization so that I can notify third-party applications of user changes.",
+   "acceptance_criteria": [
+    "An LDAP synchronization produces events that identify each user added or updated.",
+    "The event details show which users changed, not only the counts.",
+    "An event provider, such as RabbitMQ, receives these details."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,366 @@
+{
+ "product": "grafana",
+ "n": 40,
+ "candidates": [
+  {
+   "order": 1,
+   "id": "grafana/grafana#82488",
+   "url": "https://github.com/grafana/grafana/issues/82488",
+   "title": "Grafana session information by port number",
+   "created": "2024-02-14",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/72491\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **rvdheij** July 28, 2023</sup>\nI run multiple container instances of Grafana with different versions or experiments that should not impact others. The URL for these sessions differs only in the port number when both containers run on the same host (e.g. port 3000 and 3100). An attempt to open a second browser tab to another instance on the same host will cause the first tab to fail with authentication errors.\n\nI assume that's because the session information gets messed up. Multiple tabs to different hosts works just fine. I could bypass the issue with extra fake host names in my /etc/hosts but that also interferes with the SSL certificates.</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 2,
+   "id": "grafana/grafana#82815",
+   "url": "https://github.com/grafana/grafana/issues/82815",
+   "title": "Feature Request: Support oauth2 for webhook channel",
+   "created": "2024-02-15",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/61170\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **joeblubaugh** January  9, 2023</sup>\nThe Prometheus alertmanager supports oauth2 configuration for webhooks. https://prometheus.io/docs/alerting/latest/configuration/#oauth2\n\nIt would be good for Grafana Alerting to support Oauth2 as well, perhaps using the same name for the various configuration fields.</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 3,
+   "id": "grafana/grafana#93722",
+   "url": "https://github.com/grafana/grafana/issues/93722",
+   "title": "Enable User login metrics",
+   "created": "2024-09-25",
+   "first_post": "**Why is this needed**:\n\nIt would be really nice to have login count for each user exposed as metric /metrics in OSS version.Another great thing would be to check the usage count for each dashboard \n\n\n**What would you like to be added**:\n\nIt would be really nice to have login count for each user exposed as metric /metrics in OSS version.Another great thing would be to check the usage count for each dashboard \n\n\n**Who is this feature for?**\n\nGrafana OSS",
+   "first_post_cut": false
+  },
+  {
+   "order": 4,
+   "id": "grafana/grafana#96303",
+   "url": "https://github.com/grafana/grafana/issues/96303",
+   "title": "login limitation by authorized IPs",
+   "created": "2024-11-12",
+   "first_post": "Why this is necessary**:\n\nAllowing users to only access from certain IPs reduces hacks using weak or leaked passwords, increases security and ensures that only that IP or IPs can access the site to view it, with Grafana being used to view important information\n\n**What you would like to see added**:\n\nA field to be able to enter the IP or range or IPs allowed for each user, or create a submenu where we register the IPs and the organization's users only enter with the allowed IPs\n\n**Who is this feature for?**\n\nThe entire Grafana Labs community",
+   "first_post_cut": false
+  },
+  {
+   "order": 5,
+   "id": "grafana/grafana#111702",
+   "url": "https://github.com/grafana/grafana/issues/111702",
+   "title": "Feature Request: Add an expression in the auth.proxy config for mapping the role from the user fields",
+   "created": "2025-09-27",
+   "first_post": "Hi!\n\nI'm using the Grafana Helm chart with oauth2-proxy like this:\n\n```yaml\nauth.proxy:\n  enabled: true\n  enable_login_token: false\n  header_name: X-Auth-Request-Email\n  header_property: email\n```\n\nI'd like a field where I can specify an expression (e.g. JMESPath like in the Google OAuth [integration](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/configure-authentication/google/#configure-role-mapping)) that will evaluate the role of the user, e.g.:\n\n```yaml\n  role_attribute_path: email=='admin@company.com' && 'Admin' || 'Viewer'\n```",
+   "first_post_cut": false
+  },
+  {
+   "order": 6,
+   "id": "grafana/grafana#98887",
+   "url": "https://github.com/grafana/grafana/issues/98887",
+   "title": "OAuth Logout - id_token_hint should not be added automatically",
+   "created": "2025-01-13",
+   "first_post": "### What happened?\n\nWhen redirect url is added, Grafana is adding the id token hint automatically. Since the id token is having identity information, passing id token in query param is seen as security issue. It should be possible to use redirect url without getting the id token added.\n\n### What did you expect to happen?\n\nHave a configuration to specify whether the id token should be included or not.\n\nPerhaps, the config can make Grafana choosing between client_id or id_token to include in the Logout redirect request.\n\n### Did this work before?\n\nHaven't tried other versions of Grafana. From checking the history, looks like this behavior is added by https://github.com/grafana/grafana/issues/67987 in 10.2\n\n### How do we reproduce it?\n\nConfigure OAuth and redirect url, Logout is redirecting with id_token in the query params.\n\n### Is the bug inside a dashboard panel?\n\n_No response_\n\n### Environment (with versions)?\n\nGrafana:\nOS:\nBrowser:\n\n\n### Grafana platform?\n\nKubernetes\n\n### Datasource(s)?\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 7,
+   "id": "grafana/grafana#106340",
+   "url": "https://github.com/grafana/grafana/issues/106340",
+   "title": "Generic OAuth: Organization mapping with wildcard",
+   "created": "2025-06-04",
+   "first_post": "**Why is this needed**:\n\nOn a self-hosted Grafana instance, temporary organizations are regularly added (for a few days).\n\nI use OpenID Connect authentication via \"Generic OAuth\", with the \"org mapping\" configuration to automatically provision permissions for my few permanent organizations.\n\nThe configuration is not trivial ; it requires actions in the Grafana OAuth connector configuration as well as on the authentication server.\n\n\n**What would you like to be added**:\n\nTo take advantage of automatic permission provisioning, I would like to be able to configure this type of value in the \"org mapping\":\n* `my-company_permanent_admin:My Company:Admin` -> Ok, this case is already possible\n* `my-company_temporary_admin:My Company - Temporary - *:Admin` -> Not ok, wildcards are not accepted\n\nThe relevant part of the code can be found here: https://github.com/grafana/grafana/blob/main/pkg/login/social/connectors/org_role_mapper.go#L182\n\nIt can either interpret a wildcard alone or the specific identification of an organization, but it does not allow the example above.\n\n**Who is this feature for?**\n\nThis feature is intended for all users who have multiple organizations and want to simplify the management of permission provisioning.",
+   "first_post_cut": false
+  },
+  {
+   "order": 8,
+   "id": "grafana/grafana#82553",
+   "url": "https://github.com/grafana/grafana/issues/82553",
+   "title": "Folder/Dashboard user permission with wildcards",
+   "created": "2024-02-15",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/73188\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **fadeltd** August 10, 2023</sup>\nHi, I have an idea for user permission that currently matches my requirements.\n\n<img width=\"1302\" src=\"https://github.com/grafana/grafana/assets/4526413/c56e6d05-48b4-4021-9ffd-868f2c0b4b88\">\n\nCurrently, for permission management, we need to add users one by one to dashboard permission, set up a team, and add the members there, or we need to add users one by one.\n\nWhile for most parts, using `team` works, it can be quite time-consuming to add new members every time there are new members joining. So on our organization, we have a certain dashboard and folder that we want to restrict access to. As our organizations utilize a specific user account prefix/suffix or custom subdomains, it would be really helpful to have permission that utilize wildcards.\n\nI'm suggesting a wildcard approach to the user permission settings. Instead of listing out each user separately, we could utilize wildcard patterns that match a group of users based on their common identifiers.\n\nFor example, consider the following scenario:\n\n1. We have an admin team with members like `admin-team-1@domain.com` and `admin-team-2@domain.com`.\n2. By implementing a wildcard pattern like `admin-*@domain.com`, we could grant the \"admin\" permission to all users in this group for a specific dashboard (let's say Dashboard A).\n\nSimilarly, for different organizations or subdomains, this wildcard approach could be just as useful. For instance:\n\n1. In one organization with subdomains like `some.domain.com` and `othersub.domain.com`, we could grant view permissions for certain dashboards to all users under the `*@othersub.domain.com` wildcard pattern (Dashboard B).\n\nI think having this feature can simplify access management to Grafana dashboards. Looking forward to your feedback.\n\nThank you.</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 9,
+   "id": "grafana/grafana#83878",
+   "url": "https://github.com/grafana/grafana/issues/83878",
+   "title": "Google Google OAuth2 authentication issue",
+   "created": "2024-03-05",
+   "first_post": "**Why is this needed**:\n\nAs infra as code, multiple GrafanaAdmin users must be added at one time via Google Google OAuth2 authentication.\n\n**What would you like to be added**:\nI want to achieve the following situation, the user from Google group ’[example-group@google.com](mailto:example-group@google.com)’ grant the GrafanaAdmin role. All other users grant the Editor role.\n\n`role_attribute_path = contains(groups[*], 'example-group@google.com') && 'GrafanaAdmin' || 'Editor'\nskip_org_role_sync = false`\n\n**Who is this feature for?**\n\nWho are using Google Google OAuth2 authentication",
+   "first_post_cut": false
+  },
+  {
+   "order": 10,
+   "id": "grafana/grafana#82746",
+   "url": "https://github.com/grafana/grafana/issues/82746",
+   "title": "Datalink: Access to lower data plane in datalink variables",
+   "created": "2024-02-15",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/67355\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **philippexe** April 27, 2023</sup>\nThis is mainly observed on a Pie Chart, but probably generalizes to other visualizations aswell.\n\nIt would be very helpful to be able the access the data plane behind the visualization calculation layer. \nExample, we have a version pie chart displaying the aggregated versions of the systems in the field. Now if an old version is observed one would like to take action on it. The data of the system ids is available to the pie chart, in terms of the query A returning it. The Piechart then uses the Value Option -> Calculation for the aggregation. Now we have a datalink to a more detailed systems overview, but for that access the actual system ids is needed in the datalink. Currently only ${__value.raw} and similiar variables are available, but those all refer to the value state after the calculation.\n\n<img width=\"379\" alt=\"Bildschirm­foto 2023-04-27 um 10 19 03\" src=\"https://user-images.githubusercontent.com/24919839/234802753-935f07fb-abdd-4b80-9a6e-ea50458ab29f.png\">\n\nIn this case the label is e.g. 3.7.2. where ${__value.raw}  now refers to the value 2 and ${__field.labels._value} gives 3.7.2.\nBut in Inspect -> Data we can see that the Panel is totally aware of the underlying system ids. A variable referencing those would be needed e.g. ${__data.value}\n\n<img width=\"597\" alt=\"Bildschirm­foto 2023-04-27 um 10 14 24\" src=\"https://user-images.githubusercontent.com/24919839/234801601-877ed57a-10c9-4799-8e99-59d682cc747a.png\">\n\n\n\nTLDR;\nNew Datalink variable to access lower dataplane (Inspect -> Data)</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 11,
+   "id": "grafana/grafana#83883",
+   "url": "https://github.com/grafana/grafana/issues/83883",
+   "title": "Feature Request: Enable Global API Keys or Service Accounts for Cross-Organization Access in Grafana",
+   "created": "2024-03-05",
+   "first_post": "### Why This is Needed:\n- Our current Grafana setup involves multiple organizations, each aligned with a different team.\n- The need is to access every dashboard (via GET requests) using a single access key.\n- Present limitations: service accounts and API keys are only scoped within individual organizations.\n\n### Suggested Addition:\n- Implement a global API key or global service accounts for broader access control.\n\n### Intended Beneficiaries:\n- Companies looking to integrate Grafana into other applications seamlessly.",
+   "first_post_cut": false
+  },
+  {
+   "order": 12,
+   "id": "grafana/grafana#106142",
+   "url": "https://github.com/grafana/grafana/issues/106142",
+   "title": "Feature Request: MySQL Database Token Authentication",
+   "created": "2025-05-28",
+   "first_post": "We are phasing out passwords where ever possible, and have configured Azure Entra ID authentication with federated tokens for our MySQL server for Grafana.\n\n```\nmysql://${GRAFANA_DB_USERNAME}:$__file{/var/run/secrets/ossrdbms-aad/token}@${GRAFANA_DB_HOST}/grafana?allowCleartextPasswords=1\n```\nBut since the tokens are short-lived, it crashes every hour when the token expires.\n\n**Why is this needed**:\n\nMore secure infrastructure / security in depth etc.\n\n\n**What would you like to be added**:\n\nAny way to authenticate to the database without crashing. \n\nI Suggest a file-watcher when `$__file{}` is used, to reload the connection when its changed\n\nAlternativley a native way to configure `GF_DATABASE_PASSWORD_FILE` with that logic included...\n\n**Who is this feature for?**\n\nAnyone that wants to avoid passwords.\n\n**Crappy Workaround**\nWe are using helm to install grafana, and have added a extra container volume (emty dir), and a extra init container (running as a sidecar with `restartPolicy: always`, and a shell script that kills Grafana 2min before the token expires:\n\n```shell\necho \"$(date): starting...\"\naz login --service-principal --username $AZURE_CLIENT_ID --tenant $AZURE_TENANT_ID --federated-token \"$(cat $AZURE_FEDERATED_TOKEN_FILE)\" --allow-no-subscriptions\naz account get-access-token --resource-type oss-rdbms --query accessToken --output tsv > /tmp/token\n\n\necho \"$(date): Restarting grafana...\"\nkillall -q -SIGINT grafana # If grafana already runs, kill it so it reloads with new token\n\nsleepSeconds=\"$(jq -R 'split(\".\") | .[1] | @base64d | fromjson | .exp - now - 120 | floor' /tmp/token)\"\necho \"$(date): Sleeping for $sleepSeconds seconds...\"\nsleep \"$sleepSeconds\"\necho \"$(date): Finished.\"\n```\nRef. https://github.com/equinor/radix-flux/blob/master/components/third-party/grafana/chart/helmRelease.yaml",
+   "first_post_cut": false
+  },
+  {
+   "order": 13,
+   "id": "grafana/grafana#81892",
+   "url": "https://github.com/grafana/grafana/issues/81892",
+   "title": "Allow better precision for `token_expiration_day_limit`",
+   "created": "2024-02-05",
+   "first_post": "**Why is this needed**:\nThis is needed for be able to se this value to lower then 1 day.\n`token_expiration_day_limit` only seems to accept number of days.\n\nI'd think that it is also bad to mix different types of what to specify \"time/duration\" in the configuration.\n\n**What would you like to be added**:\nHave is lite other option in the configurationfile, that handles a letter to indicate minute or hour.\n* `login_maximum_inactive_lifetime_duration`\n* `login_maximum_lifetime_duration`\n\n```\nThis setting should be expressed as a duration, e.g. 5m (minutes), 6h (hours), 10d (days), 2w (weeks), 1M (month).\n```\n\n**Who is this feature for?**\nPersons that manage security or deploy Grafana-instances.",
+   "first_post_cut": false
+  },
+  {
+   "order": 14,
+   "id": "grafana/grafana#113075",
+   "url": "https://github.com/grafana/grafana/issues/113075",
+   "title": "Add grafana.ini parameter to disable \"Forgot your password?\" link",
+   "created": "2025-10-28",
+   "first_post": "# Bug Report / Feature Request: \"Forgot your password?\" link visible with mixed authentication (Basic Auth + LDAP)\n\n## What happened?\n\nI have Grafana configured with **both Basic Authentication and LDAP**:\n- **Admin account**: Uses basic authentication (local Grafana account)\n- **Regular users**: Use LDAP authentication\n\nThe \"Forgot your password?\" link is visible on the login page for all users, including LDAP users who should not be able to reset their passwords through Grafana (since their passwords are managed by LDAP).\n\n## What did you expect to happen?\n\nThe \"Forgot your password?\" link should either:\n1. **Be hidden entirely** when LDAP is enabled (even if basic auth is also enabled for some accounts), OR\n2. **Be configurable** via a parameter in `grafana.ini` to allow administrators to disable it\n\n**Proposed configuration (if option 2):**\n\n```ini\n[auth]\ndisable_forgot_password = false  # default - show the link\ndisable_forgot_password = true   # hide the link\n```\n\n## Why is this a problem?\n\nWhen using mixed authentication (Basic Auth + LDAP), the \"Forgot your password?\" link creates serious issues:\n\n\n1. **User Confusion**: LDAP users see the \"Forgot your password?\" link and attempt to use it, not realizing their authentication is managed externally\n2. **Account Conflicts**: When LDAP users try to reset their password, it interferes with their LDAP-managed accounts, potentially causing:\n   - Authentication failures\n   - Account lockouts\n   - Confusion about which password to use (LDAP vs Grafana)\n3. **Failed Password Resets**: LDAP users cannot actually reset their passwords through Grafana since they're managed by LDAP, leading to failed password reset attempts\n4. **Support Overhead**: IT staff must repeatedly explain to LDAP users why the password reset feature doesn't work for them\n\n## My Configuration\n\n**grafana.ini:**\n```ini\n[auth.ldap]\nenabled = true\nallow_sign_up = true\nconfig_file = /etc/grafana/ldap.toml\n\n[auth.basic]\nenabled = true  # Required for admin account to work\n```\n\n**Use case:**\n- I have ONE admin account using basic/local authentication\n- ALL other users authenticate via LDAP\n- The \"Forgot password\" link is visible to everyone, even though it only works for the admin account\n\n## Current Behavior\n\nWith the current setup:\n- ✅ Admin can log in with local credentials\n- ✅ LDAP users can log in with LDAP credentials\n- ❌ \"Forgot your password?\" link is visible to ALL users\n- ❌ LDAP users click the link and get confused/errors\n- ❌ No way to hide the link while keeping both auth methods active\n\n## How to reproduce\n\n1. Enable both basic auth and LDAP in `grafana.ini`:\n   ```ini\n   [auth.ldap]\n   enabled = true\n   config_file = /etc/grafana/ldap.toml\n   \n   [auth.basic]\n   enabled = true\n   ```\n2. Configure LDAP with a working LDAP server (ldap.toml)\n3. Keep the admin account as a local/basic auth user\n4. Navigate to the Grafana login page\n5. Observe: \"Forgot your password?\" link is visible\n6. Try to use \"Forgot password\" as an LDAP user → fails or creates problems\n\n## Expected Behavior\n\n**Option 1 (Automatic):** When LDAP is enabled, the \"Forgot your password?\" link should be hidden, regardless of whether basic auth is also enabled.\n\n**Option 2 (Configurable - PREFERRED):** Add a configuration option to manually control the visibility of the \"Forgot your password?\" link:\n```ini\n[auth]\ndisable_forgot_password = true\n```\n\nThis would allow administrators to:\n- Hide the link when using LDAP (even with mixed auth)\n- Hide the link when using other external auth (OAuth, SAML, etc.)\n- Keep it visible if desired (for backwards compatibility)\n\n## Who is this feature for?\n\nThis feature is primarily for:\n- **System administrators** managing Grafana instances with external authentication (LDAP, AD, OAuth, SAML)\n- **Organizations** that want to eliminate confusion around password management\n- **Security teams** that need to enforce centralized authentication without user-facing password reset options\n\n## Additional context\n\n### Related Issues:\n- **Issue #76046** - \"Login form: forgot password link not hidden when using LDAP\" (Closed - Fixed by PR #79895)\n  - **Note**: This fix only hides the link when LDAP is the ONLY authentication method\n  - **My issue**: The link still appears when using BOTH basic auth AND LDAP\n- **Issue #3670** - \"Ability to disable forgot your password\" (Closed in 2016)\n- **Issue #17443** - \"Clean way to remove 'Forgot your password?' link on start page\"\n\n### Why the existing fix (PR #79895) doesn't solve my problem:\n\nPR #79895 fixed the issue for setups using **ONLY LDAP** authentication. However, it doesn't work for mixed authentication scenarios where:\n- Basic auth is enabled (for admin account)\n- LDAP is enabled (for regular users)\n- Both need to coexist\n\nIn this case, Grafana detects that basic auth is enabled and shows the \"Forgot password\" link, even though 99% of users are LDAP users who shouldn't see it.\n\n### Current Workaround:\nThe only current workaround is to manually edit the HTML template files, which:\n- Is not a clean solution\n- Gets overwritten on every Grafana upgrade\n- Requires file system access\n- Is not officially supported\n\n### Similar existing functionality:\n\nGrafana already has similar patterns:\n- `disable_login_form` - hides the entire login form when using OAuth/SSO\n- Password change UI is already disabled when LDAP/auth proxy is active\n\nThis feature would follow the same pattern by giving administrators control over whether the password reset link appears.\n\n## Expected behavior\n\nWhen `disable_forgot_password = true` in grafana.ini:\n- The \"Forgot your password?\" link should not be visible on the login page\n- The password reset endpoint should still be accessible (for backward compatibility) but not advertised\n- No other login functionality should be affected\n\n## Environment\n\n- **Authentication setup**: Mixed (Basic Auth + LDAP)\n  - Basic auth: Enabled (for admin account)\n  - LDAP: Enabled (for all regular users)\n- **Problem**: \"Forgot pass",
+   "first_post_cut": true
+  },
+  {
+   "order": 15,
+   "id": "grafana/grafana#91183",
+   "url": "https://github.com/grafana/grafana/issues/91183",
+   "title": "Two factor Authentication (2FA) for all users",
+   "created": "2024-07-30",
+   "first_post": "**Why is this needed**:\n\nWe need this for added security for Grafana's in-built basic auth.\n\n**What would you like to be added**:\n\nTOTP auth/ One-Time Password using apps like Authy, Google Authenticator\n\n**Who is this feature for?**\n\nAll kinds of users who would like to enforce 2FA.",
+   "first_post_cut": false
+  },
+  {
+   "order": 16,
+   "id": "grafana/grafana#64064",
+   "url": "https://github.com/grafana/grafana/issues/64064",
+   "title": "Alerting: support sending alerts to Alertmanagers requiring sigv4 authentication, like AMP",
+   "created": "2023-03-02",
+   "first_post": "**What happened**:\n\nAdded Amazon Managed Prometheus Alertmanager as an external alertmanager data source in Grafana. Tried sending Grafana based alerts to AMP Alertmanager but received a 403 error:\n\n```\nlogger=ngalert.sender.external-alertmanager t=2023-03-02T18:38:03.676168206Z level=error alertmanager=https://aps-workspaces.eu-west-1.amazonaws.com/workspaces/ws-WORKSPACE-ID/alertmanager/api/v2/alerts count=9 msg=\"Error sending alert\" err=\"bad response status 403 Forbidden\"\n```\n\nHave tested the endpoint using `awscurl` and confirmed that an alert can be sent manually.\n\nThe Alertmanager datasource is working. Health checks pass, alerts defined in alertmanager are listed and existing alerts via the groups tab are listed.\n\n**What you expected to happen**:\n\nAlert to be sent to AMP Alertmanager.\n\n**How to reproduce it (as minimally and precisely as possible)**:\n\nSetup AMP Alertmanager as an external alertmanager data source using sigv4 auth. Configure Grafana alerts to be sent to AMP Alertmanager.\n\n**Anything else we need to know?**:\n\n**Environment**:\n- Grafana version: 9.4.2\n- Data source type & version: Alertmanager\n- OS Grafana is installed on: Deployed via Grafana Helm chart",
+   "first_post_cut": false
+  },
+  {
+   "order": 17,
+   "id": "grafana/grafana#85698",
+   "url": "https://github.com/grafana/grafana/issues/85698",
+   "title": "Support for \"no basic role\" in `plugin.json`'s `includes` array.",
+   "created": "2024-04-07",
+   "first_post": "**Why is this needed**:\n\nI have an app plugin that exports a compliance report in PDF.\n\n- This app plugin should be available to everyone within the organization, regardless of role.\n- Some users within the organization have a login for the sole purpose of accessing this plugin, but should not have the ability to view anything else (thus even the \"Viewer\" role is too much access)\n\n**What would you like to be added**:\n\nIn an app plugin’s `plugin.json`, allow setting the [includes role](https://grafana.com/developers/plugin-tools/reference-plugin-json#includes) to “[no basic role](https://grafana.com/blog/2023/11/22/new-in-grafana-roles-manage-user-permissions-better-with-no-basic-role/)”.\n\n**Who is this feature for?**\n\nThis would allow plugin developers to provide plugin access to everyone at the organization, regardless of role.",
+   "first_post_cut": false
+  },
+  {
+   "order": 18,
+   "id": "grafana/grafana#96304",
+   "url": "https://github.com/grafana/grafana/issues/96304",
+   "title": "change password on next login",
+   "created": "2024-11-12",
+   "first_post": "Why this is needed**:\n\nForcing the user to reset their password on the first login or when we set it will make the user not use the password we set when they lose theirs\n\n**What you would like to see added**:\n\na box that we will check that the user must change the password on the next login, and it should force them to change the password\n\n**Who is this feature for?**\n\nthe entire Grafana Labs community",
+   "first_post_cut": false
+  },
+  {
+   "order": 19,
+   "id": "grafana/grafana#91606",
+   "url": "https://github.com/grafana/grafana/issues/91606",
+   "title": "Grafana Login with Azure Managed Identity or Federate Credentials ",
+   "created": "2024-08-06",
+   "first_post": "**Why is this needed**:\n\nThe Grafana login still requires a ClientID & Secret. Requesting a feature to add support for Azure Managed Identity or Federate Credentials. It would help in avoiding the manual effort needed for secret rotation after expiry or credential leak.\n\n\n**What would you like to be added**:\n\nOption to authenticate using Azure Managed Identity or Federate Credentials.\n\n\n**Who is this feature for?**\n\nGrafana dashboard users who utilize Azure AD for authentication.",
+   "first_post_cut": false
+  },
+  {
+   "order": 20,
+   "id": "grafana/grafana#77664",
+   "url": "https://github.com/grafana/grafana/issues/77664",
+   "title": "Ability to \"lock\" dashboard for session",
+   "created": "2023-11-03",
+   "first_post": "**Why is this needed**:\n\nI have a dashboard deployed on touchscreen computers, but every time someone tries to scroll up and down it rearranges the widgets or resizes them. \n\n\n**What would you like to be added**:\n\nThere should be a button to \"lock\" the dashboard to prevent resizing and relocating widgets. You should still be able to interact with widgets like normal, such as focusing an entry.\n\n\n**Who is this feature for?**\n\nTesla",
+   "first_post_cut": false
+  },
+  {
+   "order": 21,
+   "id": "grafana/grafana#97480",
+   "url": "https://github.com/grafana/grafana/issues/97480",
+   "title": "support for RFC5929 (LDAP TLS Channel Binding)",
+   "created": "2024-12-05",
+   "first_post": "**Why is this needed**:\n\nSome LDAP servers are explicitly secured with forced LDAP ChannelBinding (example: Microsoft AD with LdapEnforceChannelBinding enabled) to avoid man-in-the-middle (MITM) attacks. For this situation all LDAP clients must support ChannelBinding. \n\nChannel Binding is typically implemented as part of Extended Protection for Authentication, and while TLS is a prerequisite, Grafana's documentation and code do not confirm explicit support for binding the authentication channel to the transport layer.\n\nAs for now LDAP authentication is configurable over TLS/SSL (use_ssl or start_tls options in ldap.toml). \nThe LDAP connector uses Go’s crypto/tls library, which has support for TLS 1.2+ features. However, channel binding such as the tls-server-end-point is not clearly referenced as supported in the LDAP module's implementation or issues. Please correct me if i'm wrong.\n\n\n**What would you like to be added**:\n\nGrafanas LDAP connector should add client support for LDAP servers with forced LDAP ChannelBinding.\n\n\n**Who is this feature for?**\n\nThis is for for SysAdmins to configure ChannelBinding and end users to login with those secured LDAP servers.",
+   "first_post_cut": false
+  },
+  {
+   "order": 22,
+   "id": "grafana/grafana#82981",
+   "url": "https://github.com/grafana/grafana/issues/82981",
+   "title": "Support hashed passwords",
+   "created": "2024-02-16",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/38344\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **cdalexndr** September  3, 2019</sup>\nConfiguring passwords (security.admin_password & others) should support hashed passwords such as outputed from `openssl passwd`, instead of clear text.</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 23,
+   "id": "grafana/grafana#96650",
+   "url": "https://github.com/grafana/grafana/issues/96650",
+   "title": "Azure Monitor current user authentication feature toggle",
+   "created": "2024-11-19",
+   "first_post": "**Why is this needed**:\n\nRequesting a separate feature toggle for current-user auth in the Azure Monitor plugin.\nToday, the feature toggle for current-user auth works across all data sources (ADX and MSFT internal data source plugins) so it's not possible to disable and enable the current user auth feature just for Azure Monitor.\n\nhttps://grafana.com/docs/grafana/next/datasources/azure-monitor/#configure-current-user-authentication\n\n'user_identity_enabled' flag applies to multiple plugins.\n\nWe need to provide the ability to disable this feature independently when problems arise with navigation or usability when current-user auth is in use but does not affect the default Managed Identity authentication.\n\n**What would you like to be added**:\n\nAllow Grafana operators to disable and enable Azure Monitor user based auth independently from other data sources.\n\n**Who is this feature for?**\n\nAzure Managed Grafana",
+   "first_post_cut": false
+  },
+  {
+   "order": 24,
+   "id": "grafana/grafana#82609",
+   "url": "https://github.com/grafana/grafana/issues/82609",
+   "title": "dashboard export permissions",
+   "created": "2024-02-15",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/71566\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **lucas7617** July 13, 2023</sup>\nBeing able to manage viewer user permissions so they can't export the dashboard or panel, this can only be done by admins to prevent others from downloading the dashboard we made.</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 25,
+   "id": "grafana/grafana#78249",
+   "url": "https://github.com/grafana/grafana/issues/78249",
+   "title": "Azure AD With Federated Workload Identity for Grafana Login",
+   "created": "2023-11-16",
+   "first_post": "**Why is this needed**:\nCurrently a number of the LGTM components support authentication through Azure Workload Identity however it seems the main Grafana login process still requires a ClientId & Secret.\n\nAdding Azure Workload Identity would help to prevent credential leak and secret expiry / rotation.\n\n\n**What would you like to be added**:\n\nPlease consider adding support for this in the main grafana oauth component https://github.com/grafana/grafana/blob/main/pkg/services/authn/clients/oauth.go\n\nAzure Workload Identity is already supported for data sources so hopefully its something that can be more easily applied to the login flow as well.\n\n\n**Who is this feature for?**\nGrafana dashboard users who utilise Azure AD for authentication",
+   "first_post_cut": false
+  },
+  {
+   "order": 26,
+   "id": "grafana/grafana#91869",
+   "url": "https://github.com/grafana/grafana/issues/91869",
+   "title": "LDAP: Automatic reload for config change",
+   "created": "2024-08-14",
+   "first_post": "**Why is this needed**:\n\nWhen user makes changes to ldap.toml, he has to call the API (POST /api/admin/ldap/reload) to reload the config. If Grafana can provide a way to auto reloading for such config changes, it will be helpful.\n\n**What would you like to be added**:\n\nAdding auto reloading of config, when the config is changed.\n\n\n**Who is this feature for?**\n\nEnd User",
+   "first_post_cut": false
+  },
+  {
+   "order": 27,
+   "id": "grafana/grafana#79917",
+   "url": "https://github.com/grafana/grafana/issues/79917",
+   "title": "OIDC: CloudWatch DataSource",
+   "created": "2023-12-30",
+   "first_post": "**Why is this needed**:\nI'm running Grafana on Cloud Run and I want to securely fetch metrics from CloudWatch.\nInstead of using the credentials of an IAM user, I am considering fetching metrics using OIDC.\n\n\n**What would you like to be added**:\nI would like support for OIDC in the CloudWatch DataSource.\nSpecifically, I would like to implement it using the unique ID of the Service Account on GCP.\nBelow is the OIDC CloudWatch DataSource that I implemented as a sample.\nhttps://github.com/arabian9ts/oidc-cloudwatch-datasource",
+   "first_post_cut": false
+  },
+  {
+   "order": 28,
+   "id": "grafana/grafana#73448",
+   "url": "https://github.com/grafana/grafana/issues/73448",
+   "title": "Add ability to map OAuth users to Grafana organizations",
+   "created": "2023-08-17",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/39102\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **treydock** April  9, 2020</sup>\n\n\n**What would you like to be added**:\n\nThe ability for OIDC authentication to map people to a organization based on the claims returned during authentication.  This would be very similar to `role_attribute_path`.\n\nExample:\n\n```\norg_attribute_path = contains(groups[*], 'staff') && 1 ||  3\n```\n**Why is this needed**:\n\nRight now the only way to do anything close to this is use `auto_assign_org_id` then for people who need a different org, assign them to that org manually.  This doesn't actually work, see #22605.\n\nThis feature request may also resolve #16763</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 29,
+   "id": "grafana/grafana#89199",
+   "url": "https://github.com/grafana/grafana/issues/89199",
+   "title": "OAuth and JWT should work independently",
+   "created": "2024-06-14",
+   "first_post": "**Why is this needed:**:\nWe use 2 authentication methods configured:\n- Azure AD OAuth\n- JWT\n\nJWT is used for iframe embedding with URL login with auth_token in the query parameter\nAzure AD OAuth is for general use where users would login directly to Grafana\n\n\n**What would you like to be added**:\nWe have many users who would access Grafana using both authentications. This sometimes caused “flickering” in the browser when tried to access the dashboard via embedded iframe using JWT.\n\nWhen this happened and the user session had expired, the browser/client continually attempted to rotate a short live token and got a 401 error. Deleting grafana_session from the cookie would stop the short live token refresh and fix the screen flickering issue.\n\nShort live token refresh is designed for OAuth, not JWT. \n\nThe expectation is for both authentication methods to work independently. In this scenario, when using JWT, the short live token was still trying to refresh",
+   "first_post_cut": false
+  },
+  {
+   "order": 30,
+   "id": "grafana/grafana#114968",
+   "url": "https://github.com/grafana/grafana/issues/114968",
+   "title": "Support OIDC/Federated Credential to collect Azure Metrics with serverless solution in Grafana Cloud",
+   "created": "2025-12-08",
+   "first_post": "**Why is this needed**:\n\nCurrently, Grafana Cloud authenticates to Azure Monitor to collect Azure Metrics with serverless solution using a Service Principal with a client secret. see: https://grafana.com/docs/grafana-cloud/monitor-infrastructure/monitor-cloud-provider/azure/collect-azure-serverless/config-azure-serverless-cloudprovider/#connect-to-azure-account\nWhile effective, this approach could be optimized by leveraging EntraID Workload Identity Federation (OIDC).\nUsing OIDC with service principals would allow Grafana Cloud to securely request short-lived tokens from Azure without storing client secrets, aligning with cloud-native authentication practices. This approach would make integrations more streamlined, secure and maintainable.\n\n**What would you like to be added**:\n\nSupport for authenticating Grafana Cloud to Azure Monitor using OIDC with service principals.\nhttps://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation\n\n**Who is this feature for?**\n\nOrganizations and teams using Grafana Cloud who wish to adopt cloud-native best practices for authentication, streamline serverless Azure monitoring setups, and reduce reliance on static credentials for secure and maintainable integrations.",
+   "first_post_cut": false
+  },
+  {
+   "order": 31,
+   "id": "grafana/grafana#69211",
+   "url": "https://github.com/grafana/grafana/issues/69211",
+   "title": "can you please allow using APIs with tokens not just with basic auth e.g POST /api/admin/provisioning/alerting/reload",
+   "created": "2023-05-29",
+   "first_post": "**Why is this component needed**:\n\n\nthat we have option to call APi for reloading using api-key tokens not basic auth only\n___\n - [ ] Is/could it be used in more than one place in Grafana?\n\n**Where is/could it be used?**:\n\nwhen implementing persistence of alerts we need to reload them in order not to restart grafana each time alert is updated\n___\n- [ ] Post screenshots possible.\n- [ ] It has a single use case.\n- [ ] It is/could be used in multiple places.\n\n**Implementation** (Checklist meant for the person implementing the component)\n\n- [ ] Component has a story in Storybook.\n- [ ] Props and naming follows [our style guide](https://github.com/grafana/grafana/blob/main/contribute/style-guides/frontend.md).\n- [ ] It is extendable (rest props are spread, styles with className work, and so on).\n- [ ] Uses [theme for spacing, colors, and so on](https://github.com/grafana/grafana/blob/main/contribute/style-guides/themes.md).\n- [ ] Works with both light and dark theme.\n\n**Documentation**\n\n- [ ] Properties are documented.\n- [ ] Use cases are described.\n- [ ] Code examples for the different use cases.\n- [ ] Dos and don'ts.\n- [ ] Styling guidelines, specific color usage (if applicable).",
+   "first_post_cut": false
+  },
+  {
+   "order": 32,
+   "id": "grafana/grafana#82608",
+   "url": "https://github.com/grafana/grafana/issues/82608",
+   "title": "dashboard export permissions",
+   "created": "2024-02-15",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/71566\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **lucas7617** July 13, 2023</sup>\nBeing able to manage viewer user permissions so they can't export the dashboard or panel, this can only be done by admins to prevent others from downloading the dashboard we made.</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 33,
+   "id": "grafana/grafana#64688",
+   "url": "https://github.com/grafana/grafana/issues/64688",
+   "title": "Generic OAuth: Use sub claim ",
+   "created": "2023-03-13",
+   "first_post": "Allow Generic OAuth to use the unique sub claim for user matching in addition to email through the user_auth.auth_id. (This is already the case in auth jwt and okta for example)\n\n> sub\n>    REQUIRED. Subject Identifier. A locally unique and never reassigned identifier within the Issuer for the End-User, which is intended to be consumed by the Client, e.g., 24400320 or AItOawmwtWwcT0k51BayewNvutrJUqsvl6qs7A4. It MUST NOT exceed 255 ASCII characters in length. The sub value is a case sensitive string. \n\n**Definition of Done**:\n\n- sub claim is used in Generic OAuth to match users \n\n**Questions**:\n\nImplement as default behavior or opt-in?",
+   "first_post_cut": false
+  },
+  {
+   "order": 34,
+   "id": "grafana/grafana#87991",
+   "url": "https://github.com/grafana/grafana/issues/87991",
+   "title": "Auth: support token introspection",
+   "created": "2024-05-16",
+   "first_post": "**Why is this needed**:\n\nCurrently, if the user logs in using one of the OAuth providers and then later sometime if the session is logged out from the authorization server, the user will still be able to perform tasks on Grafana. I our organization we have a requirement that users should not have permission once their session is closed/signed out from the authorization server.\n\n\n**What would you like to be added**:\n\nToken introspection needs to be added in Grafana to validate the access token from the authorization server. If the session is signed out, the access token will be invalid. From Grafana's point of view, if the status of the token is not \"active\", then such operations should fail and the user should be logged out.\n\n\n**Who is this feature for?**\n\nAll users using OAuth with Grafana\n\n**I am currently working on this enhancement (Generic OAuth for now) and if the community believes that this is useful addition, I would be happy to raise a PR for the same.**",
+   "first_post_cut": false
+  },
+  {
+   "order": 35,
+   "id": "grafana/grafana#76843",
+   "url": "https://github.com/grafana/grafana/issues/76843",
+   "title": "Allow non-admin users to create service accounts and tokens ",
+   "created": "2023-10-20",
+   "first_post": "Allow non-admin users to create service accounts and tokens scoped to the permissions of that user.\n\n**Why is this needed**:\n\nIt would be useful to enable non-admin users to interact with Grafana programmatically through the API in a way that is secure and tied to their user account. We specifically would like to enable our users to query underlying datasources and access dashboard queries without creating a separate service account for each user in addition to their standard user account. \n\n**What would you like to be added**:\n\nThe feature would add a UI element similar to the current service accounts view which enables all users to create service accounts. These service accounts would be limited to the permissions of the user and tied to the user such that if the user is deleted the service account is also deleted.\n\n**Who is this feature for?**\n\nThis feature enables administrators who are administering other technical users who may want to programmatically interact with grafana.",
+   "first_post_cut": false
+  },
+  {
+   "order": 36,
+   "id": "grafana/grafana#112296",
+   "url": "https://github.com/grafana/grafana/issues/112296",
+   "title": "Alerting: Add expression type information to webhook valueString for better parsing",
+   "created": "2025-10-10",
+   "first_post": "**Why is this needed**:\n\nWhen using webhook notifications for multi-dimensional alerts, the current `valueString` format in the webhook payload contains all expression values (reduce, threshold, math, etc.) but lacks type information to distinguish between different expression types. This makes it difficult to parse and extract specific values programmatically.\n\nFor example, the current `valueString` format is:\n`[ var='RD1' labels={} value=24.77483755989039 ], [ var='TH3' labels={} value=1 ]`\n\nIn this case, it's impossible to determine which value comes from a reduce expression and which comes from a threshold expression without manually tracking the alert rule configuration. This limitation forces users to manually set annotation values or implement complex parsing logic to extract meaningful metric values for alert context.\n\n**What would you like to be added**:\n\nAdd expression type information to each variable in the `valueString` field of webhook payloads. The enhanced format would look like:\n`[ var='RD1' labels={} type='reduce' value=24.77483755989039 ], [ var='TH3' labels={} type='threshold' value=1 ]`\n\nThis would include type information for all expression types:\n- `query` - Regular datasource queries (Prometheus, InfluxDB, etc.)\n- `reduce` - Reduce expressions (avg, sum, min, max, etc.)\n- `threshold` - Threshold expressions (>, <, ==, etc.)\n- `classic_conditions` - Classic conditions (legacy)\n- `math` - Math expressions\n- `resample` - Resample expressions\n\nThis enhancement would allow webhook consumers to:\n1. Easily identify and extract reduce expression values (typically the actual metric values users want to display)\n2. Programmatically parse different expression types without manual annotation configuration\n3. Build more intelligent alert processing systems that can automatically extract relevant context\n\n**Who is this feature for?**\n\nThis feature is primarily for:\n- **DevOps/SRE teams** who use webhook notifications to integrate Grafana alerts with custom alert management systems\n- **Platform engineers** building internal alerting infrastructure that needs to extract and display metric values from alerts\n- **Organizations** using multi-dimensional alerting with complex expression combinations (reduce + threshold, reduce + math) who need to programmatically process alert payloads\n- **Third-party integrations** that consume Grafana webhook notifications and need to understand the semantic meaning of different values in the alert context\n\nThe feature would significantly improve the developer experience for webhook-based alert processing and reduce the need for manual annotation configuration or complex parsing logic.\n\nNote : I'm currently working on implementing this feature and will submit a PR soon with the proposed changes.",
+   "first_post_cut": false
+  },
+  {
+   "order": 37,
+   "id": "grafana/grafana#98355",
+   "url": "https://github.com/grafana/grafana/issues/98355",
+   "title": "grafana password policy",
+   "created": "2024-12-23",
+   "first_post": "*need to implenet garafna password policy for our office security team purpose\n[Add a description of the problem the feature is trying to solve.]\n\n\n**What would you like to be added**:\n\n[how to add or change password policy for grafana user\n\n\n**Who is this feature for?**\n\n[normal user",
+   "first_post_cut": false
+  },
+  {
+   "order": 38,
+   "id": "grafana/grafana#82385",
+   "url": "https://github.com/grafana/grafana/issues/82385",
+   "title": "Azure Monitor without permissions on the subscription level",
+   "created": "2024-02-13",
+   "first_post": "**Why is this needed**:\n\nI would like to visualise the metrics of my resources in a resource group with Grafana.\nI only have owner rights to the resource group, as the subscription contains several resource groups that are managed by different people.\nUnfortunately, I was only able to establish the Grafana connection to Azure if I had set up the \"Monitoring Reader\" role for the subscription.\nIf I only add the role to the resource group, no connection from Grafana to Azure is possible.\nAm I doing something wrong or does the Azure Monitor only work if you set up a role in the subscription?\n\n**What would you like to be added**:\n\nThe Grafana Azure Monitor connection should work if the role `Monitoring Reader` has only been added to a resource group.\n\n**Who is this feature for?**\n\nThis function is suitable for users who only have read rights for an Azure subscription but owner rights for an Azure resource group.",
+   "first_post_cut": false
+  },
+  {
+   "order": 39,
+   "id": "grafana/grafana#82992",
+   "url": "https://github.com/grafana/grafana/issues/82992",
+   "title": "OAuth login to specific organization",
+   "created": "2024-02-17",
+   "first_post": "### Discussed in https://github.com/grafana/grafana/discussions/39101\n\n<div type='discussions-op-text'>\n\n<sup>Originally posted by **ocherfas** June 30, 2019</sup>\nIs it possible to configure Grafana OAuth to be applied to a specific organization?\n\nFor example I want to configure generic OAuth with Okta, that when user uses it, grafana will log the user to preconfigured organization that is not the default one.\n\nI tried using allowed_organizations configuration key but I figured it is used for configuration received from the OAuth provider rather than Grafana organizations.\n\nThanks!</div>",
+   "first_post_cut": false
+  },
+  {
+   "order": 40,
+   "id": "grafana/grafana#95442",
+   "url": "https://github.com/grafana/grafana/issues/95442",
+   "title": "Client Certificate authentication for Webhook notifier",
+   "created": "2024-10-26",
+   "first_post": "**Why is this needed**:\n\nAn http endpoint that requires a client certificate for auth can not be used currently for an alert Webhook notification endpoint.\n\n**What would you like to be added**:\n\nThe ability to add client certificates to a Webhook notification endpoint, same as how you can for Loki or Mimir data sources.\n\n**Who is this feature for?**\n\nAny users that have a http endpoint they wish to use for Webhook notifications that requires client certificates for auth.",
+   "first_post_cut": false
+  }
+ ]
+}

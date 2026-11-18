@@ -1,0 +1,60 @@
+{
+ "project": "grafana",
+ "user_stories": [
+  {
+   "id": "GR-RP-001",
+   "title": "Keep sessions apart for instances on different ports",
+   "story": "As a user who runs several Grafana instances on one host, I want each instance to keep its own session information so that using one instance does not break my session in another.",
+   "acceptance_criteria": [
+    "Two instances on the same host with different port numbers are open in two browser tabs.",
+    "Opening the second instance does not cause authentication errors in the first tab.",
+    "Both tabs stay usable at the same time.",
+    "Instances on different host names keep working as before."
+   ]
+  },
+  {
+   "id": "GR-RP-002",
+   "title": "OAuth2 authentication for the webhook alert channel",
+   "story": "As an alerting administrator, I want the webhook contact point to support OAuth2 so that Grafana can send alerts to endpoints that need OAuth2.",
+   "acceptance_criteria": [
+    "The webhook channel has OAuth2 configuration fields.",
+    "The field names match the names used by the Prometheus alertmanager OAuth2 configuration.",
+    "Grafana Alerting sends webhook notifications using the configured OAuth2 settings.",
+    "A webhook channel without OAuth2 settings works as before."
+   ]
+  },
+  {
+   "id": "GR-RP-003",
+   "title": "Limit login to authorized IP addresses",
+   "story": "As an administrator, I want to set which IP addresses can log in so that only users from those addresses can access Grafana.",
+   "acceptance_criteria": [
+    "An administrator can enter one IP address or a range of IP addresses for each user.",
+    "Alternatively, an administrator can register allowed IP addresses once for all users of the organization.",
+    "A user who connects from an address that is not allowed cannot log in.",
+    "A user who connects from an allowed address can log in."
+   ]
+  },
+  {
+   "id": "GR-RP-004",
+   "title": "Role mapping expression for auth proxy",
+   "story": "As an administrator who uses auth.proxy, I want to set an expression that works out the user role from user fields so that roles are assigned automatically.",
+   "acceptance_criteria": [
+    "The auth.proxy configuration accepts a role expression setting.",
+    "The expression can use a user field such as the email address from the proxy header.",
+    "A user whose field matches the expression gets the Admin role.",
+    "Other users get the Viewer role."
+   ]
+  },
+  {
+   "id": "GR-RP-005",
+   "title": "Option to omit id token on OAuth logout",
+   "story": "As an administrator, I want a setting that controls whether the id token is added to the OAuth logout redirect so that identity information is not passed in the URL.",
+   "acceptance_criteria": [
+    "A configuration setting chooses whether the id token is included in the logout redirect.",
+    "With the setting off, the logout redirect URL has no id token in its query parameters.",
+    "A redirect URL can be used without the id token being added.",
+    "The setting can instead make Grafana send the client id in the logout request."
+   ]
+  }
+ ]
+}

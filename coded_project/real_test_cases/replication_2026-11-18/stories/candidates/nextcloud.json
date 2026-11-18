@@ -1,0 +1,366 @@
+{
+ "product": "nextcloud",
+ "n": 40,
+ "candidates": [
+  {
+   "order": 1,
+   "id": "nextcloud/server#40813",
+   "url": "https://github.com/nextcloud/server/issues/40813",
+   "title": "Tags and data classification in audit log",
+   "created": "2023-10-07",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nAs part of the many incident on file transfer solution (moveit,...), it's great that nextcloud has already some tagging+data classification and audit log capacity but those are disjoined.\nMeaning if I review the audit logs of file transfers, I currently have no data classification, user tags, system tags or else visible in the log.\nExample from /var/snap/nextcloud/common/nextcloud/data/audit.log:\n```\n{\"reqId\":\"3HpGp1uTpcxGc43T18fr\",\"level\":1,\"time\":\"2023-01-02T12:03:45+00:00\",\"remoteAddr\":\"x.y.z.1\",\"user\":\"USEREMAIL\",\"app\":\"admin_audit\",\"method\":\"GET\",\"url\":\"/nextcloud/index.php/apps/files/ajax/d\nownload.php?dir=DIR3&files=05&downloadStartSecret=XYZ\",\"message\":\"File accessed: \\\"NEXTCLOUD_FILEPATH\\\"\",\"userAgent\":\"Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox\n/112.0\",\"version\":\"25.0.6.1\",\"data\":{\"app\":\"admin_audit\"}}\n```\n\n**Describe the solution you'd like**\nI would want audit log to include information when available, including data classifications and user tags.\nsystem tags would probably be nice.\nIn some environment data classification would probably rely on custom user tags (like FIRST TLP https://www.first.org/tlp/) and some extras like phi, pii, internal, customer or whatever.\nThere may be some case where we don't want tags to be in audit log. Not sure if want to have a configuration setting to say what should be or not be in audit.log\n\nFeature is supporting security and privacy reporting, along compliance and security incident response.\n\n**Describe alternatives you've considered**\nAt this point, I believe that one would need to extract tags from database and merge with audit logs manually to get a clear picture of transfer per classification type.\nOr enforce a folder structure that makes classification easy to recognize and parse.\nOr maybe some reporting option with or without plugin.\n\n**Additional context**\nN/A",
+   "first_post_cut": false
+  },
+  {
+   "order": 2,
+   "id": "nextcloud/server#35945",
+   "url": "https://github.com/nextcloud/server/issues/35945",
+   "title": "Support for LDAP groupOfURLs",
+   "created": "2023-01-02",
+   "first_post": "Hi Nextcloud Team,\n\nfor quite some time OpenLDAP is supporting dynamic groups like the groupOfURLs.\nIt looks like currently it is required that the group is a posixGroup or a groupOfNames.\n\nWould be great if you consider to allow the usage of groupOfURLs as well.\n\nBest regards\nChristoph",
+   "first_post_cut": false
+  },
+  {
+   "order": 3,
+   "id": "nextcloud/server#41191",
+   "url": "https://github.com/nextcloud/server/issues/41191",
+   "title": "Passwordless login without having to type username",
+   "created": "2023-10-30",
+   "first_post": "Hello,\n\nCurrently login with WebAuthn requires typing your username.\nIt's not always convenient. \n\nIt would be nice to have an option to authenticate using a passkey without having to type your username.\nObviously, the passkey must require user verification/PIN to be used in such way.\n\nThanks!",
+   "first_post_cut": false
+  },
+  {
+   "order": 4,
+   "id": "nextcloud/server#38998",
+   "url": "https://github.com/nextcloud/server/issues/38998",
+   "title": "[Feature Request] Disable password requirement to update apps",
+   "created": "2023-06-25",
+   "first_post": "Another enhancement that I accidentally posted to the wrong repo: https://github.com/nextcloud/viewer/issues/1748#issue-1772888076\n\n> I can tell you this is never gonna happen.\n> Better safe than sorry. :)\n\n\"MY Nextcloud, MY choice!\" :p",
+   "first_post_cut": false
+  },
+  {
+   "order": 5,
+   "id": "nextcloud/server#39519",
+   "url": "https://github.com/nextcloud/server/issues/39519",
+   "title": "occ command access (or at least missing indexes) to web admin panel",
+   "created": "2023-07-21",
+   "first_post": "It would be good to add occ command panel to admin panel. Specially add missing indexes button would be great. Yes I know that there is risk to timeout but another hand panel can warn same way than it warn of web update. \nWith proper enviroment those commands wont take many seconds. At least at my enviroment with 200 users and several terabytes data those had go always under 5 second so it feels waste of time to login with ssh and run by hand.  \nThere it 3th party app for occ console, but it is not supported with current version.",
+   "first_post_cut": false
+  },
+  {
+   "order": 6,
+   "id": "nextcloud/server#36367",
+   "url": "https://github.com/nextcloud/server/issues/36367",
+   "title": "Improve customizability for UMASK and default permissions",
+   "created": "2023-01-25",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status changes and new comments. \n---\n\n## Improve customizability for UMASK and default permissions \nRespect user `$UMASK` and `facl` while ensuring NC can write & manage the folders it creates [e5dc1a8](https://github.com/nextcloud/server/commit/e5dc1a8085226492b6d323142381fd163451c06d).\n\n#### Possible Solution 0\nStop playing with permissions. \n\nAdd checks in the \" Security & setup warnings \" section for FS configuration.\nThen, in normal workflow, report any FS errors to both admin and users. \n\n#### Possible Solution 1\nIf we have to play with permissions, instead of overriding `$UMASK` before creating the file and forcing a default `chmod`:\n- create the file / directory (without modifying the env)\n- check if the permissions are sufficient, \n    - if not, extend them by adding _only_ the minimal set of permissions needed to the group.\n- support configuring also `$MIN_PERM_F` and `$MIN_PERM_D` instead of hardcoding (we may want NC to rely on the user or the group or on all)...\n\n#### Bonus\nSince we are manipulating the permissions anyway, we may want to try playing nice with NFS & friends:\n- basic:\n  - allow mapping users to uid (local or ldap)\n  - `chown` the file uploaded by that user as `user_uid:oc_gid` \n- gold:\n  - allow mapping user and groups to uid/gid (local or ldap)\n  - maintain in sync NC ACLs with `facl` `ACLs`\n  This, combined with `inotify` support (which NC kinda has-- [INotify file watcher ](https://apps.nextcloud.com/apps/files_inotify)) for change detection, would be magic.\n  The flexibility and ease of use of Nextcloud while accessing remotely.\n  The performance of NFS when needed.\n\n\n\n\n#### Context\nDeprecates: #29041 #25280\nBuilds upon: #32723  (merge&shipped NC 25)",
+   "first_post_cut": false
+  },
+  {
+   "order": 7,
+   "id": "nextcloud/server#36090",
+   "url": "https://github.com/nextcloud/server/issues/36090",
+   "title": "Cannot \"copy\" password in clear text right after creating link (if password enabled by default)",
+   "created": "2023-01-11",
+   "first_post": "### ⚠️ This issue respects the following points: ⚠️\n\n- [X] This is a **bug**, not a question or a configuration/webserver/proxy issue.\n- [X] This issue is **not** already reported on Github _(I've searched it)_.\n- [X] Nextcloud Server **is** up to date. See [Maintenance and Release Schedule](https://github.com/nextcloud/server/wiki/Maintenance-and-Release-Schedule) for supported versions.\n- [X] Nextcloud Server **is** running on 64bit capable CPU, PHP and OS.\n- [X] I agree to follow Nextcloud's [Code of Conduct](https://nextcloud.com/contribute/code-of-conduct/).\n\n### Bug description\n\nHello and Happy New Year everybody !\n\nIn principle, when you create a public (anonymous) share with a password, you must be able to recover the password to transmit it to the recipient(s) of the share. For this, the password is assumed to be readable. This works well if the password is not enabled by default in the sharing settings. On the other hand, if the passwords are activated by default, the password generated just after the initialization of the share is not readable and therefore also cannot be copied.\n\nI see that this problem has been solved in Nextcloud 25 because the sharing dialog has been revised (UX/UI), which is good news.\n\nHowever, the problem needs to be corrected in Nextcloud 24 which still has a few months of existence ahead of it (especially in the Enterprise version), as it affects the functionality of sharing with passwords when these are activated by default.\n\nBest regards,\nJérôme\n\n![2023-01-11_14-28](https://user-images.githubusercontent.com/33763786/211818888-4737fa7a-ca86-41d2-9f6a-ac56fa782d6b.png)\n\n![2023-01-11_14-30](https://user-images.githubusercontent.com/33763786/211818829-0a0b5929-da81-4f21-8dc4-49d931ecc751.png)\n\n\n### Steps to reproduce\n\n1. Enable \"Always ask for a password\" in the sharing admin settings\n2. Create a public share for a folder. \n3. Notice that you cannot read and copy de default random password ; you are obliged to disable / enable (regenerate) a password to be able to read and copy it\n\n\n### Expected behavior\n\nWriting here, I realise that there is a UX/UI limitation in the share settings window in Nextcloud 24, which is certainly the reason why this has been redone in Nextcloud 25.\n\n2 options : \n- Imagine a solution to fix it without compromising security in Nextcloud 24\n- Backport Nextcloud 25 sharing settings popup to Nextcloud 24\n\nI would like to know what you all think about it ... \n\n### Installation method\n\nCommunity Manual installation with Archive\n\n### Operating system\n\nRHEL/CentOS\n\n### PHP engine version\n\nPHP 8.0\n\n### Web server\n\nNginx\n\n### Database engine version\n\nMySQL\n\n### Is this bug present after an update or on a fresh install?\n\nUpdated from a minor version (ex. 22.2.3 to 22.2.4)\n\n### Are you using the Nextcloud Server Encryption module?\n\nEncryption is Disabled\n\n### What user-backends are you using?\n\n- [ ] Default user-backend _(database)_\n- [X] LDAP/ Active Directory\n- [ ] SSO - SAML\n- [ ] Other\n\n### Configuration report\n\n```shell\n{\n    \"passwordsalt\": \"***REMOVED SENSITIVE VALUE***\",\n    \"secret\": \"***REMOVED SENSITIVE VALUE***\",\n    \"trusted_domains\": [\n        \"nc24.test.mydomain.fr\"\n    ],\n    \"datadirectory\": \"***REMOVED SENSITIVE VALUE***\",\n    \"dbtype\": \"mysql\",\n    \"version\": \"24.0.7.1\",\n    \"overwrite.cli.url\": \"https:\\/\\/nc24.test.mydomain.fr\",\n    \"dbname\": \"***REMOVED SENSITIVE VALUE***\",\n    \"dbhost\": \"***REMOVED SENSITIVE VALUE***\",\n    \"dbport\": \"\",\n    \"dbtableprefix\": \"oc_\",\n    \"mysql.utf8mb4\": true,\n    \"dbuser\": \"***REMOVED SENSITIVE VALUE***\",\n    \"dbpassword\": \"***REMOVED SENSITIVE VALUE***\",\n    \"installed\": true,\n    \"instanceid\": \"***REMOVED SENSITIVE VALUE***\",\n    \"log_type\": \"file\",\n    \"logfile\": \"\\/var\\/log\\/nextcloud\\/nc24.test.mydomain.fr\\/nextcloud.log\",\n    \"redis\": {\n        \"host\": \"***REMOVED SENSITIVE VALUE***\",\n        \"password\": \"***REMOVED SENSITIVE VALUE***\",\n        \"port\": 6379,\n        \"dbindex\": 8,\n        \"timeout\": 0\n    },\n    \"skeletondirectory\": \"\\/data\\/nextcloud\\/nc24.test.mydomain.fr\\/test-skeleton\",\n    \"logtimezone\": \"Europe\\/Paris\",\n    \"updater.release.channel\": \"stable\",\n    \"mail_smtpmode\": \"smtp\",\n    \"mail_smtpsecure\": \"ssl\",\n    \"mail_from_address\": \"***REMOVED SENSITIVE VALUE***\",\n    \"mail_domain\": \"***REMOVED SENSITIVE VALUE***\",\n    \"mail_smtpname\": \"***REMOVED SENSITIVE VALUE***\",\n    \"mail_smtppassword\": \"***REMOVED SENSITIVE VALUE***\",\n    \"mail_smtphost\": \"***REMOVED SENSITIVE VALUE***\",\n    \"mail_smtpauthtype\": \"PLAIN\",\n    \"default_language\": \"fr\",\n    \"default_phone_region\": \"FR\",\n    \"defaultapp\": \"files\",\n    \"trashbin_retention_obligation\": \"20,40\",\n    \"versions_retention_obligation\": \"auto,40\",\n    \"check_for_working_wellknown_setup\": false,\n    \"quota_include_external_storage\": false,\n    \"cron_log\": true,\n    \"has_internet_connection\": true,\n    \"updatechecker\": true,\n    \"appstoreenabled\": true,\n    \"filelocking.enabled\": true,\n    \"session_keepalive\": true,\n    \"knowledgebaseenabled\": true,\n    \"allow_user_to_change_display_name\": true,\n    \"enable_previews\": true,\n    \"enable_avatars\": true,\n    \"auth.bruteforce.protection.enabled\": true,\n    \"loglevel\": 0,\n    \"log_rotate_size\": 104857600,\n    \"mail_smtpauth\": 1,\n    \"mail_smtpport\": 465,\n    \"session_lifetime\": 86400,\n    \"remember_login_cookie_lifetime\": 1296000,\n    \"preview_max_filesize_image\": 50,\n    \"activity_expire_days\": 120,\n    \"memcache.local\": \"\\\\OC\\\\Memcache\\\\APCu\",\n    \"memcache.locking\": \"\\\\OC\\\\Memcache\\\\Redis\",\n    \"memcache.distributed\": \"\\\\OC\\\\Memcache\\\\Redis\",\n    \"maintenance\": false,\n    \"sharing.enable_mail_link_password_expiration\": true,\n    \"sharing.mail_link_password_expiration_interval\": 3600,\n    \"has_rebuilt_cache\": true,\n    \"app_install_overwrite\": [\n        \"workspace\",\n        \"groupfolders\",\n        \"rocketchat_nextcloud\"\n    ],\n    \"ldapProviderFactory\": \"OCA\\\\User_LDAP\\\\LDAPProviderFactory\",\n    \"share_folder\": \"\\/test2-reception-partages\"\n}\n```\n\n\n### List of activated App",
+   "first_post_cut": true
+  },
+  {
+   "order": 8,
+   "id": "nextcloud/server#37949",
+   "url": "https://github.com/nextcloud/server/issues/37949",
+   "title": "Improve or remove warning when hiding native login form",
+   "created": "2023-04-27",
+   "first_post": "**Is your feature request related to a problem? Please describe.**\n\nSince https://github.com/nextcloud/server/pull/25910 it's possible to disable the native login form. This is a greate feature if you solely rely on SSO to login as users are less confused where to enter their credentials. The problem for me is that the current error message that replaces the form is puzzling for a user as it says: \"Please contact your administrator.\" This is disruptive as the form not being there is expected and there is no reason to contact a system administrator if SSO works as expected.\n\n![image](https://user-images.githubusercontent.com/25753802/234863358-a489134a-fb75-41c4-962c-ba50a976cb84.png)\n\n\n**Describe the solution you'd like**\n\nDisable the notecard altogether: As the setting is turned on by the admin there will be a reason behind this (SSO is the only one I can think of) and it is to be assumed that there is no information to the user or action from the user needed.\n\n\n\n\n**Describe alternatives you've considered**\n\nReplace the text and re-style the notecard so that it does not show a warning. It could use `notecard--success` or implement something new like `notecard--info`\n\nThis is a trough sketch how it could look like\n\n![image](https://user-images.githubusercontent.com/25753802/234866172-b619ceb9-d7b5-4494-be9a-3c4031e4260e.png)\n\n**Additional context**\n\nThis issue is also outlined here: https://blog.cubieserver.de/2022/complete-guide-to-nextcloud-oidc-authentication-with-authentik/",
+   "first_post_cut": false
+  },
+  {
+   "order": 9,
+   "id": "nextcloud/server#54837",
+   "url": "https://github.com/nextcloud/server/issues/54837",
+   "title": "Map LDAP attributes to Nc Group Admin & Manager attributes",
+   "created": "2025-09-03",
+   "first_post": "Hi, team!\n\nIt will be great to have ability to map LDAP attributes to **Group admin for** and **Manager** attributes of a user. Or there is already such type of mapping in place?\n\nThank you\n\n<img width=\"1841\" height=\"201\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/a78fa17d-016b-4d9b-8f48-9925689144dc\" />",
+   "first_post_cut": false
+  },
+  {
+   "order": 10,
+   "id": "nextcloud/server#38326",
+   "url": "https://github.com/nextcloud/server/issues/38326",
+   "title": "Wanted: Multiple URLs for accessing same archive (for app)",
+   "created": "2023-05-16",
+   "first_post": "**Is your feature request related to a problem? Please describe.**\nIf I access my archive via my private network URL (or direct IP) I can't readily share links to content with others, since the URLs generated aren't for public access.  Alternatively, if I access my archive via my public URL, the hairpinning on my network results in really poor upload/download performance.  (I also wasn't able to access it at all until I got the hairpinning working.)\n\n**Describe the solution you'd like**\nI'd like to be able to specify multiple URLs for the archive, and be able to mark one as public access, and mark others for preferred local access (or for fallback).\n\n**Describe alternatives you've considered**\nConsidered monkeying with the DNS to have internal access always passed to the server running Nextcloud but that would mess with access to other internal services on other servers that I also need to access via external URL.\n\n**Additional context**\nn/a",
+   "first_post_cut": false
+  },
+  {
+   "order": 11,
+   "id": "nextcloud/server#52286",
+   "url": "https://github.com/nextcloud/server/issues/52286",
+   "title": "Track unshare action in audit.log",
+   "created": "2025-04-22",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nFrom looking at https://github.com/nextcloud/server/blob/db8e5708026f708e96573deec3f11307cf7ac956/apps/admin_audit/lib/Actions/Sharing.php, it shows that audit.log only tracks when the permissionss or password or expiration date is changed and when the share is accessed. \n\n**Describe the solution you'd like**\nIt'll be nice to also track when something is unshared. \n\n**Describe alternatives you've considered**\nI noticed that there's an a listener for deleted shares at https://github.com/nextcloud/server/blob/master/apps/admin_audit/lib/Listener/SharingEventListener.php#L167, not sure if this does it. \n\n**Additional context**\nAdd any other context or screenshots about the feature request here.",
+   "first_post_cut": false
+  },
+  {
+   "order": 12,
+   "id": "nextcloud/server#46465",
+   "url": "https://github.com/nextcloud/server/issues/46465",
+   "title": "Design improvements to login screen footer",
+   "created": "2024-07-12",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n## Is the issue releated to a problem? Please describe\nThe black ‘Nextcloud Daily - a safe home....’ footer looks a bit too dark. Can we make it a bit more friendlier?\n\nCurrent:\n![image](https://github.com/user-attachments/assets/b0cd24d3-e92b-492e-9daa-93063b4750c9)\n\nNew design:\n_TBD_\n\ncc @jancborchardt",
+   "first_post_cut": false
+  },
+  {
+   "order": 13,
+   "id": "nextcloud/server#42614",
+   "url": "https://github.com/nextcloud/server/issues/42614",
+   "title": "Soften the brute force protection on shared links with password or without",
+   "created": "2023-04-18",
+   "first_post": "The protection block at to many requests pretty fast.\nEspecially on public links it would be nice to be able to soften that or to exclude special public links from the protection.\nEspecially if they have a password.\n\nSo yes after a few password attempts it can block the ip. But it my case even if the password is typed in correct it block after too many requests / downloads.",
+   "first_post_cut": false
+  },
+  {
+   "order": 14,
+   "id": "nextcloud/server#42647",
+   "url": "https://github.com/nextcloud/server/issues/42647",
+   "title": "Unnecessary 2FA UI message in Files settings",
+   "created": "2024-01-09",
+   "first_post": "2FA message https://github.com/nextcloud/server/blob/fdc64ea2f527d25c382901ed906f71fca89fd1b3/apps/files/src/views/Settings.vue#L84 should not be rendered if 2FA is not enabled in system to keep UI clean.",
+   "first_post_cut": false
+  },
+  {
+   "order": 15,
+   "id": "nextcloud/server#40789",
+   "url": "https://github.com/nextcloud/server/issues/40789",
+   "title": "Sync group file permissions on external storage",
+   "created": "2023-10-05",
+   "first_post": "Hi,\n\nWhat about a addon to sync group file permissions between nextcloud db and external filesystem, if a change is detected on one side.\n\nI think of ldap groups and/or a \"group translation\" table to translate between different group names in nextcloud and on storage. \n\nMaybe a cron job to check the sync status every night would be e good option.\n\nThanks for you great work.\n\nBest regards \n\n### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nA clear and concise description of what the problem is. Ex. I'm always frustrated when [...]\n\n**Describe the solution you'd like**\nA clear and concise description of what you want to happen.\n\n**Describe alternatives you've considered**\nA clear and concise description of any alternative solutions or features you've considered.\n\n**Additional context**\nAdd any other context or screenshots about the feature request here.",
+   "first_post_cut": false
+  },
+  {
+   "order": 16,
+   "id": "nextcloud/server#51620",
+   "url": "https://github.com/nextcloud/server/issues/51620",
+   "title": "[UX] Change \"Confirm Password\" to \"Enter your password\" when creating new admin account",
+   "created": "2025-03-21",
+   "first_post": "https://help.nextcloud.com/t/creating-an-admin-user-confirm-password-needs-rewording/220626\n\n> I spent over an hour breaking my head on why I couldn’t create an account. I would fill in the details and then when I click submit, I see “confirm password” so I would enter the new users password.\n> \n> I decided to create a non-admin user and didn’t need to confirm password which is when it hit me that it wasn’t the new users password that needed to be double entered, it was just the admins.\n> But wait, when I make the user an admin through the user management edit, nextcloud doesn’t ask me for a password.\n> \n> Please improve the UX to state “Enter your password” instead of “Confirm password.” Also might want to prompt for password so that I can’t add an account to the admin group without a password prompt after creating them.",
+   "first_post_cut": false
+  },
+  {
+   "order": 17,
+   "id": "nextcloud/server#49661",
+   "url": "https://github.com/nextcloud/server/issues/49661",
+   "title": "blog with role based publisher and viwer",
+   "created": "2024-12-05",
+   "first_post": "**Is your feature request related to a problem? Please describe.**\nA clear and concise description of what the problem is. Ex. I'm always frustrated when [...]\n\nno its not\n\n\n**Describe the solution you'd like**\nA clear and concise description of what you want to happen.\n\n\ni want a blog where there is publishers and viwers (viwers role base)\n\ni got company i got employee i want to make a published article  only to mechanical engeneer not evryone \n\ni can publish my article and it appare to only  this group of people\n\nits a seprate tool like its a board where anyone can see or follow  company news\nalso the blog shold be like in folders  with pinned functioality and tags as well as folders\n\n**Describe alternatives you've considered**\nA clear and concise description of any alternative solutions or features you've considered.\n\n.\n\n**Additional context**\nAdd any other context or screenshots about the feature request here.\n\n\nhope i see this featuee as same as mail contacts or any other fuctionality\n\nthis fuctionality is like a board like newspaper people can see new stuff",
+   "first_post_cut": false
+  },
+  {
+   "order": 18,
+   "id": "nextcloud/server#44924",
+   "url": "https://github.com/nextcloud/server/issues/44924",
+   "title": "[Bug]: Setting db password with `occ` does not work if you nextcloud does not have access to the db.",
+   "created": "2024-04-18",
+   "first_post": "### ⚠️ This issue respects the following points: ⚠️\n\n- [X] This is a **bug**, not a question or a configuration/webserver/proxy issue.\n- [X] This issue is **not** already reported on [Github](https://github.com/nextcloud/server/issues?q=is%3Aopen+is%3Aissue+label%3Abug) OR [Nextcloud Community Forum](https://help.nextcloud.com/) _(I've searched it)_.\n- [X] Nextcloud Server **is** up to date. See [Maintenance and Release Schedule](https://github.com/nextcloud/server/wiki/Maintenance-and-Release-Schedule) for supported versions.\n- [X] I agree to follow Nextcloud's [Code of Conduct](https://nextcloud.com/contribute/code-of-conduct/).\n\n### Bug description\n\nTrying to update db password with \n```\nocc config:system:set dbpassword --value=\"some-secret\"\n```\nthrows\n\n```shell\nAn unhandled exception has been thrown:\nDoctrine\\DBAL\\Exception: Failed to connect to the database: An exception occurred in the driver: SQLSTATE[08006] [7] connection to server at \"postgres\" (192.168.192.2), port 5432 failed: FATAL:  password authentication failed for user \"nextcloud\" in /var/www/html/lib/private/DB/Connection.php:139\nStack trace:\n#0 /var/www/html/3rdparty/doctrine/dbal/src/Connection.php(1654): OC\\DB\\Connection->connect()\n#1 /var/www/html/3rdparty/doctrine/dbal/src/Connection.php(1081): Doctrine\\DBAL\\Connection->getWrappedConnection()\n#2 /var/www/html/lib/private/DB/Connection.php(261): Doctrine\\DBAL\\Connection->executeQuery('SELECT * FROM \"...', Array, Array, NULL)\n#3 /var/www/html/3rdparty/doctrine/dbal/src/Query/QueryBuilder.php(337): OC\\DB\\Connection->executeQuery('SELECT * FROM \"...', Array, Array, NULL)\n#4 /var/www/html/3rdparty/doctrine/dbal/src/Query/QueryBuilder.php(377): Doctrine\\DBAL\\Query\\QueryBuilder->executeQuery()\n#5 /var/www/html/lib/private/DB/QueryBuilder/QueryBuilder.php(280): Doctrine\\DBAL\\Query\\QueryBuilder->execute()\n#6 /var/www/html/lib/private/AppConfig.php(421): OC\\DB\\QueryBuilder\\QueryBuilder->execute()\n#7 /var/www/html/lib/private/AppConfig.php(187): OC\\AppConfig->loadConfigValues()\n#8 /var/www/html/lib/private/AppConfig.php(377): OC\\AppConfig->getApps()\n#9 /var/www/html/lib/private/App/AppManager.php(128): OC\\AppConfig->getValues(false, 'enabled')\n#10 /var/www/html/lib/private/App/AppManager.php(149): OC\\App\\AppManager->getInstalledAppsValues()\n#11 /var/www/html/lib/private/legacy/OC_App.php(231): OC\\App\\AppManager->getInstalledApps()\n#12 /var/www/html/lib/private/AppFramework/Bootstrap/Coordinator.php(90): OC_App::getEnabledApps()\n#13 /var/www/html/lib/base.php(700): OC\\AppFramework\\Bootstrap\\Coordinator->runInitialRegistration()\n#14 /var/www/html/lib/base.php(1200): OC::init()\n#15 /var/www/html/console.php(48): require_once('/var/www/html/l...')\n#16 /var/www/html/occ(11): require_once('/var/www/html/c...')\n#17 {main}\n```\n\n### Steps to reproduce\n\n1. Setup an instance with postgres\n2 .occ config:system:set dbpassword --value=\"incorrect\"\n3. occ config:system:set dbpassword --value=\"correct\"\n4. Observe the trace\n\n\n### Expected behavior\n\nThe password to update\n\n### Installation method\n\nCommunity Docker image\n\n### Nextcloud Server version\n\n28\n\n### Operating system\n\nOther\n\n### PHP engine version\n\nPHP 8.2\n\n### Web server\n\nNginx\n\n### Database engine version\n\nPostgreSQL\n\n### Is this bug present after an update or on a fresh install?\n\nFresh Nextcloud Server install\n\n### Are you using the Nextcloud Server Encryption module?\n\nNone\n\n### What user-backends are you using?\n\n- [X] Default user-backend _(database)_\n- [ ] LDAP/ Active Directory\n- [ ] SSO - SAML\n- [ ] Other\n\n### Configuration report\n\n```shell\n{\n    \"system\": {\n        \"memcache.local\": \"\\\\OC\\\\Memcache\\\\APCu\",\n        \"apps_paths\": [\n            {\n                \"path\": \"\\/var\\/www\\/html\\/apps\",\n                \"url\": \"\\/apps\",\n                \"writable\": false\n            },\n            {\n                \"path\": \"\\/var\\/www\\/html\\/custom_apps\",\n                \"url\": \"\\/custom_apps\",\n                \"writable\": true\n            }\n        ],\n        \"passwordsalt\": \"***REMOVED SENSITIVE VALUE***\",\n        \"secret\": \"***REMOVED SENSITIVE VALUE***\",\n        \"datadirectory\": \"***REMOVED SENSITIVE VALUE***\",\n        \"dbtype\": \"pgsql\",\n        \"version\": \"28.0.4.1\",\n        \"overwrite.cli.url\": \"https:\\/\\/cloud.domain.me\",\n        \"dbname\": \"***REMOVED SENSITIVE VALUE***\",\n        \"dbhost\": \"***REMOVED SENSITIVE VALUE***\",\n        \"dbport\": \"5432\",\n        \"dbtableprefix\": \"oc_\",\n        \"dbuser\": \"***REMOVED SENSITIVE VALUE***\",\n        \"dbpassword\": \"***REMOVED SENSITIVE VALUE***\",\n        \"installed\": true,\n        \"instanceid\": \"***REMOVED SENSITIVE VALUE***\",\n        \"redis\": {\n            \"host\": \"***REMOVED SENSITIVE VALUE***\",\n            \"password\": \"***REMOVED SENSITIVE VALUE***\",\n            \"port\": 6379\n        },\n        \"memcache.distributed\": \"\\\\OC\\\\Memcache\\\\Redis\",\n        \"memcache.locking\": \"\\\\OC\\\\Memcache\\\\Redis\",\n        \"upgrade.disable-web\": true,\n        \"default_phone_region\": \"GR\",\n        \"share_folder\": \"Shared\",\n        \"log_type\": \"file\",\n        \"log_type_audit\": \"file\",\n        \"loglevel\": \"2\",\n        \"logfile\": \"\\/var\\/www\\/html\\/data\\/logs\\/nextcloud.log\",\n        \"logfile_audit\": \"\\/var\\/www\\/html\\/data\\/logs\\/audit.log\",\n        \"logdateformat\": \"d\\/m\\/Y H:i:s\",\n        \"logtimezone\": \"Europe\\/Athens\",\n        \"overwritehost\": \"cloud.domain.me\",\n        \"overwriteprotocol\": \"https\",\n        \"activity_expire_days\": \"60\",\n        \"trashbin_retention_obligation\": \"30,60\",\n        \"versions_retention_obligation\": \"30,60\",\n        \"preview_imaginary_url\": \"***REMOVED SENSITIVE VALUE***\",\n        \"enable_previews\": \"true\",\n        \"jpeg_quality\": \"60\",\n        \"preview_max_x\": \"2048\",\n        \"preview_max_y\": \"2048\",\n        \"preview_max_memory\": \"1024\",\n        \"preview_max_filesize_image\": \"50\",\n        \"onlyoffice\": \"\",\n        \"allow_local_remote_servers\": \"true\",\n        \"mail_smtpmode\": \"smtp\",\n        \"mail_sendmailmode\": \"smtp\",\n        \"mail_from_address\": \"***REMOVED SENSITIVE VALUE***\",\n        \"",
+   "first_post_cut": true
+  },
+  {
+   "order": 19,
+   "id": "nextcloud/server#38484",
+   "url": "https://github.com/nextcloud/server/issues/38484",
+   "title": "[Bug]: Direct link to directory/file redirects to login page instead of resource when using shared link",
+   "created": "2023-05-26",
+   "first_post": "### ⚠️ This issue respects the following points: ⚠️\n\n- [X] This is a **bug**, not a question or a configuration/webserver/proxy issue.\n- [X] This issue is **not** already reported on Github _(I've searched it)_.\n- [X] Nextcloud Server **is** up to date. See [Maintenance and Release Schedule](https://github.com/nextcloud/server/wiki/Maintenance-and-Release-Schedule) for supported versions.\n- [X] Nextcloud Server **is** running on 64bit capable CPU, PHP and OS.\n- [X] I agree to follow Nextcloud's [Code of Conduct](https://nextcloud.com/contribute/code-of-conduct/).\n\n### Bug description\n\nWhen trying to a access a directory/file inside a linked share with a direct link the user is directed to the username+password login page\n\nTested on versions 26.0.1 (PHP 8.2.5, fresh install, no additional apps) and 25.0.7 (PHP 7.4.33, upgraded via major releases, multiple apps; see below)\n\n### Steps to reproduce\n\n1. Create a file structure: /`dirA`/`dirB`/`file.md`\n2. Create a new share link for `dirA` with or without password authentication eg. `https://cloud.example.com/s/AbcDefGh1234567?path=%2FdirB`\n3. Navigate to `dirB` or `file.md`\n4. Get the URL to the directory/file via `Internal Link` eg. `https://cloud.example.com/f/1234` or copying the current browser URL eg. `https://cloud.example.com/index.php/apps/files?dir=/dirA/dirB&openfile=1234`\n5. Delete session or in other webbrower open the share url from 2.)  and optionally enter password\n6. `dirA` of the share opens. `dirB` and `file.md` can be manually navigated to and opened\n7. Try to open the direct URL to the directory/file from 4.)\n8. User gets redirected to the login page and is prompted for username and password `https://cloud.example.com/login?redirect_url=/index.php/apps/files?dir%3D/dirA/dirB%26openfile%3D1234`\n\n### Expected behavior\n\nIf the user already has a valid session for a share and is trying to access a file/directory that is located inside that share via a direct URL the user should be directed to that directory/file that is linked to.\n\nThis behavior was present in an earlier release of nextcloud.\n\n### Installation method\n\nCommunity Manual installation with Archive\n\n### Nextcloud Server version\n\n25\n\n### Operating system\n\nDebian/Ubuntu\n\n### PHP engine version\n\nPHP 7.4\n\n### Web server\n\nApache (supported)\n\n### Database engine version\n\nMariaDB\n\n### Is this bug present after an update or on a fresh install?\n\nUpdated to a major version (ex. 22.2.3 to 23.0.1)\n\n### Are you using the Nextcloud Server Encryption module?\n\nNone\n\n### What user-backends are you using?\n\n- [X] Default user-backend _(database)_\n- [X] LDAP/ Active Directory\n- [ ] SSO - SAML\n- [ ] Other\n\n### Configuration report\n\n```shell\n{\n    \"system\": {\n        \"instanceid\": \"***REMOVED SENSITIVE VALUE***\",\n        \"passwordsalt\": \"***REMOVED SENSITIVE VALUE***\",\n        \"secret\": \"***REMOVED SENSITIVE VALUE***\",\n        \"trusted_domains\": {\n            \"0\": \"localhost\",\n            \"...\": \"...\",\n        },\n        \"default_phone_region\": \"DE\",\n        \"datadirectory\": \"***REMOVED SENSITIVE VALUE***\",\n        \"overwrite.cli.url\": \"https:\\/\\/cloud.example.org\\/\",\n        \"overwritehost\": \"cloud.example.org\",\n        \"overwriteprotocol\": \"https\",\n        \"htaccess.RewriteBase\": \"\\/\",\n        \"dbtype\": \"mysql\",\n        \"version\": \"25.0.7.1\",\n        \"dbname\": \"***REMOVED SENSITIVE VALUE***\",\n        \"dbhost\": \"***REMOVED SENSITIVE VALUE***\",\n        \"dbtableprefix\": \"oc_\",\n        \"dbuser\": \"***REMOVED SENSITIVE VALUE***\",\n        \"dbpassword\": \"***REMOVED SENSITIVE VALUE***\",\n        \"installed\": true,\n        \"ldapIgnoreNamingRules\": false,\n        \"forcessl\": true,\n        \"forceSSLforSubdomains\": true,\n        \"mail_smtpmode\": \"sendmail\",\n        \"mail_domain\": \"***REMOVED SENSITIVE VALUE***\",\n        \"mail_from_address\": \"***REMOVED SENSITIVE VALUE***\",\n        \"mail_smtphost\": \"***REMOVED SENSITIVE VALUE***\",\n        \"mail_smtpport\": \"587\",\n        \"mail_smtptimeout\": 30,\n        \"mail_smtpsecure\": \"tls\",\n        \"mail_smtpauthtype\": \"LOGIN\",\n        \"theme\": \"\",\n        \"maintenance\": false,\n        \"loglevel\": 2,\n        \"trashbin_retention_obligation\": \"auto, 45\",\n        \"version_retention_obligation\": \"14, auto\",\n        \"memcache.distributed\": \"\\\\OC\\\\Memcache\\\\Redis\",\n        \"memcache.local\": \"\\\\OC\\\\Memcache\\\\Redis\",\n        \"memcache.locking\": \"\\\\OC\\\\Memcache\\\\Redis\",\n        \"redis\": {\n            \"host\": \"***REMOVED SENSITIVE VALUE***\",\n            \"port\": \"0\",\n            \"timeout\": 0,\n            \"password\": \"***REMOVED SENSITIVE VALUE***\"\n        },\n        \"updatechecker\": true,\n        \"logtimezone\": \"Europe\\/Berlin\",\n        \"ldapProviderFactory\": \"\\\\OCA\\\\User_LDAP\\\\LDAPProviderFactory\",\n        \"default_language\": \"de\",\n        \"defaultapp\": \"files\",\n        \"knowledgebaseenabled\": true,\n        \"enable_avatars\": true,\n        \"skeletondirectory\": \"\\/opt\\/nextcloud\\/web\\/core\\/skeleton\",\n        \"updater.release.channel\": \"stable\",\n        \"check_for_working_htaccess\": true,\n        \"appstoreenabled\": true,\n        \"enable_previews\": true,\n        \"preview_max_x\": 4096,\n        \"preview_max_y\": 4096,\n        \"preview_max_filesize_image\": 20,\n        \"preview_max_memory\": 256,\n        \"preview_libreoffice_path\": \"\\/usr\\/bin\\/libreoffice\",\n        \"enabledPreviewProviders\": [\n            \"OC\\\\Preview\\\\PNG\",\n            \"OC\\\\Preview\\\\JPEG\",\n            \"OC\\\\Preview\\\\GIF\",\n            \"OC\\\\Preview\\\\BMP\",\n            \"OC\\\\Preview\\\\XBitmap\",\n            \"OC\\\\Preview\\\\MP3\",\n            \"OC\\\\Preview\\\\TXT\",\n            \"OC\\\\Preview\\\\MarkDown\"\n        ],\n        \"mail_smtpauth\": 1,\n        \"mail_smtpname\": \"***REMOVED SENSITIVE VALUE***\",\n        \"mail_smtppassword\": \"***REMOVED SENSITIVE VALUE***\",\n        \"mail_sendmailmode\": \"smtp\",\n        \"mysql.utf8mb4\": true,\n        \"app_install_overwrite\": [\n            \"integration_whiteboard\",\n            \"impersonate\"\n        ]\n    }\n}\n```\n\n\n### List of activated Apps\n\n```shell\nEnabled:\n  - activity: 2.17.0\n  - admin_audit: ",
+   "first_post_cut": true
+  },
+  {
+   "order": 20,
+   "id": "nextcloud/server#45389",
+   "url": "https://github.com/nextcloud/server/issues/45389",
+   "title": "allow explicit TLS access for external ftp storage",
+   "created": "2024-05-17",
+   "first_post": "**Is your feature request related to a problem? Please describe.**\nI need to add an external storage to a ftp client. This ftp-server is secured by explcit tsl. The connection needs to be secured after the handshake. \n\n**Describe the solution you'd like**\nI would like an option to add ftp-server with explcit tsl connections. Currently there are only implicit tsl connections allowed.",
+   "first_post_cut": false
+  },
+  {
+   "order": 21,
+   "id": "nextcloud/server#55284",
+   "url": "https://github.com/nextcloud/server/issues/55284",
+   "title": "Flexibilize matching of external user ids and Nextcloud users (SAML, OIDC to LDAP)",
+   "created": "2025-09-24",
+   "first_post": "The scenario is: When user A logs in via SSO/SAML the external identity provider submits a user id. An LDAP server is often connected to Nextcloud and is backing the logged in user. So when the login happens we have to exactly match the external uid with the Nextcloud internal user id. When a UUID is being used, there is typically no problem. It is not unlikely though that in some setups different values are being used (like last names, email addresses) or UUIDs change due to LDAP server migrations (not all products allow to specify an UUID). We do see cases about this regularly. Recently, the OIDC backend faces the same situation.\n\nThe suggestion to resolve the issue is the following:\n\n- The existing ILDAPProvider is extended with a \"findOneUser\" method. It shall execute the search for one user based on either a provided LDAP filter, or a provided combination of an attribute and a search term. When exactly one match is found, the IUser object will be returned. If none is found, the return value is null. If more a found a specific exception is being thrown.\n- The LDAP backend's implementation of the ILDAPProvider will obviously be equipped with the concrete implementation of above.\n- Other login backends that may rely on LDAP, like the SAML/SSO or OIDC backend, will get an additional configuration option to specify an attribute to which the received user id is being compared. When an admin configured it, and an LDAPProvider is available, upon login the backend will try to resolve the user with the afore mentioned method. If no user was found the regular procedure continues, if more than one user were found (exception case) it will be logged accordingly, and the Not Provided error will be shown (background: prevent data leakage).\n\nPerformance impact: The scenario is on login only, but even there the impact is not negative. On the contrary it can have a positive impact. This is because on login, we (SAML, OIDC) execute a user search to serve the case that potential new users are being imported to Nextcloud so that a login will not fail. With this new approach this search will not be necessary anymore (the direct lookup will import the user, too), for it is being replaced by a slimmer and more direct search filter: it will contain only one search attribute and no trailing wildcard. \nThere is further potential to not always look the user, but save the resolved user ids at least for some time after reading them once.\n\nRelated: https://github.com/nextcloud/user_saml/issues/563\n\nDiscussed previously with @come-nc and @julien-nc",
+   "first_post_cut": false
+  },
+  {
+   "order": 22,
+   "id": "nextcloud/server#43682",
+   "url": "https://github.com/nextcloud/server/issues/43682",
+   "title": "Bundle the twofactor_nextcloud_notification app and disable by default in order to make 2FA easier to use",
+   "created": "2024-02-20",
+   "first_post": "As brought up by @jospoortvliet and discussed with @nextcloud/designers, it would be great to bundle the [twofactor_nextcloud_notification app](https://apps.nextcloud.com/apps/twofactor_nextcloud_notification) and enable the app by default in order to make 2FA easier to use without an admin having to know, find, install and enable the app.\n\ncc @sorbaugh @nickvergessen",
+   "first_post_cut": false
+  },
+  {
+   "order": 23,
+   "id": "nextcloud/server#39690",
+   "url": "https://github.com/nextcloud/server/issues/39690",
+   "title": "Add `occ user:app-passwords <uid>` command",
+   "created": "2023-08-03",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\n\nAs an admin of a Nextcloud instance I want to be able to list the app passwords of a user so that I can see if they have old data that could be cleared.\n\n**Describe the solution you'd like**\n\nAdd an occ command `user:app-passwords <uid>` that exports all app tokens with their id, name and creation time. Ideally there should be an option for json or other structured output so the data can be used in a script.\n\n**Describe alternatives you've considered**\n\nN/a\n\n**Additional context**\n\nThere is an `occ user:add-app-password` command",
+   "first_post_cut": false
+  },
+  {
+   "order": 24,
+   "id": "nextcloud/server#44163",
+   "url": "https://github.com/nextcloud/server/issues/44163",
+   "title": "Feature Request: Different password-handling for mail shares",
+   "created": "2024-03-12",
+   "first_post": "**Current behavior**\nThe field when sharing a file via mail is of the type “password”. This causes my password manager to insert my password automatically.\nAlso, a password isn't automatically generated for this field.\n\n**Wanted behavior**\nUsing the same behavior as with the link share, would be imo better (type = \"test\" instead of “password” and autofilling it with a generated password). Not only would my problem be solved, but it would enhance the consistency and thus the user experience.",
+   "first_post_cut": false
+  },
+  {
+   "order": 25,
+   "id": "nextcloud/server#49124",
+   "url": "https://github.com/nextcloud/server/issues/49124",
+   "title": "Secondary email from LDAP",
+   "created": "2024-11-07",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nIn our LDAP directory, we have users with primary and secondary email. In nextcloud, it is possible to set a primary and secondary email. However, LDAP backend offers only one field for email in `Special attributes` so Nextcloud can retrieve only the primary email from LDAP. \n\n**Describe the solution you'd like**\nA secondary email filed in `Special attributes` in the Advanced part of Nextcloud LDAP backend would be great to be able to automatically set both primary and secondary email.",
+   "first_post_cut": false
+  },
+  {
+   "order": 26,
+   "id": "nextcloud/server#41982",
+   "url": "https://github.com/nextcloud/server/issues/41982",
+   "title": "Encryption ",
+   "created": "2023-12-03",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nA clear and concise description of what the problem is. Ex. I'm always frustrated when [...]\n\n**Describe the solution you'd like**\nA clear and concise description of what you want to happen.\n\n**Describe alternatives you've considered**\nA clear and concise description of any alternative solutions or features you've considered.\n\n**Additional context**\nAdd any other context or screenshots about the feature request here.",
+   "first_post_cut": false
+  },
+  {
+   "order": 27,
+   "id": "nextcloud/server#54245",
+   "url": "https://github.com/nextcloud/server/issues/54245",
+   "title": "enh: Unifiy always ask for password and enforce password checkboxes",
+   "created": "2025-08-04",
+   "first_post": "In sharing settings of the admin section\n\n-  Enable Always ask for a password or Set default expiration date for shares via link or mail\n-  Then enable password or date ENFORCE\n-  Disable the initial Always ask for a password or Set default expiration date for shares via link or mail checkbox\n\nThe ENFORCE setting is still set to true in the DB. Despite the parent checkbox being disabled\nThat means we need to check for both checkboxes to really ensure the date or password is enforced\n\nSee : https://github.com/nextcloud/server/pull/54159\n\n> The ENFORCE setting is still set to true in the DB. Despite the parent checkbox being disabled\n> That means we need to check for both checkboxes to really ensure the date or password is enforced\n\nThese new checks solve it on the client side but where are the checks to remove the db from the inconsistent state?\n\nYou need add a change that unchecks the sub checkbox when the main is unchecked making sure both requests are sent to the db? (This would fix the original but and the existing fix with be a guardrail)\n\n_Originally posted by @nfebe in https://github.com/nextcloud/server/pull/54159#pullrequestreview-3085033747_",
+   "first_post_cut": false
+  },
+  {
+   "order": 28,
+   "id": "nextcloud/server#45983",
+   "url": "https://github.com/nextcloud/server/issues/45983",
+   "title": "Last login date (user:lastseen) does not work for desktop clients",
+   "created": "2024-06-19",
+   "first_post": "The “occ user:lastseen” command only gives the date of the last connection with the **Nextcloud web application**, and not the date of the last connection with a **desktop client**. However, some users, and the most intensive ones at that, only use the desktop client! \n\nSo how do you manage user accounts correctly, given that basic information systems security rules require **unused accounts** to be **closed**?\n\nFor example, the “occ user:lastseen” command shows that the user logged in on 14 June…\n\n```\nroot@nextcloud:/var/www/nextcloud # sudo -u www-data php /var/www/nextcloud/occ user:lastseen florence.bailly@univ-fcomte.fr\nflorence.bailly@univ-fcomte.fr's last login: 14.06.2024 07:54\n``` \n\n... whereas the Apache2 logs show that her desktop client logged in today, on 18 June! :thinking:\n\n```\n/var/log/apache2/access.log:172.20.20.133 - - [18/Jun/2024:14:35:07 +0200] \"PROPFIND /remote.php/dav/files/florence.bailly@univ-fcomte.fr/ HTTP/1.1\" 207 1252 \"-\" \"Mozilla/5.0 (Windows) mirall/3.13.0stable-Win64 (build 20240423) (Nextcloud, windows-10.0.22631 ClientArchitecture: x86_64 OsArchitecture: x86_64)\"\n``` \nI think all system administrators are eagerly awaiting this correction. :innocent:\n\nThis request was originally made on the Nextcloud user [forum](https://help.nextcloud.com/t/last-last-seen-time-is-not-always-displayed-correctly/137351).\n\nthank you in advance for your attention.\n\nErnest.",
+   "first_post_cut": false
+  },
+  {
+   "order": 29,
+   "id": "nextcloud/server#47707",
+   "url": "https://github.com/nextcloud/server/issues/47707",
+   "title": "Delete app-password and device with login-flow v2",
+   "created": "2024-09-03",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nI can create a device with his app-password with login-flow v2 but i cant delete it with the API.\n\n**Describe the solution you'd like**\nI would like to be able to remove an authorized device using its app password to authenticate the request.",
+   "first_post_cut": false
+  },
+  {
+   "order": 30,
+   "id": "nextcloud/server#44404",
+   "url": "https://github.com/nextcloud/server/issues/44404",
+   "title": "Move permission for shared files/subfolders",
+   "created": "2024-03-22",
+   "first_post": "When sharing files/folders publicly, I have the option to specify permissions like \"edit\", \"copy\", \"delete\". It would be nice if there was an additional \"move\" permission for moving files between subfolders.  \n\n\n\n### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nWhen sharing files/folders publicly, I have the option to specify permissions like \"edit\", \"copy\", \"delete\". It would be nice if there was an additional \"move\" permission for moving files between subfolders.  When I share files/folders with the \"edit\", \"create\" and \"read\" permissions, but _without_ the \"delete\" permission, users are unable to move files. Even though they can't move things, the \"Move or copy\" button still shows, which is confusing.  \n![Screenshot from 2024-03-22 11-34-42](https://github.com/nextcloud/server/assets/32180937/fc69f133-5b16-4c43-8523-5032fa62cea4)\n\n\n**Describe the solution you'd like**\nEither there's a special \"move\" permission. Or the \"Move or copy\" option is removed (or modified) since the user can't perform that action.\n\n**Describe alternatives you've considered**\n\n**Additional context**",
+   "first_post_cut": false
+  },
+  {
+   "order": 31,
+   "id": "nextcloud/server#36146",
+   "url": "https://github.com/nextcloud/server/issues/36146",
+   "title": "Activate User key mode encryption from UI",
+   "created": "2023-01-14",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nUser key encryption needs to be explicitly activated by calling `./occ encryption:disable-master-key`.\nhttps://docs.nextcloud.com/server/25/admin_manual/configuration_files/encryption_details.html#key-type-user-key\n\n**Describe the solution you'd like**\nUser key encryption can be activated from the Admin / Settings page\nFor example in the Server-side encryption section:\nhttps://docs.nextcloud.com/server/25/admin_manual/configuration_files/encryption_configuration.html#enabling-encryption\n\n**Describe alternatives you've considered**\nNone\n\n**Additional context**\nSome hosting providers do not provide access to the command line, making it impossible to enable User key encryption",
+   "first_post_cut": false
+  },
+  {
+   "order": 32,
+   "id": "nextcloud/server#37377",
+   "url": "https://github.com/nextcloud/server/issues/37377",
+   "title": "Machine-detectable response code for \"Password confirmation is required\"",
+   "created": "2023-03-23",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n### Background\nI am using the Nextcloud API to create users, groups and similar from an external software (a Drupal website).\nI noticed that cookie auth is the fastest, token auth is a bit slower, basic auth is _a lot_ slower.\nWith both cookie auth and token auth, I get responses \"Password confirmation is required\" on routes annotated with `@PasswordConfirmationRequired` every 30 minutes.\nThe response json is like this:\n```\n{\"ocs\":{\"meta\":{\"status\":\"failure\",\"statuscode\":403,\"message\":\"Password confirmation is required\",\"totalitems\":\"\",\"itemsperpage\":\"\"},\"data\":[]}}\n```\nIn my code I am checking for `$data['ocs']['meta']['statuscode'] === 403 && $data['ocs']['meta']['message'] === \"Password confirmation is required\"`. If the check is positive, I clear the cookies and send another request.\n(I am using cookie auth, but the same would happen with token auth)\n\n### Problem\nMy check relies on a user interface string, which might change in future versions of Nextcloud.\n\n### Request\nSend another special string with the response, that is more reliable to detect.\nBUT\nDon't remove any of the existing parts of the response, so not to break other clients.\nOR\nMake a commitment that the string \"Password confirmation is required\" is not going to change, ever.",
+   "first_post_cut": false
+  },
+  {
+   "order": 33,
+   "id": "nextcloud/server#38417",
+   "url": "https://github.com/nextcloud/server/issues/38417",
+   "title": "Improve support for offset in ldap searches",
+   "created": "2023-05-23",
+   "first_post": "When searching for users in LDAP backend and using an offset, the LDAP backend uses a paged search, and loops until the offset if needed.\nFor this loop it uses the limit asked in the request as page size, I think because some server may not handle correctly switching page size in the middle of a paged search (would need to confirm that).\n\nBecause of that, using a big offset with a small page size will result in a ton of small searches.\n`occ ldap:search --limit=2 --offset=100 \"\"` will do 50 requests, while `occ ldap:search --limit=10 --offset=100 \"\"` will do 10, and return faster despite having more data to fetch.\nThis is triggered by the disabled user list, because it loops through all users by pages of 25, searching for disabled users.\n\nA request to offset 1925 on my test setup triggered an XDebug error because it was nesting more than 250 function calls.\n\nIdeas for solutions:\n- Use maximum (default) page size always and cut results after\n- Use maximum page size until desired offset and target page size for final call (but is that supported?)\n- Make sure to reuse paged searches cookies when multiple calls are done after one another (will not fix all but will help at least the disabled user list thing)\n- For disabled user list, we should have an API endpoint to get this list that does the computing on server side and avoid this looping through all users in frontend",
+   "first_post_cut": false
+  },
+  {
+   "order": 34,
+   "id": "nextcloud/server#55441",
+   "url": "https://github.com/nextcloud/server/issues/55441",
+   "title": "New team members don’t inherit access to previously shared resources",
+   "created": "2025-09-30",
+   "first_post": "Right now if you share a resources (tried with Deck, shared Calendar or calendar invite) with a Team only the users part of the team while sharing have access to it. If you add later someone to the team they will not automatically get access to the resources. I would expect that this shares are kept up-to-date",
+   "first_post_cut": false
+  },
+  {
+   "order": 35,
+   "id": "nextcloud/server#46057",
+   "url": "https://github.com/nextcloud/server/issues/46057",
+   "title": "Add database encryption for data at rest",
+   "created": "2024-06-23",
+   "first_post": "**Is your feature request related to a problem? Please describe.**\nData stored in the database is generally stored in plaintext. This is not a big issues for AIO or installs on the same server, but for installs using separate servers for NC and the database, particularly where the database server is not controlled by the NC operator, data can be easily viewed and compromised. In addition to NC server data, calendars, contacts, notes, etc could all be of concern.\n\n**Describe the solution you'd like**\nThere should be an ability to encrypt data before or as it is written to the database. The key would likely be set in the NC config, but would help limit the exposure of data outside of the NC server itself. \n\n**Describe alternatives you've considered**\nDatabase-side encryption is a potential solution but would likely require different implementations for different servers. Implementing the encryption in NC itself would be database independent.\n\n**Additional context**\nMy use case is having primary storage in object storage with server side encryption and a database I host, but a NC front-end my client hosts. I want to minimize the amount of data I control that can be read by myself or an attacker.\n\n---\n\n\n\n### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nA clear and concise description of what the problem is. Ex. I'm always frustrated when [...]\n\n**Describe the solution you'd like**\nA clear and concise description of what you want to happen.\n\n**Describe alternatives you've considered**\nA clear and concise description of any alternative solutions or features you've considered.\n\n**Additional context**\nAdd any other context or screenshots about the feature request here.",
+   "first_post_cut": false
+  },
+  {
+   "order": 36,
+   "id": "nextcloud/server#43912",
+   "url": "https://github.com/nextcloud/server/issues/43912",
+   "title": "Add Guard's ldap check to server/core",
+   "created": "2024-02-29",
+   "first_post": "Originally in Guard under ldap.php\n\nChecks that connecting to the LDAP works, and count entries at the root.\nWe can reuse ldap:test-config command implementation for this (same feature is already in LDAP admin settings)\n\nThis feature from Guard should be integrated into server/core.",
+   "first_post_cut": false
+  },
+  {
+   "order": 37,
+   "id": "nextcloud/server#53981",
+   "url": "https://github.com/nextcloud/server/issues/53981",
+   "title": "Support GSSAPI/SASL binds for LDAP user backend",
+   "created": "2025-07-17",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nI'm using Nextcloud in an Kerberized environment where all hosts and services have their own principals, including nextcloud at `HTTP/<fqdn>@REALM`. I'm currently unable to use this principal with system tickets to authenticate the Nextcloud server against LDAP using SASL.\n\n**Describe the solution you'd like**\nI'd like there to be an option to use SASL for authenticating the Nextcloud server against an LDAP backend, preferably with support for the added security layers provided with Kerberos and the like.\n\n**Describe alternatives you've considered**\nRegular old bind with LDAPS.\n\n**Additional context**\n\n* https://www.php.net/manual/en/function.ldap-sasl-bind.php",
+   "first_post_cut": false
+  },
+  {
+   "order": 38,
+   "id": "nextcloud/server#39691",
+   "url": "https://github.com/nextcloud/server/issues/39691",
+   "title": "Add `occ user:delete-app-password` command",
+   "created": "2023-08-03",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\n\nAs an admin of a Nextcloud instance I want to be able to delete app passwords and web sessions of my users.\n\n**Describe the solution you'd like**\n\nAdd an occ command `user:delete-app-password`.\nThe command could take the database ID as identification, paired with https://github.com/nextcloud/server/issues/39690, or allow clearing app tokens older than a given timestamp or duration.\n\n**Describe alternatives you've considered**\n\nN/a\n\n**Additional context**\n\nBest enjoyed with https://github.com/nextcloud/server/issues/39690",
+   "first_post_cut": false
+  },
+  {
+   "order": 39,
+   "id": "nextcloud/server#37408",
+   "url": "https://github.com/nextcloud/server/issues/37408",
+   "title": "UX: Forgot password form should trim user input",
+   "created": "2023-03-26",
+   "first_post": "### How to use GitHub\n\n* Please use the 👍 [reaction](https://blog.github.com/2016-03-10-add-reactions-to-pull-requests-issues-and-comments/) to show that you are interested into the same feature.\n* Please don't comment if you have no relevant information to add. It's just extra noise for everyone subscribed to this issue.\n* Subscribe to receive notifications on status change and new comments. \n\n\n**Is your feature request related to a problem? Please describe.**\nFrequently users complain that they never received a password reset email. They are certain that the email is not in their spam folder and that the email address or user name they entered was correct.\n\nThe logs show that in such cases there is usually additional whitespace in the input, for example \" alice\" or \"bob@example.com \".\n\n**Describe the solution you'd like**\nLeading and trailing whitespace from the input should be trimmed and ignored like so:\n\n- \" alice\" -> \"alice\"\n- \"bob@example.com \" -> \"bob@example.com\"\n\n**Describe alternatives you've considered**\nThere could be a note in the copy that it's the user's responsibility to check for whitespace... But that would probably be even more effort than just trimming in the first place.\n\n**Additional comments**\nThe copy after submitting the form is misleading (actually it's a lie):\n\n> A password reset message has been sent to the email address of this account.\n\nI understand that for security reasons, it should not be revealed whether this accounts exists or not, but the copy should reflect that limitation. Something along the lines of \"If this account exists, an email will be sent [...]\".",
+   "first_post_cut": false
+  },
+  {
+   "order": 40,
+   "id": "nextcloud/server#40599",
+   "url": "https://github.com/nextcloud/server/issues/40599",
+   "title": "[bug] Interaction between Thunderbird and NC when accepting invites might result in error 80004005.",
+   "created": "2023-09-23",
+   "first_post": "When NC sends out invitations with server-side scheduling, the invitee receives an email with both, an ICS invite, and a link to accept the invitation, which contacts the server.\n\nIf the recipient clicks the button, the server marks them as attending (or not).\n\nIf the recipient then also tries to accept or decline the event against an NC-hosted calendar, error 80004005 is shown, because the event to be sync'd no longer corresponds to the state at the server, because the button was clicked.\n\nIf the recipient manually synchronises the calendar and *then* accepts or declines, no error is produced.\n\nThis leads me to believe the two are related. Maybe the server could ignore the previous accept/decline in this case?\n\nOr maybe it should cache any button clicks for e.g. 15 minutes and only apply the effect to the event if the event hasn't changed lately?",
+   "first_post_cut": false
+  }
+ ]
+}

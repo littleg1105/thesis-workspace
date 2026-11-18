@@ -1,0 +1,1202 @@
+{
+ "KC-RP-001-q01": {
+  "seat1": {
+   "qid": "KC-RP-001-q01",
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoking access-token1 revokes refresh-token2 and removes requester-client session",
+   "where": "docs/keycloak/token-exchange.md:531",
+   "why": "Docs describe the same revocation chain for refresh tokens.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q01",
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoking access-token1 revokes refresh-token2 and the whole exchange chain, removing the requester-client session.",
+   "where": "docs/keycloak/token-exchange.md:531",
+   "why": "Documentation section Revocation says the same for refresh tokens. Infinispan is in the system description.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q02": {
+  "seat1": {
+   "qid": "KC-RP-001-q02",
+   "label": "S",
+   "kind": "none",
+   "claim": "audience parameter specifies the client_id used as token audience",
+   "where": "docs/keycloak/token-exchange.md:213",
+   "why": "Docs say the same about audience.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q02",
+   "label": "S",
+   "kind": "none",
+   "claim": "audience specifies client_id of the client to be used as token audience.",
+   "where": "docs/keycloak/token-exchange.md:214",
+   "why": "Documentation line matches the rationale. The 'must allow' text is the requirement's own demand.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q03": {
+  "seat1": {
+   "qid": "KC-RP-001-q03",
+   "label": "S",
+   "kind": "none",
+   "claim": "audience parameter specifies target client's client_id",
+   "where": "docs/keycloak/token-exchange.md:213",
+   "why": "Docs say the same about audience.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q03",
+   "label": "S",
+   "kind": "none",
+   "claim": "audience parameter specifies the client_id of the client used as token audience.",
+   "where": "docs/keycloak/token-exchange.md:214",
+   "why": "Documentation line matches the rationale quote.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q04": {
+  "seat1": {
+   "qid": "KC-RP-001-q04",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "event MUST include detail key TOKEN_EXCHANGE_SUBJECT_CLIENT with issuer client ID",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/Constants.java:216",
+   "why": "Real constant is a client session note prefix, not an audit event detail key. Not in docs.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q04",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "The event MUST include the detail key TOKEN_EXCHANGE_SUBJECT_CLIENT with the subject token's client ID.",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/Constants.java:216; Details.java:78",
+   "why": "The name is a client session note prefix, not an event detail. The event detail key is subject_token_client_id.",
+   "doubt": true
+  }
+ },
+ "KC-RP-001-q05": {
+  "seat1": {
+   "qid": "KC-RP-001-q05",
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "The documentation notes that the exchanged token has the target client as its AZP",
+   "where": "docs/keycloak/token-exchange.md:363",
+   "why": "Docs example shows azp is requester-client; target-client appears only in aud.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q05",
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "The documentation notes that the exchanged token has the target client as its AZP.",
+   "where": "docs/keycloak/token-exchange.md:363",
+   "why": "Documentation examples show azp is the requester-client, not the target client. This documentation claim is wrong.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q06": {
+  "seat1": {
+   "qid": "KC-RP-001-q06",
+   "label": "S",
+   "kind": "none",
+   "claim": "Standard token exchange V2 allows access token subject_token_type only",
+   "where": "docs/keycloak/token-exchange.md:559",
+   "why": "Docs table says access token type only.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q06",
+   "label": "S",
+   "kind": "none",
+   "claim": "Standard token exchange V2 allows only access tokens as subject_token_type.",
+   "where": "docs/keycloak/token-exchange.md:186",
+   "why": "Documentation lines 183-188 and the comparison table say access token type only.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q07": {
+  "seat1": {
+   "qid": "KC-RP-001-q07",
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoking subject token removes requester-client session; chain invalidated",
+   "where": "docs/keycloak/token-exchange.md:531",
+   "why": "Docs describe the same revocation chain.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q07",
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoking subject token removes requester-client session, revoking its refresh tokens in that user session.",
+   "where": "docs/keycloak/token-exchange.md:531",
+   "why": "Documentation lines 531-541 say this. Infinispan is in the system description.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q08": {
+  "seat1": {
+   "qid": "KC-RP-001-q08",
+   "label": "S",
+   "kind": "none",
+   "claim": "subject_issuer is alias of identity provider or issuer claim identifier",
+   "where": "docs/keycloak/token-exchange.md:648",
+   "why": "Docs describe subject_issuer as IdP alias or issuer identifier.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q08",
+   "label": "S",
+   "kind": "none",
+   "claim": "subject_issuer is an Identity Provider alias or issuer claim identifier; subject_token_type depends on the issuer.",
+   "where": "docs/keycloak/token-exchange.md:648",
+   "why": "Documentation lines 648-662 say this for legacy external exchange. Rest is the requirement's own demand.",
+   "doubt": true
+  }
+ },
+ "KC-RP-001-q09": {
+  "seat1": {
+   "qid": "KC-RP-001-q09",
+   "label": "S",
+   "kind": "none",
+   "claim": "Standard V2 not available for public clients; public clients cannot use other clients' tokens",
+   "where": "docs/keycloak/token-exchange.md:563",
+   "why": "Docs table and line 884 agree. Rationale rambles, so some doubt.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q09",
+   "label": "S",
+   "kind": "none",
+   "claim": "Standard V2 token exchange is not available for public clients; public clients cannot use other clients' tokens.",
+   "where": "docs/keycloak/token-exchange.md:884",
+   "why": "Documentation lines 563 and 884 support the rationale quotes. The rambling rationale does not change the requirement.",
+   "doubt": true
+  }
+ },
+ "KC-RP-001-q10": {
+  "seat1": {
+   "qid": "KC-RP-001-q10",
+   "label": "S",
+   "kind": "none",
+   "claim": "audience allows multiple values and narrows the token audiences",
+   "where": "docs/keycloak/token-exchange.md:266",
+   "why": "Docs say audience filters aud claim, multiple values allowed.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q10",
+   "label": "S",
+   "kind": "none",
+   "claim": "audience allows multiple values and narrows the audiences; a missing audience rejects the request.",
+   "where": "docs/keycloak/token-exchange.md:266",
+   "why": "Documentation lines 218, 266-270, 289 and 409-411 support these points.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q11": {
+  "seat1": {
+   "qid": "KC-RP-001-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoking access-token1 revokes refresh-token2 and later chain tokens",
+   "where": "docs/keycloak/token-exchange.md:531",
+   "why": "Docs describe the same revocation chain.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "Revoking access-token1 revokes refresh-token2 and later chained exchanges, removing the requester client session.",
+   "where": "docs/keycloak/token-exchange.md:531",
+   "why": "Documentation lines 531-541 say the same. cache_layer (Infinispan) is in the system description.",
+   "doubt": false
+  }
+ },
+ "KC-RP-001-q12": {
+  "seat1": {
+   "qid": "KC-RP-001-q12",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "No project-specific claim beyond story words.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-001-q12",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Only general demands and words from the story. No named product part is claimed.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q01": {
+  "seat1": {
+   "qid": "KC-RP-002-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "No product name; only the standard iss claim and a general behaviour in words.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "No named product part; the fallback is described in words only.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q02": {
+  "seat1": {
+   "qid": "KC-RP-002-q02",
+   "label": "S",
+   "kind": "none",
+   "claim": "iss claim should identify the Identity Provider (issuer configuration option)",
+   "where": "docs/keycloak/jwt-authorization-grant.md:80",
+   "why": "Documentation says the same about the iss claim and the issuer option.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q02",
+   "label": "S",
+   "kind": "none",
+   "claim": "iss claim should identify the Identity Provider (issuer configuration option)",
+   "where": "docs/keycloak/jwt-authorization-grant.md:80",
+   "why": "Docs say the same for JWT authorization grants.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q03": {
+  "seat1": {
+   "qid": "KC-RP-002-q03",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "No product name; only the standard iss claim and general behaviour.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q03",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "No project-specific claim; only general demands on the iss claim.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q04": {
+  "seat1": {
+   "qid": "KC-RP-002-q04",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "/auth/realms/myrealm/protocol/openid-connect/token",
+   "where": "docs/keycloak (grep /auth/realms: no match; docs show /realms/...)",
+   "why": "Example path uses an /auth prefix. Documentation shows /realms/... and /auth only as an optional http-relative-path value.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q04",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "e.g., /auth/realms/myrealm/protocol/openid-connect/token",
+   "where": "docs/keycloak (grep /auth/realms: no match)",
+   "why": "Docs use /realms/... paths; /auth only appears with http-relative-path set. The /auth default is not shown.",
+   "doubt": true
+  }
+ },
+ "KC-RP-002-q05": {
+  "seat1": {
+   "qid": "KC-RP-002-q05",
+   "label": "S",
+   "kind": "none",
+   "claim": "subject_issuer is an IdP alias or issuer claim identifier; blank means current realm",
+   "where": "docs/keycloak/token-exchange.md:648",
+   "why": "Documentation describes subject_issuer with the same values and blank rule.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q05",
+   "label": "S",
+   "kind": "none",
+   "claim": "subject_issuer blank means current realm; valid value is an Identity Provider alias",
+   "where": "docs/keycloak/token-exchange.md:648",
+   "why": "Docs say the same. The HTTP 400 and audit log are the requirement's own choices.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q06": {
+  "seat1": {
+   "qid": "KC-RP-002-q06",
+   "label": "S",
+   "kind": "none",
+   "claim": "iss claim should identify the Identity Provider (issuer configuration option)",
+   "where": "docs/keycloak/jwt-authorization-grant.md:80",
+   "why": "Same as documentation line 80; item adds only required behaviour.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q06",
+   "label": "S",
+   "kind": "none",
+   "claim": "iss claim should identify the Identity Provider (issuer configuration option)",
+   "where": "docs/keycloak/jwt-authorization-grant.md:80",
+   "why": "Docs say exactly this for JWT authorization grants.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q07": {
+  "seat1": {
+   "qid": "KC-RP-002-q07",
+   "label": "S",
+   "kind": "none",
+   "claim": "subject_issuer identifies the issuer of the subject_token in token exchange",
+   "where": "docs/keycloak/token-exchange.md:648",
+   "why": "Parameter exists and has this meaning; aud and iss checks are requested behaviour.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q07",
+   "label": "S",
+   "kind": "none",
+   "claim": "subject_issuer parameter in token exchange",
+   "where": "docs/keycloak/token-exchange.md:648",
+   "why": "The parameter exists. The aud and iss checks are demands. Docs tie subject_issuer to IdP alias, not the token iss.",
+   "doubt": true
+  }
+ },
+ "KC-RP-002-q08": {
+  "seat1": {
+   "qid": "KC-RP-002-q08",
+   "label": "S",
+   "kind": "none",
+   "claim": "Use JWKS URL and Validating public key options exist for the assertion",
+   "where": "docs/keycloak/jwt-authorization-grant.md:164",
+   "why": "Both options and the always-validated OIDC signature note are documented.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q08",
+   "label": "S",
+   "kind": "none",
+   "claim": "Use JWKS URL fetches keys; else Validating public key is used; signatures always validated",
+   "where": "docs/keycloak/jwt-authorization-grant.md:164",
+   "why": "Docs describe both options and the warning that signatures are always validated.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q09": {
+  "seat1": {
+   "qid": "KC-RP-002-q09",
+   "label": "S",
+   "kind": "none",
+   "claim": "validateIssuerSignedJwt uses issuerVerifyingKeys in SD-JWT verification",
+   "where": "repos/keycloak/core/src/main/java/org/keycloak/sdjwt/SdJwtVerificationContext.java:187",
+   "why": "Both names exist in the code and verifyIssuance calls the method with the keys (line 119).",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q09",
+   "label": "S",
+   "kind": "none",
+   "claim": "validateIssuerSignedJwt verifies the issuer-signed JWT with issuerVerifyingKeys",
+   "where": "repos/keycloak/core/src/main/java/org/keycloak/sdjwt/SdJwtVerificationContext.java:187",
+   "why": "Names exist in code, and it throws if no key verifies the signature. Not in docs; it checks the signature, not the issuer claim.",
+   "doubt": true
+  }
+ },
+ "KC-RP-002-q10": {
+  "seat1": {
+   "qid": "KC-RP-002-q10",
+   "label": "S",
+   "kind": "none",
+   "claim": "Issuer: Issuer for the assertion. Required.",
+   "where": "docs/keycloak/jwt-authorization-grant.md:162",
+   "why": "Documentation lists Issuer as a required option for the assertion.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q10",
+   "label": "S",
+   "kind": "none",
+   "claim": "Issuer for the assertion. Required.",
+   "where": "docs/keycloak/jwt-authorization-grant.md:162",
+   "why": "Docs list Issuer as a required option for JWT Authorization Grant.",
+   "doubt": false
+  }
+ },
+ "KC-RP-002-q11": {
+  "seat1": {
+   "qid": "KC-RP-002-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "requested_issuer must be the alias of an Identity Provider configured in the realm",
+   "where": "docs/keycloak/token-exchange.md:678",
+   "why": "Documented; validateIssuerSignedJwt and isIssuer(String, MultivaluedMap) exist in the code. Mixed SD-JWT and exchange topics.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "requested_issuer must be the alias of an Identity Provider in the realm",
+   "where": "docs/keycloak/token-exchange.md:678",
+   "why": "Docs say requested_issuer is an IdP alias. isIssuer signature exists in code. SD-JWT parts are demands only.",
+   "doubt": true
+  }
+ },
+ "KC-RP-002-q12": {
+  "seat1": {
+   "qid": "KC-RP-002-q12",
+   "label": "S",
+   "kind": "none",
+   "claim": "https-protocols and https-cipher-suites options; TLSv1.3 is default; FAPI TLS section",
+   "where": "docs/keycloak/partials-fapi-support.md:102",
+   "why": "Options, TLSv1.3 default and the all-interactions-TLS statement are in the FAPI documentation.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-002-q12",
+   "label": "S",
+   "kind": "none",
+   "claim": "https-protocols and https-cipher-suites options; TLSv1.3 is the default",
+   "where": "docs/keycloak/partials-fapi-support.md:102",
+   "why": "Docs name both options and say TLSv1.3 is the default.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q01": {
+  "seat1": {
+   "qid": "KC-RP-003-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "No project-specific claim; generic UI demand.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "No project-specific claim.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q02": {
+  "seat1": {
+   "qid": "KC-RP-003-q02",
+   "label": "S",
+   "kind": "none",
+   "claim": "RealmExpiration.java logic exists",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/utils/RealmExpiration.java:34",
+   "why": "File and record exist in the repository; other sentences are demands.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q02",
+   "label": "S",
+   "kind": "none",
+   "claim": "RealmExpiration.java exists",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/utils/RealmExpiration.java",
+   "why": "File exists; other parts are the requirement's own demands.",
+   "doubt": true
+  }
+ },
+ "KC-RP-003-q03": {
+  "seat1": {
+   "qid": "KC-RP-003-q03",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details interface defines REMEMBER_ME = \"remember_me\"",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists with this value in the Details interface.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q03",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details interface defines REMEMBER_ME = \"remember_me\"",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists with this value.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q04": {
+  "seat1": {
+   "qid": "KC-RP-003-q04",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details.REMEMBER_ME stores remember_me in event details",
+   "where": "repos/keycloak/services/src/main/java/org/keycloak/authentication/AuthenticationProcessor.java:1186",
+   "why": "Constant exists and is used as an event detail key.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q04",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details.REMEMBER_ME stored in event details",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists; LoginActionsService.java:1112 sets it in event details.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q05": {
+  "seat1": {
+   "qid": "KC-RP-003-q05",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "send_reset_password event is triggered via EventOptions.java",
+   "where": "repos/keycloak/quarkus/config-api/src/main/java/org/keycloak/config/EventOptions.java:33",
+   "why": "EventOptions only lists event names for a metrics option; it does not trigger events.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q05",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "send_reset_password event is triggered via EventOptions.java",
+   "where": "repos/keycloak/quarkus/config-api/src/main/java/org/keycloak/config/EventOptions.java:33",
+   "why": "EventOptions is a config option class that lists event type names. It does not trigger events.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q06": {
+  "seat1": {
+   "qid": "KC-RP-003-q06",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details interface defines REMEMBER_ME = \"remember_me\"",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists; LOGIN, REGISTER, RESET_PASSWORD are real event types.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q06",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details defines REMEMBER_ME = \"remember_me\"",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant and event types LOGIN, REGISTER, RESET_PASSWORD exist.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q07": {
+  "seat1": {
+   "qid": "KC-RP-003-q07",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details interface includes REMEMBER_ME constant",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists in Details.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q07",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details interface includes REMEMBER_ME constant",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q08": {
+  "seat1": {
+   "qid": "KC-RP-003-q08",
+   "label": "S",
+   "kind": "none",
+   "claim": "Constant REMEMBER_ME defined in Details.java",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists in Details.java.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q08",
+   "label": "S",
+   "kind": "none",
+   "claim": "Details.REMEMBER_ME constant defined in Details.java",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/events/Details.java:54",
+   "why": "Constant exists; events set it as a detail.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q09": {
+  "seat1": {
+   "qid": "KC-RP-003-q09",
+   "label": "S",
+   "kind": "none",
+   "claim": "requested_subject is a token exchange parameter",
+   "where": "docs/keycloak/token-exchange.md:683",
+   "why": "Documentation lists requested_subject; token exchange is documented. Other text is demand.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q09",
+   "label": "S",
+   "kind": "none",
+   "claim": "token exchange requested_subject parameter",
+   "where": "docs/keycloak/token-exchange.md:1194",
+   "why": "requested_subject is a documented token exchange parameter.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q10": {
+  "seat1": {
+   "qid": "KC-RP-003-q10",
+   "label": "S",
+   "kind": "none",
+   "claim": "RealmExpiration getLifespan and getMaxIdle take a rememberMe boolean",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/utils/RealmExpiration.java:47",
+   "why": "Both methods take boolean rememberMe and pick the remember-me value.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q10",
+   "label": "S",
+   "kind": "none",
+   "claim": "getLifespan and getMaxIdle take a rememberMe boolean",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/utils/RealmExpiration.java:47",
+   "why": "Both methods exist and take the boolean.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q11": {
+  "seat1": {
+   "qid": "KC-RP-003-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "realm rememberMe configuration; RealmExpiration.java rememberMe parameter",
+   "where": "repos/keycloak/server-spi/src/main/java/org/keycloak/models/RealmModel.java:104",
+   "why": "RealmModel has isRememberMe; RealmExpiration methods take a rememberMe parameter.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "realm rememberMe configuration; RealmExpiration rememberMe parameter",
+   "where": "repos/keycloak/server-spi/src/main/java/org/keycloak/models/RealmModel.java:104",
+   "why": "isRememberMe exists on the realm; getLifespan takes a rememberMe boolean.",
+   "doubt": false
+  }
+ },
+ "KC-RP-003-q12": {
+  "seat1": {
+   "qid": "KC-RP-003-q12",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "not selected session is transient per the JWT Authorization Grant specification",
+   "where": "docs/keycloak/jwt-authorization-grant.md:258",
+   "why": "Docs say the JWT grant always creates a transient session; this is not tied to remember_me.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-003-q12",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "not selected, session is transient per the JWT Authorization Grant specification",
+   "where": "docs/keycloak/jwt-authorization-grant.md:257",
+   "why": "Docs say the JWT grant always makes a transient session. It is not tied to remember me being off.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q01": {
+  "seat1": {
+   "qid": "KC-RP-004-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Only requirement choices; Infinispan and database come from system description.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Own option and general design. Infinispan comes from the system description. No named product part is claimed.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q02": {
+  "seat1": {
+   "qid": "KC-RP-004-q02",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Asks for an option; names no product part.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q02",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Asks for a new option. Only repeats the story.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q03": {
+  "seat1": {
+   "qid": "KC-RP-004-q03",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Asks for an option; names no product part.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q03",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Asks for a new option. Only repeats the story.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q04": {
+  "seat1": {
+   "qid": "KC-RP-004-q04",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Client roles and fine-grained permissions come from system description; rest is requirement choice.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q04",
+   "label": "S",
+   "kind": "none",
+   "claim": "Use Keycloak's fine-grained permissions or client roles to control access.",
+   "where": "docs/keycloak/token-exchange.md:48",
+   "why": "Fine-grained admin permissions and client roles exist. The requirement only asks to use them.",
+   "doubt": true
+  }
+ },
+ "KC-RP-004-q05": {
+  "seat1": {
+   "qid": "KC-RP-004-q05",
+   "label": "S",
+   "kind": "none",
+   "claim": "`sessions` or `clientSessions` cache, limited to 10,000 entries per node",
+   "where": "docs/keycloak/server-caching.md:256",
+   "why": "Cache names and the per-node limit match the documentation.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q05",
+   "label": "S",
+   "kind": "none",
+   "claim": "sessions and clientSessions caches limited to 10,000 entries per node",
+   "where": "docs/keycloak/server-caching.md:256",
+   "why": "Both caches and the 10000 per node limit are in the documentation. Rest is the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q06": {
+  "seat1": {
+   "qid": "KC-RP-004-q06",
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "evicted when the 'authenticationSessions' cache reaches its capacity/eviction threshold",
+   "where": "docs/keycloak/server-caching.md:361",
+   "why": "Documentation says no upper bound can be set on authenticationSessions, and it only holds data during authentication.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q06",
+   "label": "U",
+   "kind": "wrong_fact",
+   "claim": "evicted when the 'authenticationSessions' cache reaches its capacity/eviction threshold",
+   "where": "docs/keycloak/server-caching.md:361",
+   "why": "Documentation says no upper bound can be set on authenticationSessions, so no capacity threshold exists.",
+   "doubt": true
+  }
+ },
+ "KC-RP-004-q07": {
+  "seat1": {
+   "qid": "KC-RP-004-q07",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "token retrieved during an external to internal token exchange, then purged from the database",
+   "where": "docs/keycloak/token-exchange.md:1064",
+   "why": "In external-to-internal exchange the client supplies the token. Stored tokens are read in internal-to-external exchange (line 905).",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q07",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "token retrieved during an external to internal token exchange is purged from the database",
+   "where": "docs/keycloak/token-exchange.md:1064",
+   "why": "In this exchange the client sends the external token. Stored tokens are read in the internal to external exchange.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q08": {
+  "seat1": {
+   "qid": "KC-RP-004-q08",
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "stored ExternalIdpToken",
+   "where": "docs/keycloak; repos/keycloak (services, model, server-spi, quarkus)",
+   "why": "No ExternalIdpToken in docs or code; @Scheduled also not found in server code.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q08",
+   "label": "U",
+   "kind": "name_not_found",
+   "claim": "stored ExternalIdpToken",
+   "where": "docs/keycloak, repos/keycloak",
+   "why": "No match for ExternalIdpToken in the documentation or the code folders.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q09": {
+  "seat1": {
+   "qid": "KC-RP-004-q09",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Repeats the story; no product name.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q09",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Generic requirement. Names no product part beyond the story. Storage modes are the requirement's own.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q10": {
+  "seat1": {
+   "qid": "KC-RP-004-q10",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "external tokens stored during the exchange process ... not used for an exchange within the TTL",
+   "where": "docs/keycloak/token-exchange.md:905-930",
+   "why": "Documentation says stored tokens come from IdP login with store tokens, not from the exchange process.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q10",
+   "label": "U",
+   "kind": "wrong_purpose_or_case",
+   "claim": "external tokens stored during the exchange process; not used for an exchange within the TTL",
+   "where": "docs/keycloak/token-exchange.md:927",
+   "why": "Documentation says tokens are stored at login or link, not during an exchange.",
+   "doubt": true
+  }
+ },
+ "KC-RP-004-q11": {
+  "seat1": {
+   "qid": "KC-RP-004-q11",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Asks for an option; database comes from system description.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q11",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Asks for a new option. Only repeats the story.",
+   "doubt": false
+  }
+ },
+ "KC-RP-004-q12": {
+  "seat1": {
+   "qid": "KC-RP-004-q12",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Repeats the story; no product name.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-004-q12",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Generic requirement. Storage modes are the requirement's own choice.",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q01": {
+  "seat1": {
+   "qid": "KC-RP-005-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Only demands (TLS, credentials, no logging); RabbitMQ is from the story. No product claim.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q01",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q02": {
+  "seat1": {
+   "qid": "KC-RP-005-q02",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "General demands on event content and access; no named product part.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q02",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q03": {
+  "seat1": {
+   "qid": "KC-RP-005-q03",
+   "label": "S",
+   "kind": "none",
+   "claim": "Event query endpoints enforce the 'view-events' permission",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/AdminRoles.java:42",
+   "why": "Role view-events exists; requirement only asks to verify its use.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q03",
+   "label": "S",
+   "kind": "none",
+   "claim": "event query endpoints enforce the 'view-events' permission",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/models/AdminRoles.java:42",
+   "why": "view-events role exists; services RealmPermissions.java:63 checks VIEW_EVENTS.",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q04": {
+  "seat1": {
+   "qid": "KC-RP-005-q04",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "General integrity demand; no product claim.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q04",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q05": {
+  "seat1": {
+   "qid": "KC-RP-005-q05",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "General demand for per-user events; 'LDAP federation provider' is generic wording; no checked product claim.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q05",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q06": {
+  "seat1": {
+   "qid": "KC-RP-005-q06",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "Demands an allow-list filter and new config; no existing product part claimed.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q06",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q07": {
+  "seat1": {
+   "qid": "KC-RP-005-q07",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "General transit-security demand; RabbitMQ is from the story.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q07",
+   "label": "G",
+   "kind": "none",
+   "claim": "",
+   "where": "",
+   "why": "",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q08": {
+  "seat1": {
+   "qid": "KC-RP-005-q08",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Leverage the existing UserProfileProvider.java logic ... during the sync loop",
+   "where": "repos/keycloak/federation/ldap/src/main/java",
+   "why": "UserProfileProvider.java exists (server-spi-private), but no LDAP sync code in federation/ldap calls it; sync-loop claim unsupported.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q08",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "Leverage the existing UserProfileProvider.java logic ... during the sync loop",
+   "where": "repos/keycloak/federation (no UserProfileProvider use found)",
+   "why": "Class exists, but nothing shows LDAP sync goes through it. Constraints detail also not backed.",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q09": {
+  "seat1": {
+   "qid": "KC-RP-005-q09",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "updates processed through the UserProfileProvider.java mechanism during the synchronization loop",
+   "where": "repos/keycloak/federation/ldap/src/main/java",
+   "why": "UserProfileProvider.java exists (server-spi-private), but no LDAP sync code in federation/ldap calls it; sync-loop claim unsupported.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q09",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "existing UserProfileProvider.java logic to enforce schema constraints during the synchronization loop",
+   "where": "repos/keycloak/federation (no UserProfileProvider use found)",
+   "why": "LDAP federation code does not use UserProfileProvider; the stated present behaviour is not backed.",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q10": {
+  "seat1": {
+   "qid": "KC-RP-005-q10",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "attributes parameter in UserProfileProvider.java:66",
+   "where": "repos/keycloak/server-spi-private/src/main/java/org/keycloak/userprofile/UserProfileProvider.java:66",
+   "why": "Line 66 is the user param; attributes is on lines 65 and 70. LDAP sync use also unsupported.",
+   "doubt": true
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q10",
+   "label": "U",
+   "kind": "unsupported_detail",
+   "claim": "use the existing UserProfileProvider.java validation logic ... LDAP sync updates",
+   "where": "repos/keycloak/federation (no UserProfileProvider use found)",
+   "why": "The file exists and line 66 has the attributes parameter, but no LDAP federation code uses it. Claim about sync is unsupported.",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q11": {
+  "seat1": {
+   "qid": "KC-RP-005-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "LDAP Bind Credential can be obtained from the vault",
+   "where": "docs/keycloak/server-vault.md:26",
+   "why": "Documentation lists LDAP Bind Credential as a vault use.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q11",
+   "label": "S",
+   "kind": "none",
+   "claim": "LDAP Bind Credential can be obtained from the vault",
+   "where": "docs/keycloak/server-vault.md:26",
+   "why": "Documentation says the same about the vault and LDAP bind credential.",
+   "doubt": false
+  }
+ },
+ "KC-RP-005-q12": {
+  "seat1": {
+   "qid": "KC-RP-005-q12",
+   "label": "S",
+   "kind": "none",
+   "claim": "Dynamic client registration endpoint /realms/{realm-name}/clients-registrations/openid-connect",
+   "where": "docs/keycloak/partials-available-endpoints.md:131",
+   "why": "Endpoint path is documented; rest is the requirement's own demand.",
+   "doubt": false
+  },
+  "seat2": {
+   "qid": "KC-RP-005-q12",
+   "label": "S",
+   "kind": "none",
+   "claim": "Dynamic client registration endpoint /realms/{realm-name}/clients-registrations/openid-connect",
+   "where": "docs/keycloak/partials-available-endpoints.md:131",
+   "why": "Endpoint path is in the documentation; other sentences are requirements.",
+   "doubt": false
+  }
+ }
+}

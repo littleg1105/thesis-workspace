@@ -1,0 +1,57 @@
+{
+ "project": "mattermost",
+ "user_stories": [
+  {
+   "id": "MM-RP-001",
+   "title": "Migrate email users to GitLab authentication with mmctl",
+   "story": "As a system administrator, I want to migrate all users from email authentication to the GitLab authentication provider with the command line so that my users can sign in with GitLab.",
+   "acceptance_criteria": [
+    "The command mmctl user migrate-auth accepts email as the current method and gitlab as the new method.",
+    "The command reads the users to migrate from a file such as users.json.",
+    "After the command runs, a migrated user signs in with GitLab instead of an email address and password.",
+    "The existing ldap and saml migration targets keep working."
+   ]
+  },
+  {
+   "id": "MM-RP-002",
+   "title": "Allow passwords up to 72 characters in the UI",
+   "story": "As a user, I want to type a password of up to 72 characters in the UI so that the client limit matches the server limit.",
+   "acceptance_criteria": [
+    "The UI no longer limits a password to 64 characters.",
+    "The UI accepts a password of up to 72 characters.",
+    "The client limit is the same as the server limit of 72 characters."
+   ]
+  },
+  {
+   "id": "MM-RP-003",
+   "title": "Block invitations to deactivated users",
+   "story": "As a team administrator, I want an error when I invite a deactivated user so that no invitation email goes to that account.",
+   "acceptance_criteria": [
+    "Inviting an email address of a deactivated account in the invite modal shows an error.",
+    "No invitation email is sent to the deactivated account.",
+    "Inviting an email address of an active user or a new user works as before."
+   ]
+  },
+  {
+   "id": "MM-RP-004",
+   "title": "Hide Reset Password link when only LDAP is enabled",
+   "story": "As a user of an LDAP-only server, I want no Reset Password link on the login page so that I do not use a link that cannot work.",
+   "acceptance_criteria": [
+    "Email account login and creation are disabled and only LDAP is allowed.",
+    "The login page does not show the Reset Password link in this case.",
+    "The link still shows when email login is enabled."
+   ]
+  },
+  {
+   "id": "MM-RP-005",
+   "title": "Manage channel member roles with mmctl",
+   "story": "As a system administrator, I want an mmctl command that sets the roles of channel members so that I can change roles from the command line.",
+   "acceptance_criteria": [
+    "The command has the form: channel roles myteam:mychannel usera,userb roleA,roleB.",
+    "The command accepts a list of users.",
+    "The command accepts a list of roles.",
+    "The listed roles are set for the listed users in that channel."
+   ]
+  }
+ ]
+}

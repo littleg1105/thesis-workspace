@@ -1,0 +1,94 @@
+{
+  "product": "discourse",
+  "decisions": [
+    {"order": 1, "id": "meta.discourse.org/t/283085", "decision": "accept", "point": "ok", "reason": "Asks for category moderator rights; authorization aspect; clear list of tools."},
+    {"order": 2, "id": "meta.discourse.org/t/300502", "decision": "reject", "point": "E1", "reason": "A list of six unrelated requests for the AI plugin."},
+    {"order": 3, "id": "meta.discourse.org/t/292445", "decision": "reject", "point": "E3", "reason": "Bulk invite warning handling is a usability request with no clear security aspect."},
+    {"order": 4, "id": "meta.discourse.org/t/379830", "decision": "reject", "point": "E1", "reason": "A question about the wrap token in the rich text editor, not a feature request."},
+    {"order": 5, "id": "meta.discourse.org/t/345316", "decision": "accept", "point": "ok", "reason": "Asks for sign-up and login with a public key plus TOTP; authentication."},
+    {"order": 6, "id": "meta.discourse.org/t/374310", "decision": "accept", "point": "ok", "reason": "Asks for social login buttons on the invite sign-up form; authentication."},
+    {"order": 7, "id": "meta.discourse.org/t/290963", "decision": "reject", "point": "E5", "reason": "Same feature as the accepted request for social login on invite sign-up."},
+    {"order": 8, "id": "meta.discourse.org/t/290291", "decision": "reject", "point": "E1", "reason": "A question about whether a return path works after oauth login."},
+    {"order": 9, "id": "meta.discourse.org/t/370284", "decision": "reject", "point": "E2", "reason": "Concerns the hosted demo site try.discourse.org, a hosting service."},
+    {"order": 10, "id": "meta.discourse.org/t/273579", "decision": "accept", "point": "ok", "reason": "Asks for webhook user events on logout and authorization changes; audit records."},
+    {"order": 11, "id": "meta.discourse.org/t/319517", "decision": "reject", "point": "E2", "reason": "Concerns the discourse-staff-alias plugin, which is not a plugin that ships in the source tree."},
+    {"order": 12, "id": "meta.discourse.org/t/251560", "decision": "accept", "point": "ok", "reason": "Asks that all uploads be private when secure media uploads is enabled; exposure of data."}
+  ],
+  "stories": [
+    {
+      "id": "DC-RP-001",
+      "title": "Full moderation tools for category moderators",
+      "story": "As a category moderator, I want full moderation tools inside my own category so that I can moderate content without asking site staff.",
+      "acceptance_criteria": [
+        "A category moderator can use Add Staff Notice, Add Staff Color, Change Ownership, Grant Badge, Lock Post and Make Wiki on posts in the category.",
+        "A category moderator can view Moderation History for posts in the category.",
+        "A category moderator can set Slow Mode for replies on topics in the category.",
+        "A category moderator can select many topics and use bulk actions such as Set Category, Close, Archive and Unlist Topics.",
+        "A category moderator can add, replace and remove tags on many selected topics at once."
+      ],
+      "source_id": "meta.discourse.org/t/283085",
+      "source_url": "https://meta.discourse.org/t/allowing-category-moderators-to-have-access-to-the-full-extents-of-moderation-tools-in-their-own-category/283085",
+      "source_title": "Allowing category moderators to have access to the full extents of moderation tools in their own category",
+      "source_created": "2023-10-23"
+    },
+    {
+      "id": "DC-RP-002",
+      "title": "Account login with a public key",
+      "story": "As a forum user, I want to sign up and log in with a public key so that I do not need a username, email or password.",
+      "acceptance_criteria": [
+        "The sign up flow generates a public key for the new account.",
+        "The user binds a TOTP second factor to the account during sign up.",
+        "The sign up flow asks for no username, email or password.",
+        "The user logs in with the public key and a TOTP code."
+      ],
+      "source_id": "meta.discourse.org/t/345316",
+      "source_url": "https://meta.discourse.org/t/account-login-using-public-key/345316",
+      "source_title": "Account Login using Public Key",
+      "source_created": "2025-01-02"
+    },
+    {
+      "id": "DC-RP-003",
+      "title": "Social login buttons on invite sign up",
+      "story": "As an invited user, I want to use a social login on the invite sign up form so that I do not have to type all my details by hand.",
+      "acceptance_criteria": [
+        "The invite link page shows the same social login buttons as the normal sign up page, for example Google.",
+        "The user can create the account through a social login from the invite link.",
+        "The invite sign up form still offers manual entry of details."
+      ],
+      "source_id": "meta.discourse.org/t/374310",
+      "source_url": "https://meta.discourse.org/t/invite-experience-could-be-more-streamlined-with-social-logins/374310",
+      "source_title": "Invite experience could be more streamlined with social logins",
+      "source_created": "2025-07-15"
+    },
+    {
+      "id": "DC-RP-004",
+      "title": "Webhook user events for account changes",
+      "story": "As an administrator, I want webhook user events for changes to account status so that my external system can track who is allowed to do what.",
+      "acceptance_criteria": [
+        "A user_logged_out event is sent when an admin deactivates or anonymizes an account.",
+        "A user_logged_out event is sent when a user uses the Log out all button.",
+        "A user_updated event is sent when a user is added to or removed from a group.",
+        "A user_updated event is sent when trust level, moderator status or admin status changes.",
+        "A user_updated event is sent when a user is unsuspended, silenced or unsilenced."
+      ],
+      "source_id": "meta.discourse.org/t/273579",
+      "source_url": "https://meta.discourse.org/t/missing-webhook-user-events-by-design-or-oversight/273579",
+      "source_title": "Missing webhook user events - by design or oversight?",
+      "source_created": "2023-08-02"
+    },
+    {
+      "id": "DC-RP-005",
+      "title": "Private uploads for site setting media",
+      "story": "As an administrator, I want all uploads to be private when secure media uploads is enabled so that my S3 bucket can block all public access.",
+      "acceptance_criteria": [
+        "With enabled s3 uploads, s3 use iam profile and secure media uploads on, topic media uploads still work.",
+        "Uploads made for site settings, such as the logo, also work with a bucket that blocks all public access.",
+        "With secure media uploads enabled, every upload is sent to S3 with the private ACL."
+      ],
+      "source_id": "meta.discourse.org/t/251560",
+      "source_url": "https://meta.discourse.org/t/s3-storage-with-no-public-access/251560",
+      "source_title": "S3 Storage with no Public access",
+      "source_created": "2023-01-12"
+    }
+  ]
+}

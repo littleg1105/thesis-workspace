@@ -1,0 +1,367 @@
+{
+ "product": "strapi",
+ "fallback_step": 1,
+ "n": 40,
+ "candidates": [
+  {
+   "order": 1,
+   "id": "strapi/strapi#3206",
+   "url": "https://github.com/strapi/strapi/issues/3206",
+   "title": "Rate limit for both REST and GraphQL",
+   "created": "2019-04-30",
+   "first_post": "- [ ] **I have created my request on the Product Board before I submitted this issue**\n- [x] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\n**Please describe your feature request:**\n\nAdding in the option for a custom defined rate limit either via requests per hour or via the Leaky Bucket system: https://en.wikipedia.org/wiki/Leaky_bucket.\n\nThe goal being to prevent abuse, note that there should also be the option for an \"IP Whitelist\" that can bypass this limit.",
+   "first_post_cut": false
+  },
+  {
+   "order": 2,
+   "id": "strapi/strapi#3093",
+   "url": "https://github.com/strapi/strapi/issues/3093",
+   "title": "Enable timestamps option as default in the User & Permissions plugin",
+   "created": "2019-04-06",
+   "first_post": "- [ ] **I have created my request on the Product Board before I submitted this issue**\n- [ ] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\n**Please describe your feature request:**\n\nEnable timestamps option as default in the User & Permissions plugin:\n\n```\n  \"options\": {\n    \"timestamps\": true\n  },\n```",
+   "first_post_cut": false
+  },
+  {
+   "order": 3,
+   "id": "strapi/strapi#12260",
+   "url": "https://github.com/strapi/strapi/issues/12260",
+   "title": "Swagger UI Documentation Plugin: No \"Retrieve your jwt token\" button implemented",
+   "created": "2022-01-21",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nThere is no \"Retrieve your jwt token\" functionality in the Admin UI of the Swagger UI Documentation Plugin as described in the docs:\nhttps://docs.strapi.io/developer-docs/latest/plugins/documentation.html#administration-panel\n\nStrapi v3 has this feature, however it doesn't seem to be implemented in Admin UI of Strapi v4 (yet).\n\n### Steps to reproduce the behavior\n\n1. ```yarn create strapi-app my-new-app```\n2. ```yarn strapi install documentation```\n3. Go to ```Plugins > Documentation``` or ```Settings > Documentation``` in the Admin UI.\n\n### Expected behavior\n\nTo be able to conveniently generate a JWT token from the Admin UI for the purpose of testing with the Swagger UI Documentation Plugin.\n\n### Screenshots\n\n-\n\n### Code snippets\n\n-\n\n### System\n\n- Node.js version: v16.13.0\n- NPM version: 8.1.2\n- yarn version: 3.1.1\n- Strapi version: v4\n- Database: SQLite\n- Operating system: Ubuntu 21.10\n\n### Additional context\n\n-",
+   "first_post_cut": false
+  },
+  {
+   "order": 4,
+   "id": "strapi/strapi#5188",
+   "url": "https://github.com/strapi/strapi/issues/5188",
+   "title": "Allow admin authentication through a provider",
+   "created": "2020-02-05",
+   "first_post": "- [X] **I have created my request on the Product Board before I submitted this issue**\n- [X] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\nOur IT security group manages users centrally through Active Directory and do not want to provision new credentials for Strapi admins. The ability to add a custom provider, like is available for standard users, would be an ideal solution to this problem. \n\nThis would mean that we would also need the ability to restrict access based on a role/permission that we could configure within Strapi.",
+   "first_post_cut": false
+  },
+  {
+   "order": 5,
+   "id": "strapi/strapi#5508",
+   "url": "https://github.com/strapi/strapi/issues/5508",
+   "title": "Access to the admin panel relative link",
+   "created": "2020-03-15",
+   "first_post": "**Steps to reproduce the behavior**\n1. Setup strapi behind a reverse proxy so that strapi can be accessed with the url `strapi.domain.com`\n2. Call `strapi.domain.com` and click 'Create the first administrator' button\n\n**Expected behavior**\nYou should be redirected to `strapi.domain.com/admin`\n\n**Actual behavior**\nYou are redirected to `localhost:1337/admin`\n\nThe link should point to `/admin` instead of `localhost:1337/admin`.",
+   "first_post_cut": false
+  },
+  {
+   "order": 6,
+   "id": "strapi/strapi#6822",
+   "url": "https://github.com/strapi/strapi/issues/6822",
+   "title": "Custom authentication provider (e.g. AWS Cognito User Pools) not working because subdomain parameter not set in grant object configuration",
+   "created": "2020-06-26",
+   "first_post": "**Describe the bug**\nWhen trying to create a new custom authentication provider for strapi, I am calling the strapi server base url /connect/new_provider_name then I am getting a dns error from the browser. When looking at the network log I can see a 302 response with a redirection to https://[subdomain]/oauth2/authorize. The subdomain is not being replaced by the link to the Identity provider (in this case AWS Cognito User Pools)\n\n**Steps to reproduce the behavior**\n\n1. Follow the documentation to add a new Custom provider\n2. Go to https://strapi_server_url/collect/name_of_your_provider\n3. Redirection fails\n\n**Expected behavior**\nThe redirection from https://strapi_server_url/collect/name_of_your_provider to the identity provider authorize page works\n\n**Code snippets**\nThe issue seems to be in not having the subdomain property configurable in the grant object configuration in the user-permissions plugin and more precisely in the connect method located in the Auth.js controller (users-permissions > controllers > Auth.js\n\n```javascript\nasync connect (ctx, next) {\n    const grantConfig = await strapi\n      .store({\n        environment: '',\n        type: 'plugin',\n        name: 'users-permissions',\n        key: 'grant'\n      })\n      .get()\n\n    const [requestPath] = ctx.request.url.split('?')\n    const provider =\n      process.platform === 'win32' ? requestPath.split('\\\\')[2] : requestPath.split('/')[2]\n\n    if (!_.get(grantConfig[provider], 'enabled')) {\n      return ctx.badRequest(null, 'This provider is disabled.')\n    }\n    // Ability to pass OAuth callback dynamically\n    grantConfig[provider].callback = _.get(ctx, 'query.callback') || grantConfig[provider].callback\n    grantConfig[provider].redirect_uri = `${strapi.config.server.url}/connect/${provider}/callback`\n    // Adding the following code seems to solve the issue\n    grantConfig[provider].subdomain = strapi.config.custom.cognitoHost\n\n    return grant(grantConfig)(ctx, next)\n},\n```\nAdding the following code in the previous method seems to work:\n```javascript\n    // Adding the following sentence seems to solve the issue\n    grantConfig[provider].subdomain = strapi.config.custom.cognitoHost\n```\n\n**System**\n\n- Node.js version: v12\n- Strapi version: v3.0.5",
+   "first_post_cut": false
+  },
+  {
+   "order": 7,
+   "id": "strapi/strapi#12379",
+   "url": "https://github.com/strapi/strapi/issues/12379",
+   "title": "Completely hide fields that a user role doesn't have permissions to view, instead of showing \"No permissions to see this field\".",
+   "created": "2022-02-02",
+   "first_post": "## Feature request\n\n### Completely hide fields that a user role doesn't have permissions to view, instead of showing \"No permissions to see this field\".\n\n- [x] **I have created my request on the Product Board before I submitted this issue**\n- [x] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\n### Why is it needed?\n\nI'm using Strapi UI internally, within a team, and i'd like to make sure that certain user roles are not aware that certain fields exist on a model. Important for organisational security. And not distracting as well.\n\nFields should be completely hidden, instead of displayed with \"No permissions to see this field\"\n![image](https://user-images.githubusercontent.com/936436/152130843-40bcdc20-c648-41a1-9de1-8d5a5ab8e404.png)\n\n\n### Suggested solution(s)\n\nCompletely remove \"No permissions to see this field\" and filed label.",
+   "first_post_cut": false
+  },
+  {
+   "order": 8,
+   "id": "strapi/strapi#12362",
+   "url": "https://github.com/strapi/strapi/issues/12362",
+   "title": "Login flow leaks user status",
+   "created": "2022-01-31",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nThe `callback` function of the U&P plugin checks whether a user is unconfirmed/blocked before checking whether the credentials it received match the user's. This implies that anyone with a valid user's email address or username can figure out whether they have been blocked or have confirmed their email.\n\n### Steps to reproduce the behavior\n\n1. Create a user with username `foobar` and password `foobar`\n2. Try signing in through `/api/auth/local` with the correct username but the wrong password\n3. Notice how the error returned leaks the fact that `foobar` has not validated their email, even though the credentials aren't valid\n4. Block user `foobar`\n5. Repeat step 2\n6. Notice how the error returned leaks the fact that `foobar` has been blocked\n\n### Expected behavior\n\nCredentials should be checked before the user status, so that we only reveal the status once we confirm that the user actually has the permission to access the status.\n\n### System\n\n- Node.js version: 16.13.2\n- Yarn version: 1.22.15\n- Strapi version: 4.0.6\n- Database: PostgreSQL\n- Operating system: Alpine",
+   "first_post_cut": false
+  },
+  {
+   "order": 9,
+   "id": "strapi/strapi#12102",
+   "url": "https://github.com/strapi/strapi/issues/12102",
+   "title": "Unable to add Authentication to SWAGGER",
+   "created": "2022-01-04",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nHello, i installed the documentation plugin and added a 'refresh-token' endpoint but i can't see the Authentication in the documentation the email and the file-upload is there but the Authentication is not showing at all - the default endpoints or the extra endpoint that i added. \n\n### Steps to reproduce the behavior\n\n1. Create a new strapi project\n2. Add a custom endpoint by adding the code below to /src/extensions/users-permissions/\n3. Added that code to the above file to add /refresh-token endpoint. \n4. The endpoint is working and showing on the admin but there is no Authentication tab in the SWAGGER.\n\n### Expected behavior\n\nTo see the Authentication tab in SWAGGER and /refresh-token endpoint should be included. \n\n### Code snippets\n\nmy-project/src/extensions/users-permissions/strapi-server.js\n\n```\nconst utils = require(\"@strapi/utils\");\nconst { ValidationError } = utils.errors;\nconst { getService } = require(\"./utils\");\nmodule.exports = plugin => {\n  /* Register a new method to auth controller */\n  plugin.controllers.auth.refreshToken = async ctx => {\n    const { token } = ctx.request.body || {};\n    if (!token) {\n      throw new ValidationError(\"Token not exits.\");\n    }\n    let payload;\n    try {\n      payload = await getService(\"jwt\").verify(token);\n    } catch (e) {\n      throw new ValidationError(e.message.toString());\n    }\n    // Generate a new token\n    ctx.body = { jwt: await getService(\"jwt\").issue({ id: payload.id }) };\n  };\n\n  /* Add a new routes */\n  plugin.routes[\"content-api\"].routes.push({\n    method: \"POST\",\n    path: \"/auth/refresh-token\",\n    handler: \"auth.refreshToken\",\n    config: {\n      prefix: \"\",\n    },\n  });\n  return plugin;\n};\n```\nmy-project/src/extensions/users-permissions/utils/index.js\n\n```\n\"use strict\";\n\nconst getService = name => {\n  return strapi.plugin(\"users-permissions\").service(name);\n};\n\nmodule.exports = {\n  getService,\n};\n\n```\n\n\n### System\n\n- Node.js version: v14.18\n- NPM version: v6.14\n- Strapi version: v4\n- Database: PostgreSQL\n- Operating system: macos monterey\n\n### Additional Context\n\nI tried to remove the custom endpoint but the Authentication is still not showing in SWAGGER.",
+   "first_post_cut": false
+  },
+  {
+   "order": 10,
+   "id": "strapi/strapi#10874",
+   "url": "https://github.com/strapi/strapi/issues/10874",
+   "title": "Change password api for users by passing current password and email",
+   "created": "2021-09-02",
+   "first_post": "## Feature request\n\n### User who want to change their password has no option other then doing forgot password which has a long procedure with a lot of hassle. User knows the current password but want to change password. As of now I have gone through strapi documentation and blogs haven't found a basic thing like this.\n\n- [ ] **I have created my request on the Product Board before I submitted this issue**\n- [x] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\n\n### Why is it needed?\nTo change user password from current password. \n\n### Suggested solution(s)\nMake an API that takes email, current password and new password params and resets password successfully.",
+   "first_post_cut": false
+  },
+  {
+   "order": 11,
+   "id": "strapi/strapi#9466",
+   "url": "https://github.com/strapi/strapi/issues/9466",
+   "title": "Prevent login overrides with SSO feature",
+   "created": "2021-02-20",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nThe new SSO feature of Strapi is great and it has it's pros - however, also cons. And the biggest con is that it's possible for intruder to access another user's account by creating an account on some provider with an e-mail of such admin user. For example, let's say you have two provider: Google and Sign in with Apple. An admin panel user has an Apple ID, but doesn't have a Google account. An intruder wants to access the system and knows an email of the user. He creates a Google account with an e-mail address of a user. Then he logs in to the admin panel without any problems under that user's account and gains access to the data in Strapi.\n\n### Steps to reproduce the behavior\n\nFor example, \n1. Add an admin panel user with an email and password.\n2. Add two SSO providers, say, Google and Apple. There should be an Apple ID for our user's email and no Google account.\n3. Try to log in with Google account. You should be able to log in - that's the expected behaviour.\n4. Create a Google account and try to log in with it. Strapi will check for Google account's email address and issue JWT token. That's not expected at all. Now an intruder has an access to the account and this might be even Super Admin.\n\n### Expected behavior\n\nIt should be possible to\na) Register with an SSO-access-based account and authenticate that account only with this respective SSO provider\nb) Link SSO providers to admin panel account through the Profile tab\n\n### Screenshots\n\nIf applicable, add screenshots to help explain your problem.\n\n### Code snippets\n\nIf applicable, add code samples to help explain your problem.\n\n### System\n\n- Node.js version: 12.18.3\n- NPM version:\n- Strapi version: 3.5.0\n- Database: PostgreSQL\n- Operating system: Ubuntu\n\n### Additional context\n\nAdd any other context about the problem here.",
+   "first_post_cut": false
+  },
+  {
+   "order": 12,
+   "id": "strapi/strapi#5653",
+   "url": "https://github.com/strapi/strapi/issues/5653",
+   "title": "Missing Change Password in user permissions?",
+   "created": "2020-03-31",
+   "first_post": "**Describe the bug**\n🤞 I'm not missing something but it looks like the current `/change-password` REST and/or the\n`changePassword` GraphQL mutation actually is handling the **reset password** logic. \n\nTo fix this I'm proposing two things:\n1. rename current `change-password` logic to `reset-password`\n2. implement a new `change-password` mutation, for which I have a proposed PR, which I will reference in the comments shortly.\n\n**Expected behavior**\nFor the global self-isolation to end soon.\n\n**Proposed solution**\n**Follow the progress:** https://github.com/strapi/strapi/pull/5655\n\n**Inpired by**\nThe awesome PR https://github.com/strapi/strapi/pull/5580/ by @roelbeerens",
+   "first_post_cut": false
+  },
+  {
+   "order": 13,
+   "id": "strapi/strapi#12062",
+   "url": "https://github.com/strapi/strapi/issues/12062",
+   "title": "[Request] replace `mysql` package with `mysql2` to avoid authentication protocol error",
+   "created": "2021-12-31",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nI created a brand new Strapi v4 app but then got an error saying : \n```bash\nerror: ER_NOT_SUPPORTED_AUTH_MODE: Client does not support authentication protocol requested by server; consider upgrading MySQL client\n```\n\nThis happened after running `yarn develop`.\n\n### Steps to reproduce the behavior\n\n1. Create Strapi app with `yarn create strapi-app my-app`\n2. Open the app (`my-app`) in a text editor like VScode.\n3. Run `yarn develop`.\n4. See error\n\n### Expected behavior\n\nAccording to this [thread](https://stackoverflow.com/a/56509065) : \n\n>MySQL 8 has supports pluggable authentication methods. By default, one of them named caching_sha2_password is used rather than our good old mysql_native_password.\n\nIn addition, rather than doing something like : \n- `ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'password'` and then `flush privileges`\nit is recommended to replace \"mysql.js\" with \"mysql2.js\" package.\n\nI see that Strapi v4.0.2 uses `mysql` package : \n\n![image](https://user-images.githubusercontent.com/43397636/147839305-97eea8c9-7995-4b5c-82b5-06f6a6dbb6a5.png)\n\nProbably it would be nice if Strapi can utilize `mysql2` package instead of `mysql` package.\n\n<br />\n\n### Screenshots\n\n![image](https://user-images.githubusercontent.com/43397636/147839116-55dbd856-8918-45b9-9755-c3f744de7061.png)\n\n### System\n\n- Node.js version: v16.13.1\n- NPM version: v8.1.2\n- Strapi version: v4.0.2\n- Database: MySQL v8.0.27\n- Operating system: Ubuntu 20.04",
+   "first_post_cut": false
+  },
+  {
+   "order": 14,
+   "id": "strapi/strapi#8851",
+   "url": "https://github.com/strapi/strapi/issues/8851",
+   "title": "Author role can edit published content",
+   "created": "2020-12-09",
+   "first_post": "## Bug report\n\n### Description\n\nI noticed that author can actually edit the published content, which defies the idea of Author role who can't publish.\n\n### Steps to reproduce the behaviour\n\n1. Create a content type\n2. Use Author to create a content\n3. Use Editor to publish the content\n4. After publish, Use author to edit the published content\n\n### Expected behaviour\n\nAuthor shouldn't publish content, updating the content should un publish or notify editor with update available for republish of that content\n\n### System\n- Strapi version: 3.3.3",
+   "first_post_cut": false
+  },
+  {
+   "order": 15,
+   "id": "strapi/strapi#7567",
+   "url": "https://github.com/strapi/strapi/issues/7567",
+   "title": "[Webhook] Accept body content",
+   "created": "2020-08-23",
+   "first_post": "- [x] **I have created my request on the Product Board before I submitted this issue**\n- [x] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\n\n## Request\n\nHello there.\n\nSo, I'm trying to setup a webhook using Github API to every Strapi update it calls the my actions workflow to rebuild my site.\n\nAfter some investigation on github API, I've realized that the end-point used to dispatch events needs to accept not only headers but also a body with `ref: <branch-name>`:\n\n```shell\ncurl \\\n  -X POST \\\n  -H \"Accept: application/vnd.github.v3+json\" \\\n  https://api.github.com/repos/octocat/hello-world/actions/workflows/42/dispatches \\\n  -d '{\"ref\":\"ref\"}'\n```\n\n> Docs: https://docs.github.com/en/rest/reference/actions#create-a-workflow-dispatch-event\n\nIn other words, I need to send the ref (branch, tag or commit SHA) I want to do that.\n\nI tried this workflow and it works as expected. However I noticed that Strapi webhook **does not** allow me to add body content, only headers.\n\n![Screenshot 2020-08-23 at 11 29 49](https://user-images.githubusercontent.com/12464600/90975387-faadac00-e533-11ea-9fb7-d99e420f4f81.png)\n\nI'm not that familiar with webhooks, so I'm not sure if it's a pattern not being able to pass body but I didn't find any way to easily do that. Most of articles only shows Netlify or Gatsby cloud connections.\n\nI realized that if I want to do that I'll need to create a tiny server (kinda middleware) which has this requested configured and register it in Strapi webhook but it seems weird having a third service to make it work.\n\n## Ideas\n\nI'm not sure about implementation but it might be ideal having this on the Webhook admin page or maybe a config in `./config/server.js`.",
+   "first_post_cut": false
+  },
+  {
+   "order": 16,
+   "id": "strapi/strapi#10474",
+   "url": "https://github.com/strapi/strapi/issues/10474",
+   "title": "Relationship fields shows \"details\" link even if user doesn't have read access",
+   "created": "2021-06-13",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nA relationship field shows a \"details\" link next to its dropdown in the Edit view whereas the current user doesn't have read access to this given collection type.\n\n### Steps to reproduce the behavior\n\n1. Add a relationship  field **(a)** to a collection type **(b)**\n2. Prevent any role to access this collection type by unticking the Read box\n3. Create a new post **(b)** and choose any post **(a)** as relation from the dropdown\n4. Post shows \"details\" link next to the dropdown whereas the user is not supposed to have access to\n\n**Sidenote:** while indeed after clicking on \"details\", the user can't see the content from this page as it it blank, it shows an infinitte loader.\n\n### Expected behavior\n\nDetails link should be hidden if the current user does not have access to this collection type view\n\n### Screenshots\n\n![](https://nsa40.casimages.com/img/2021/06/13/210613051646767645.png)\n\n\n### System\n\n- Node.js version: 14.0.0\n- NPM version: 6.14.4\n- Strapi version: 3.6.3 (EE)\n- Operating system: macOS 10.15.7",
+   "first_post_cut": false
+  },
+  {
+   "order": 17,
+   "id": "strapi/strapi#5869",
+   "url": "https://github.com/strapi/strapi/issues/5869",
+   "title": "Can't access strapi.server in bootstrap.js file",
+   "created": "2020-04-18",
+   "first_post": "**Describe the bug**\nstrapi.server is not accessible in bootstrap.js\n\n**Steps to reproduce the behavior**\n\ntry to access strapi.server in bootstrap.js\n\n**Expected behavior**\nIt should be accessible \n\n**Screenshots**\nIf applicable, add screenshots to help explain your problem.\n\n**Code snippets**\nIf applicable, add code samples to help explain your problem.\n\n**System**\n\n- Node.js version: v10.16.3\n- NPM version: v6.14.2\n- Strapi version: v20\n- Database:\n- Operating system:\n\n**Additional context**\nAdd any other context about the problem here.",
+   "first_post_cut": false
+  },
+  {
+   "order": 18,
+   "id": "strapi/strapi#12629",
+   "url": "https://github.com/strapi/strapi/issues/12629",
+   "title": "Reset Password url reg exp failure ",
+   "created": "2022-02-22",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nWhen trying to configure the reset password URL it only accepts format http://URL or https://URL not being possible to create deep link to mobile application like  CUSTOMURLSCHEMA://URL\nAn example the following deep link URL cannot be configured: scintillam://madeintialiano.com/reset-password \n\n<img width=\"676\" alt=\"image\" src=\"https://user-images.githubusercontent.com/9969839/155233994-df5b8352-aeaf-4445-b690-ce6753f1efd8.png\">\n\n\n### Steps to reproduce the behavior\n\n1. Go to admin panel - Settings-> Advance settings\n2. Click \"on reset password page\"\n3. Try to setup a url different from http or https, i.e a deep link: scintillam://madeintialiano.com/reset-password \n4. See error\n<img width=\"676\" alt=\"image\" src=\"https://user-images.githubusercontent.com/9969839/155233994-df5b8352-aeaf-4445-b690-ce6753f1efd8.png\">\n### Expected behavior\n\nA clear and concise description of what you expected to happen.\n\nThe deep link should match the reg-exp so that when user click on the reset password mail it will open the mobile app to reset the password, otherwise Strapi is not acting as headless but forcing to have a webpage\n\n### Screenshots\n\n<img width=\"676\" alt=\"image\" src=\"https://user-images.githubusercontent.com/9969839/155233994-df5b8352-aeaf-4445-b690-ce6753f1efd8.png\">\n\nBy fixing this issue it will cover the open request: https://github.com/strapi/strapi/issues/11196\n\n### Sytem\n\n\n\n- Node.js version: 14.15.1\n- NPM version: 7.5.3\n- Strapi version: 4.1.0\n- Database: Postgress\n- Operating system: macOS Monterey\n\n### Additional context\n\non iOS  and Android you can create a unique deep link for the specific app so that when it is clicked or open in the browser it opens the application.\n\nExample on how this deep link is configured on iOS on the info.plist\n```\n<key>CFBundleURLTypes</key>\n\t<array>\n\t\t<dict>\n\t\t<key>CFBundleTypeRole</key>\n\t\t<string>Editor</string>\n\t\t<key>CFBundleURLName</key>\n\t\t<string>madeinitaliano.com</string>\n\t\t<key>CFBundleURLSchemes</key>\n\t\t<array>\n\t\t<string>scintillam</string>\n\t\t</array>\n\t\t</dict>\n\t</array>\n```\n\nmore info on deep-link from flutter docs: https://docs.flutter.dev/development/ui/navigation/deep-linking",
+   "first_post_cut": false
+  },
+  {
+   "order": 19,
+   "id": "strapi/strapi#14862",
+   "url": "https://github.com/strapi/strapi/issues/14862",
+   "title": "Create strapi-app hardcodes DB password in code",
+   "created": "2022-11-14",
+   "first_post": "## Bug report\n\n### Required System information\n\n\n\n\n- Node.js version: 16.17.0\n- YARN version: 1.22.19\n- Strapi version: latest (4.5.0)\n\n### Describe the bug\n\nWhen you run `yarn create strapi-app my-strapi-app` and configure a database the setup wizard stores any DB credentials in `conifg/database.js`, this violates security best practices.\n\nThis is particularly problematic since this is how users unfamiliar with strapi first use the framework.\n\n### Steps to reproduce the behavior\n\n1. `yarn create strapi-app my-strapi-app`\n2. Custom\n3. Javascript\n4. mysql\n5. Enter db information\n\n### Expected behavior\n\nDatabase connection information should be written to `.env` file just like Strapi API keys/tokens/secrets",
+   "first_post_cut": false
+  },
+  {
+   "order": 20,
+   "id": "strapi/strapi#14226",
+   "url": "https://github.com/strapi/strapi/issues/14226",
+   "title": "Records that are restricted by custom roles are not restricted through the Relation component.",
+   "created": "2022-08-26",
+   "first_post": "## Bug report\n\n### Required System information\n\n\n\n\n- Node.js version:v16.14.0\n- NPM version:8.6.1\n- Strapi version:4.3.6\n- Database:postgresql\n- Operating system:mac OS 12.2.1\n\n### Describe the bug\nRecords that are restricted by custom roles are not restricted through the Relation component.\n\n### Steps to reproduce the behavior\n## Prerequisite\nstrapi is Enterprise edition\n\n## Steps\n1. Create a List collection of Distributor.\n```\n{\n  \"kind\": \"collectionType\",\n  \"collectionName\": \"distributors\",\n  \"info\": {\n    \"singularName\": \"distributor\",\n    \"pluralName\": \"distributors\",\n    \"displayName\": \"distributor\",\n    \"description\": \"\"\n  },\n  \"options\": {\n    \"draftAndPublish\": false\n  },\n  \"pluginOptions\": {},\n  \"attributes\": {\n    \"name\": {\n      \"type\": \"string\",\n      \"unique\": true,\n      \"required\": true\n    },\n  }\n}\n```\n2. create a List collection of Article. Create a List collection of Articles with Distributor as a relation attribute.\n```\n{\n  \"kind\": \"collectionType\",\n  \"collectionName\": \"articles\",\n  \"info\": {\n    \"singularName\": \"article\",\n    \"pluralName\": \"articles\",\n    \"displayName\": \"Article\",\n    \"description\": \"\"\n  },\n  \"options\": {\n    \"draftAndPublish\": true\n  },\n  \"pluginOptions\": {},\n  \"attributes\": {\n    \"title\": {\n      \"type\": \"string\",\n      \"required\": true,\n    },\n     \"distributor\": {\n      \"type\": \"relation\",\n      \"relation\": \"oneToOne\",\n      \"target\": \"api::distributor.distributor\"\n    },\n  }\n}\n\n```\n3. Create two types of Role from AdminPanel Roles in Settings (let's say ARole and BRole).\n4. configure ARole and BRole as shown in the following images.\n![image](https://user-images.githubusercontent.com/98809021/186816526-0f5f7813-3aa6-451a-b242-f6c76e7c7ef7.png)\n5. Create two accounts and assign ARole and BRole to each account. (Let's say user A and user B).\n6. log in as user A and create a Distributor record.\n7. Log in as user B and create a Distributor record.\n8. when a new Article record is created by user B and Distributor is selected from the list, the record created by user A can also be selected.\n\n### Expected behavior\n\nWe expect that the only records that a B user can select in the Distributor of an Article are those created by the B user (or BRole).\n\n### Screenshots\n\n![image](https://user-images.githubusercontent.com/98809021/186822737-3e8b66fb-92d0-474e-af7d-5f242817a9b8.png)\n\n### Code snippets\n\n@strapi/plugin-content-manager/server/controllers/relations.js\nThe following modification to relations.js will improve the situation.\nI would appreciate your confirmation that I may have omitted some considerations.\n[before]\n```\n  async find(ctx) {\n    const { model, targetField } = ctx.params;\n    const { _component, ...query } = ctx.request.query;\n    const { idsToOmit } = ctx.request.body;\n\n    if (!targetField) {\n      return ctx.badRequest();\n    }\n\n    const modelDef = _component ? strapi.getModel(_component) : strapi.getModel(model);\n\n    if (!modelDef) {\n      return ctx.notFound('model.notFound');\n    }\n\n    const attribute = modelDef.attributes[targetField];\n    if (!attribute || attribute.type !== 'relation') {\n      return ctx.badRequest('targetField.invalid');\n    }\n\n    const target = strapi.getModel(attribute.target);\n\n    if (!target) {\n      return ctx.notFound('target.notFound');\n    }\n\n    if (idsToOmit && Array.isArray(idsToOmit)) {\n      query.filters = {\n        $and: [\n          {\n            id: {\n              $notIn: idsToOmit,\n            },\n          },\n        ].concat(query.filters || []),\n      };\n    }\n\n    const entityManager = getService('entity-manager');\n\n    const entities = await entityManager.find(query, target.uid, []);\n\n    if (!entities) {\n      return ctx.notFound();\n    }\n\n    const modelConfig = _component\n      ? await getService('components').findConfiguration(modelDef)\n      : await getService('content-types').findConfiguration(modelDef);\n\n    const field = prop(`metadatas.${targetField}.edit.mainField`, modelConfig) || 'id';\n    const pickFields = [field, 'id', target.primaryKey, PUBLISHED_AT_ATTRIBUTE];\n\n    ctx.body = entities.map(pick(pickFields));\n  },\n```\n\n[after]\n```\n  async find(ctx) {\n    const { model, targetField } = ctx.params;\n    const { _component, ...query } = ctx.request.query;\n    const { idsToOmit } = ctx.request.body;\n    const { userAbility } = ctx.state;\n\n    if (!targetField) {\n      return ctx.badRequest();\n    }\n\n    const modelDef = _component ? strapi.getModel(_component) : strapi.getModel(model);\n\n    if (!modelDef) {\n      return ctx.notFound('model.notFound');\n    }\n\n    const attribute = modelDef.attributes[targetField];\n    if (!attribute || attribute.type !== 'relation') {\n      return ctx.badRequest('targetField.invalid');\n    }\n\n    const target = strapi.getModel(attribute.target);\n\n    if (!target) {\n      return ctx.notFound('target.notFound');\n    }\n\n    if (idsToOmit && Array.isArray(idsToOmit)) {\n      query.filters = {\n        $and: [\n          {\n            id: {\n              $notIn: idsToOmit,\n            },\n          },\n        ].concat(query.filters || []),\n      };\n    }\n\n    const entityManager = getService('entity-manager');\n\n    const permissionChecker = getService('permission-checker').create({ userAbility, model });\n    if (permissionChecker.cannot.read()) {\n      return ctx.forbidden();\n    }\n    const permissionQuery = permissionChecker.buildReadQuery(query);\n\n    const entities = await entityManager.find(permissionQuery, target.uid, []);\n\n    if (!entities) {\n      return ctx.notFound();\n    }\n\n    const modelConfig = _component\n      ? await getService('components').findConfiguration(modelDef)\n      : await getService('content-types').findConfiguration(modelDef);\n\n    const field = prop(`metadatas.${targetField}.edit.mainField`, modelConfig) || 'id';\n    const pickFields = [field, 'id', target.primaryKey, PUBLISHED_AT_ATTRIBUTE];\n\n    ctx.body = entities.map(pick(pickFields));\n  },\n```\n\n### Additional context\n\nAdd any other context about the problem here.",
+   "first_post_cut": false
+  },
+  {
+   "order": 21,
+   "id": "strapi/strapi#12567",
+   "url": "https://github.com/strapi/strapi/issues/12567",
+   "title": "Deeplink to admin panel lost after login",
+   "created": "2022-02-17",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nWhen an unauthenticated user opens a link to the admin panel, the link target is lost after they login.\n\n### Steps to reproduce the behavior\n\n1. Log out of the Strapi admin panel\n2. Open a deeplink into said panel, e.g. /admin/content-manager/collectionType/plugin::users-permissions.user?page=1&pageSize=10&sort=username:ASC\n3. Log into Strapi\n\n### Expected behavior\n\nGet redirected to /admin/content-manager/collectionType/plugin::users-permissions.user?page=1&pageSize=10&sort=username:ASC after login\n\n### Actual Behaviour\n\nGet redirected to the admin panel home (/admin), the original deeplink is lost\n\n### System\n\n- Node.js version: v16.13.2\n- NPM version: 6.14.8\n- Strapi version: 4.0.8\n- Database: sqlite\n- Operating system: macOs\n\n### Additional context\n\nThe initial redirect to /admin/auth/login should take note of the requested URL and append it as a query param, like /admin/auth/login?returnUrl=%2Fadmin%2Fcontent-manager%2FcollectionType%2Fplugin%3A%3Ausers-permissions.user%3Fpage%3D1%26pageSize%3D10%26sort%3Dusername%3AASC. After successful login, the `returnUrl` parameter should be used to determine the target location.",
+   "first_post_cut": false
+  },
+  {
+   "order": 22,
+   "id": "strapi/strapi#9525",
+   "url": "https://github.com/strapi/strapi/issues/9525",
+   "title": "Webhooks don't play nicely with horizontal scaling",
+   "created": "2021-02-25",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nWhen adding or modifying webhooks when a strapi-based service is running on multiple instances, only the instance that handled the request will be aware of the change.\n\nIn case of webhook creation, other instances will never run the webhook until they are restarted.\n\nIn case of webhook update, they'll keep running the old version instead.\n\nThe core of the problem seems to be that webhooks are loaded from database into `webhook-store` service at stratup time only and never reloaded from database again.\n\n### Steps to reproduce the behavior\n\n1. Deploy Strapi on multiple instances.\n2. Add a webhook calling a dummy service that logs all requests.\n3. Randomly change content in strapi admin.\n4. Observe that webhook is ran only when the instance which handled webhook creation also handles a content change.\n\n### Expected behavior\n\nAdding or modifying a webhook affects all instances. To resolve this problem, Strapi would need to either:\n* reload webhooks from db prior to checking if there are any that need running\n* keep webhooks not in db but in code so that it's clear that a new biuld and deployment is required for changes to take effect \n\n### Screenshots\n\nNo screenshots available. Confirming this issue is rather complex and requires logging in multiple Strapi instances and on webhook target side.\n\n### Code snippets\n\nnone\n\n### System\n\n- Node.js version: LTS\n- NPM version: 6\n- Strapi version: 3.4.3\n- Database: PostgreSQL\n- Operating system: Ubuntu Trusty\n\n### Additional context\n\nnone",
+   "first_post_cut": false
+  },
+  {
+   "order": 23,
+   "id": "strapi/strapi#9241",
+   "url": "https://github.com/strapi/strapi/issues/9241",
+   "title": "Published Strapi page works, but fails to show Admin page after login",
+   "created": "2021-01-27",
+   "first_post": "Node: v12.20.0\nNpm: 6.14.8\nStrapi: 3.4.1\nUbuntu 20.04.1 LTS via Amazon EC2 instance\nnginx\n\n\n## Description\nI am experiencing a very similar issue to [this one](https://github.com/strapi/strapi/issues/4834). However, I am very sure I have run `npm run build` or `strapi build`\n\nI am able to use strapi locally, including on the admin page.\n\nI have it also published to an Amazon EC2 instance. I followed the documentation on this pretty closely, although it kind of falls apart near the end there and mostly just links off to external docs, but I was able to get nginx setup, custom domain, SSL, etc.\n\n## Reproduce:\nWhen I go to my instance, which is at api.my website.com , I am able to see it's running, I am able to go to `/admin` and use my credentials to log-in. I can hit all the api endpoints.\n\n## Bug:\nWhen it logs in and redirects, I am able to see a loading spinner, and sometimes I can see the admin page _flash_ on screen. But then it just goes to a white screen. Sometimes still with the `A new version of Strapi is available` message floating there.\n\nIn the sources tab I can see the files for the admin page have all loaded. \n\n<img width=\"332\" alt=\"Screen Shot 2021-01-27 at 4 08 11 PM\" src=\"https://user-images.githubusercontent.com/6831540/106054490-1b1cfc00-60ba-11eb-9072-5ba84aba6162.png\">\n\nWhen I go to the console screen, I do see some strange errors. \n\n<img width=\"861\" alt=\"Screen Shot 2021-01-27 at 4 09 04 PM\" src=\"https://user-images.githubusercontent.com/6831540/106054532-2bcd7200-60ba-11eb-89a2-951d5af34f20.png\">\n\nConsisting mostly of, `EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed`\nThis also shows on the dev-tools Issues page.  But as a CSP error under Security.\n\n<img width=\"861\" alt=\"Screen Shot 2021-01-27 at 4 11 45 PM\" src=\"https://user-images.githubusercontent.com/6831540/106054696-66cfa580-60ba-11eb-80ea-41a4e73a8c08.png\">\n\nAny ideas on how I can get this to work? It's nice that I can run it locally, but being able to access it remotely would really help.\nThanks!",
+   "first_post_cut": false
+  },
+  {
+   "order": 24,
+   "id": "strapi/strapi#9657",
+   "url": "https://github.com/strapi/strapi/issues/9657",
+   "title": "Ask for current password confirmation before updating a user password",
+   "created": "2021-03-09",
+   "first_post": "## Feature request\n\nMake every \"update user password\" process in the Admin panel safer by asking to confirm the currently active password\n\n### Please describe your feature request\n\n- [ ] **I have created my request on the Product Board before I submitted this issue**\n- [x] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\n### Summary\n\nIt is currently possible to update a user's password without having to confirm their currently active password. \nA general improvement would be to ask for some current active password confirmation (at least the one of the user asking for a change) before processing the update.\n\n### Why is it needed?\n\nThe user password update process should be more committing to prevent unmeant or malicious changing actions.  \n\n### Suggested solution(s)\n\n- Ask for a current password confirmation before updating a user's password through the admin panel\n\n### Related issue(s)/PR(s)",
+   "first_post_cut": false
+  },
+  {
+   "order": 25,
+   "id": "strapi/strapi#10473",
+   "url": "https://github.com/strapi/strapi/issues/10473",
+   "title": "Cannot use AWS_ROLE_ARN and AWS_WEB_IDENTITY_TOKEN_FILE for S3 Credentials",
+   "created": "2021-06-11",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nWhen using an IAM role with strapi for the AWS upload plugin, permission is denied when attempting to configure the credentials.\n\nSpecifically, in this instance, I am using an IAM role within a pod in kubernetes using IAM Roles for Service Accounts. This automatically injects two env vars: `AWS_WEB_IDENTITY_TOKEN_FILE ` and `AWS_ROLE_ARN`. I have confirmed for sure these two values exist, additionally I have verified I can perform actions against the named S3 bucket using the AWS cli within the same pod with no issue (or additional configuration needed).\n\nThis is using `strapi` 3.6.1 and `strapi-provider-upload-aws-s3` v3.6.3\n\n### Steps to reproduce the behavior\n\n1. Configure an IAM role within a kubernetes pod (Realistically, an EC2 instance with an instance profile should provide a similar interface)\n2. Configure the s3 plugin with a configuration similar to (Note: I've also confirmed `S3_ASSETS_BUCKET` is the proper value):\n\n```\nvar AWS = require('aws-sdk');\n\nmodule.exports = ({ env }) => ({\n  upload: {\n    provider: 'aws-s3',\n    providerOptions: {\n      credentials: new AWS.TokenFileWebIdentityCredentials(),\n      region: env('AWS_REGION') || 'us-west-2',\n      params: {\n        Bucket: env('S3_ASSETS_BUCKET'),\n      },\n    },\n  },\n});\n```\n3. Attempt to upload an asset in the strapi admin UI\n4. Observe an error in the strapi logs similar to:\n\n```\n[2021-06-11T18:52:13.763Z] [2021-06-11t18:52:13.761z] error AccessDenied: Access Denied\n    at Request.extractError (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/services/s3.js:718:35)\n    at Request.callListeners (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/sequential_executor.js:106:20)\n    at Request.emit (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/sequential_executor.js:78:10)\n    at Request.emit (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/request.js:688:14)\n    at Request.transition (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/request.js:22:10)\n    at AcceptorStateMachine.runTo (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/state_machine.js:14:12)\n    at /srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/state_machine.js:26:10\n    at Request.<anonymous> (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/request.js:38:9)\n    at Request.<anonymous> (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/request.js:690:12)\n    at Request.callListeners (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/sequential_executor.js:116:18)\n    at Request.emit (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/sequential_executor.js:78:10)\n    at Request.emit (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/request.js:688:14)\n    at Request.transition (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/request.js:22:10)\n    at AcceptorStateMachine.runTo (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/state_machine.js:14:12)\n    at /srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/state_machine.js:26:10\n    at Request.<anonymous> (/srv/app/node_modules/strapi-provider-upload-aws-s3/node_modules/aws-sdk/lib/request.js:38:9)\n[2021-06-11T18:52:13.764Z] error Error: Internal Server Error\n    at convertToStrapiError (/srv/app/node_modules/strapi-plugin-upload/errors.js:38:26)\n    at Object.upload (/srv/app/node_modules/strapi-plugin-upload/config/functions/bootstrap.js:35:11)\n    at processTicksAndRejections (internal/process/task_queues.js:93:5)\n    at async Object.uploadFileAndPersist (/srv/app/node_modules/strapi-plugin-upload/services/Upload.js:154:5)\n    at async Promise.all (index 0)\n    at async Object.upload (/srv/app/node_modules/strapi-plugin-upload/services/Upload.js:140:12)\n    at async uploadFiles (/srv/app/node_modules/strapi-plugin-upload/controllers/upload/admin.js:187:27)\n    at async Object.upload (/srv/app/node_modules/strapi-plugin-upload/controllers/Upload.js:65:5)\n    at async /srv/app/node_modules/strapi/lib/middlewares/router/utils/routerChecker.js:79:22\n    at async /srv/app/node_modules/strapi-utils/lib/policy.js:68:5\n    at async /srv/app/node_modules/strapi/lib/middlewares/parser/index.js:48:23\n    at async /srv/app/node_modules/strapi/lib/middlewares/xss/index.js:26:9\n```\n\n### Expected behavior\n\nAssets are uploaded using the IAM role to the S3 bucket configured.\n\n### Screenshots\n\n![image](https://user-images.githubusercontent.com/4296375/121749201-1c762080-cabf-11eb-98c0-f880a7090e53.png)\n\n### Code snippets\n\nOur plugin config:\n\n```\nvar AWS = require('aws-sdk');\n\nmodule.exports = ({ env }) => ({\n  upload: {\n    provider: 'aws-s3',\n    providerOptions: {\n      credentials: new AWS.TokenFileWebIdentityCredentials(),\n      region: env('AWS_REGION') || 'us-west-2',\n      params: {\n        Bucket: env('S3_ASSETS_BUCKET'),\n      },\n    },\n  },\n});\n```\n\n### System\n\n- Node.js version: `v14.15.3` (Based on strapi-base image)\n- NPM version: `6.14.9`\n- Strapi version: `3.6.1`\n- Database: Postgres\n- Operating system: Debian 9 (Based on strapi-base image)\n\n### Additional context\n\nThe AWS Node SDK seems to indicate these vars should be read in by virtue of using `AWS.TokenFileWebIdentityCredentials()`: https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/TokenFileWebIdentityCredentials.html\n\n> This class will read filename from AWS_WEB_IDENTITY_TOKEN_FILE environment variable or web_identity_token_file shared config variable, and get the OIDC token from filename. It will also read IAM role to be assumed from AWS_ROLE_ARN environment variable or role_arn shared config variable. This provider gets credetials using the AWS.STS.assumeRoleWithWebIdentity() service operation\n\n",
+   "first_post_cut": true
+  },
+  {
+   "order": 26,
+   "id": "strapi/strapi#13774",
+   "url": "https://github.com/strapi/strapi/issues/13774",
+   "title": "MySQL8: Client does not support authentication protocol requested by server",
+   "created": "2022-07-14",
+   "first_post": "## Bug report\n### Required System information\n\n- Node.js version: 16\n- Strapi version: 4.2.2\n- Database: MySQL 8\n- Operating system: Mac\n\n### Describe the bug\n\n**TL;DR**\nMysql database driver used by Strapi does not support the new authentication method that MySQL8 uses by default.\nThis generates error:\n```\nError: ER_NOT_SUPPORTED_AUTH_MODE: Client does not support authentication protocol requested by server; consider upgrading MySQL client\n```\n\n**Long story**\nCurrently Strapi uses `mysql` npm package as a driver to connect to MySQL database. This package does not support the new authentication method (`caching_sha2_password `) which some MySQL8 hosted databases use by default. \nFor example, if you deploy on Railway.app, their mysql db will refuse connection.\n\nThe solution can be either lower the security of the Database by configuring it to use the old `mysql_native_password ` auth method or use another package for mysql driver which supports the authentication: [mysql2](https://www.npmjs.com/package/mysql2)\nThe details can be found in this answer in stackoverflow: https://stackoverflow.com/a/56509065/985942\n\nUnfortunately, using the `mysql2` package as a driver for the DB fails because strapi passes the client name ('mysql') as a package name to \"knex\" so the \"knex\" fails to find such a package upon loading. \nSpecifying a \"mysql2\" as a client in the config file fails too as the Strapi database package has explicit checks for \"mysql\" client name.\n\nThis ticket is to ask to add support for the `mysql2` driver to strapi so developers can opt to install it instead of the `mysql`.\nSince the `mysql2` package is mostly API compatible with the `mysqljs` it should be an easy fix to treat the driver `mysql2` the same way as the `mysql`.\n\n### Steps to reproduce the behaviour\n\n1. Create a new strapi project and configure it to use MySQL database\n2. Install a MySQL8 database and configure project to connect to it.\n3. Run Strapi project and observe it fails to connect because of the  `ER_NOT_SUPPORTED_AUTH_MODE` error.\n4. Install mysql2 `npm install mysql2` and change the database configuration to use \"mysql2\" driver.\n5. Try to run Strapi and observe that it fails as the driver is not supported.\n\n### Expected behaviour\n\nShould be able to select \"mysql2\" as a driver for a MySQL database.\n\n**UPDATE**\nPR for this issue: https://github.com/strapi/strapi/pull/13775",
+   "first_post_cut": false
+  },
+  {
+   "order": 27,
+   "id": "strapi/strapi#13509",
+   "url": "https://github.com/strapi/strapi/issues/13509",
+   "title": "Webhook payload doesn't include image in relation fields",
+   "created": "2022-06-08",
+   "first_post": "## Bug report\n\n### Required System information\n\n\n\n\n- Node.js version: v16.14.2\n- NPM version: 8.1.4\n- Yarn version (I use yarn): 3.2.0\n- Strapi version: v4.1.12\n- Database: SQLite\n- Operating system: Ubuntu 20.04.3 LTS\n\n### Describe the bug\n\nI have a **Single Type** (named Crew) with an one-to-many relation field with **Collection Type** (named Person) that contains a `name` (string field) and `image` (media, single image field).\nThe problem is that the image field is not included in webhook payload and I cannot find a way to enable it.\n\n### Steps to reproduce the behavior\n\n1. Create a collection type \"person\" with `name` (string) field and `image` (media, single, type: image) field;\n2. Create a single type \"crew\" with one-to-many relation field \"crew_people\" linking to the \"person\" type;\n3. Create a webhook with all events checked (for example targeting the [webhook.site](https://webhook.site))\n4. Trigger an update of the \"crew\" type\n5. Check the webhook payload\n\n### Expected behavior\n\nI expect the webhook to contain images in the same way it is contained in the GET requests.\n\n### Code snippets\n\n#### Result of GET request (\"expected\" behavior)\n\n```json\n{\n  \"data\": {\n    \"id\": 1,\n    \"attributes\": {\n      \"createdAt\": \"2022-05-05T22:32:03.168Z\",\n      \"updatedAt\": \"2022-06-08T10:12:30.978Z\",\n      \"crew_people\": {\n        \"data\": [\n          {\n            \"id\": 1,\n            \"attributes\": {\n              \"name\": \"Gerle\",\n              \"createdAt\": \"2022-05-25T12:23:55.751Z\",\n              \"updatedAt\": \"2022-05-25T12:23:56.710Z\",\n              \"publishedAt\": \"2022-05-25T12:23:56.706Z\",\n              \"image\": {\n                \"data\": {\n                  \"id\": 27,\n                  \"attributes\": {\n                    \"name\": \"gerle.jpg\",\n                    \"url\": \"/uploads/gerle_fa4b3408a3.jpg\",\n                    \"createdAt\": \"2022-05-25T12:22:54.120Z\",\n                    \"updatedAt\": \"2022-05-25T12:22:54.120Z\"\n                  }\n                }\n              }\n            }\n          }\n        ]\n      }\n    }\n  }\n}\n```\n*I cut the image attributes for brevity*\n\n#### Payload of the webhook (actual behavior)\n\n```json\n{\n  \"event\": \"entry.update\",\n  \"createdAt\": \"2022-06-08T20:55:21.766Z\",\n  \"model\": \"crew\",\n  \"entry\": {\n    \"id\": 1,\n    \"createdAt\": \"2022-05-05T22:32:03.168Z\",\n    \"updatedAt\": \"2022-06-08T20:55:13.274Z\",\n    \"crew_people\": [\n      {\n        \"id\": 1,\n        \"name\": \"Gerle\",\n        \"createdAt\": \"2022-05-25T12:23:55.751Z\",\n        \"updatedAt\": \"2022-05-25T12:23:56.710Z\",\n        \"publishedAt\": \"2022-05-25T12:23:56.706Z\"\n      }\n    ]\n  }\n}\n```",
+   "first_post_cut": false
+  },
+  {
+   "order": 28,
+   "id": "strapi/strapi#4990",
+   "url": "https://github.com/strapi/strapi/issues/4990",
+   "title": "Set password complexity",
+   "created": "2020-01-14",
+   "first_post": "- [ ] **I have created my request on the Product Board before I submitted this issue**\n- [x] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\nI would like to be able to set password complexity. It would be convenient to set restrictions to password length, big letters, small letters, numbers, etc\nI'm not sure, if this is related to [this request](https://portal.productboard.com/strapi/1-public-roadmap/c/14-validations?utm_medium=social&utm_source=portal_share), so I didn't create new one.",
+   "first_post_cut": false
+  },
+  {
+   "order": 29,
+   "id": "strapi/strapi#15204",
+   "url": "https://github.com/strapi/strapi/issues/15204",
+   "title": "[Bug] Public Access to Images should be disallowed",
+   "created": "2022-12-16",
+   "first_post": "## Bug report\n\n### Required System information\n\nThe Strapi version I am using is : **4.5.4**. \nYarn version: ` v1.22.11`\nNode version: `v14.21.1 `\n\n### Describe the bug\n\nI disable access to **uploads** , but still have access to the images on my Strapi CMS.\n\n### Steps to reproduce the behavior\n\n1. Go to Strapi CMS as a public viewer and download a known image.\n\n```\nhttps://cms.example.com/uploads/galactic_andromeda_workstation_393e5d94d4.webp\n```\n2. Notice a image in the viewer of the browser.\n\n### Expected behavior\n\nI should receive a *401* unauthorized request when accessing a image from Strapi CMS host.",
+   "first_post_cut": false
+  },
+  {
+   "order": 30,
+   "id": "strapi/strapi#12539",
+   "url": "https://github.com/strapi/strapi/issues/12539",
+   "title": "Different user role access for disable Add Components button in Dynamic Zone",
+   "created": "2022-02-15",
+   "first_post": "## Feature request\n\nDifferent user role access for disable Add Components button in Dynamic Zone\n\n<img width=\"979\" alt=\"Screenshot 2022-02-15 at 6 24 41 PM\" src=\"https://user-images.githubusercontent.com/99750926/154110612-4027ed08-99ef-4a10-ad31-277886dd0ede.png\">",
+   "first_post_cut": false
+  },
+  {
+   "order": 31,
+   "id": "strapi/strapi#4001",
+   "url": "https://github.com/strapi/strapi/issues/4001",
+   "title": "GraphQL Authentication confusing error message - should be just \"Forbidden\"",
+   "created": "2019-09-15",
+   "first_post": "**Describe the bug**\n\nGraphQL Authentication confusing error message: should be just \"Forbidden\"\n\n**Steps to reproduce the behavior**\n1. Set DB to MongoDB\n2. Run any authenticated GraphQL query with `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjVkN2RjY2Y4NzQyODEzNDJhNDliZmQ0ZCIsImlhdCI6MTU2ODUyNjgwMSwiZXhwIjoxNTcxMTE4ODAxfQ.VZGU5Nb91Ac-lF16XeqcbopM3HawTMcVGY61QcwJ8go\n`\n3. Error:\n\n```\n[GraphQL error]: Message: Cast to ObjectId failed for value \"1\" at path \"_id\" for model \"UsersPermissionsUser\", Location: [object Object], Path: projects\nGraphQL error occurred [getDataFromTree] { Error: GraphQL error: Cast to ObjectId failed for value \"1\" at path \"_id\" for model \"UsersPermissionsUser\"\n    at new ApolloError (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:92:26)\n    at d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:1587:34\n    at d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:2007:15\n    at Set.forEach (<anonymous>)\n    at d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:2005:26\n    at Map.forEach (<anonymous>)\n    at QueryManager.broadcastQueries (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:2003:20)\n    at d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:2130:19\n    at Object.next (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\zen-observable\\lib\\Observable.js:308:23)\n    at notifySubscription (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\zen-observable\\lib\\Observable.js:130:18)\n    at onNotify (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\zen-observable\\lib\\Observable.js:165:3)\n    at SubscriptionObserver.next (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\zen-observable\\lib\\Observable.js:219:7)\n    at d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:1101:36\n    at Set.forEach (<anonymous>)\n    at Object.next (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\apollo-client\\bundle.umd.js:1100:21)\n    at notifySubscription (d:\\project_amanah\\soluvas\\appstudio\\node_modules\\zen-observable\\lib\\Observable.js:130:18)\n  graphQLErrors:\n   [ { message:\n        'Cast to ObjectId failed for value \"1\" at path \"_id\" for model \"UsersPermissionsUser\"',\n       locations: [Array],\n       path: [Array],\n       extensions: [Object] } ],\n  networkError: null,\n  message:\n   'GraphQL error: Cast to ObjectId failed for value \"1\" at path \"_id\" for model \"UsersPermissionsUser\"',\n  extraInfo: undefined }\n```\n\n**Expected behavior**\n\nIf JWT `sub` and User ID in database doesn't match type, simply give `Forbidden` error.\n\n**System**\n- Node.js version: 10.16.3\n- NPM version: 6.11.3\n- Strapi version: 3.0.0-beta.16.3\n- Database: MongoDB\n- Operating system: Windows 10 1903",
+   "first_post_cut": false
+  },
+  {
+   "order": 32,
+   "id": "strapi/strapi#8511",
+   "url": "https://github.com/strapi/strapi/issues/8511",
+   "title": "Permissions not saved for one roles (i have 5 roles)",
+   "created": "2020-10-29",
+   "first_post": "## Bug report\n\n### Describe the bug\n\nWhen i save permissions for a role and i refresh my page permissions is not saved\n\n### Steps to reproduce the behavior\n\n1. Go to Settings\n2. Click on Roles\n3. Choose a Role\n4. Moidify a permisisons & save\n5. Refresh and see permissions not saved\n\n### Expected behavior\n\nI want permissions saving.\nI have 4 roles and only 1 role is affected by this bug\n\n### Screenshots\n\n![Screenshot from 2020-10-29 16-40-19](https://user-images.githubusercontent.com/44288530/97596901-84cb3280-1a05-11eb-8f9a-668349cd448c.png)\n\n![Screenshot from 2020-10-29 16-40-26](https://user-images.githubusercontent.com/44288530/97596932-8eed3100-1a05-11eb-8dd6-c44c8e0beb38.png)\n\n### System\n\n- Node.js version: v12.16.0\n- NPM version: 6.13.4\n- Strapi version: V3.2.5\n- Database: SQLITE\n- Operating system: Ubuntu LINUX",
+   "first_post_cut": false
+  },
+  {
+   "order": 33,
+   "id": "strapi/strapi#10104",
+   "url": "https://github.com/strapi/strapi/issues/10104",
+   "title": "Impossible to understand if password input is filled or not",
+   "created": "2021-04-22",
+   "first_post": "## Bug report\n\n### Steps to reproduce the behavior\n\n1. Create new `Password` field for any model:\n\n![Снимок экрана 2021-04-22 в 18 12 01](https://user-images.githubusercontent.com/32956521/115722370-5cab0380-a398-11eb-8bb0-0bd5499aebb0.png)\n\n2. Go to item and fill that field:\n\n![Снимок экрана 2021-04-22 в 18 12 45](https://user-images.githubusercontent.com/32956521/115722414-692f5c00-a398-11eb-829e-2dd7b7945922.png)\n\n3. Save Item\n\n4. Field content will be empty (immediately after saving, as well as after refreshing the page):\n\n![Снимок экрана 2021-04-22 в 18 12 56](https://user-images.githubusercontent.com/32956521/115722469-76e4e180-a398-11eb-8281-2cafc5044f84.png)\n\n5. So it's impossible to understand if password input is filled or not.\n\n### System\n\n- Node.js version: 14\n- NPM version: 6\n- Strapi version: 3.6.0\n- Database: MySQL 5.6 and MariaDB\n- Operating system: MacOS ARM",
+   "first_post_cut": false
+  },
+  {
+   "order": 34,
+   "id": "strapi/strapi#2782",
+   "url": "https://github.com/strapi/strapi/issues/2782",
+   "title": "Not Supporting MySql 8 caching_sha2_password authentication type",
+   "created": "2019-02-07",
+   "first_post": "**Informations**\n- **Node.js version**: v10.15.1\n- **NPM version**: 6.4.1\n- **Strapi version**:3.0.0-alpha.22\n- **Database**: MySql\n- **Operating system**: Ubuntu 18.10\n- **(Optional) Link to your Project**: \n\n\n**What is the current behavior?**\nER_NOT_SUPPORTED_AUTH_MODE\nClient does not support authentication protocol requested by server; consider upgrading MySQL client\n\n**Steps to reproduce the problem**\nCreate new project with strapi using MySql as Database.\n\n\n**What is the expected behavior?**\nGenerate the new project.\n\n\n**Suggested solutions**\nNeeded Support for New Auth Mode that comes with MySql 8 (caching_sha2_password)",
+   "first_post_cut": false
+  },
+  {
+   "order": 35,
+   "id": "strapi/strapi#5437",
+   "url": "https://github.com/strapi/strapi/issues/5437",
+   "title": "Bad behavior of endpoint fields in roles-permissions plugin admin panel",
+   "created": "2020-03-05",
+   "first_post": "**Describe the bug**\nWhen configuring the permissions of a role the endpoint fields of the endpoints have multiple behavior issues: \n1. The clickable area is the word (text) and the checkbox only\n2. The configuration wheel (when field checked) appears when hovering the endpoint field and has `cursor = pointer` when hovered, but is not clickable\n3. If you want to show the endpoint configurations you have to uncheck and recheck the endpoint, since there is no selection without toggle possible\n\n**Steps to reproduce the behavior**\n1. Reproduction of clickable area check\n    1. Enable `Roles & Permissions` plugin\n    2. Go to `Roles & Permissions` plugin's Admin panel\n    3. Select a role \n    4. Go to the Permissions and hover over the checkbox, the text and the empty area of an unchecked endpoint field\n2. Reproduction of missing click action on configuration wheel\n    1. Follow the steps 1.1 - 1.3\n    2. Check an endpoint\n    3. Select an other endpoint (this will toggle the endpoint's check state)\n    4. Hover over the unselected but checked endpoint field (the configuration wheel appears)\n    5. Click on the configuration wheel (no click action)\n3. Reproduction of missing select action without toggling\n    1. Follow the steps 2.1 - 2.4\n    3. Try to select the endpoint field (to configure) without toggling the endpoint check status\n\n**Expected behavior**\n1. I would expect that I can click on the whole field area (see below screenshots) where the highlighting happens and toggle only the check state of the endpoint when clicking on the checkbox or text. I would also expect here a hovering effect like when checked \n2. I would expect a selection of the endpoint field and an opening of the advanced settings (but click action is missing atm)\n3. The expected behavior here is a possibility to select the endpoint without toggling it's checked state (see also 1.)\n\n**Screenshots**\n![Screenshot of expected areas](https://i.imgur.com/QWuy7Px.png)\nTerminology: \n* *expected toggle area*: the area which toggles the checked state of the endpoint field on click (text and checkbox)\n* *expected selection area*: the area which selects the endpoint field (without toggling the checked state). This area is the same as the highlighted (in grey) area of the selected field\n* *expected image button*: The image button of the configuration wheel which opens the configuration / advanced settings\n\n**System**\n- Node.js version: v10.16.3\n- NPM version: 6.9.0\n- Strapi version: v3.0.0-beta.18.7\n- Database: Any (it is view related)\n- Operating system: Any (it is view related)\n- Browser: Chrome (but probably any)\n\n**Additional context**\n* The problem with the configuration wheel is probably because the bubbling events are not handled properly\n* The missing hover effect of unchecked endpoint fields and the clickable area might be on purpose, but doesn't reflects the user's expectations (at least not my expectations)\n* The `Select All` checkbox affects also the appearance of the focused / selected / checked endpoint views causing unreproducable (by single single endpoint selection) view states. This might be fixed if the above issues are fixed correctly\n\nP.S. I wrote these issues together since they are hardly related to the same object and it's behavior / user interaction.",
+   "first_post_cut": false
+  },
+  {
+   "order": 36,
+   "id": "strapi/strapi#9140",
+   "url": "https://github.com/strapi/strapi/issues/9140",
+   "title": "Ability to manage content manager views for different roles",
+   "created": "2021-01-15",
+   "first_post": "## Feature request\n\n### Please describe your feature request\n\n- [] **I have created my request on the Product Board before I submitted this issue**\n- [X] **I have looked at all the other requests on the Product Board before I submitted this issue**\n\n### Summary\n\nIn production, it would be very useful to be able to manage views in Content Manager for different admin roles. \nFor example, I don't have an ability to hide fields, so if I don't want users with some role to even about existence of some field in admin panel, I have to configure the view for everybody, not for only admin role.\n\n### Why is it needed?\n\nIt will provide better experience for enterprise users and higher manageability of whole framework.\n\n### Suggested solution(s)\n\nIt may look this way:\n\n![image](https://user-images.githubusercontent.com/20924122/104749588-0c525300-5764-11eb-80d2-6a1267acf7b7.png)\n\nAnd also this way:\n\n![image](https://user-images.githubusercontent.com/20924122/104749836-52a7b200-5764-11eb-951f-daf98bd3fa16.png)\n\n### Related issue(s)/PR(s)\n\nLet us know if this is related to any issue/pull request.",
+   "first_post_cut": false
+  },
+  {
+   "order": 37,
+   "id": "strapi/strapi#9215",
+   "url": "https://github.com/strapi/strapi/issues/9215",
+   "title": "How to connect to MongoDB on AWS using x.509 authentication",
+   "created": "2021-01-25",
+   "first_post": "**Description:**  How to connect to MongoDB on AWS using `x.509` authentication\n\nWe are on Strapi `v3.0.6`. We are going to use Mongo `x.509` authentication to connect to MongoDB running on AWS.\nWhat are the changes we need to make on the Strapi to connect to it?\n\nBelow is the code we currently have but this is with out using `x.509` authentication:\n\n```js\n module.exports = env => {\n   return {\n     defaultConnection: 'default',\n     connections: {\n       default: {\n         connector: 'mongoose',\n         settings: {\n           client: 'mongo',\n           uri: env('MONGO_URI'),\n           username: env('MONGO_USERNAME'),\n           password: env('MONGO_PASSWORD')\n         },\n         options: {\n           useNullAsDefault: true,\n           debug: true\n         }\n       }\n     }\n   };\n };\n```\n\n**Please let us know what are the code changes we need to make on Strapi to connect to MongoDB on AWS using `x.509` authentication.**\n\n**System**\n\n- Node.js version: v14.8.0\n- NPM version: 6.14.7\n- Strapi version: v3.0.6\n- Database: Mongo\n- Operating system: MAC\n\n**Additional context**\nAdd any other context about the problem here.\n\n> \n\n>",
+   "first_post_cut": false
+  },
+  {
+   "order": 38,
+   "id": "strapi/strapi#10497",
+   "url": "https://github.com/strapi/strapi/issues/10497",
+   "title": "The i18n plugin offers no way to access localizations via services, models, or other programmatic interfaces",
+   "created": "2021-06-16",
+   "first_post": "## Bug report\n\n### Describe the bug\n\n[The documentation](https://strapi.io/documentation/developer-docs/latest/development/plugins/i18n.html#usage-with-strapi-content-api) only shows ways to access localized content via the REST API and the GraphQL plugin.\n\nIn order to import data from external sources, I was writing a script using [queries](https://strapi.io/documentation/developer-docs/latest/development/backend-customization.html#queries) and got stuck once I needed to update/create localized data.\n\n### Steps to reproduce the behavior\n\n1. Attempt to access localized content via query\n2. Get stuck\n\n### Expected behavior\n\nThere should be programatic access to the localized content.\n\n### System\n\n- Node.js version: all\n- NPM version: all\n- Strapi version: 3.6.*\n- Database: all\n- Operating system: all",
+   "first_post_cut": false
+  },
+  {
+   "order": 39,
+   "id": "strapi/strapi#14203",
+   "url": "https://github.com/strapi/strapi/issues/14203",
+   "title": "API token type read-only not works as expected  🐛",
+   "created": "2022-08-24",
+   "first_post": "## Bug report\n\n### Required System information\n\n- Node.js version: `v16.14.0`\n- NPM version: `8.5.4`\n- Strapi version: `v4.3.6`\n- Database: `postgres`\n- Operating system: `MacOS `\n\n### Describe the bug\n\nTrying to create a plugin to extend a api route, get error 403 when using the API Token of type `read-only`. My route is a GET, like bellow:\n\n```js\n{\n    method: 'GET',\n    path: '/route_name',\n    handler: 'client.findAll',\n    config: {\n      policies: [],\n      description:\n        'route_description',\n      tag: {\n        plugin: 'plugin_name',\n        name: 'plugin_name',\n        actionType: 'find',\n      },\n    },\n  },\n```\n\nFor this request works, need to use a token of the type `full-access`, but for our environment this is not a good option.\n\n### Expected behavior\n\nUse API Token of the type `read-only` when routes are just GET methods. \n\n### Additional context\n\nLooking at the source code, I found a function that checks the routes, and when the token is not of type find or findOne, (which in this case is a little wrong, since the route is of type GET) it is necessary that the route has the scope of type find. But the documentation doesn't explain any of this, how to solve this problem, without having to use a `full-access.` type token?",
+   "first_post_cut": false
+  },
+  {
+   "order": 40,
+   "id": "strapi/strapi#11196",
+   "url": "https://github.com/strapi/strapi/issues/11196",
+   "title": "reset password page for mobile",
+   "created": "2021-10-05",
+   "first_post": "## Feature request\nreset password page for mobile\n### Please describe your feature request\n\n### Summary\n\nWhen the user forget his password, the mobile app will ask for his email, using the forget-password api the user will receive a new email with a link to the reset-password page, well this will work fine for a web app but for a mobile app there is no way to get the code which the user received, is there a way to user Strapi default reset-password page instead of creating my own reset password page\n\n### Why is it needed?\n\nit's a waste of time to create a web page just for one feature for a mobile app",
+   "first_post_cut": false
+  }
+ ]
+}

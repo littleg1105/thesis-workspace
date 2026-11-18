@@ -1,0 +1,366 @@
+{
+ "product": "gitlab",
+ "n": 40,
+ "candidates": [
+  {
+   "order": 1,
+   "id": "gitlab-org/gitlab#431415",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/431415",
+   "title": "SAML SSO authentication for merge request approval at instance level",
+   "created": "2023-11-09",
+   "first_post": "See parent epic for more details https://gitlab.com/groups/gitlab-org/-/epics/11084+\n\n### Proposal\n\nSAML Auth is fundamentally different when enabled at [Group level](https://docs.gitlab.com/ee/user/group/saml_sso/) vs [self-managed instance-level](https://docs.gitlab.com/ee/integration/saml.html) SAML. This epic is to enable SAML SSO authentication for merge request approval at instance level.\n\nInstance level https://docs.gitlab.com/ee/integration/saml.html\n\n### Requirements\n\nCurrently settings for merge request approval auth is set at Group level https://docs.gitlab.com/ee/user/project/merge_requests/approvals/settings.html#require-user-password-to-approve. This will still be the case for instance level merge request approvals, allowing users to configure per group to enable this setting\n\n### Implementation plan",
+   "first_post_cut": false
+  },
+  {
+   "order": 2,
+   "id": "gitlab-org/gitlab#416480",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/416480",
+   "title": "Enhance glab with new workspace commands to support OAuth2.0 with self managed",
+   "created": "2023-06-28",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Work on this issue](https://contributors.gitlab.com/manage-issue?action=work&projectId=278964&issueIid=416480)\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=416480)\n\n</details>\n\n\n\nThe `glab` CLI needs to be enhanced to support OAuth2.0 with self managed instances. \n\nThe following command will be created so that `glab` can be setup to use a different CLIENT_ID.\n\n```sh\nglab auth set-client-id <CLIENT_ID>\n```",
+   "first_post_cut": false
+  },
+  {
+   "order": 3,
+   "id": "gitlab-org/gitlab#463332",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/463332",
+   "title": "Webhook array attributes cannot be included in custom templates",
+   "created": "2024-05-23",
+   "first_post": "#### Note\n\nWith https://gitlab.com/gitlab-org/gitlab/-/merge_requests/197992, this now works and will output the entire array:\n\n```\n{\n  \"event\": \"{{object_kind}}\",\n  \"project_name\": \"{{project.name}}\",\n  \"jobs\": {{builds}}\n}\n```\n\n\n\n### Summary\n\n\n\nIt is possible to configure a [custom webhook template ](https://docs.gitlab.com/ee/user/project/integrations/webhooks.html#custom-webhook-template) so that only the data you're interested in is sent on a webhook, using this syntax:\n\n```\n{\n  \"event\": \"{{object_kind}}\",\n  \"project_name\": \"{{project.name}}\"\n}\n```\n\nHowever, if you attempt to include an array-type attribute such as `builds` from the **pipeline events webhook**:\n\n#### Example 1\n\n```\n{\n  \"event\": \"{{object_kind}}\",\n  \"project_name\": \"{{project.name}}\",\n  \"jobs\": \"{{builds}}\"\n}\n```\n\nThis will generate the following error once a webhook is triggered:\n\n```\nHook execution failed: Error while parsing rendered custom webhook template: expected true (after jobs) at line 4, column 42 [parse.c:121] in '{ \"event\": \"pipeline\", \"project_name\": \"<REDACTED>\", \"jobs\": \"[{:id=>6880518516, :stage=>\"test\", :name=>\"build\", :status=>\"success\", :created_at=>Fri, 17 May 2024 15:45:00.637785000 UTC +00:00,...}]\" }\n```\n\nNaturally, accessing elements in the array renders the same error, preventing users to only include certain elements of the array:\n\n#### Example 2\n\n```\n{\n  \"event\": \"{{object_kind}}\",\n  \"project_name\": \"{{project.name}}\",\n  \"jobs\": \"{{builds.id}}\"\n}\n```\n\n### Steps to reproduce\n\n\n\n1. Configure a project with any of the two example template webhooks.\n2. Create a pipeline in the project.\n3. Review the created webhook, to see that it's failing with the described error.\n\n### What is the current *bug* behavior?\n\n\n\nWebhook fails as GitLab cannot parse the custom template syntax to include the `builds` array.\n\n### What is the expected *correct* behavior?\n\n\n\nWebhook is properly sent and array information is included. Users can further include only certain attributes of the included array as desired.\n\nBecause webhooks execute around 16 million times per week, the solution must be:\n\n- Secure\n- Very quick to render\n- Unable to be abused\n\nSee https://gitlab.com/gitlab-org/gitlab/-/issues/463332#note_1923864868.\n\nThe implementation must receive an AppSec review.\n\n### Output of checks\n\n\n\nThis bug happens on GitLab.com",
+   "first_post_cut": false
+  },
+  {
+   "order": 4,
+   "id": "gitlab-org/gitlab#579719",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/579719",
+   "title": "API Fuzzing: Support for mutual TLS (mTLS) authentication",
+   "created": "2025-11-05",
+   "first_post": "### Proposal\n\nAdd support for mutual TLS (mTLS) authentication in API Fuzzing to enable testing of services that require client certificates.\n\n**Problem:**\nUsers need to test APIs deployed in environments where services require mutual TLS authentication (both client and server present certificates). Currently, API Fuzzing cannot authenticate to these services because there's no way to configure:\n- Client certificate\n- Client private key  \n- CA certificate\n\nThis prevents users from running API Fuzzing against applications in Kubernetes clusters with mTLS-enabled service meshes or proxy sidecars.\n\n**Proposed Solution:**\nAdd configuration variables to provide mTLS credentials to the API Fuzzing scanner:\n- `FUZZAPI_TLS_CLIENT_CERT` - Path to client certificate file (PEM format)\n- `FUZZAPI_TLS_CLIENT_KEY` - Path to client private key file (PEM format)\n- `FUZZAPI_TLS_CA_CERT` - Path to CA certificate file (PEM format)\n\nThese credentials would be used when the scanner connects to the target API.\n\n**Use Case:**\nA team wants to run API Fuzzing against applications deployed in their QA Kubernetes cluster. All HTTP services have proxy sidecars that require mutual TLS for authentication. Without mTLS support, they cannot test these services with API Fuzzing.\n\nLabels to add: group::dynamic analysis, section::sec, Category:API Security, GitLab Ultimate, type::feature, feature::addition, documentation",
+   "first_post_cut": false
+  },
+  {
+   "order": 5,
+   "id": "gitlab-org/gitlab#577824",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/577824",
+   "title": "Allow Auditor users to view a group/project's security inventory",
+   "created": "2025-10-20",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=577824)\n\n</details>\n\n\n\n\n\nThis feature proposal was created on behalf of a ~\"GitLab Ultimate\" [customer](https://gitlab.lightning.force.com/lightning/r/Account/0016100001DfJr9AAF/view) (internal link) who reported this in a [support ticket](https://gitlab.zendesk.com/agent/tickets/665005) (internal link)\n\n### Proposal\n\n\n\n\n\nCurrently, Auditor users are unable to view a project or group's [security inventory](https://docs.gitlab.com/user/application_security/security_inventory/). \n\nIt would be beneficial to allow Auditor users to have access to this functionality, as Auditor users can already view a lot of the security functionality in projects/groups. Currently, users have to employ manual workarounds to allow users to have read-only access to all groups/projects' security inventory.",
+   "first_post_cut": false
+  },
+  {
+   "order": 6,
+   "id": "gitlab-org/gitlab#544014",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/544014",
+   "title": "Improve Secret Detection rule \"Heroku API Key\"",
+   "created": "2025-05-20",
+   "first_post": "## Problem\n\nReal examples for rule `Heroku API Key` all include a prefix, which we are not leveraging in the pattern.\n\nThis rule has a high FP-rate, because log lines typically contain both the Heroku app url triggering the LHS and an event GUID triggering the RHS.\n\n## Solution\n\nUpdate the regex to detect only the prefixed secret, not requiring a particular assignment-like structure.",
+   "first_post_cut": false
+  },
+  {
+   "order": 7,
+   "id": "gitlab-org/gitlab#584583",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/584583",
+   "title": "MR webhook filtering by branch (source/target)",
+   "created": "2025-12-18",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/engineering/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=584583)\n\n</details>\n\n\n\n### Problem to solve\n\nCurrently, GitLab merge request webhooks do not support filtering by branch names. This means that webhook events are triggered for all merge requests regardless of which branches are involved (source or target). Users must receive all MR webhook events and then filter them on the consumer side based on `object_attributes.source_branch` or `object_attributes.target_branch` fields in the payload.\n\n### Proposal\n\nAdd branch filtering capabilities to merge request webhook configurations, similar to the filtering available for push events. Users should be able to specify:\n\n* Source branch patterns (e.g., `feature/*`, `main`, `develop`)\n* Target branch patterns (e.g., `main`, `release/*`)\n* Combination filters (e.g., only MRs from `feature/*` to `main`)\n\nThis would allow users to configure webhooks that only trigger for merge requests involving specific branches, reducing unnecessary webhook traffic and simplifying webhook consumer logic.",
+   "first_post_cut": false
+  },
+  {
+   "order": 8,
+   "id": "gitlab-org/gitlab#410234",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/410234",
+   "title": "Roll out skip_saml_identity_destroy_during_scim_deprovision feature flag",
+   "created": "2023-05-08",
+   "first_post": "## Summary\n\nThis issue is to rollout the feature on production, that is currently behind the `skip_saml_identity_destroy_during_scim_deprovision` feature flag.\n\n\n\n## Owners\n\n- Team: Authentication and Authorization\n- Most appropriate slack channel to reach out to: `#g_manage_auth`\n- Best individual to reach out to: @jessieay\n- PM: NAME\n\n## Stakeholders\n\n\n\n## Expectations\n\n### What are we expecting to happen?\n\nThe feature flag is being used to safely roll out a change where we no longer delete saml identities when deleting scim identities.\n\n\n\n### When is the feature viable?\n\n\n\n\n\n### What might happen if this goes wrong?\n\n\n\n### What can we monitor to detect problems with this?\n\n\n\n_Consider mentioning checks for 5xx errors or other anomalies like an increase in redirects (302 HTTP response status)_\n\n### What can we check for monitoring production after rollouts?\n\n_Consider adding links to check for Sentry errors, Production logs for 5xx, 302s, etc._\n\n## Rollout Steps\n\nNote: Please make sure to run the chatops commands in the slack channel that gets impacted by the command.\n\n### Rollout on non-production environments\n\n* [x] Verify the MR with the feature flag is merged to master.\n* [x] Verify that the feature MRs have been deployed to non-production environments with:\n  * [ ] `/chatops run auto_deploy status <merge-commit-of-your-feature>`\n* [x] Enable the feature globally on non-production environments.\n  * [ ] `/chatops run feature set skip_saml_identity_destroy_during_scim_deprovision true --dev --staging --staging-ref`\n  * [ ] If the feature flag causes QA end-to-end tests to fail:\n    * [ ] Disable the feature flag on staging to avoid blocking [deployments](https://about.gitlab.com/handbook/engineering/deployments-and-releases/deployments/).\n* [ ] Verify that the feature works as expected. Posting the QA result in this issue is preferable. The best environment to validate the feature in is [staging-canary](https://about.gitlab.com/handbook/engineering/infrastructure/environments/#staging-canary) as this is the first environment deployed to. Note you will need to make sure you are configured to use canary as outlined [here](https://about.gitlab.com/handbook/engineering/infrastructure/environments/canary-stage/) when accessing the staging environment in order to make sure you are testing appropriately.\n\nFor assistance with QA end-to-end test failures, please reach out via the `#quality` Slack channel. Note that QA test failures on staging-ref [don't block deployments](https://about.gitlab.com/handbook/engineering/infrastructure/environments/staging-ref/#how-to-use-staging-ref).\n\n### Specific rollout on production\n\nFor visibility, all `/chatops` commands that target production should be executed in the `#production` slack channel and cross-posted (with the command results) to the responsible team's slack channel (`#g_TEAM_NAME`).\n\n* [x] Ensure that the feature MRs have been deployed to both production and canary.\n  * [ ] `/chatops run auto_deploy status <merge-commit-of-your-feature>`\n  * [ ] Depending on the [type of actor](https://docs.gitlab.com/ee/development/feature_flags/#feature-actors) you are using, pick one of these options:\n    * [ ] If you're using **project-actor**, you must enable the feature on these entries:\n      * [ ] `/chatops run feature set --project=gitlab-org/gitlab,gitlab-org/gitlab-foss,gitlab-com/www-gitlab-com <feature-flag-name> true`\n      * [ ] If you're using **group-actor**, you must enable the feature on these entries:\n        * [ ] `/chatops run feature set --group=gitlab-org,gitlab-com <feature-flag-name> true`\n        * [ ] If you're using **user-actor**, you must enable the feature on these entries:\n          * [ ] `/chatops run feature set --user=<your-username> <feature-flag-name> true`\n* [ ] Verify that the feature works on the specific entries. Posting the QA result in this issue is preferable.\n\n### Preparation before global rollout\n\n* [ ] Set a milestone to the rollout issue to signal for enabling and removing the feature flag when it is stable.\n* [ ] Check if the feature flag change needs to be accompanied with a [change management issue](https://about.gitlab.com/handbook/engineering/infrastructure/change-management/#feature-flags-and-the-change-management-process). Cross link the issue here if it does.\n* [ ] Ensure that you or a representative in development can be available for at least 2 hours after feature flag updates in production. If a different developer will be covering, or an exception is needed, please inform the oncall SRE by using the `@sre-oncall` Slack alias.\n* [ ] Ensure that documentation has been updated ([More info](https://docs.gitlab.com/ee/development/documentation/feature_flags.html#features-that-became-enabled-by-default)).\n* [ ] Leave a comment on the feature issue announcing estimated time when this feature flag will be enabled on GitLab.com.\n* [ ] Ensure that any breaking changes have been announced following the [release post process](https://about.gitlab.com/handbook/marketing/blog/release-posts/#deprecations-removals-and-breaking-changes) to ensure GitLab customers are aware.\n* [ ] Notify `#support_gitlab-com` and your team channel ([more guidance when this is necessary in the dev docs](https://docs.gitlab.com/ee/development/feature_flags/controls.html#communicate-the-change)).\n* [ ] Ensure that the feature flag rollout plan is reviewed by another developer familiar with the domain.\n\n### Global rollout on production\n\nFor visibility, all `/chatops` commands that target production should be executed in the `#production` slack channel and cross-posted (with the command results) to the responsible team's slack channel (`#g_TEAM_NAME`).\n\n* [x] [Incrementally roll out](https://docs.gitlab.com/ee/development/feature_flags/controls.html#process) the feature.\n  * [ ] Between every step wait for at least 15 minutes and monitor the appropriate graphs on https://dashboards.gitlab.net.\n  * [ ] If the feature flag in code has [an a",
+   "first_post_cut": true
+  },
+  {
+   "order": 9,
+   "id": "gitlab-org/gitlab#396761",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/396761",
+   "title": "Fix similarity search when inviting groups",
+   "created": "2023-03-15",
+   "first_post": "Follow-up to https://gitlab.com/gitlab-org/gitlab/-/issues/370771#note_1311098469\n\n![image-5](/uploads/ad04d4c0daf26b1d22842e7e059c6c64/image-5.png)\n\nIn the above screenshot you could argue `GitLab.org` should probably come before `community-coders / gitlab-org`. The similarity search calculation component of the SQL [looks correct](https://gitlab.com/gitlab-org/gitlab/-/issues/396761#note_1471356431), so there's probably a bug somewhere here.\n\nThe above screenshot is using the [`GET /groups`](https://docs.gitlab.com/ee/api/groups.html#list-groups) API with `order_by` set to `similarity`.",
+   "first_post_cut": false
+  },
+  {
+   "order": 10,
+   "id": "gitlab-org/gitlab#523834",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/523834",
+   "title": "[SERVICE DESK] - Support google oauth2 protocol, since IMAP switches off on 2025-03-14",
+   "created": "2025-03-07",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/engineering/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=523834)\n\n</details>\n\n\n\n# Support OAuth2 for Gmail IMAP to Replace “Less Secure Apps”\n\n**Summary**  \nGoogle is discontinuing “Less Secure App” access for IMAP. As a result, GitLab users who rely on Gmail for incoming email (e.g., service desk, issue replies, etc.) will lose functionality unless OAuth2 is implemented for Gmail IMAP.\n\n**Current scenario**  \n- Starting on 2025-03-14, Gmail will require OAuth2 for IMAP connections: https://support.google.com/a/answer/14114704?hl=en     \n- GitLab currently supports basic auth for IMAP, which will no longer work once Google enforces OAuth2:    https://docs.gitlab.com/administration/incoming_email/#gmail  \n- Microsoft Graph API OAuth2 integration is already made: https://docs.gitlab.com/administration/incoming_email/#microsoft-graph\n\n\n~emails \n~\"Category:Service Desk\" \n~oauth \n~\"reply by email\"\n~\"feature::enhancement\"",
+   "first_post_cut": false
+  },
+  {
+   "order": 11,
+   "id": "gitlab-org/gitlab#547982",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/547982",
+   "title": "Add Audit Event for Model Switching",
+   "created": "2025-06-05",
+   "first_post": "Use of model switching may be driven by compliance reasons, and auditors will need the ability to understand who made specific model selections in order to enforce compliance. \n\n* [how-to-instrument-new-audit-events](https://docs.gitlab.com/development/audit_event_guide/#how-to-instrument-new-audit-events)\n\n### Definition of Done\n\n* Add model selection as an audit event at the namespace level\n*  update and [publish](https://docs.gitlab.com/user/compliance/audit_event_types/) to the GitLab documentation site.",
+   "first_post_cut": false
+  },
+  {
+   "order": 12,
+   "id": "gitlab-org/gitlab#582854",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/582854",
+   "title": "[Frontend] Role-based permissions for Software Development Flow (IDE)",
+   "created": "2025-12-03",
+   "first_post": "## Summary\n\nIntegrate frontend permission checks for Software Development Flow in IDEs based on `minimum_access_level_execute` permission.\n\n## Background\n\nSoftware Development Flow is a foundational foreground flow accessible in VS Code, JetBrains, and Visual Studio. Users should only access the Flows tab if they have the appropriate execute permission (Guest+ by default).\n\n## Requirements\n\n- [ ] Hide/disable Flows tab when user lacks permission\n- [ ] Check permission in GitLab Duo Agent Platform panel\n- [ ] Show appropriate message when permission is denied\n- [ ] Ensure UI updates reflect permission state across all IDE extensions\n\n## Locations\n\n**IDEs:**\n- VS Code: GitLab Duo Agent Platform (Beta) > Flows tab\n- JetBrains: GitLab Duo Agent Platform (Beta) > Flows tab  \n- Visual Studio: GitLab Duo Agent Platform (Beta) > Flows tab\n\n## Acceptance Criteria\n\n- [ ] Flows tab hidden/disabled for users without Guest+ role or custom permission\n- [ ] Permission check respects instance and namespace-level settings\n- [ ] Clear messaging when access is denied\n- [ ] Works consistently across VS Code, JetBrains, and Visual Studio\n\n## Related\n\n- Parent Epic: &19742\n- Backend: #578553",
+   "first_post_cut": false
+  },
+  {
+   "order": 13,
+   "id": "gitlab-org/gitlab#538075",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/538075",
+   "title": "Add ability to select an option from a dropdown in DAST_AFTER_LOGIN_ACTIONS",
+   "created": "2025-04-29",
+   "first_post": "`DAST_AFTER_LOGIN_ACTIONS` currently supports a `click` after for clicking on an element. This issue will add support for a new action which will select a given `<option>` from a `<select>` element based on a selector.\n\n##### Possible syntax:\n\n1. `select(option=css:#the_option)`\n1. `option(select=css:#the_option)`\n1. `selectedOption(option=css:#the_option)`\n\n*Decision*: We will use \\#1, `select(option=css:#the_option)`\n\n##### Additional considerations\n\nWe will not yet support multi-select, or de-selecting options. However we should design the syntax with those possibilities in mind.",
+   "first_post_cut": false
+  },
+  {
+   "order": 14,
+   "id": "gitlab-org/gitlab#412560",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/412560",
+   "title": "Reduce top-level group SSO enforcement exemptions",
+   "created": "2023-05-22",
+   "first_post": "Related to https://gitlab.com/gitlab-org/gitlab/-/issues/412343. \n\nCurrently, top-level group owners are exempt from SSO enforcement requirements at the top-level group to prevent owners being locked out in case of SSO misconfiguration or if SSO provider is down. \n\nOccasionally this behavior can have unintended side-effects, as seen in related issue https://gitlab.com/gitlab-org/gitlab/-/issues/412343. This also arguably results in slightly less security for top-level groups. If the sole purpose is to prevent lockout due to misconfiguration then we should consider only allowing the top-level group overview page (main page) and SAML SSO settings pages to be exempt. All other top-level group paths should be SSO enforced. \n\nIf/when this is implemented we can remove the changes made in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121430",
+   "first_post_cut": false
+  },
+  {
+   "order": 15,
+   "id": "gitlab-org/gitlab#404539",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/404539",
+   "title": "Add GitLab.com OIDC to Fulcio",
+   "created": "2023-04-03",
+   "first_post": "# Overview\n\nSome changes are required in the `fulcio` project in order for it to tokens issued by our OIDC provider.\n\nIssue: https://github.com/sigstore/fulcio/issues/243\n\nCommunity PR: https://github.com/sigstore/fulcio/pull/983",
+   "first_post_cut": false
+  },
+  {
+   "order": 16,
+   "id": "gitlab-org/gitlab#578554",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/578554",
+   "title": "Role-based permissions DAP - Foreground execute permission check integration for Agentic chat (Web/IDE) including foundational and custom agents",
+   "created": "2025-10-27",
+   "first_post": "## Summary\n\nThis issue integrates DAP (Duo Agent Platform) role-based `Execute` foreground permission checks into agents used in Agentic Chat. It ensures that users can only interact with agents in chat if they have the appropriate role-based permissions configured at the instance or namespace level.\n\n## Background\n\nAs part of the DAP role-based permissions epic (#19743), we need to enforce the `Execute` permission across all DAP execution points. Agents in Agentic Chat are one of the three main areas where users can execute DAP functionality:\n\n- Built-in flows\n- **Agentic Chat** (this issue) in Web UI and IDE\n- Custom agents and flows\n\nThe permission attribute we will use for that will be `minimum_access_level_execute`, as Agentic Chat and the enabled foundational and custom agents are running in the foreground. \n\n## Requirements\n\n### Permission Check Integration\n\n- [ ] Identify all entry points where agents are invoked in Agentic Chat in Web UI and IDE\n- [ ] Ensure permission checks occur before agent execution\n- [ ] Handle permission denial gracefully with appropriate error messages\n- [ ] Consider service account permission intersections\n\n### User Experience\n\n- [ ] Disable or hide agent options in chat Web UI and IDE when user lacks permission\n- [ ] Show clear messages when permission is denied\n- [ ] Provide guidance on how to request access\n- [ ] Ensure chat interface remains responsive\n\n## Technical Implementation\n\n### Locations to Update\n\nBased on the codebase analysis from issue #578370, identify and update all locations where agents are invoked in Agentic Chat. This may include:\n\n- Chat message processing\n- Agent invocation endpoints\n- GraphQL mutations for chat interactions\n- WebSocket handlers for real-time chat\n\n## Acceptance Criteria\n\n- [ ] Agentic Chat has permission checks\n- [ ] Service account permission intersections are properly enforced\n- [ ] Permission checks are performant\n- [ ] UI reflects permission state (disabled/hidden options)\n- [ ] Integration tests verify permission enforcement in chat context\n- [ ] Tests cover both allowed and denied scenarios\n\n## Testing Scenarios\n\n- [ ] User with guest+ role can use agents in Agentic Chat\n- [ ] Custom permission configuration is respected\n- [ ] Service account permissions properly limit agent capabilities\n- [ ] Instance-level and namespace-level permissions work correctly\n- [ ] Chat UI appropriately reflects permission state\n\n## Related Issues\n\n- Parent Epic: #19743 - \\[Backend\\] Role-based permissions controls for DAP\n- Depends on: #578556 - Role-based permissions DAP - Execute permission\n- Related: #578553 - Execute permission for built-in flows\n- Related: #578555 - Execute permission for custom flows\n- Related: #578563 - Execute permission for custom agents\n\n## Notes\n\nAgentic Chat is a user-facing feature, so the permission enforcement must provide excellent UX with clear messaging and appropriate UI states.",
+   "first_post_cut": false
+  },
+  {
+   "order": 17,
+   "id": "gitlab-org/gitlab#583866",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/583866",
+   "title": "[BE] Fallback resource metadata for assignable permission groups",
+   "created": "2025-12-12",
+   "first_post": "Ref: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/215349#note_2949797008\n\nCurrently, permission groups relies on `_metadata.yml` of resource dirs in `authz/permissions/` (validated to have a `_metadata.yml`) as long as the their `resource` matches that of an individual permission's.\n\nHowever, a permission group can combine permissions from different resources. For example, a work item group might include both epic and issue permissions. In that case, the group's resource dir might not match a resource dir in `authz/permissions/` so it won't have a `_metadata.yml` it can reference.\n\n## TODO\n\nHandle cases where a permission group doesn't fall under a `<resource>/` dir that exists in `authz/permissions/`.\n\n## Implementation plan\n\nAdd fallback `_metadata.yml` for permission group resource dirs that don't match a resource dir in `authz/permissions/`.",
+   "first_post_cut": false
+  },
+  {
+   "order": 18,
+   "id": "gitlab-org/gitlab#523476",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/523476",
+   "title": "API: missing group and project webhook queries for custom headers and url variables",
+   "created": "2025-03-05",
+   "first_post": "### Proposal\n\nThe following endpoints appear to be missing:\n\n```\nGET    /groups/:group/hooks/:hook/custom_headers\nGET    /groups/:group/hooks/:hook/custom_headers/:key\nGET    /groups/:group/hooks/:hook/url_variables\nGET    /groups/:group/hooks/:hook/url_variables/:key\nGET    /projects/:project/hooks/:hook/custom_headers\nGET    /projects/:project/hooks/:hook/custom_headers/:key\nGET    /projects/:project/hooks/:hook/url_variables\nGET    /projects/:project/hooks/:hook/url_variables/:key\n```\n\nShould there also be `POST` to create them? Kind of odd that only `PUT …/:key` exists for each.",
+   "first_post_cut": false
+  },
+  {
+   "order": 19,
+   "id": "gitlab-org/gitlab#441402",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/441402",
+   "title": "Add deployment approval webhook events",
+   "created": "2024-02-12",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/engineering/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=441402)\n\n</details>\n\n\n\n### Proposal\n\nA webhook event for when a new job is awaiting approval would be useful as well.\n\n---\n\nExtend the [Deployment events](https://docs.gitlab.com/ee/user/project/integrations/webhook_events.html#deployment-events) with a \"Pending\" status.\n\n### Existing workaround\n\nAn possible workaround is presented below in https://gitlab.com/gitlab-org/gitlab/-/issues/441402#note_1774497276",
+   "first_post_cut": false
+  },
+  {
+   "order": 20,
+   "id": "gitlab-org/gitlab#564083",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/564083",
+   "title": "[FF] `notification_event_store_migration_member_access_request` -- migrate to event store",
+   "created": "2025-08-22",
+   "first_post": "## Summary\n\nThis issue is to roll out [the feature](https://gitlab.com/gitlab-org/gitlab/-/issues/541845) on production,\nthat is currently behind the `notification_event_store_migration_member_access_request` feature flag.\n\n## Owners\n\n- Most appropriate Slack channel to reach out to: `#g_engagement`\n- Best individual to reach out to: @dstull\n\n## Expectations\n\n### What are we expecting to happen?\n\n\n\n### What can go wrong and how would we detect it?\n\n\n\n\n\n## Rollout Steps\n\nNote: Please make sure to run the chatops commands in the Slack channel that gets impacted by the command.\n\n### Rollout on non-production environments\n\n- Verify the MR with the feature flag is merged to `master` and has been deployed to non-production environments with `/chatops run auto_deploy status <merge-commit-of-your-feature>`\n\n- [ ] Deploy the feature flag at a percentage (recommended percentage: 50%) with `/chatops run feature set notification_event_store_migration_member_access_request <rollout-percentage> --actors --dev --pre --staging --staging-ref`\n- [ ] Monitor that the error rates did not increase (repeat with a different percentage as necessary).\n\n- [ ] Enable the feature globally on non-production environments with `/chatops run feature set notification_event_store_migration_member_access_request true --dev --pre --staging --staging-ref`\n- [ ] Verify that the feature works as expected.\n      The best environment to validate the feature in is [`staging-canary`](https://about.gitlab.com/handbook/engineering/infrastructure/environments/#staging-canary) as this is the first environment deployed to. Make sure you are [configured to use canary](https://next.gitlab.com/).\n- [ ] If the feature flag causes end-to-end tests to fail, disable the feature flag on staging to avoid blocking [deployments](https://about.gitlab.com/handbook/engineering/deployments-and-releases/deployments/).\n   - See [`#e2e-run-staging` Slack channel](https://gitlab.enterprise.slack.com/archives/CBS3YKMGD) and look for the following messages:\n      - test kicked off: `Feature flag notification_event_store_migration_member_access_request has been set to true on **gstg**`\n      - test result: `This pipeline was triggered due to toggling of notification_event_store_migration_member_access_request feature flag`\n\nIf you encounter end-to-end test failures and are unable to diagnose them, you may reach out to the [`#s_developer_experience` Slack channel](https://gitlab.enterprise.slack.com/archives/C07TWBRER7H) for assistance. Note that end-to-end test failures on `staging-ref` [don't block deployments](https://about.gitlab.com/handbook/engineering/infrastructure/environments/staging-ref/#how-to-use-staging-ref).\n\n### Before production rollout\n\n- [ ] If the change is significant and you wanted to announce in [#whats-happening-at-gitlab](https://gitlab.enterprise.slack.com/archives/C0259241C), it best to do it before rollout to `gitlab-org/gitlab-com`.\n\n### Specific rollout on production\n\nFor visibility, all `/chatops` commands that target production must be executed in the [`#production` Slack channel](https://gitlab.slack.com/archives/C101F3796)\nand cross-posted (with the command results) to the responsible team's Slack channel.\n\n- Ensure that the feature MRs have been deployed to both production and canary with `/chatops run auto_deploy status <merge-commit-of-your-feature>`\n- [ ] Depending on the [type of actor](https://docs.gitlab.com/ee/development/feature_flags/#feature-actors) you are using, pick one of these options:\n  - For **project-actor**: `/chatops run feature set --project=gitlab-org/gitlab,gitlab-org/gitlab-foss,gitlab-com/www-gitlab-com notification_event_store_migration_member_access_request true`\n  - For **group-actor**: `/chatops run feature set --group=gitlab-org,gitlab-com notification_event_store_migration_member_access_request true`\n  - For **user-actor**: `/chatops run feature set --user=dstull notification_event_store_migration_member_access_request true`\n  - For **all internal users**: `/chatops run feature set --feature-group=gitlab_team_members notification_event_store_migration_member_access_request true`\n- [ ] Verify that the feature works for the specific actors.\n\n### Preparation before global rollout\n\n- [ ] Set a milestone to this rollout issue to signal for enabling and removing the feature flag when it is stable.\n- [ ] Check if the feature flag change needs to be accompanied with a\n  [change management issue](https://about.gitlab.com/handbook/engineering/infrastructure-platforms/change-management/#feature-flags-and-the-change-management-process).\n  Cross link the issue here if it does.\n- [ ] Ensure that you or a representative in development can be available for at least 2 hours after feature flag updates in production.\n  If a different developer will be covering, or an exception is needed, please inform the oncall SRE by using the `@sre-oncall` Slack alias.\n- [ ] Ensure that documentation exists for the feature, and the [version history text](https://docs.gitlab.com/development/documentation/feature_flags/#add-history-text) has been updated.\n- [ ] Ensure that any breaking changes have been announced following the [release post process](https://about.gitlab.com/handbook/marketing/blog/release-posts/#deprecations-removals-and-breaking-changes) to ensure GitLab customers are aware.\n- [ ] Notify the [`#support_gitlab-com` Slack channel](https://gitlab.slack.com/archives/C4XFU81LG) and your team channel ([more guidance when this is necessary in the dev docs](https://docs.gitlab.com/development/feature_flags/controls/#communicate-the-change)).\n\n### Global rollout on production\n\nFor visibility, all `/chatops` commands that target production must be executed in the [`#production` Slack channel](https://gitlab.slack.com/archives/C101F3796)\nand cross-posted (with the command results) to the responsible team's Slack channel.\n\n- [ ] [Incrementally roll out](https://docs.gitlab.com/development/feature_flags/controls/#process)",
+   "first_post_cut": true
+  },
+  {
+   "order": 21,
+   "id": "gitlab-org/gitlab#572122",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/572122",
+   "title": "Fix markdown content not wrapping within agent sessions panel",
+   "created": "2025-09-24",
+   "first_post": "### Problem\n\nCurrently markdown in the agent-sessions panel activity log does not wrap.\n\n![Screenshot_2025-09-24_at_3.14.01_PM](/uploads/5763a47510b4792d20cbe1c4955df229/Screenshot_2025-09-24_at_3.14.01_PM.png)\n\n### Solution\n\nUpdate Markdown (markdown-content) component to use `break-words` on `md code`.\n\n### Acceptance Criteria\n- [ ] Update Markdown (markdown-content) component to use `break-words`",
+   "first_post_cut": false
+  },
+  {
+   "order": 22,
+   "id": "gitlab-org/gitlab#567167",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/567167",
+   "title": "Access token scope list is not sorted",
+   "created": "2025-09-01",
+   "first_post": "### Summary\n\nWhen creating access tokens the scopes are not sorted adding cognitive load.\n\n### Steps to reproduce\n\n1. Go to your profile\n2. Click on tokens and create an access token\n3. Observe the list being an unsorted list\n\n### What is the current *bug* behavior?\n\nThe list of scopes is not sorted\n\n### What is the expected *correct* behavior?\n\nList is sorted in an ascending order based on the name (A>Z).\n\n### Relevant logs and/or screenshots\n\n![Screenshot_2025-09-01_at_2.43.17_PM](/uploads/8f3257ce32f68c6658d026a903514581/Screenshot_2025-09-01_at_2.43.17_PM.png)",
+   "first_post_cut": false
+  },
+  {
+   "order": 23,
+   "id": "gitlab-org/gitlab#578708",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/578708",
+   "title": "Add session state indicator to session title in header",
+   "created": "2025-10-28",
+   "first_post": "## **Steps to reproduce**\n\n1. Navigate to AI Panel \\> Sessions\n2. Open any session to view the session detail page\n3. Observe the session title in the header (e.g., \"Agent session #1205369\")\n4. Note that there's no indication of the current session state (running, paused, completed, failed, etc.)\n\n## **Current behavior**\n\n* Session titles in the header only show generic information like \"Agent session #1205369\"\n* Users cannot immediately see whether a session is active, completed, failed, or in another state\n* Session state information may be available elsewhere but not prominently displayed in the title\n* Users must look elsewhere in the interface to understand the session's current status\n\n**Expected behavior**\n\n* Include session state as part of the header title or as a prominent badge/indicator\n* Display states like \"Running\", \"Paused\", \"Completed\", \"Failed\", etc.\n* Use appropriate visual styling (colors, icons) to quickly communicate state\n\n| Design |\n|--------|\n| ![AI Panel \\(4\\).png](/uploads/719940a39c6ab7223a3119249ea5c8fa/AI_Panel__4_.png) |",
+   "first_post_cut": false
+  },
+  {
+   "order": 24,
+   "id": "gitlab-org/gitlab#576264",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/576264",
+   "title": "Add custom role permission to take ownership of pipeline schedules",
+   "created": "2025-10-10",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/engineering/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=576264)\n\n</details>\n\n\n\n\n\n\n\n\n\nThis permission request was created on behalf of a ~\"GitLab Ultimate\" [customer](https://gitlab.lightning.force.com/lightning/r/Account/0016100001HJHJEAA5/view) (internal link). [Support ticket](https://gitlab.zendesk.com/agent/tickets/662594) (internal link)\n\n## Proposed Permission\n\n\n\nMaintainers have the ability to take ownership of pipeline schedules. This can result in organisations providing elevated roles to project members so they can take ownership of pipeline schedules, which can result in the users having undesired elevated access to other components of groups/projects.\n\nFor this customer, they use pipeline schedules for their testing, and wish for their users to have the ability to take ownership of scheduled pipelines with their custom role based on `Developer` without the requirement to assign them `Maintainer`.\n\n## Proposal and User Experience\n\n\n\n| Project Actions |\n|-----------------|\n| Take ownership of pipeline schedules |\n\n### Views+Workflows include:\n\n\n\n- [ ] Base + Permission: `Project -> Build -> Pipeline schedules -> Ability to take ownership of pipeline schedules`\n\n### Impacted APIs\n\n`POST /projects/:id/pipeline_schedules/:pipeline_schedule_id/take_ownership` - [Docs](https://docs.gitlab.com/api/pipeline_schedules/#take-ownership-of-a-pipeline-schedule)\n\n#### Documentation\n\n\n\n- [ ] Permission Title: \"Take ownership of pipeline schedules\"\n- [ ] Permission Description: \"Take ownership of pipeline schedules\"\n- [ ] Update prerequisites for feature documentation. Include links to feature pages.\n    - https://docs.gitlab.com/ci/pipelines/schedules/#take-ownership",
+   "first_post_cut": false
+  },
+  {
+   "order": 25,
+   "id": "gitlab-org/gitlab#578689",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/578689",
+   "title": "[E2E][GitLab.com] Role-based permissions controls for DAP",
+   "created": "2025-10-28",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=578689)\n\n</details>\n\n\n\nBefore raising an issue to the GitLab issue tracker, please read through our guide for finding help to determine the best place to post:\n\n* https://about.gitlab.com/getting-help/\n\nIf you are experiencing an issue when using GitLab.com, your first port of call should be the Community Forum. Your issue may have already been reported there by another user. Please check:\n\n* https://forum.gitlab.com/\n\nIf you feel that your issue can be categorized as a reproducible bug or a feature proposal, please use one of the issue templates provided and include as much information as possible.\n\nThank you for helping to make GitLab a better product.",
+   "first_post_cut": false
+  },
+  {
+   "order": 26,
+   "id": "gitlab-org/gitlab#566407",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/566407",
+   "title": "Support secure package registry authentication",
+   "created": "2025-08-28",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=566407)\n\n</details>\n\n\n\n\n\n## Why are we doing this work\n\nCustomers may have packages that require authentication. To support this we'll be writing a proxy that decorates registry requests with the credentials as needed, so that updaters have no access to the credentials directly, ultimately removing the ability for token theft on that surface.\n\n## Relevant links\n\n\n\n## Non-functional requirements\n\n\n- [ ] Documentation:\n- [ ] Feature flag:\n- [ ] Performance:\n- [ ] Testing:\n\n\n## Implementation plan\n\n\n\n\n\n## Verification steps",
+   "first_post_cut": false
+  },
+  {
+   "order": 27,
+   "id": "gitlab-org/gitlab#556993",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/556993",
+   "title": "Configure bot membership retention of Inactive Project and Group Access tokens in GitLab.com",
+   "created": "2025-07-23",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=556993)\n\n</details>\n\n\n\n\n\n### Proposal\n\n\n\n\n\nBot accounts related to [Project](https://docs.gitlab.com/user/project/settings/project_access_tokens/#revoke-or-rotate-a-project-access-token) and [Group](https://docs.gitlab.com/user/group/settings/group_access_tokens/#revoke-or-rotate-a-group-access-token) Access Tokens are only deleted from group membership after 30 days of expiring or being revoked.\n\nUsers should be able to configure this behavior, some possible options:\n\n- Allow hiding of expired/revoked bot accounts from the members tab.\n- Allow changing the number of days before deleting bot accounts.\n- Allow immediate removal of bot accounts.",
+   "first_post_cut": false
+  },
+  {
+   "order": 28,
+   "id": "gitlab-org/gitlab#580385",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/580385",
+   "title": "API for fine-grained CI/CD job token permissions configuration",
+   "created": "2025-11-12",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/engineering/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=580385)\n\n</details>\n\n\n\n### Problem to solve\n\nCustomers need programmatic access to configure fine-grained CI/CD job token permissions, particularly for package registry access control. Currently, while [fine-grained job token permissions](https://docs.gitlab.com/ee/ci/jobs/fine_grained_permissions.html) can be configured through the GitLab UI, there is no REST or GraphQL API to:\n\n- Configure which permissions a job token has for specific resources (e.g., Maven package registry)\n- Set permission levels (e.g., read-only vs. read-write for packages)\n- Automate permission configuration as part of project setup workflows\n\nThis forces customers to either:\n- Manually configure permissions through the UI for each project\n- Use Personal Access Tokens instead of ephemeral job tokens (security anti-pattern)\n- Forego fine-grained permission controls entirely\n\n### Intended users\n\n- [Priyanka (Platform Engineer)](https://handbook.gitlab.com/handbook/product/personas/#priyanka-platform-engineer)\n- [Devon (DevOps Engineer)](https://handbook.gitlab.com/handbook/product/personas/#devon-devops-engineer)\n- [Sasha (Software Developer)](https://handbook.gitlab.com/handbook/product/personas/#sasha-software-developer)\n\n### User experience goal\n\nPlatform engineers and DevOps teams should be able to programmatically configure fine-grained job token permissions via API (REST or GraphQL), enabling:\n- Automated project setup with appropriate security controls\n- Infrastructure-as-code approaches to CI/CD security configuration\n- Consistent permission policies across multiple projects\n\n### Proposal\n\nExtend the existing [job token scope API](https://docs.gitlab.com/ee/api/project_job_token_scopes.html) (#351740) to include fine-grained permission configuration:\n\n**REST API endpoints:**\n```\nGET /projects/:id/job_token_permissions\nPATCH /projects/:id/job_token_permissions\n```\n\n**GraphQL mutations:**\n```\nMutation.updateJobTokenPermissions\n```\n\n**Example use case:**\nConfigure Maven registry permissions to allow only maintainers and job tokens to push/delete packages:\n\n```bash\ncurl --request PATCH \\\n  --header \"PRIVATE-TOKEN: <token>\" \\\n  --header \"Content-Type: application/json\" \\\n  --data '{\n    \"package_registry\": {\n      \"maven\": {\n        \"read\": true,\n        \"write\": \"job_token_and_maintainer\",\n        \"delete\": \"job_token_and_maintainer\"\n      }\n    }\n  }' \\\n  \"https://gitlab.example.com/api/v4/projects/123/job_token_permissions\"\n```\n\n### Further details\n\n**Customer context**\n- Customer wants to configure Maven registry permissions programmatically\n- Two permission models needed:\n  1. Only maintainers can delete/push\n  2. Maintainers + Job tokens can delete/push\n- Goal: avoid manual UI configuration, enable programmatic setup via Golang automation\n\n**Related work:**\n- #351740 - REST API endpoint for job token scope (completed - provides allowlist management)\n- #572694 - Fine-grained PATs permission rollout (different token type, but similar permission model)\n- #9947 - Maven Repository Group endpoint to support sub-groups (related to Maven access, but different scope)\n\n### Permissions and Security\n\n- API access should require Maintainer role or above (consistent with UI permissions)\n- Permission changes should be audited\n- API should validate permission combinations to prevent security misconfigurations\n\n### Documentation\n\n- Update [CI/CD job token documentation](https://docs.gitlab.com/ee/ci/jobs/ci_job_token.html)\n- Add API examples to [job token scope API docs](https://docs.gitlab.com/ee/api/project_job_token_scopes.html)\n- Document available permission scopes and their effects\n\n### Availability & Testing\n\n- Should be available in all tiers where fine-grained job token permissions are available\n- Requires comprehensive API tests for permission validation\n- Integration tests with package registry access\n\n### What does success look like?\n\n- Customers can fully automate job token permission configuration\n- Reduced reliance on long-lived Personal Access Tokens\n- Increased adoption of fine-grained job token permissions\n- Consistent security posture across automated project creation workflows",
+   "first_post_cut": false
+  },
+  {
+   "order": 29,
+   "id": "gitlab-org/gitlab#556110",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/556110",
+   "title": "Expanding custom admin role support to \"enforce MFA for admin\" behavior",
+   "created": "2025-07-17",
+   "first_post": "* Expand custom admin role support to https://docs.gitlab.com/security/two_factor_authentication/#enforce-2fa-for-administrator-users.\n* Update the yellow banner from https://gitlab.com/gitlab-org/gitlab/-/issues/555414+ to recommend using the above feature as well. Messaging would only display for the features that weren’t enabled. If both features are enabled the banner is not displayed.",
+   "first_post_cut": false
+  },
+  {
+   "order": 30,
+   "id": "gitlab-org/gitlab#561056",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/561056",
+   "title": "[SPIKE] Implement Minimal Access Non-Billable Status and Remove Custom Roles Based on Minimal Access",
+   "created": "2025-08-12",
+   "first_post": "## Problem\n\n1. Minimal Access role has inconsistent billing behavior:\n\n* **Ultimate**: Non-billable ([docs](https://docs.gitlab.com/ee/user/permissions/#minimal-access))\n* **Premium**: Billable ([Issue #330663](https://gitlab.com/gitlab-org/gitlab/-/issues/330663))\n\nThis creates customer confusion and complicates our billing logic.\n\n2. Custom roles based on Minimal Access [should be removed](https://gitlab.com/gitlab-org/gitlab/-/issues/487350#note_2597385201) due to usability issues from a community contribution that shouldn't have been merged, from [comment](https://gitlab.com/gitlab-org/gitlab/-/issues/487350#note_2606393331):\n\n\"Minimal access was developed specifically to limit access/billing when being provisioned for top level namespaces on GItLab.com and that role is only available for a top level group. If a custom role is created with that base, it cannot be assigned for sub groups because that base is not supported subgroups.\"\n\nIn [GitLab documentation](https://docs.gitlab.com/user/permissions/#group-members-permissions), minimal access users are not listed at all, as they do not have any permissions (unlike Guest who has several)\n\n## Proposal\n\nThis spike will investigate the technical implementation requirements for:\n\n1. Removing Minimal Access from default roles available for a custom role\n2. Making Minimal Access non-billable across all paid tiers\n\nAdditionally, collect usage data for GitLab.com:\n\n1. Provide list of impacted namespaces (.com) to AuthZ such that customers can be notified of this change\n\n## Acceptance Criteria\n\n- Usage data is provided to ~\"group::authorization\"\n- Technical implementation is defined for both requirements\n- Timeline (T-shirt size estimate) for implementation is proposed",
+   "first_post_cut": false
+  },
+  {
+   "order": 31,
+   "id": "gitlab-org/gitlab#475088",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/475088",
+   "title": "Allow Different Claims for Assigning Admins and Auditors in SSO Integration",
+   "created": "2024-07-30",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=475088)\n\n</details>\n\n\n\n\n\n### Context\n\nWhen using [SAML SSO for managing user attributes in Self-Managed GitLab](https://docs.gitlab.com/ee/integration/saml.html#configure-users-based-on-saml-group-membership), the, `required` `admin`, `auditors`, and `external` group settings in GitLab refer to the same claim, specified by the `groups_attribute` setting.\n\n### Problem to solve\n\nThere are some that do not provide flexibility on their groups assertion claim, which directly limits the flexibility our users would need in order to properly manage these roles.\n\nIn the case of Microsoft Entra ID for example, it does not allow the inclusion of multiple prefixes in the group claim.\n\n### Example use case\n\nFrom a customer:\n\n\n> Assume we have a group named \"PROD_GitLab_CICD\" with members such as the Engineering Manager, Product Manager, Tech Lead, and Engineers in the Entra group \"Team CI/CD\".\n>\n> The Engineering Manager, Product Manager, and Tech Lead of \"Team CI/CD\" do not require Admin privileges to adhere to the principle of least privilege. Therefore, we need another group with only the engineers of \"Team CI/CD\". However, we don't want to use the \"PROD_Users_GitLab\" prefix for this, as it is not intended for those groups. Instead, we want to use a different prefix, such as \"PROD_Admins_GitLab\", which would include only the engineers of Team CI/CD.\n>\n> This is however not possible as Microsoft Entra ID does not allow multiple prefixes to filter out the Groups claim.\n\n\n\n### Proposal\n\n\n\nAllow users to specify a different claim to assign the `admin`, `auditor` and `external` roles to users. For instance, an additional \"role\" claim. This way, the groups used for group memberships in GitLab can be independent of those used to assign Admin or Auditor privileges.",
+   "first_post_cut": false
+  },
+  {
+   "order": 32,
+   "id": "gitlab-org/gitlab#482064",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/482064",
+   "title": "Automatically proceed after 2FA code entry",
+   "created": "2024-08-30",
+   "first_post": "### Release notes\n\n2FA code entry now requires one less click!\n\n\n\n### Problem to solve\n\nDecrease button clicks when using 2FA\n\n\n\n### Proposal\n\nWhen correct length 2FA code is entered automatically proceed rather than requiring verify button click\n\nMany other sites with 2FA do this including direct GitLab competitors\n\n![Screenshot_20240830-135449](/uploads/fd4cc3d943187bc28d42c5b0c97a5d46/Screenshot_20240830-135449.png)\n\n\n\n### Intended users\n\nAll\n\n### Feature Usage Metrics\n\n\n\n### Does this feature require an audit event?",
+   "first_post_cut": false
+  },
+  {
+   "order": 33,
+   "id": "gitlab-org/gitlab#547321",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/547321",
+   "title": "Feature Request - Expose \"New Pipeline\" button for custom roles",
+   "created": "2025-06-02",
+   "first_post": "### Release notes\n\nAdd configurable permission for the \"New Pipeline\" button to custom roles, allowing organizations to grant pipeline creation access to users below Developer role when they have appropriate group-level permissions for protected environments.\n\n### Problem to solve\n\nCurrently, the \"New Pipeline\" button is only visible to users with Developer role or higher, even when using custom roles that grant code visibility permissions. This creates an inconsistency where users with custom roles can:\n\nView existing pipelines (Reporter level access)\nApprove and deploy to protected environments (when properly configured at group level)\nSee the codebase\n\nBut cannot trigger new pipelines, forcing organizations to grant higher-level Developer access just for pipeline creation, which may include more permissions than needed for their workflow.\n\n### Proposal\n\nIntroduce a new permission setting for custom roles that controls visibility and access to the \"New Pipeline\" button. This permission should:\n\n- Be configurable independently from the Developer role requirement\n- Allow custom roles to include pipeline creation capabilities\n- Respect existing protected environment and group-level permissions\n- Maintain security by ensuring users can only create pipelines for branches/environments they have access to\n\nThe implementation could include:\n\n- A new permission flag in the custom roles configuration (e.g., create_pipeline)\n- Update the UI logic to check for this permission in addition to role level\n- Ensure the permission integrates properly with existing protected branch and environment access controls\n\n### Intended users\n\n\n\n### Feature Usage Metrics\n\n\n\n### Does this feature require an audit event?\n\n\n\n\n[ZD ticket](https://gitlab.zendesk.com/agent/tickets/631390) (Internal link)",
+   "first_post_cut": false
+  },
+  {
+   "order": 34,
+   "id": "gitlab-org/gitlab#441648",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/441648",
+   "title": "Gitlab Adds ability to read more than one claims on Azure AD like than LDAP",
+   "created": "2024-02-13",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/engineering/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=441648)\n\n</details>\n\n\n\nHi,\n\n At the proposal of gitlab support team, I open this issue in order to request this new feature of configuration Gitlab whith Azure AD:\n\n[GitLab allows limited Omniauth configuration of claims](https://docs.gitlab.com/ee/integration/omniauth.html#per-provider-configuration). It only has an option to configure which provider's claim is used for `username` field when creating a user. We would like to be able to \n\n1. Configure which claim is used for email on the account\n2. Configure multiple claims for email. GitLab should match both of them against user's primary email.\n\nThis should work similar to LDAP attributes configuration. There it is possible to configure more than one claims for the same attribute. For example :\n\n```\n  attributes:\n            username: ['uid', 'userid', 'sAMAccountName']\n```\n\n It's possible to add this new feature ?\n\nRegards.",
+   "first_post_cut": false
+  },
+  {
+   "order": 35,
+   "id": "gitlab-org/gitlab#578612",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/578612",
+   "title": "Duo Contextual access indicators",
+   "created": "2025-10-27",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Label this issue](https://contributors.gitlab.com/manage-issue?action=label&projectId=278964&issueIid=578612)\n\n</details>\n\n\n\n## Problem\n\nUsers and administrators on GitLab.com are confused about where Duo Core access originates, leading to support escalations and misunderstandings about how licensing works.\n\n**Key insight from gitlab-com/request-for-help#2958:**\n> \"if a user on gitlab.com belongs to *at least one root group with Duo Core features enabled, they can use Duo Core features on any project (as long as that project doesn't block Duo Features entirely)\"\n\nDuo Core access is **user-scoped**, not namespace-scoped. Once a user has Duo Core from ANY group membership, they can use those features across ALL of GitLab. However, there's currently no UI that shows users:\n- That they have Duo Core access\n- Which namespace(s) are providing that access\n- Why they might still have access after it's been \"disabled\" in one namespace\n\nThis is particularly problematic on GitLab.com where users commonly belong to multiple organizations/top-level groups.\n\n## Proposal\n\nAdd contextual indicators that help users understand where their Duo Core access originates. This should be **conditional** to avoid adding noise when unnecessary.\n\n### Potential approaches to explore:\n\n1. **Conditional help text at point of use**\n   - Show only when there's a mismatch (e.g., Duo Core disabled in current namespace, but user has access elsewhere)\n   - Display near Duo feature entry points: \"Access granted via @gitlab-community membership\"\n   \n2. **Duo menu/sidebar indicator**\n   - Subtle badge or text in the Duo sidebar: \"Duo Core via 3 groups\"\n   - Expands on hover/click to list specific namespaces providing access\n   - Always visible but unobtrusive\n\n3. **User profile/preferences page**\n   - Dedicated section showing all Duo-related licenses and their sources\n   - Helpful for users trying to understand their overall access\n\n### Success criteria\n- Users understand where their Duo Core access comes from\n- Admins can explain to their team members why they have (or don't have) access\n- Reduced support escalations related to \"Duo still works after disabling\"\n- Minimal UI noise for the majority of users with straightforward access\n\n## Related Issues\n- gitlab-com/request-for-help#2958 - Original support escalation\n- gitlab-org/gitlab#486994 - Related issue mentioned in thread\n\n## Additional Context\n\nFrom @duncan_harris in the RFH thread:\n> \"From my point of view (as a Support person who doesn't interact with the console a lot) it can be very confusing to understand _why_ a user has access, which is part of what created this RFH.\"\n\nThis came up again in October 2025 with another SA, indicating this is a recurring pain point.\n\ncc: @jessieay @duncan_harris",
+   "first_post_cut": false
+  },
+  {
+   "order": 36,
+   "id": "gitlab-org/gitlab#574991",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/574991",
+   "title": "Organizations are private so avatar is not accessible from sign in screen",
+   "created": "2025-10-07",
+   "first_post": "## Problem\n\nOrganizations are private so avatars are not accessible from the sign in page. This is because of code in [app/models/concerns/avatarable.rb#L77](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/concerns/avatarable.rb#L77)\n\nBased on designs in https://gitlab.com/gitlab-org/gitlab/-/issues/572901 ideally we want to be able to show the organization avatar when signing into an organization.",
+   "first_post_cut": false
+  },
+  {
+   "order": 37,
+   "id": "gitlab-org/gitlab#388514",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/388514",
+   "title": "API endpoint to request an OIDC Token",
+   "created": "2023-01-19",
+   "first_post": "## Overview\n\nTo support [ambient credential detection](https://github.com/sigstore/cosign/issues/1254) we should allow jobs to exchange a `CI_JOB_TOKEN` for a OIDC token. This would allow clients running in CI to perform parameterless authentication by detecting if they are running in GitLab CI using `GITLAB_CI=true` and then retrieving and OIDC token using `CI_JOB_TOKEN`.\n\n[previous discussion thread](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/29063#note_1244699554)\n\n## Proposal\n\nImplement new REST enpoint `POST /api/v4/job/id_token` which generates a JWT with `Gitlab::Ci::JwtV2.for_build(current_authenticated_job, aud: request.aud)`.",
+   "first_post_cut": false
+  },
+  {
+   "order": 38,
+   "id": "gitlab-org/gitlab#472767",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/472767",
+   "title": "[BE] [Spike] Adjust `indirect` memberships endpoint to return the \"invited to\" group",
+   "created": "2024-07-16",
+   "first_post": "## Problem\n\n> Please refer to the https://gitlab.com/gitlab-org/gitlab/-/issues/469583+ for extra details and steps.\n\nGiven the following scenario:\n\n1. `Root Namespace A` has `Subgroup B`\n1. `Group C` is invited to to `Subgroup B`\n1. `Group C` has `User X`\n\nOwners would like to know that User X is invited to `Subgroup B`. This info is not currently available.\n\n## Proposal\n\nUsing the [`/groups/:id/billable_members/:user_id/indirect`](https://docs.gitlab.com/ee/api/members.html#list-indirect-memberships-for-a-billable-member-of-a-group) endpoint, or whatever else makes sense, figure out a way to track down this membership, and provide it to the FE (see https://gitlab.com/gitlab-org/gitlab/-/issues/472770+)",
+   "first_post_cut": false
+  },
+  {
+   "order": 39,
+   "id": "gitlab-org/gitlab#424296",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/424296",
+   "title": "Add approval rule add via LDAP list",
+   "created": "2023-09-06",
+   "first_post": "<details>\n<summary>\n\nEveryone can contribute. [Help move this issue forward](https://handbook.gitlab.com/handbook/marketing/developer-relations/contributor-success/community-contributors-workflows/#contributor-links) while earning points, leveling up and collecting rewards.\n\n</summary>\n\n- [Close this issue](https://contributors.gitlab.com/manage-issue?action=close&projectId=278964&issueIid=424296)\n\n</details>\n\n\n\n\n\n### Proposal\n\nFor Merge request approvals \"Add approval rule\". There is a box to add approvers \"users or groups\". We are looking to also add approved users via an LDAP list (LDAP groups cn). Similar to LDAP synchronizations \"LDAP groups cn\" can be used to add members, but we are looking for in \"Add approval rule\" for add approvers.",
+   "first_post_cut": false
+  },
+  {
+   "order": 40,
+   "id": "gitlab-org/gitlab#410543",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/work_items/410543",
+   "title": "Create new product triggers to enable additional Welcome Email sends to free signups + invited users",
+   "created": "2023-05-10",
+   "first_post": "# Summary\n\nWe do not currently send 'Welcome Emails' to new free signups or invited users. Welcome emails confirm that a user has signed up for a service/product. They also provide an opportunity for us to include helpful information to get started. \n\n# Current State\n\nWe only send Welcome emails to those that go through the Trial Registration flow. \n\n![Screenshot_2023-05-15_at_7.55.45_AM](/uploads/4fdfd93b83291601ed3b002c3793b797/Screenshot_2023-05-15_at_7.55.45_AM.png)\n\nFor Free signups (business + personal) we only send the access email\n\n![Screenshot_2023-05-15_at_7.54.44_AM](/uploads/b96453ce337d813da1e0f489d55840bb/Screenshot_2023-05-15_at_7.54.44_AM.png)\n\nFor invited users we only sent the \"invited email\"\n\n![Screenshot_2023-05-15_at_7.54.19_AM](/uploads/13b4cb8bc99111667402fb35f216d58c/Screenshot_2023-05-15_at_7.54.19_AM.png)\n# Future State\n\nWe want to be able to send a welcome email to the following:\n\n1. Free Business Signups \n   - this is currently already triggered in the [CompanyController](https://gitlab.com/gitlab-org/gitlab/-/blob/9aa58394673ae59a34413699b276de06ad5807bd/ee/app/controllers/registrations/company_controller.rb#L24-24)\n2. Free Personal Signups\n   - this would require sending a lead down [this path](https://gitlab.com/gitlab-org/gitlab/-/blob/9aa58394673ae59a34413699b276de06ad5807bd/ee/app/services/gitlab_subscriptions/create_trial_or_lead_service.rb#L52-52) in the background which would then hit [this path](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/04429e25bf42bddf96be78c7babba3676a1a998c/app/controllers/trials_controller.rb#L55-55) on customersDot to generate the entry in workato as desired for Iterable\n3. Invited users\n   - New user only. Do not include someone who is an existing GitLab user.\n   - this would require sending a lead down [this path](https://gitlab.com/gitlab-org/gitlab/-/blob/9aa58394673ae59a34413699b276de06ad5807bd/ee/app/services/gitlab_subscriptions/create_trial_or_lead_service.rb#L52-52) in the background which would then hit [this path](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/04429e25bf42bddf96be78c7babba3676a1a998c/app/controllers/trials_controller.rb#L55-55) on customersDot to generate the entry in workato as desired for Iterable during the user's signup.\n\n# Request \n@MihaiConteanu - For cases 2 and 3 we do not have the triggers necessary to send an email. We would need a request sent from CDot that we can use in Iterable to trigger the email send.\n\nFor case two, it would mean modifying the current request that sends signups to include free personal users as well.\n\nSend with `Product Interaction` value of:\n- `Invited User` for invites\n- `Personal SaaS Registration` for others\n\n[There is a CDot feature flag](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/5011) for a service built in to send trials and SaaS business registrations to Workato.",
+   "first_post_cut": false
+  }
+ ]
+}

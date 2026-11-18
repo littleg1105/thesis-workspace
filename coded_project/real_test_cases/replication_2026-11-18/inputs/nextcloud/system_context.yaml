@@ -1,0 +1,145 @@
+# System Context for Nextcloud
+# Self-Hosted File Sync and Collaboration Platform
+
+system:
+  name: "Nextcloud"
+  description: "Self-hosted file sync, sharing and collaboration platform with extensive app ecosystem"
+  version: "28.x"
+  type: "file_sharing_platform"
+
+architecture:
+  type: "web_application"
+  deployment: "on_premise"
+  cloud_provider: "self_hosted"
+
+  components:
+    - name: "nextcloud_server"
+      type: "web_application"
+      technology: "PHP"
+      description: "Core Nextcloud application"
+
+    - name: "web_interface"
+      type: "spa"
+      technology: "Vue.js"
+      description: "Web-based user interface"
+
+    - name: "database"
+      type: "relational"
+      technology: "PostgreSQL/MySQL/SQLite"
+      description: "Metadata and user storage"
+
+    - name: "object_storage"
+      type: "file_storage"
+      technology: "Local/S3/Swift"
+      description: "File storage backend"
+
+    - name: "redis_cache"
+      type: "cache"
+      technology: "Redis"
+      description: "Session and file locking cache"
+
+  protocols:
+    - name: "WebDAV"
+      description: "File sync protocol"
+    - name: "CalDAV"
+      description: "Calendar sync"
+    - name: "CardDAV"
+      description: "Contact sync"
+    - name: "OCS API"
+      description: "Nextcloud-specific REST API"
+
+security:
+  authentication:
+    methods:
+      - "password"
+      - "totp"
+      - "webauthn"
+      - "saml"
+      - "ldap"
+      - "app_passwords"
+    mfa_enabled: true
+    session_type: "server_side"
+
+  authorization:
+    model: "rbac"
+    features:
+      - "file_permissions"
+      - "share_permissions"
+      - "group_folders"
+      - "admin_delegation"
+
+  data_classification:
+    - category: "user_files"
+      sensitivity: "variable"
+      examples: ["documents", "photos", "videos"]
+
+    - category: "credentials"
+      sensitivity: "critical"
+      examples: ["passwords", "app_passwords", "oauth_secrets"]
+
+    - category: "encryption_keys"
+      sensitivity: "critical"
+      examples: ["master_keys", "user_keys", "recovery_keys"]
+
+    - category: "metadata"
+      sensitivity: "high"
+      examples: ["file_names", "share_links", "activity_logs"]
+
+    - category: "external_storage"
+      sensitivity: "high"
+      examples: ["s3_credentials", "smb_passwords", "sftp_keys"]
+
+compliance:
+  frameworks:
+    - "OWASP ASVS"
+    - "ISO 27001"
+
+  regulations:
+    - "GDPR"
+    - "HIPAA"
+
+threat_model:
+  assets:
+    - "User files"
+    - "Authentication credentials"
+    - "Encryption keys"
+    - "Share links"
+    - "External storage credentials"
+    - "User metadata"
+
+  threat_agents:
+    - category: "external_attacker"
+      capability: "advanced"
+      motivation: "data_theft"
+      attack_vectors: ["public_share_abuse", "authentication_bypass", "injection"]
+
+    - category: "malicious_user"
+      capability: "intermediate"
+      motivation: "privilege_escalation"
+      attack_vectors: ["share_manipulation", "quota_bypass", "unauthorized_access"]
+
+    - category: "storage_admin"
+      capability: "advanced"
+      motivation: "data_exfiltration"
+      attack_vectors: ["encryption_bypass", "backup_access"]
+
+known_vulnerabilities:
+  - cve: "CVE-2024-37313"
+    severity: "High"
+    type: "2FA Bypass"
+    description: "OAuth codes not expiring, allowing indefinite reuse"
+
+  - cve: "CVE-2024-37314"
+    severity: "High"
+    type: "Credential Storage"
+    description: "OAuth2 client secrets stored in recoverable format"
+
+  - cve: "CVE-2025-66512"
+    severity: "Medium"
+    type: "XSS/CSP Bypass"
+    description: "Missing SVG sanitization allows CSP bypass"
+
+  - cve: "CVE-2024-40749"
+    severity: "Medium"
+    type: "ACL Violation"
+    description: "Admins could change storage credentials without password confirmation"

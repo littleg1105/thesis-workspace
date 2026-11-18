@@ -1,0 +1,296 @@
+{
+  "schema_version": 1,
+  "study": "tuning",
+  "step": "lab",
+  "run_name": "rp_mattermost",
+  "state": "complete",
+  "stop_reason": null,
+  "started_utc": "2026-11-18T16:57:52Z",
+  "ended_utc": "2026-11-18T17:04:32Z",
+  "command_line": [
+    "--project",
+    "mattermost",
+    "--run-name",
+    "rp_mattermost",
+    "--versions",
+    "v0_old,s1_word_3000",
+    "--repeats",
+    "3",
+    "--max-cost-usd",
+    "0.60"
+  ],
+  "options": {
+    "repeats": 3,
+    "workers": 6,
+    "max_cost_usd": 0.6,
+    "max_minutes": 60.0,
+    "max_attempts": 3,
+    "stories": [
+      "MM-RP-001",
+      "MM-RP-002",
+      "MM-RP-003",
+      "MM-RP-004",
+      "MM-RP-005"
+    ],
+    "projects": [
+      "mattermost"
+    ],
+    "models": [
+      "qwen3.8:27b",
+      "gemma4:26b"
+    ],
+    "arms": [
+      "B2"
+    ],
+    "versions": [
+      "v0_old",
+      "s1_word_3000"
+    ],
+    "stories_spec": "xproject:mattermost",
+    "order_seed": 1,
+    "final_check": false,
+    "holdout_used": [],
+    "project": "mattermost"
+  },
+  "configuration": {
+    "config_id": "lab",
+    "source": "prompt versions below scripts/tuning_lib/prompt_versions, with the frozen passages of an outside product",
+    "retry_rule": "same prompt again, 3 attempts at most, waits 1 s and 2 s",
+    "parser": "whole text, outer object, code fence",
+    "request_template": {
+      "temperature": 0.1,
+      "max_completion_tokens": 4096,
+      "reasoning": {
+        "effort": "none"
+      },
+      "provider_fields": [
+        "order",
+        "only",
+        "allow_fallbacks",
+        "require_parameters",
+        "data_collection"
+      ],
+      "response_format": null,
+      "seed": null
+    },
+    "prompt_versions": {
+      "v0_old": {
+        "parent": null,
+        "description": "The old tool: a byte copy of data/winning_prompts_s2b/rep (arm B2 of Study 2b), with no passage change.",
+        "passage_changes": [],
+        "template_sha256": {
+          "system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+          "rag_user_prompt.txt": "bab4639429934b7fe8844aa94075f1d4edabb82e51a842415e2dae6f50e9ffc0",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "0a027f1ef78806ae56bfef40ffdb50fa31260c8e9bd94ab586be8031d4067825"
+      },
+      "s1_word_3000": {
+        "parent": "v3_pn_render_fact_hits",
+        "description": "The best prompt with a new search: word search only, no reranker, page fill to 3,000 tokens.",
+        "passage_changes": [
+          "search_word_3000",
+          "story_name_hits",
+          "render_markup",
+          "drop_empty"
+        ],
+        "template_sha256": {
+          "system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+          "rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+          "zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4"
+        },
+        "version_json_sha256": "45874c66e3953ee74a92ba97b15cb9c1da84f9afd79442e982e72cc9b1389bb1"
+      }
+    }
+  },
+  "models": {
+    "qwen3.8:27b": {
+      "model_id": "qwen/qwen3.8-27b",
+      "provider_tag": "deepinfra/bf16",
+      "expected_provider_name": "DeepInfra",
+      "top_p": 0.95,
+      "top_k": 20,
+      "extra_sampling": {
+        "min_p": 0.0,
+        "presence_penalty": 0.0,
+        "repetition_penalty": 1.0
+      },
+      "pin_confirmed": true,
+      "providers_seen": [
+        "DeepInfra"
+      ],
+      "response_models_seen": [
+        "qwen/qwen3.8-27b"
+      ]
+    },
+    "gemma4:26b": {
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "provider_tag": "parasail/bf16",
+      "expected_provider_name": "Parasail",
+      "top_p": 0.95,
+      "top_k": 64,
+      "extra_sampling": {},
+      "pin_confirmed": true,
+      "providers_seen": [
+        "Parasail"
+      ],
+      "response_models_seen": [
+        "google/gemma-4-26b-a4b-it"
+      ]
+    }
+  },
+  "jobs": {
+    "planned": 60,
+    "final_ok": 60,
+    "final_failed": 0,
+    "not_final": 0,
+    "records_written": 60,
+    "per_model_arm": {
+      "qwen3.8:27b/v0_old": 15,
+      "qwen3.8:27b/s1_word_3000": 15,
+      "gemma4:26b/s1_word_3000": 15,
+      "gemma4:26b/v0_old": 15
+    }
+  },
+  "cost": {
+    "total_usd": 0.15003232,
+    "cap_usd": 0.6,
+    "estimate_usd": 0.17853048000000002,
+    "max_overshoot_note": "up to one generation per worker"
+  },
+  "tokens": {
+    "prompt": 344250,
+    "completion": 94420,
+    "reasoning": 0
+  },
+  "versions": {
+    "python": "3.13.18",
+    "platform": "macOS-26.7.1-arm64-arm-64bit-Mach-O",
+    "httpx": "0.27.2",
+    "pydantic": "2.12.5"
+  },
+  "code": {
+    "git": {
+      "commit": null,
+      "dirty": null,
+      "error": "git returned codes 128 and 128"
+    },
+    "file_sha256": {
+      "scripts/run_tuning.py": "8fcef36fb4f27e7b78e820a0c982fe34a915f15ffd15fd22f7887cd41ab540f2",
+      "scripts/tuning_lib/__init__.py": "b4b474e94e7148bde30d0a44b346eeca6f0744bcf5e4d622c32bd48720a1d0e2",
+      "scripts/tuning_lib/final_test.py": "d195c2a65941c069132a6f93163faa62768bfa810357491d10b6d2ff38066cae",
+      "scripts/tuning_lib/guard.py": "2220b7947a21784af4dd2e8438fc10a1f3a492789dd5624540edf2af2b1337c2",
+      "scripts/tuning_lib/judging.py": "78d90b90c7ddcfc78a60380edc6e29d5b40c6527edb80a5b5ace381d6d9c5ea1",
+      "scripts/tuning_lib/lab_measures.py": "c67068f6a2fcdeb146c8a89c16629a980ec62c42470ddb073d4e0de9bf668c27",
+      "scripts/tuning_lib/measures.py": "7aa957a12959008f2c40f7a108379204411a274fcfafb657ed9a9203e8ae22d6",
+      "scripts/tuning_lib/openrouter_client.py": "1feab0ca7416a0872f498a40fba3786c4a78069ae19ddc6c47563c3fcb4b3ec0",
+      "scripts/tuning_lib/pairstats.py": "2ff58e173dcab49a6ad94ce265e02ada65cee626fc2f66281d8b6ccd45790786",
+      "scripts/tuning_lib/parse.py": "651cc09edeee4b78c4adb316ca1a051a51571ff68b20f668f0e06eb51b1076b5",
+      "scripts/tuning_lib/passages.py": "409dbcfdc38791c900e0fc2f1d6d16a45d698fc5a1fd362cc1552c4f314f5e0e",
+      "scripts/tuning_lib/paths.py": "9602ff6a0703ddc821d05ed5f15f07aec0c0c7baa12b4ece59f3fd8bee4e04a1",
+      "scripts/tuning_lib/prompts.py": "a4d013e0884a12e93dfa55d9f075341a1c7b2ca287d492a9f2a47f30b604dc9c",
+      "scripts/tuning_lib/records.py": "542a2b18b3922b5c10763d63c0a7a89b37e9960c9c67638a24b084099cb0124a",
+      "scripts/tuning_lib/search.py": "275fa00fc010487347ad32ec603b3aa710cf7ccba8dba331aff448645654ed05",
+      "scripts/tuning_lib/xproject.py": "7276d30f9d8b645609a605642c12979baa08767958f072a73bd591cdb4804986",
+      "src/secreqgen/generation/__init__.py": "3acf03ff972a2abc3f84e7779817a7267a48a3f0fb74b83f752146627cb162cc",
+      "src/secreqgen/generation/generator.py": "60441c6781ddac008e030f01ce674d75548c48442bf4db20846a78e9a80d59d0",
+      "src/secreqgen/generation/grounded_citation.py": "7a3b2e197327aa62aa88603eb464b14aedd6673faec828ce870dede98e0665de",
+      "src/secreqgen/generation/llm_client.py": "ed2d4edb48a23f8800b391500d5599f31983c1acc7eb9306372fc9386a85bd80",
+      "src/secreqgen/generation/prompts.py": "53c91b3e197aadccfd3aa674c7cf1d4bab35994bed8e98a090b8e1f9c1ac33e1",
+      "src/secreqgen/generation/schemas.py": "c376019168c1c3cc1d2a17dfd6c62f31f49a8bf6586c8964edfbf8621411f457",
+      "prompt_versions/v0_old/rag_user_prompt.txt": "bab4639429934b7fe8844aa94075f1d4edabb82e51a842415e2dae6f50e9ffc0",
+      "prompt_versions/v0_old/system_prompt.txt": "814750d9ceeb8221622a8d079c3509212e696d78fd0fdae7697802f7428bdfca",
+      "prompt_versions/v0_old/version.json": "0a027f1ef78806ae56bfef40ffdb50fa31260c8e9bd94ab586be8031d4067825",
+      "prompt_versions/v0_old/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "prompt_versions/s1_word_3000/rag_user_prompt.txt": "da64530d748e3e17bcc6acc960c1d9eac6e56116daae7b14ea7e1c6b8baa7f10",
+      "prompt_versions/s1_word_3000/system_prompt.txt": "63a561679c793416e847e78ff06810c34b074fcf090438651781c36dc7a9529f",
+      "prompt_versions/s1_word_3000/version.json": "45874c66e3953ee74a92ba97b15cb9c1da84f9afd79442e982e72cc9b1389bb1",
+      "prompt_versions/s1_word_3000/zero_shot_user_prompt.txt": "72f9ea78e4087092c399aad662be64ac1ee51c1458c0035f08450a72edcdb3f4",
+      "scripts/xproject_run.py": "31e7974bb85c19479922a90418490ba6670dd51b9228c6af94697241548cce6b",
+      "scripts/xproject_retrieve.py": "583eb37cb2e792da7039deede5952ed99a094aa662631e110e1f7abdda3274bb"
+    }
+  },
+  "inputs": {
+    "frozen_sha256": {
+      "replication_2026-11-18/old_search/mattermost/qwen3_8_27b/retrieval_frozen.json": "1bb809d600eaed5d627028839a783c9d65c2c89283c919ac3a9ad90762b5c77e",
+      "replication_2026-11-18/old_search/mattermost/gemma4_26b/retrieval_frozen.json": "63ec7bd42517baeaba4618b96137f66c0cffd836738c4e2b74ca8afd805db3e3"
+    },
+    "search_frozen_sha256": {
+      "replication_2026-11-18/word_search/word_3000/retrieval_frozen_mattermost.json": "c890fff23cd2279121d7e473e773ad71c4b2fef67cf4e84032c733c4b5a023cd"
+    },
+    "user_stories_sha256": "4e1657a7a787252f8b38092be57fedd322442018736eeb58894a6a671a6fc665"
+  },
+  "hash_lists": {
+    "before": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-18T16:57:52Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-18T16:57:52Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-18T16:57:52Z"
+      }
+    },
+    "after": {
+      "study2": {
+        "ok": true,
+        "n_listed": 38,
+        "n_hashed": 33,
+        "n_existence_only": 5,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-18T17:04:32Z"
+      },
+      "study2b": {
+        "ok": true,
+        "n_listed": 18,
+        "n_hashed": 18,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-18T17:04:32Z"
+      },
+      "vectordb": {
+        "ok": true,
+        "n_listed": 764,
+        "n_hashed": 764,
+        "n_existence_only": 0,
+        "changed": [],
+        "missing": [],
+        "checked_utc": "2026-11-18T17:04:32Z"
+      }
+    }
+  },
+  "client": {
+    "headers_sent": [
+      "Authorization",
+      "Content-Type",
+      "X-OpenRouter-Metadata",
+      "X-OpenRouter-Cache"
+    ],
+    "timeout_s": 300.0,
+    "max_transport_retries": 3
+  },
+  "notes": [
+    "outside product mattermost: passages from a frozen file, no stored prompt, no fact sheet"
+  ]
+}

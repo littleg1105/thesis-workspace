@@ -1,0 +1,366 @@
+{
+ "product": "mastodon",
+ "n": 40,
+ "candidates": [
+  {
+   "order": 1,
+   "id": "mastodon/mastodon#27681",
+   "url": "https://github.com/mastodon/mastodon/issues/27681",
+   "title": "DRAFT - Add granular permissions for /admin/trends",
+   "created": "2023-11-03",
+   "first_post": "### Motivation\n\n- the interaction between role flags and admin permissions is not 1:1\n  - aside, I am curious why both systems. can see FE concerns wanted ownership of the abstraction. Since it's not 1:1 there is a coordination cost.\n- there could be unintended priv escalations when role flags are unchecked and broad permissions like \"admin:write\" or \"admin:read\" are held\n\n### Pitch\n\nI wanted to start a draft issue in public. I am new to mastodon and really have no clue what I'm doing yet. If you see this message, please take everything as a WIP.  If you have feedback please share it!\n\n- Add and enforce \"admin:trend\" permissions. \n  - \"admin:trend:write\"\n  - \"admin:trend:read\"\n- Probably dont need to add per trend type level granularity.",
+   "first_post_cut": false
+  },
+  {
+   "order": 2,
+   "id": "mastodon/mastodon#34224",
+   "url": "https://github.com/mastodon/mastodon/issues/34224",
+   "title": "Add Webhooks for Media Attachments",
+   "created": "2025-03-20",
+   "first_post": "### Pitch\n\nCurrently there are no webhooks for media attachments, which means the only integration point for something like CSAM scanning is the status webhooks, which is less than ideal because by that point the media is published.\n\nA tool like HMA hashes media incredibly fast, so you'd be able to flag the media before the status is even published.\n\n### Motivation\n\nBetter tooling for reducing harms from CSAM and NCII",
+   "first_post_cut": false
+  },
+  {
+   "order": 3,
+   "id": "mastodon/mastodon#23747",
+   "url": "https://github.com/mastodon/mastodon/issues/23747",
+   "title": "Show Moderation + Administration Quick Access on /home",
+   "created": "2023-02-20",
+   "first_post": "### Pitch\n\nWhether you are a moderator or administrator, it can take up to 3 or 4 clicks to see whether there are any pending accounts that need approval. And if you do that journey, the answer could be that there are 0 things that need your attention.\n\nI propose bringing the 'Quick Access' options from the Admin Dashboard to the /home page of Mastodon.\n\n<img width=\"1512\" alt=\"A mockup of the Quick Access panel in the bottom left corner of the Mastodon home screen\" src=\"https://user-images.githubusercontent.com/673542/220061902-113b1573-e240-46fd-b8e8-95366ab075e0.png\">\n\nThis mockup displays the concept in the most simplest form. I'm sure it it would suffice as a first version, but also sure it can be refined and some consideration should be put into place for how this works on mobile and accessibility measures.\n\n### Motivation\n\nWhy is this needed?\n\n- It reduces the journey for a user to get to the admin / moderation controls\n- Has the possibility to increase the efficiency of moderation on an instance\n- Gives an overview of how effectively the instance is moderated\n\nWho would benefit from it?\n\n- Admins and moderators\n- Possibly anyone with a pending report / approval",
+   "first_post_cut": false
+  },
+  {
+   "order": 4,
+   "id": "mastodon/mastodon#31503",
+   "url": "https://github.com/mastodon/mastodon/issues/31503",
+   "title": "Modifying the statuses in a report doesn't update the Audit Log",
+   "created": "2024-08-19",
+   "first_post": "### Pitch\n\nWhen a moderator adds or removes statuses from a Report, an audit log entry should be created such that others can see the report was modified after it was received.\n\n### Motivation\n\nTransparency, accountability, ensuring we keep a record for actions admins or moderators take.",
+   "first_post_cut": false
+  },
+  {
+   "order": 5,
+   "id": "mastodon/mastodon#31793",
+   "url": "https://github.com/mastodon/mastodon/issues/31793",
+   "title": "Split “Manage Federation” permission into more granular permissions",
+   "created": "2024-09-06",
+   "first_post": "### Pitch\n\nCurrently this permission allows all kinds of domain blocks, as well as halting delivery for any domain, or destroying all known data for a domain.\n\nThis permission could be split into separate ones, e.g. one that could do everything but destroying all known data, halting delivery and suspending an account.\n\n### Motivation\n\nYou may want moderators to be able to limit servers without letting them outright suspend them or nuke them.",
+   "first_post_cut": false
+  },
+  {
+   "order": 6,
+   "id": "mastodon/mastodon#33112",
+   "url": "https://github.com/mastodon/mastodon/issues/33112",
+   "title": "API access to “Follows and Followers” functionality",
+   "created": "2024-11-30",
+   "first_post": "### Pitch\n\nThe API should allow client apps to access the data from the “Follows and Followers” page (i.e. `/relationships`), such as:\n\n- ability to query mutuals\n- getting follows/followers along with “last active” date\n- query dormant or moved accounts\n- bulk unfollow/follow back/remove followers\n\n### Motivation\n\nAllowing native apps to provide a platform-native interface for this data could let users sort by any column, filter however they want (e.g. filter by a specific domain), make it searchable, navigate by scrolling instead of pagination, etc.\n\nOther requested features like #33111 and #12184 could be fairly trivially implemented by third party web or native apps, except that there’s no API access to any of this.\n\nI’ve also seen several people attempt to develop clients that sort posts by person who posted last (like messaging apps), instead of all posts chronologically, but inevitably give up because the API doesn’t provide an efficient way to get the last active date for a bunch of accounts at once, even though the capability obviously exists on the server for the `/relationships` page.",
+   "first_post_cut": false
+  },
+  {
+   "order": 7,
+   "id": "mastodon/mastodon#32763",
+   "url": "https://github.com/mastodon/mastodon/issues/32763",
+   "title": "Say how long the authentication lockout is",
+   "created": "2024-11-04",
+   "first_post": "### Pitch\n\nThere appears to be a current problem with authentication, and I got locked out after too many attempts. The message reads:\n\n>Too many authentication attempts, try again later.\n\nIt would be good if the software said how much later \"later\" is. 15 minutes? 1 hour? 6 hours? 24 hours?\n\nFor example, if the lockout is for one hour:\n\n>Too many authentication attempts. You'll be able to try again in an hour.\n\n### Motivation\n\nIt's frustrating to come back later and discover that I came back too early and have to make multiple returns. This adds to cognitive load. If I knew what the wait time was, I could just set a calendar alert and forget about it.\n\nEveryone who has this issue would benefit.",
+   "first_post_cut": false
+  },
+  {
+   "order": 8,
+   "id": "mastodon/mastodon#24889",
+   "url": "https://github.com/mastodon/mastodon/issues/24889",
+   "title": "Terminate sessions when changing or enabling 2FA",
+   "created": "2023-05-06",
+   "first_post": "### Pitch\n\nEnabling or making changes to 2FA settings should force all existing sessions to terminate/require re-authentication with the new 2FA settings. \n\n### Motivation\n\nSomeone enabling 2FA should have a level of confidence that their account is locked down after enabling 2FA.",
+   "first_post_cut": false
+  },
+  {
+   "order": 9,
+   "id": "mastodon/mastodon#27478",
+   "url": "https://github.com/mastodon/mastodon/issues/27478",
+   "title": "Ability for Administrators to manage OAuth 2.0 applications that have access to their instance",
+   "created": "2023-10-19",
+   "first_post": "### Pitch\n\nCurrently only users can manage OAuth 2.0 applications that have access to their account, but moderators and server admins do not have the ability to review all the apps that have been granted access and to choose to revoke their access (e.g., a 3rd party application is found to be compromised or to be exfiltrating data against the instances' terms of service or privacy policy.\n\nThis would require some sort of UI in the administration panel for showing Apps in use (I guess grouped by application name / redirect_uri / website), and allow for the administrator to revoke an application (potentially triggering a notification to users of that application) and preventing the application's identifying data from recreating an OAuth 2.0 Application.\n\n### Motivation\n\nThis will improve the trust and safety of the applications ecosystem by allowing administrators/moderators to see what has access to user data, and allowing them to revoke access for an entire of application.\n\nComplications: it would be possible to act in malicious ways when registering as an application to appear as one application when it's really another, since no data is verified in the application creation process. This is where implementing something like [OpenID Federation](https://openid.net/specs/openid-federation-1_0.html) or something similar to Solid's [OIDC Public Client Identifier Document](https://solidproject.org/TR/oidc#clientids-document) setup would be beneficial to the federated ecosystem.",
+   "first_post_cut": false
+  },
+  {
+   "order": 10,
+   "id": "mastodon/mastodon#32590",
+   "url": "https://github.com/mastodon/mastodon/issues/32590",
+   "title": "Add 'Reveal the password' functionality in the login form",
+   "created": "2024-10-19",
+   "first_post": "### Pitch\n\nself explanatory from the title.\n\nhttps://technology.blog.gov.uk/2021/04/19/simple-things-are-complicated-making-a-show-password-option/\n\n### Motivation\n\nbetter login UX.\n\nit will:\n- reduce typos and failed login attempts\n- help users (that dont use password managers) to remember their passwords\n- improve a11y",
+   "first_post_cut": false
+  },
+  {
+   "order": 11,
+   "id": "mastodon/mastodon#27656",
+   "url": "https://github.com/mastodon/mastodon/issues/27656",
+   "title": "Create webhook events for /admin/trending",
+   "created": "2023-11-02",
+   "first_post": "### Pitch\n\nExpand the admin events that trigger webhooks to include trending. There could be an event per trend type (links, statuses, tags). \nThe relevant methods this would hook into -> https://docs.joinmastodon.org/methods/admin/trends/.\n\nNot sure on implementation, don't know the internals well enough. I would like to know if there is interest and/or similar work being done. Polling these endpoints is an inefficient solution long term\n\n### Motivation\n\nGive developers a way to reduce admin toil without polling.\n\nI know there is an \"allow all\" setting on trends too. The proposed feature would create a middle ground to reduce toil through automation. It's fair that you could use report events to reactively take down trends. However that feels like it leaves the system open to harm.",
+   "first_post_cut": false
+  },
+  {
+   "order": 12,
+   "id": "mastodon/mastodon#30498",
+   "url": "https://github.com/mastodon/mastodon/issues/30498",
+   "title": "Revise Webhook Management UI",
+   "created": "2024-05-31",
+   "first_post": "### Pitch\n\nCurrently the Webhooks UI in the Administration panel has a few drawbacks that results in increased webhook failures, these include:\n- after adding a webhook, but before you have the secret, the webhook can be active.\n- When rotating the secret, there's a period of time between rotation & being able to apply the new secret to your endpoint.\n- Webhook URLs can include double slashes\n\nTo fix the first two problems, I'd like to propose that we add a page around secret rotation, where first the new secret is generated, and displayed to the user, then they hit \"Apply\" and it is saved in the database.\n\nFor the third, I think it's just a validation problem.\n\nWith the proposed page for the first, it'd be neat to have creation take you to the secret provisioning, which then also sets the webhook to active (because we're from creation)\n\n### Motivation\n\nThis will reduce webhook failures and also improve user experience around secret rotations.",
+   "first_post_cut": false
+  },
+  {
+   "order": 13,
+   "id": "mastodon/mastodon#32269",
+   "url": "https://github.com/mastodon/mastodon/issues/32269",
+   "title": "Support for DPoP in OAuth flows and API requests",
+   "created": "2024-10-05",
+   "first_post": "### Pitch\n\nImplementing [RFC9229 OAuth 2.0 Demonstrating Proof of Possession](https://datatracker.ietf.org/doc/html/rfc9449) would improve security when allowing cross domain requests to the Mastodon API, since we'd have a cryptographic binding between the access/refresh tokens and the client making the requests, making the tokens impossible to steal by other code running on the page.\n\n\n\n### Motivation\n\nThis would provide further security to the use case of logging into remote Mastodon servers with OAuth, without allowing potentially untrusted code from stealing your access token, since it's bound to that specific browser/client.",
+   "first_post_cut": false
+  },
+  {
+   "order": 14,
+   "id": "mastodon/mastodon#30604",
+   "url": "https://github.com/mastodon/mastodon/issues/30604",
+   "title": "Disallow accessing federated pages by scrapers disallowed by their robots.txt",
+   "created": "2024-06-07",
+   "first_post": "### Pitch\n\nWhen a request is made to a page of a remote user’s profile, it bypasses the robots.txt of that instance. Preventing this from happening would be really nice for privacy of all users.\n\n### Motivation\n\nThis is a significant issue as some instances don’t want to be scraped at all, particularly for the creation of AI models. For example, a site that blocks all crawling can currently still have its users scraped by mastodon.social which has a more lenient policy (while it does block the GPTBot user-agent, there are many more which aren’t blocked and it should really be up to the instances hosting that content where it should be shown, not the weakest link in terms of robots.txt policies that happens to be federating with them)",
+   "first_post_cut": false
+  },
+  {
+   "order": 15,
+   "id": "mastodon/mastodon#36812",
+   "url": "https://github.com/mastodon/mastodon/issues/36812",
+   "title": "Password length help text is not clear about what the actual password length number is",
+   "created": "2025-11-10",
+   "first_post": "### Pitch\n\nHello! I was changing my password to something 100 characters long when I received the help text message \"Password confirmation exceeds the maximum password length\" without knowing what the actual length was.\n\n### Motivation\n\nEveryone changing their password would benefit - it would be clearer to say \"Password confirmation exceeds the maximum password length, which is 64 characters\" or even \"Please use a password that is 64 characters long or shorter\". \n\nHere is the help text: https://github.com/mastodon/mastodon/blob/1c3e7545cb6137025a6efd208d195352c54ffda8/app/javascript/entrypoints/public.tsx#L27",
+   "first_post_cut": false
+  },
+  {
+   "order": 16,
+   "id": "mastodon/mastodon#35180",
+   "url": "https://github.com/mastodon/mastodon/issues/35180",
+   "title": "Add role/permission claim to the /oauth/userinfo endpoint",
+   "created": "2025-06-25",
+   "first_post": "### Pitch\n\nOne useful aspect of /verify_credentials currently is the role.permissions claim that's returned for the user, allowing us to distinguish a regular user from an admin user, and even to derive certain permissions that exist on the server.\n\nI'd suggest the /oauth/userinfo endpoint should include this as well.\n\n### Motivation\n\nIf /oauth/userinfo is largely intended to replace /verify_credentials, it should probably also return a role.permissions claim.\n\nThis allows us to determine a lot about a user and determine whether that user has the right to speak on behalf of an instance, or whether they have certain permissions on that server or not.\n\nReferring to the [permission flags being returned as such](https://docs.joinmastodon.org/entities/Role/#permission-flags)",
+   "first_post_cut": false
+  },
+  {
+   "order": 17,
+   "id": "mastodon/mastodon#31117",
+   "url": "https://github.com/mastodon/mastodon/issues/31117",
+   "title": "Introduce Personal Access Tokens to supersede self-registered OAuth Applications",
+   "created": "2024-07-24",
+   "first_post": "### Pitch\n\nAt present, users can create an OAuth Application through the Settings -> Development section of the web UI, this creates a Client ID and Secret, with a long-lived Access Token for that client, which is continuously available. This poses a security risk, since the access token does not expire and has full access on behalf of the current user.\n\nWe should likely adopt [Personal Access Tokens](https://github.blog/security/application-security/introducing-fine-grained-personal-access-tokens-for-github/) similar to those which GitHub have, which have an explicit expiry, but can be refreshed (along with email notifications that the token will expire, and how to refresh the token to extend it).\n\n### Motivation\n\nThis would be a mitigation against three issues:\n1. Inexperienced or non-technical users being directed to the development settings page and accidentally giving someone credentials that could be misused at a much later date\n2. Developers & Technical users who may store access tokens unencrypted in their filesystem, such that anything that manages to exfiltrate those values (whether automated or manual) would be limited in access (we could also bind IP addresses to these tokens and alert when a new IP address attempts to use a given personal access token\n3. All users for whom are convinced by a third-party to \"donate\" access tokens (we've seen this particular case with several relays that wanted to use the streaming service to access data after we revoked unauthenticated access to streaming and required user authentication for access streaming, where the token was bound to a specific user.",
+   "first_post_cut": false
+  },
+  {
+   "order": 18,
+   "id": "mastodon/mastodon#28793",
+   "url": "https://github.com/mastodon/mastodon/issues/28793",
+   "title": "Streaming: Combine `timeline:access_token:$ID` into a single `system:access_tokens` topic",
+   "created": "2024-01-17",
+   "first_post": "### Pitch\n\nAt present, we've N*2 subscriptions for \"system\" redis pubsub topics per connection in the streaming server, which can result in extra load on both the streaming server and redis, as well as skewing metrics about subscribed topics.\n\nOne pubsub topic is for information about the specific account (`timeline:system:$accountId`) which is currently only the \"filters_changed\" event, but per #28033 would be expanded to other events related to accounts, and we can tackle its performance there.\n\nThe second pubsub topic is what this ticket is about: it's a topic  (`timeline:access_token:$accessTokenId`) exclusively used for revocation of the access token, it'll have at-most one message published to it ever, since publishing a `kill` event (we should name that better too) would result in the streaming connection being terminated and that pubsub channel being unsubscribed from.\n\nWe can greatly improve performance here, publishing all access token revocations (and in future expiry's) to a single pubsub topic (`system:access_tokens`) in redis, and let the streaming server just ignore messages that are not relevant for their subsection of the connected access tokens.\n\n### Motivation\n\nThis will allow the streaming server to just have a single subscription to redis for all the access tokens, allowing for improved performance and monitoring metrics.",
+   "first_post_cut": false
+  },
+  {
+   "order": 19,
+   "id": "mastodon/mastodon#27131",
+   "url": "https://github.com/mastodon/mastodon/issues/27131",
+   "title": "Add checkbox to log out other sessions and apps on password change",
+   "created": "2023-09-25",
+   "first_post": "### Pitch\n\nAdd a checkbox to the password change form to allow users to revoke other sessions and app tokens on password change.\n\n### Motivation\n\nOne reason to change passwords is on suspicion of an account being breached. In that case, revoking other sessions and tokens is useful, and some users may expect that to automatically happen when changing their password.\n\nHowever, some other users may proactively change passwords without expecting that to happen, so making it an explicit choice makes sense.",
+   "first_post_cut": false
+  },
+  {
+   "order": 20,
+   "id": "mastodon/mastodon#32616",
+   "url": "https://github.com/mastodon/mastodon/issues/32616",
+   "title": "Add rate limiter to Streaming server",
+   "created": "2024-10-21",
+   "first_post": "### Pitch\n\nCurrently the streaming server has no rate-limiter and also doesn't handle Mastodon's IP Block rules. This is a gap in our defenses against misuse of our APIs.\n\nWe should probably rate-limit requests per access-token supplied (regardless of whether it's valid or not) and by IP address.\n\nAdditionally supporting Mastodon's IP Block rules would be a good idea. This could likely be implemented as a cache (but may require an additional event from ruby to streaming to refresh) or we could just do a single SQL query per request in middleware.\n\n### Motivation\n\nThis would further tighten security of Mastodon's APIs.",
+   "first_post_cut": false
+  },
+  {
+   "order": 21,
+   "id": "mastodon/mastodon#23408",
+   "url": "https://github.com/mastodon/mastodon/issues/23408",
+   "title": "Support OAuth Device Authorization Grant for authentication on browserless devices",
+   "created": "2023-02-05",
+   "first_post": "### Pitch\n\nAllow authentication on devices without web browsers by adding support for the [OAuth Device Authorization Grant](https://www.oauth.com/oauth2-servers/device-flow/) (a.k.a. Device Flow). A client app could then simply display the URL for a Mastodon server’s device endpoint along with a device code, and the user could use the web browser on another device to log in and authorize the app on the browserless device.\n\nI have no experience using Doorkeeper, so I have no idea how feasible this is for Mastodon, but their readme suggests this extension for adding support: https://github.com/exop-group/doorkeeper-device_authorization_grant\n\n### Motivation\n\nI’m considering making a Mastodon REST API client app for Apple TV or possibly other smart TVs, but there doesn’t currently appear to be a good way to handle user authentication. Supporting the OAuth device grant would allow signed-in use of the Mastodon API on devices where a browser isn’t available.",
+   "first_post_cut": false
+  },
+  {
+   "order": 22,
+   "id": "mastodon/mastodon#24114",
+   "url": "https://github.com/mastodon/mastodon/issues/24114",
+   "title": "One-click login when using OMNIAUTH_ONLY",
+   "created": "2023-03-15",
+   "first_post": "### Pitch\n\nUsers of an instance should be redirected directly to the IdP when an instance is configured with OMNIAUTH_ONLY=true and only a single IdP provider enabled, instead of going through the form at `/auth/sign_in`.\n\n### Motivation\n\nI see that there had been a configuration variable called `OAUTH_REDIRECT_AT_SIGN_IN` to achieve this that was removed by #17287. As I understand this was because it broke the login form that had been displayed on `/about`  and was incompatible with the introduction of CSRF protections in #15228.\n\nI believe that since `/about` now shares the same login form as any other page of the Mastodon Web App, that this is no longer a problem. \n\nI don't know if the CSRF protection would be undermined by reintroducing this feature, given that the PR removing `OAUTH_REDIRECT_AT_SIGN_IN` does not provide details on how it would be undermined.\n\nOn [`babka.social`](https://babka.social/about) I introduced a button that directly redirects users to the IdP provider by modifying the web app (instead of the sessions controller, which might be the better solution to implement in Mastodon)  and adding the IdP's hostname to the `form-action` CSP globally.",
+   "first_post_cut": false
+  },
+  {
+   "order": 23,
+   "id": "mastodon/mastodon#30154",
+   "url": "https://github.com/mastodon/mastodon/issues/30154",
+   "title": "OAuth 2.0 Dynamic Client Registration Compatibility",
+   "created": "2024-05-02",
+   "first_post": "### Pitch\n\nAt present, Mastodon has an API endpoint for creating OAuth 2.0 applications and getting an `client_id` / `client_secret` pair back, which can then be used in OAuth 2.0 flows. This endpoint is `POST /api/v1/apps`, and whilst it is at a surface level fairly similar to OAuth 2.0 Dynamic Client Registration, there are a number of compatibility issues, as such we cannot advertise this endpoint as the `registration_endpoint` in the OAuth 2.0 Authorization Server Metadata endpoint (implementation in #29191).\n\nThe following is a non-comprehensive list of incompatibilities or differences:\n- The mechanism to request specific scopes for your Application is currently `scopes` instead of `scope` (https://datatracker.ietf.org/doc/html/rfc7591#section-2 scopes ), and it's possible to currently send an array of scopes which has odd behaviour (#30152)\n- `redirect_uris` property currently must be a string, when RFC 7591 expects this to be an Array of string (https://datatracker.ietf.org/doc/html/rfc7591#section-2 redirect_uris) (fixed by #29192, but still accepts strings for backwards compatibility)\n- No support for `client_uri` (though we currently have `website` which is analogous).\n- No support for `logo_uri`, `tos_uri`, `policy_uri` or `contacts` (using these improves the authenticity and trust of applications registered, so supporting them should be recommended)\n- No support for `software_id` and `software_version` — These can be used to prevent duplicate application registrations and group dynamically registered clients.\n- No support for localisation of these properties, e.g., for an english user you may have one `tos_uri` but for a Spanish language user you might have `tos_uri#es` which would be displayed to users who are using the Mastodon server in Spanish locale. This can apply to many different fields including `client_name`.\n- No support for \"public\" clients, only \"confidential\" clients — this is using `token_endpoint_auth_method` of `none` instead of `client_secret_post` or `client_secret_basic`, and when creating the `Doorkeeper::Application` passing `confidential: false`, though I'm not sure if Doorkeeper actually fully supports public clients (since these don't get certain properties & grant flows)\n\nMy suggestion would be to introduce a new endpoint which is compatible with RFC 7591. This may require extensions to Doorkeeper to support various things such as localisation & additional Application properties.\n\nOriginally I proposed a `POST /api/v2/apps` endpoint, but given that this would be implementing the OAuth 2 specific response shapes, I think it'd actually be better as `POST /oauth/registration` instead, as to indicate that it's **not** returning a `Application` nor `CredentialApplication` entity, but returning what the spec says it should return.\n\n### Motivation\n\nBy supporting RFC 7591, we'll be able to have standard OAuth 2.0 client libraries interact easily with our services, we also see an end-user benefit by being able to customise the UI during the OAuth 2.0 authorization flow to be localised for the user and to have richer information.",
+   "first_post_cut": false
+  },
+  {
+   "order": 24,
+   "id": "mastodon/mastodon#32268",
+   "url": "https://github.com/mastodon/mastodon/issues/32268",
+   "title": "Support for `login_hint` parameter during OAuth Authorization Code grant flow",
+   "created": "2024-10-05",
+   "first_post": "### Pitch\n\nCurrently when doing the authorization code grant flow, we ask that users' enter their server URL, and then perform steps to ultimately redirect to the Mastodon server to perform authorization. This means that when the user lands on their Mastodon server but is logged out, they need to remember their username to authenticate. If the remote application knows this, then we could support sending the `login_hint` parameter to the Mastodon server, letting it know who our application wants to authenticate as.\n\nThis is a parameter defined in [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html#AuthRequest), but like the `profile` scope (and future `offline_access` scope for refresh tokens), we can borrow this parameter within the context of OAuth 2.x\n\n### Motivation\n\nThis would allow the application to signal to the Mastodon server which account it would like to authorize access to, not just which server it wants to authenticate with. This was inspired by AT Protocol supporting this parameter in their OAuth implementation: https://atproto.com/specs/oauth#identity-authentication",
+   "first_post_cut": false
+  },
+  {
+   "order": 25,
+   "id": "mastodon/mastodon#30756",
+   "url": "https://github.com/mastodon/mastodon/issues/30756",
+   "title": "Failed logins with IP addresses in log",
+   "created": "2024-06-18",
+   "first_post": "### Pitch\n\nCurrently even with debug logging on you can see when there is a log-in attempt but there isn't an IP address of the attempted login. As far as I can tell there's also nothing stating that the login attempt failed either. This is necessary for tools like fail2ban which reads logs and will ban ip addresses exhibiting malicious activity.\n\n### Motivation\n\nAs I type this my single user instance is being hammered with login attempts. It's not taxing my server, but it is concerning that repeated failed attempts to log in are possible. This would be simple to rectify if I could have a log for fail2ban to read.",
+   "first_post_cut": false
+  },
+  {
+   "order": 26,
+   "id": "mastodon/mastodon#32286",
+   "url": "https://github.com/mastodon/mastodon/issues/32286",
+   "title": "Store Application ID in audit logs",
+   "created": "2024-10-07",
+   "first_post": "### Pitch\n\nCurrently in the audit logs, if an OAuth application does an administrative action, the action appears as if the moderator directly did the action.\n\nThis creates trust problems for users of tools like IFTAS FediCheck, since it's our software that's creating all the domain blocks on the users' behalf. (Currently we recommend setting up a dedicated \"service account\" user with just the specific permissions required for FediCheck to work)\n\nThis would just be a matter of a new column in the audit logs table that specifies Application ID, and then integration work to pass that back from the various call sites for logging an action.\n\n### Motivation\n\nThis will better differentiate actions the moderator directly took, and those an application took on a moderators' behalf.",
+   "first_post_cut": false
+  },
+  {
+   "order": 27,
+   "id": "mastodon/mastodon#29011",
+   "url": "https://github.com/mastodon/mastodon/issues/29011",
+   "title": "Issue temporary auth tokens for guest accounts, and allow tracking of these tokens",
+   "created": "2024-01-29",
+   "first_post": "### Pitch\n\nHave Mastodon Web acquire a \"guest token\" when loading a page, so that it can issue all further API requests through this token.\n\nThen allow admins (or developers) to set access limitations to this token, such as IP ranges, browser AP, or other markers, to then recognise a user by.\n\n### Motivation\n\nAfter figuring out that [someone is specifically scraping `/accounts/:id/statuses`](https://tech.lgbt/@ShadowJonathan/111839244695370421) with account IDs they previously got, I want to lock down our server, and/or make it more difficult to make actors \"simply\" use open API access like this to grab posts.\n\nFirst I looked to close API access completely unless it had a browser cookie, but API requests dont contain a browser cookie (which could implicitly have contained a browser session)\n\nThis approach would at least slow down unbounded and unchecked scraping, and allow admins to build tools to track, check, and block suspicious traffic.",
+   "first_post_cut": false
+  },
+  {
+   "order": 28,
+   "id": "mastodon/mastodon#29940",
+   "url": "https://github.com/mastodon/mastodon/issues/29940",
+   "title": "Use OIDC-supplied avatar if available",
+   "created": "2024-04-13",
+   "first_post": "### Pitch\n\nIt's possible to provide the URL to an avatar via an OIDC field.\nThis could be enabled via an additional flag in the OIDC configuration and perhaps only done unless the user has uploaded an image already.\n\n### Motivation\n\nI think it's useful to have a central way to set your own avatar without having to rely on external infrastructure for that.",
+   "first_post_cut": false
+  },
+  {
+   "order": 29,
+   "id": "mastodon/mastodon#24116",
+   "url": "https://github.com/mastodon/mastodon/issues/24116",
+   "title": "Streaming API won't accept client_credentials Access Tokens",
+   "created": "2023-03-15",
+   "first_post": "### Steps to reproduce the problem\n\n1. Register an app [following the docs](https://docs.joinmastodon.org/client/token/#app)\n2. Receive `client_id` and `client_secret` in the response\n3. Authenticate using `client_credentials` flow [following the docs](https://docs.joinmastodon.org/client/token/#flow)\n4. Receive an `access_token`\n5. Try to use the token to access streaming endpoints `curl https://streaming.mastodon.social/api/v1/streaming/public -H\"Authorization: Bearer $ACCESS_TOKEN\"`\n\n\n### Expected behaviour\n\n200 OK\n\n### Actual behaviour\n\n401, {\"error\":\"Error: Invalid access token\"}\n\n### Detailed description\n\nSince #23989 the streaming API no longer support unauthenticated access. However, it looks like it won't accept traffic authenticated via `client_credentials` flow either.\n\nThe endpoint used is [documented](https://docs.joinmastodon.org/methods/streaming/#public) as\n> GET /api/v1/streaming/public HTTP/1.1\n> Returns all public statuses\n> Returns: update, delete, status.update\n> OAuth: Public, or app token + read:statuses\n\nMy understanding is that \"app token\" refers precisely to `client_credentials`-authenticated machine-to-machine traffic. (And public access is gone as of #23989)\n\nLooks like the issue relates to [this query](https://github.com/mastodon/mastodon/blob/75131e7bf7f3d96cf325e674e6b76b0096382e99/streaming/index.js#L317) that assumes the token has a `resource_owner_id`, which is not the case for machine-to-machine tokens. The problem seems to predate #23989, only that before there was little reason to attempt to authenticate these requests.\n\n### Specifications\n\nMastodon 4.1.0",
+   "first_post_cut": false
+  },
+  {
+   "order": 30,
+   "id": "mastodon/mastodon#34186",
+   "url": "https://github.com/mastodon/mastodon/issues/34186",
+   "title": "Customizable OIDC claim for setting user's display_name",
+   "created": "2025-03-16",
+   "first_post": "### Pitch\n\nENV var for OIDC claim to use for setting the user's `display_name`.\n\njust for `display_name` cuz other things like `email` are usually standard for most openid servers and if the display name itself is set, separate first/last name claims aren't needed maybe?\n\nI'm open to adding configuration for other claims too if someone has suggestions or sees a clear need.\n\n\n### Motivation\n\nCurrently the user's `display_name` from OpenID claims using this logic:\n\n```ruby\ndisplay_name: auth.info.full_name || auth.info.name || [auth.info.first_name, auth.info.last_name].join(' ')\n```\n\nBut, some authentication providers like [Casdoor enforce uniqueness](https://casdoor.org/docs/user/overview/) on the `name` field, resulting in usernames, emails, or IDs often being used as names. These identifiers frequently exceed the [30-character limit](https://docs.joinmastodon.org/user/profile/#name) for `display_name`.\n\nI'm happy to work on this feature. Please feel free to assign this issue to me, and I'll submit a pull request.",
+   "first_post_cut": false
+  },
+  {
+   "order": 31,
+   "id": "mastodon/mastodon#35092",
+   "url": "https://github.com/mastodon/mastodon/issues/35092",
+   "title": "Don't rate limit deleting my own posts",
+   "created": "2025-06-18",
+   "first_post": "### Steps to reproduce the problem\n\nI prefer to delete most of my posts after a period of time, about a week. However, when I try to do so, I frequently get rate limited by Mastodon, which is very frustrating.\n\n### Expected behaviour\n\nNot rate limited\n\n### Actual behaviour\n\nRate limited\n\n### Detailed description\n\n_No response_\n\n### Mastodon instance\n\nmastodon.social\n\n### Mastodon version\n\nv4.4.0-beta.1\n\n### Browser name and version\n\nSafari 18.5\n\n### Operating system\n\nmacOS 15.5\n\n### Technical details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 32,
+   "id": "mastodon/mastodon#29296",
+   "url": "https://github.com/mastodon/mastodon/issues/29296",
+   "title": "Add webhooks for federation management",
+   "created": "2024-02-20",
+   "first_post": "### Pitch\n\nCurrently if someone is to build a service for managing domain blocks, i.e., IFTAS FediCheck, then in order to synchronize the services' state with the server being managed, you have to rely on regularly pulling the entire list of domains that are blocked / allowed, and then doing a diff to see what changed: this is complex, and intensive on API Requests (e.g., a single fetch could cost 5-10 API Requests)\n\nBy receiving pushes via webhooks when the remote server has it's domain blocks or domain allows changed, we can drastically reduce the number of requests we need to send.\n\nThis additionally unlocks the ability for others to build similar block-coordination tools.\n\nExpected events are:\n\n- `domain_block.created`\n- `domain_block.updated`\n- `domain_block.deleted`\n\nFor allows:\n- `domain_allow.created`\n- `domain_allow.updated`\n- `domain_allow.deleted`\n\n### Motivation\n\nThis improves the performance and ease of creating tools that need to maintain a copy of a server's blocks.",
+   "first_post_cut": false
+  },
+  {
+   "order": 33,
+   "id": "mastodon/mastodon#23529",
+   "url": "https://github.com/mastodon/mastodon/issues/23529",
+   "title": "Backgrounded windows/tabs make it too easy to hit rate limits",
+   "created": "2023-02-11",
+   "first_post": "### Pitch\n\nThe mastodon web client should auto-throttle when it's idle (and more if you hit a rate limit)\n\n### Motivation\n\nThere's a step every mastodon users seems to hit: You have too many tabs to your mastodon server open and get rate limited, and have to go around your browser hunting down old windows and killing them.\n\nBut...why?  It's easy for a javascript client to recognize when there hasn't been mouse presence in it, and even easier for a javascript client to ALSO notice it's been rate limited (or even give it a rate warning before that) and change its behavior (particularly when it's also idle).\n\nDo this, and even if a user has a bunch of old mastodon windows sitting around, they can slow down pulls and eventually stop making them until they go into the foreground.  That way, sites don't get hammered as much, and users don't hit rate limits nearly as often.  Win/win!",
+   "first_post_cut": false
+  },
+  {
+   "order": 34,
+   "id": "mastodon/mastodon#23468",
+   "url": "https://github.com/mastodon/mastodon/issues/23468",
+   "title": "Hide the access token after it is displayed once.",
+   "created": "2023-02-09",
+   "first_post": "### Pitch\n\nThe current specification allows us anytime to see the client key, client secret and access token by stepping into the development sectioin, but is that really appropriate? I suggest allowing those data, especially the access token, to be displayed only once when they are issued.\n\n### Motivation\n\nThis suggestion is intended to help improve security.",
+   "first_post_cut": false
+  },
+  {
+   "order": 35,
+   "id": "mastodon/mastodon#26356",
+   "url": "https://github.com/mastodon/mastodon/issues/26356",
+   "title": "Allow setting a one time password from the admin interface of existing accounts",
+   "created": "2023-08-05",
+   "first_post": "### Pitch\n\nCurrently the web interface allows resetting the password, but this requires a working email setup. It is possible to set the password for an existing user using `tootctl`, but this is impossible from the webinterface.\n\n### Motivation\n\nPeople who run an instance without functioning email would benefit from this feature.",
+   "first_post_cut": false
+  },
+  {
+   "order": 36,
+   "id": "mastodon/mastodon#27166",
+   "url": "https://github.com/mastodon/mastodon/issues/27166",
+   "title": "Expanded functionality for viewing Audit Logs",
+   "created": "2023-09-27",
+   "first_post": "### Pitch\n\nAt present when viewing audit logs, we only have the options of filtering by specific action \"created domain block\" or by user account that took the action. This means it's not possible to view all the logs relating to a domain/instance, nor is it possible to view logs for multiple action types (e.g., \"show me both created and deleted domain blocks\").\n\nWe can improve this by adding support for a `target_domain` filter, and by changing the `action_type` filter to accept multiple values, e.g.,\n\n```\n/admin/action_logs?action_type[]=destroy_domain_block&action_type[]=create_domain_block\n```\n\nOr something similar.\n\nWe could also add functionality to show logs relating to specific groups of users (i.e., based on the user_roles that took the action: show me all actions done by my \"trusted flaggers\" role or \"show me all actions done by devops\")\n\n### Motivation\n\nThe audit log is currently limited in it's functionality, and could be a great source of information as to changes on your instance over time (to an admin or moderator).",
+   "first_post_cut": false
+  },
+  {
+   "order": 37,
+   "id": "mastodon/mastodon#32672",
+   "url": "https://github.com/mastodon/mastodon/issues/32672",
+   "title": "Fix permissions for broken object storage ACLs in media cache, in tootctl or otherwise",
+   "created": "2024-10-27",
+   "first_post": "### Pitch\n\nThis is a combination bug and feature request, sorry if it's mislabeled:\n\nFeature request part: It would be nice to have a tootctl `--fix-permissions` flag/command for the cache as exists for media attachments.\n\nBug part: It also would be nice if mastodon were able to detect objects that have broken permissions as it serves them, and either attempts to fix them or deletes/refreshes them.\n\n### Motivation\n\nWhen we migrated to object storage, we copied our media attachments and cache with rclone, and we only found out once it was too late that the default ACL settings in rclone won't work with masto.\n\nWe then have tried a number of tools to flip the ACLs to public, but each of them has the hilarious flaw of \"if any object has been deleted since the command started running, crash and fail the whole run\" which happens eg. If anyone anywhere changes their profile picture/account.\n\nSo many avatars/cover images are now in this limbo state where the objects *exist* so masto doesnt try and fetch or overwrite them, but it doesnt seem to notice or care that it can't actually serve them\n\nE.g. for a broken header image, when I go to the media reverse proxy URL directly I get an XML access error:\n\n```xml\n<Error>\n<Code>AccessDenied</Code>\n<BucketName>neuromatchstodon</BucketName>\n<RequestId>\ntx000004943e6a4eca86c71-00671eca3e-bd2721a8-default\n</RequestId>\n<HostId>bd2721a8-default-default</HostId>\n</Error>\n```\n\nAnd it seems like that would be something masto should understand as \"not actually an image and something should be done about it\"\n\nI understand that we can just clear the cache and start over, but it would be nice to not have to do that, both for the sake of not having to re-download a ton of files we already have, and also to address this problem in a more durable way/avoid headache for future masto admins ♥. Whether that be a tootctl command that can fix them all one time, or as a patch to runtime behavior that detects/fixes broken cache media.\n\nAs with every issue ill raise here, if maintainers point to a fix that would be acceptable, I would be more than happy to do the work of drafting it.",
+   "first_post_cut": false
+  },
+  {
+   "order": 38,
+   "id": "mastodon/mastodon#31328",
+   "url": "https://github.com/mastodon/mastodon/issues/31328",
+   "title": "Ability to name invite links",
+   "created": "2024-08-07",
+   "first_post": "### Pitch\n\nWhen you generate an invite link, you can set expiration date and number of uses. When you create multiple invites, you end up with a list of links with no further explanation (beyond number of uses and expiration date).\nIt would be great if you could also name these links (like \"Tennis Club\" or \"Family\"), so you know the purpose of each link, and gives you an idea on why you created it and whom you might have shared it with.\n\n### Motivation\n\nI tend to create a separate invite link for different peer groups (work colleagues, friends, family, different clubs) and I tend to forget for whom I actually created the past link (or why I set the maximum number of invites to 5), which is why I then create a new invite link when I need it.\nIt also allows me to better track which invite link I could/should maybe delete (maybe because I shared a specific link with a specific audience, but don't want that audience to join through that link anymore).",
+   "first_post_cut": false
+  },
+  {
+   "order": 39,
+   "id": "mastodon/mastodon#31215",
+   "url": "https://github.com/mastodon/mastodon/issues/31215",
+   "title": "Upgrade omniauth-saml to 2.1",
+   "created": "2024-07-30",
+   "first_post": "### Pitch\n\nBetween omniauth-saml 2.0 and 2.1, the major change was that the configuration option names changed in a breaking way.\n\nThis requires updating `config/intiializer/3_omniauth.rb` with the new configuration option names: https://github.com/omniauth/omniauth-saml/commit/74ed8df\n\n### Motivation\n\nThis allows us to upgrade a gem that is currently not at the latest release.",
+   "first_post_cut": false
+  },
+  {
+   "order": 40,
+   "id": "mastodon/mastodon#31257",
+   "url": "https://github.com/mastodon/mastodon/issues/31257",
+   "title": "Add userinfo endpoint for OAuth",
+   "created": "2024-08-01",
+   "first_post": "### Pitch\n\nCurrently mastodon has an endpoint that is `GET /api/v1/accounts/verify_credentials` which returns information on the currently authenticated user. The \"standard\" way via OIDC would be to support the [userinfo endpoint](https://openid.net/specs/openid-connect-core-1_0.html#UserInfoResponse) which provides a [standard set of claims](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims) about a user.\n\nThis would likely include: sub, name, preferred_username, profile, and picture. This would be the most minimal set of \"useful\" data about a user. There isn't really a \"groups\" or \"roles\" claim that matches what the Mastodon \"roles\" setup is, though these claims are defined in https://www.rfc-editor.org/rfc/rfc7643.html\n\n### Motivation\n\nThis will further standardise our APIs and provide a solid basis for integrating with other ecosystems through adopting a well known set of properties about a user.",
+   "first_post_cut": false
+  }
+ ]
+}

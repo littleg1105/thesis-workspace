@@ -1,0 +1,366 @@
+{
+ "product": "keycloak",
+ "n": 40,
+ "candidates": [
+  {
+   "order": 1,
+   "id": "keycloak/keycloak#24892",
+   "url": "https://github.com/keycloak/keycloak/issues/24892",
+   "title": "Improve efficiency of listing effective role mappings",
+   "created": "2023-11-21",
+   "first_post": "### Description\n\nWhile working on https://github.com/keycloak/keycloak/pull/24012, I improved the efficiency of retrieving effective role mappings by only iterating over assigned roles but not all existing roles. However, they way it is currently implemented group and composite roles are retrieved in different steps leading to some n+1 queries down the road.\nI propose to make this more efficient by retrieving data directly from the database.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nIncrease efficiency.\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 2,
+   "id": "keycloak/keycloak#39012",
+   "url": "https://github.com/keycloak/keycloak/issues/39012",
+   "title": "Standard token exchange: allow public client to re authenticate using exchanged token",
+   "created": "2025-04-16",
+   "first_post": "### Description\n\nI prior to keycloak 26.2 was using the legacy token exchange on top of which I wrote my custom modification for allowing the issuedFor (AZP) of the client to be changed upon token exchange to the target client.  The reason being else when I send the token back to the application it could not immediately restart the frontend keycloak JS adapter using the provided refresh and access token as the AZP was still the confedential API client. \n\nI had hoped this would have become possible without any tinkering in 26.2 as its an internal to internal client. But sadly this still throws an error when I do so:\n\n`error=\"invalid_token\", reason=\"Invalid refresh token. Token client and authorized client don't match\", grant_type=\"refresh_token\", client_auth_method=\"client-secret\"`\n\nAs such I've once again resorted to customizing a core part of the token exchange:\n\n`resources/META-INF/services/org.keycloak.protocol.oidc.TokenExchangeProviderFactory`\n```\norg.keycloak.protocol.oidc.tokenexchange.V1TokenExchangeProviderFactory\nnl.example.test.module.tokenExchange.CustomTokenExchangeProviderFactory\n```\n\n`nl/example/test/module/tokenExchange/CustomTokenExchangeProviderFactory.kt`\n```kotlin\npackage nl.example.test.module.tokenExchange\n\nimport org.keycloak.models.KeycloakSession;\nimport org.keycloak.protocol.oidc.TokenExchangeProvider;\nimport org.keycloak.protocol.oidc.tokenexchange.StandardTokenExchangeProviderFactory\n\nclass CustomTokenExchangeProviderFactory: StandardTokenExchangeProviderFactory() {\n    override fun create(session: KeycloakSession): TokenExchangeProvider {\n        return CustomTokenExchangeProvider()\n    }\n}\n```\n\n`nl/example/test/module/tokenExchange/CustomTokenExchangeProvider.kt`\n```kotlin\npackage nl.example.test.module.tokenExchange\n\nimport jakarta.ws.rs.core.MediaType\nimport jakarta.ws.rs.core.Response\nimport org.keycloak.OAuth2Constants\nimport org.keycloak.events.Details\nimport org.keycloak.models.ClientModel\nimport org.keycloak.models.ClientSessionContext\nimport org.keycloak.models.ImpersonationSessionNote.IMPERSONATOR_CLIENT\nimport org.keycloak.models.UserModel\nimport org.keycloak.models.UserSessionModel\nimport org.keycloak.protocol.oidc.OIDCAdvancedConfigWrapper\nimport org.keycloak.protocol.oidc.TokenManager\nimport org.keycloak.protocol.oidc.tokenexchange.StandardTokenExchangeProvider\nimport org.keycloak.representations.AccessToken\nimport org.keycloak.representations.AccessTokenResponse\nimport org.keycloak.services.managers.AuthenticationManager\nimport org.keycloak.services.managers.AuthenticationSessionManager\nimport org.keycloak.util.TokenUtil\n\n\nclass CustomTokenExchangeProvider : StandardTokenExchangeProvider() {\n    override protected fun exchangeClientToOIDCClient(\n        targetUser: UserModel?, targetUserSession: UserSessionModel, requestedTokenType: String,\n        targetAudienceClients: MutableList<ClientModel?>?, scope: String?, subjectToken: AccessToken?\n    ): Response? {\n        val targetClient = getTargetClient(targetAudienceClients)\n        val rootAuthSession = AuthenticationSessionManager(session).createAuthenticationSession(realm, false)\n        val authSession = createSessionModel(targetUserSession, rootAuthSession, targetUser, targetClient, scope)\n\n        AuthenticationManager.setClientScopesInSession(session, authSession)\n        val clientSessionCtx: ClientSessionContext =\n            TokenManager.attachAuthenticationSession(this.session, targetUserSession, authSession)\n\n        if (!AuthenticationManager.isClientSessionValid(\n                realm,\n                client,\n                targetUserSession,\n                targetUserSession.getAuthenticatedClientSessionByClient(client.getId())\n            )\n        ) {\n            // create the requester client session if needed\n            val clientAuthSession = createSessionModel(targetUserSession, rootAuthSession, targetUser, client, scope)\n            TokenManager.attachAuthenticationSession(this.session, targetUserSession, clientAuthSession)\n        }\n\n        updateUserSessionFromClientAuth(targetUserSession)\n\n        val responseBuilder: TokenManager.AccessTokenResponseBuilder =\n            tokenManager.responseBuilder(realm, targetClient, event, this.session, targetUserSession, clientSessionCtx)\n                .generateAccessToken()\n        responseBuilder.getAccessToken().issuedFor(client.getClientId())\n\n        if (targetClient != null && targetClient != client) {\n            responseBuilder.getAccessToken().addAudience(targetClient.getClientId())\n            // OVERWRITE:: This is overwritten to use the target client id for the AZP claim\n            responseBuilder.getAccessToken().issuedFor(targetClient.getClientId())\n        }\n\n        if (formParams.containsKey(OAuth2Constants.REQUESTED_SUBJECT)) {\n            // if \"impersonation\", store the client that originated the impersonated user session\n            targetUserSession.setNote(IMPERSONATOR_CLIENT.toString(), client.getId())\n        }\n\n        if (targetUserSession.getPersistenceState() == UserSessionModel.SessionPersistenceState.TRANSIENT) {\n            responseBuilder.getAccessToken().setSessionId(null)\n        }\n\n        val issuedTokenType: String?\n        if (requestedTokenType == OAuth2Constants.REFRESH_TOKEN_TYPE\n            && OIDCAdvancedConfigWrapper.fromClientModel(client).isUseRefreshToken()\n            && targetUserSession.getPersistenceState() != UserSessionModel.SessionPersistenceState.TRANSIENT\n        ) {\n            responseBuilder.generateRefreshToken()\n            // OVERWRITE:: This is overwritten to use the target client id for the AZP claim\n            responseBuilder.getRefreshToken().issuedFor(targetClient.getClientId())\n            issuedTokenType = OAuth2Constants.REFRESH_TOKEN_TYPE\n        } else {\n            issuedTokenType = OAuth2Constants.ACCESS_TOKEN_TYPE\n        }\n\n        val scopeParam = clientSessionCtx.getClientSession().getNote(OAuth2Constants.SCOPE)\n        if (TokenUtil.isOIDCRequest(",
+   "first_post_cut": true
+  },
+  {
+   "order": 3,
+   "id": "keycloak/keycloak#40031",
+   "url": "https://github.com/keycloak/keycloak/issues/40031",
+   "title": "Configurable token issuer (or the validation of it)",
+   "created": "2025-05-28",
+   "first_post": "### Description\n\nIn !22191 verification of the iss claim in the refresh token has been added. This verification is not optional, and completely based on the current request URI. There is no option to define the issuer value, it is derived from the request at sign-in. There is basically no control on setting the issuer claim value, and the introduced verification cannot be disabled or replaced in anyway (e.g. via a SPI).\n\nThis becomes problematic if you want to use the same refresh token from different subdomains as the subdomain during sign-in might different from the domain during the refresh request.\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nOur platform setup uses two subdomain to serve some different things, e.g.\n1. https://primary.srv..example.net \n2. https://secondary.srv.example.net \n\nCommon functionality is reachable on either subdomain (which includes Keycloak). And then there are a bunch of services for which we host different versions on the primary and secondary subdomain. Users can authenticate via either subdomain, and use that authentication for either subdomain. There should be able to freely move to either domain.\n\nWith the iss verification if the user authenticates via `https://primary.example.net` the issuer will be that, but then the user will eventually get a token problem when working within `https://secondary.example.net` as the request for refresh is routed through the secondary subdomain.\n\nYou could say that the applications should always communicate to a specific host. But that introduces CORS complexity just to get around the way Keycloak performs the iss verification. Also a SPA suddenly needs to know the host of keycloak instead of just talking to a relative path within the current subdomain.\n\nIf Keycloak would allow explicitly configuring the issuer to a URN it would solve this whole problem. (When not configured the current behavior would be used).\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 4,
+   "id": "keycloak/keycloak#43802",
+   "url": "https://github.com/keycloak/keycloak/issues/43802",
+   "title": "Add autofocus property to  \"Sign in with passkey\" button in keycloak.v2 login theme.",
+   "created": "2025-10-29",
+   "first_post": "### Description\n\nAdd autofocus property to  \"Sign in with passkey\" button in keycloak.v2 login theme in webauthn-authenticate.ftl\n\n### Value Proposition\n\nImproved usability for people working mainly with keyboard, to allow them to not use the mouse, when logging in regularly with passkey.\n\n### Goals\n\nBetter Usability by automatically setting the focus on the \"Sign in with passkey\" button, to allow easy activation via enter-key.\n\n### Non-Goals\n\n-\n\n### Discussion\n\n_No response_\n\n### Notes\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 5,
+   "id": "keycloak/keycloak#20646",
+   "url": "https://github.com/keycloak/keycloak/issues/20646",
+   "title": "Addressing Random Session Expiration Issues on Touchscreen Phones",
+   "created": "2023-05-30",
+   "first_post": "### Description\n\nAn issue has been identified where some users encounter random session expiration pages, which should not occur. This problem seems to be more prevalent on touchscreen phones.\n\nUpon investigation, it was found that the session expiration occurred when the login button was accidentally clicked twice. To mitigate this issue, a JavaScript solution was implemented to prevent the double-clicking of the login button.\n\nConsidering the effectiveness of this solution, it is suggested to apply the same approach to all forms that require submission to prevent similar incidents from happening in the future.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 6,
+   "id": "keycloak/keycloak#33426",
+   "url": "https://github.com/keycloak/keycloak/issues/33426",
+   "title": "Minor tweaks in SAML documentation",
+   "created": "2024-10-01",
+   "first_post": "### Description\n\nThere are some small issues in the SAML documentation like:\n- File `installation.adoc` has hardcoded version of Keycloak to `25.0.2`, which is outdated\n- There is no link to EAP 8 documentation\n\n### Discussion\n\n_No response_\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 7,
+   "id": "keycloak/keycloak#16991",
+   "url": "https://github.com/keycloak/keycloak/issues/16991",
+   "title": "Not Possible to set Remember Me Flag during Reset Password and Register Flows",
+   "created": "2023-02-10",
+   "first_post": "### Description\n\n\n\nWe are using the OpenId Authorization Code Flow + PKCE in our mobile apps. On the login page it is possible to set the remember me flag. The value of this remember me flag affects the lifetime of the refresh token that is\nobtained from the token endpoint after a successful authentication.\n\nAt the end of successful reset password and register flows the same redirect happens as after a successful login. However, during the reset password and register flow it is not possible to change the value of the remember me flag. In the Keycloak console the events related to the reset password and register flows always show the value remember_me false. This means that refresh tokens that are obtained after these flows were completed always have a lifetime of SSO Session Idle since the remember me flag is always false.\n\nIt seems that the difference is that during a login flow this method is invoked (\nhttps://github.com/keycloak/keycloak/blob/5a33ec2244a077880febca9b1afd21be9bce2a35/services/src/main/java/org/keycloak/authentication/authenticators/browser/AbstractUsernameFormAuthenticator.java#L190\n)\nwhere the value of the rememberMe flag is checked and then set accordingly on the AuthenticationSession. This is not happening during the reset password and register flows.\n\nIs there a way to change the value of the rememberMe flag during the reset password and register flows?\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 8,
+   "id": "keycloak/keycloak#42939",
+   "url": "https://github.com/keycloak/keycloak/issues/42939",
+   "title": "Return the ability to see aliases of the steps in authentication flows",
+   "created": "2025-09-25",
+   "first_post": "### Description\n\nFirst of all, thank you for beautifying the authentication flows, these colored labels depending on the type of the step really help to visually perceive information. And here's my suggestion: in 26.3.3 when you create a long authentication flow with a lot of conditions and executions it's difficult to visually navigate thoughout the flow since aliases aren't shown on the preview anymore. Compare the screenshots below that show 26.0.5 VS 26.3.3.\n\n<img width=\"1822\" height=\"1165\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/711a37c3-f310-4ed2-9dec-1068a047ed69\" />\n\n<img width=\"2106\" height=\"939\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/975e9e63-1501-4ccd-8ec1-a19fcc92b532\" />\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nWhen you have several steps of the same type without aliases you can't understand what the logic is behind them without opening the configuration settings. See my example where I have 3 \"User attribute configured\" conditions displayed in a row. We usually use aliases to name the steps so that everyone who opens a flow could quickly scroll through it and understand how the logic works. Without aliases being visible on the preview it takes much more time to digest how the flow works especially then the flow like the one shown on the screenshots has 15 subflows, 18 executions and 16 conditions. Is it possible to display aliases on the preview as it was before?\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 9,
+   "id": "keycloak/keycloak#26810",
+   "url": "https://github.com/keycloak/keycloak/issues/26810",
+   "title": "Shorter lifespan for offline session cache entries in memory",
+   "created": "2024-02-06",
+   "first_post": "### Description\n\nsee https://github.com/keycloak/keycloak/discussions/24274\n\n### Discussion\n\nhttps://github.com/keycloak/keycloak/discussions/24274\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 10,
+   "id": "keycloak/keycloak#28493",
+   "url": "https://github.com/keycloak/keycloak/issues/28493",
+   "title": "Store external idp token: only once or delete after specific amount of time",
+   "created": "2024-04-07",
+   "first_post": "### Description\n\nWe need keycloak to store the tokens for external idp sessions - however after initial retrieving from our destination application (see: https://www.keycloak.org/docs/latest/server_development/#retrieving-external-idp-tokens) we want the token to be removed / deleted.\n\nProposed options:\n- store token only until first retrieval (return only once and then delete)\n- delete stored tokens after specific amount of time (cleanup)\n\nanother option would be to, store token only for the current session (in cache) and dont even persist the token to the database. this would be our favourite.\n\n### Motivation\n\nCurrently the token will be stored forever (token column in the federated_identity table) - which is a huge problem for us due to regulatory and privacy reasons).\n\n**We need the source IdP token, but we are not allowed to persist it in keycloak.**",
+   "first_post_cut": false
+  },
+  {
+   "order": 11,
+   "id": "keycloak/keycloak#31786",
+   "url": "https://github.com/keycloak/keycloak/issues/31786",
+   "title": "The console takes a very long time to display group members with LDAP provider",
+   "created": "2024-07-31",
+   "first_post": "### Description\n\nIHAC who has a lot of users and groups in LDAP and wants to sync Keycloak users/groups with LDAP federation provider.\nA group has hundreds of members, and the LDAP federation provider has tens of user-attribute-ldap-mappers.\nIn this case, the Keycloak console takes so long time to display group members in Manager>Groups>group>Members tab.\nI observed that thousands of deletes and inserts to the DB tables are performed (uncecessarily?) then, and they might be the casue.\nThis has a large impact on the usability of the solution for the customer.\nAre there any workarounds?\nIf no workaround, is it feasible to change the behavior not to perform deletes and inserts?\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 12,
+   "id": "keycloak/keycloak#25300",
+   "url": "https://github.com/keycloak/keycloak/issues/25300",
+   "title": "Deprecate offline session preloading",
+   "created": "2023-12-05",
+   "first_post": "### Description\n\nThe new default of Keycloak load offline sessions on demand, and not loading them at startup any more. The old code to preload them at startup should be removed. \n\n\n\n### Discussion\n\nhttps://github.com/keycloak/keycloak/discussions/25301\n\n### Motivation\n\nThe old default of preloading is still available and tested. This makes the code unnecessarily complex and more difficult to test. With a lot of offline token it also doesn't scale. \n\nWe also want eventually use the table structure and lookup functionality to work for all sessions, so this would be a training execerise.\n\n\n\n### Details\n\nThis issue is about checking that not using preloading works as expected in call cases, and makes preload deprecated for the next release so it can be eventually removed.\n\nOne known issue that is not supported without preloading is \n\nhttps://github.com/keycloak/keycloak/blob/a45934a762d8726d1cd3ea9c2c0e34e09dd5b849/model/infinispan/src/main/java/org/keycloak/models/sessions/infinispan/InfinispanUserSessionProvider.java#L387-L393",
+   "first_post_cut": false
+  },
+  {
+   "order": 13,
+   "id": "keycloak/keycloak#26250",
+   "url": "https://github.com/keycloak/keycloak/issues/26250",
+   "title": "OAuth 2.0 Grant Type SPI",
+   "created": "2024-01-17",
+   "first_post": "### Description\n\nCurrently, Keycloak implements eight OAuth 2.0 grant types, most of them being hardcoded into the TokenEndpoint class. A new SPI has been suggested to improve flexibility, maintainability and readiness for the emerging technologies.\n\n### Discussion\n\nhttps://github.com/keycloak/keycloak/discussions/26249\n\n### Motivation\n\n- Decouple grant logic from TokenEndpoint (which is ~1kLOC now) to make the code more clear and maintainable;\n- Simplify adding new grant types (e.g. `pre-authorized_code` for [OID4VCI](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html#name-pre-authorized-code-flow-2));\n- Support [OAuth 2.0 Extension Grants](https://datatracker.ietf.org/doc/html/rfc6749#section-4.5).\n\n### Details\n\n|||\n|--------|--------|\n| SPI name | oauth2-grant-type |\n| Package | org.keycloak.protocol.oidc.grants |\n| SPI class | org.keycloak.protocol.oidc.grants.OAuth2GrantTypeSpi |\n| Provider interface | org.keycloak.protocol.oidc.grants.OAuth2GrantType |\n| Naming convention for implementations | [...]GrantType <br>_(examples: AuthorizationCodeGrantType, RefreshTokenGrantType)_|",
+   "first_post_cut": false
+  },
+  {
+   "order": 14,
+   "id": "keycloak/keycloak#21194",
+   "url": "https://github.com/keycloak/keycloak/issues/21194",
+   "title": "Add way to generate uidNumber for LDAP",
+   "created": "2023-06-24",
+   "first_post": "### Description\n\nAdd ${RANDOM-NUMBER} as an option for hardcoded-ldap-attribute-mapper (${RANDOM} already exists) so it would generate a random (or sequential/from subset) number to use as uidNumber/gidNumber while creating a user in LDAP connected realm in KeyCloak interface.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nTo create a user in OpenLDAP one of required parameters to provide is `uidNumber` however there's no way currently to generate it as `${RANDOM}` gives a string of letters and numbers. So basically this would enable to add users through KeyCloak interface instead of having to do so through another app. \n\n### Details\n\nAnother cool addition would be to be able to specify a boundaries from which to generate the number (i.e. ${RANDOM:2000;4000}).  Or even have it sequential (i.e. last user's uidNumber+1).",
+   "first_post_cut": false
+  },
+  {
+   "order": 15,
+   "id": "keycloak/keycloak#16692",
+   "url": "https://github.com/keycloak/keycloak/issues/16692",
+   "title": "Add event on Ldap synchronization during user creation/update",
+   "created": "2023-01-30",
+   "first_post": "### Description\n\nCurrently Keycloak fires an admin event with only a count of added/updated/deleted users when a Ldap synchro is requested. It would be useful to have the details of the modified users.\n\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nFor instance, if we want to notify a third-party application of a user change, we can subscribe to a RabbitMQ event provider and see that changes where made, but there is no way to know which users are concerned by these changes.\n\n### Details\n\nA tentative PR is available here, but I wasn't sure if it was best to create individual events for each updated users, or one big event listing all the modifications. I opted for the first solution. Maybe there are some limitations on payload size?",
+   "first_post_cut": false
+  },
+  {
+   "order": 16,
+   "id": "keycloak/keycloak#21961",
+   "url": "https://github.com/keycloak/keycloak/issues/21961",
+   "title": "Allow to provider password to kcadm (keycloak-admin-cli) via environment variable",
+   "created": "2023-07-25",
+   "first_post": "### Description\n\nPlease allow us to provide the user password for `kcadm` also via the environment variable, not just `--password` option or interactively.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nSimplify using `kcadm` in scripts in a more secure way.\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 17,
+   "id": "keycloak/keycloak#19383",
+   "url": "https://github.com/keycloak/keycloak/issues/19383",
+   "title": "Search role by description",
+   "created": "2023-03-28",
+   "first_post": "### Description\n\nHi,\n\nIt would be handy to be able to search for a role by role description.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nThis would be useful if, for example, you have a lot of roles with clean descriptions and a person does not know exactly what the role is called, they could search the description to find out what roles might go with it.\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 18,
+   "id": "keycloak/keycloak#41526",
+   "url": "https://github.com/keycloak/keycloak/issues/41526",
+   "title": "MCP requirement - Token Audience Binding by RFC 8707 resource parameter",
+   "created": "2025-07-30",
+   "first_post": "### Description\n\nThe issue is created from the discussion in https://github.com/keycloak/keycloak/issues/41521 .\n\nThe issue aims to bind an access token with a resource server (or its resource) identified by a `resource` parameter defined by RFC 8707.\nThe way of binding is that Keycloak add a value of the parameter to `aud` claim in the access token (and a response of Token Introspection).\n\nI think there are two options to realize that:\n1. complying with RFC 8707: https://github.com/keycloak/keycloak/issues/14355\n2. other mechanizm like an Audience Mapper: https://github.com/keycloak/keycloak/issues/41527",
+   "first_post_cut": false
+  },
+  {
+   "order": 19,
+   "id": "keycloak/keycloak#30932",
+   "url": "https://github.com/keycloak/keycloak/issues/30932",
+   "title": "Drop and merge offline session caches",
+   "created": "2024-06-28",
+   "first_post": "### Description\n\nDrop the offline session and offline client session caches. \n\nThis data can be stored in the online sessions cache using composite keys.\n\n### Discussion\n\nhttps://github.com/keycloak/keycloak/discussions/30532\n\n### Acceptance criteria\n\n* In scope is the remote only Infinispan (new style), and embedded caches are out of scope\n* Out of scope: docs (as everything is still experimental)\n* Test suite should run in KCB and in Keycloak to accept the new compound keys (offline flag + UUID key)\n\n### Motivation\n\nThe motivation is to reduce the number of caches to configure and try to reduce the amount of memory (each cache has its overhead).\nUse cases like removing realm or users will require fewer network calls due to the number of caches it needs to check.\n\n### Details\n\nComposite key, using tuple `<uuid, offline>`, will help identify if the session is online or offline.",
+   "first_post_cut": false
+  },
+  {
+   "order": 20,
+   "id": "keycloak/keycloak#33200",
+   "url": "https://github.com/keycloak/keycloak/issues/33200",
+   "title": "Bulk delete for resources, scopes, permissions and policies via Admin REST API",
+   "created": "2024-09-23",
+   "first_post": "### Description\n\nPlease enable to delete all or multiple resources, scopes, permissions and policies via Admin REST API. The existing endpoints only allow to delete individual objects:\n\nDELETE /admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/resource/{resource-id}\nDELETE /admin/realms/{realm}/clients/{client-uuid}/authz/resource-server/scope/{scope-id}\nDELETE /auth/admin/realms/{realm}/clients/{client-id}/authz/resource-server/policy/{permission-id}\nDELETE /auth/admin/realms/{realm}/clients/{client-id}/authz/resource-server/policy/{policy-id}\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nFor updating our authorization configuration, we first delete all existing resources, scopes, permissions and policies and then import the new configuration via the JSON import feature. The prior deletion is necessary, as the JSON import does not delete objects that are not in the new configuration file and we could end up with obsolete objects in the authorization configuration.\n\nDeleting a significant amount of resources, scopes, permissions and policies with loops takes quite long (in our case several minutes) as each deletion is an individual request. This is problematic in production. The JSON import on the other side is really fast.\n\nIt would be great if the deletion process could be sped up.\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 21,
+   "id": "keycloak/keycloak#42597",
+   "url": "https://github.com/keycloak/keycloak/issues/42597",
+   "title": "Add GROUPS.reset-password-members scope for FGAP v2",
+   "created": "2025-09-13",
+   "first_post": "### Description\n\n## Summary\nAdd support for `GROUPS.reset-password-members` scope in Fine-Grained Admin Permissions (FGAP) v2 to allow administrators to set up permissions for resetting passwords of users who are members of specific groups.\n\n\n## Desired Behavior\nThe new scope should follow FGAP v2 principles:\n\n- **`deny-overrides`**: Explicit DENY policies always take precedence over ALLOW policies\n- **`scope-first`**: Specific scope policies are evaluated before falling back to broader permissions\n- **Group membership evaluation**: When checking `USERS.reset-password` permissions, the system should automatically check if the user is a member of any group that has `GROUPS.reset-password-members` policies\n\n## Proposed Solution\nAdd a new scope `reset-password-members` to the `GROUPS` resource type in `AdminPermissionsSchema` and create an alias relationship with the existing `USERS.reset-password` scope.\n\n### Technical Details\n1. **Add scope constant**: `RESET_PASSWORD_MEMBERS = \"reset-password-members\"`\n2. **Add to GROUPS resource type**: Include the new scope in the `GROUPS` resource type definition\n3. **Create alias relationship**: Map `USERS.RESET_PASSWORD` to `GROUPS.RESET_PASSWORD_MEMBERS` to enable automatic group-based permission evaluation\n\n### Expected Behavior\n- When an administrator creates a policy for `GROUPS.reset-password-members` on a specific group, all members of that group will automatically have `USERS.reset-password` permissions\n- The existing `USERS.reset-password` evaluation logic will automatically check group memberships through the alias mechanism\n- No changes required to existing password reset APIs or UI components\n\n## Acceptance Criteria\n- [ ] New `GROUPS.reset-password-members` scope is available in Admin Console\n- [ ] Administrators can create policies for this scope on groups\n- [ ] Group members automatically inherit password reset permissions based on group policies\n- [ ] `deny-overrides` and `scope-first` behavior is preserved\n- [ ] No breaking changes to existing functionality\n- [ ] Minimal code changes leveraging existing FGAP v2 alias mechanism\n\n## Related\n- Follow-up to PR #41904 (FGAP v2: Introduce RESET_PASSWORD scope and evaluation)\n- Addresses the group permission requirement mentioned in the original PR discussion\n\n\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\n## Motivation\nCurrently, password reset permissions in FGAP v2 are only available at the individual user level through the `USERS.reset-password` scope. However, administrators often need to manage password reset permissions for groups of users rather than individual users. This is particularly important for:\n\n- **Group-based access control**: Managing permissions for entire departments or teams\n- **Scalable administration**: Avoiding the need to create individual policies for each user\n- **Consistent security policies**: Applying uniform password reset policies across group members\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 22,
+   "id": "keycloak/keycloak#30937",
+   "url": "https://github.com/keycloak/keycloak/issues/30937",
+   "title": "Renaming a group is not propagated to LDAP with LDAP_ONLY mode",
+   "created": "2024-06-28",
+   "first_post": "### Before reporting an issue\n\n- [X] I have read and understood the above terms for submitting issues, and I understand that my issue may be closed without action if I do not follow them.\n\n### Area\n\nldap\n\n### Describe the bug\n\nThis is/might be related to #29099, but opening a separate issue for proper tracking.\nIf LDAP user federation is set up with an `ldap-group` mapper using Mode `LDAP_ONLY`, renaming a group gets not reflected to LDAP.\n\n### Version\n\n25.0.1\n\n### Regression\n\n- [ ] The issue is a regression\n\n### Expected behavior\n\nRenaming a group in Keycloak should be also rename the group in LDAP if Mode `LDAP_ONLY` is used in an `ldap-group` mapper the group is in scope of.\n\n### Actual behavior\n\nThe group gets renamed in Keycloak, but all federated users that were a member of the group prior to renaming are no longer a member of the renamed group.\nWhen syncing LDAP groups to Keycloak, the group naturally reappears under its old name.\n\n### How to Reproduce?\n\n1. Set up user federation with LDAP and add an `ldap-group` mapper for syncing LDAP groups to Keycloak\n2. Create a new group in Keycloak and add a federated (LDAP) user to it\n3. Rename the group\n4. The group is now empty\n5. Check LDAP directory: The group still exists under the old name, no group with the new name exists\n\n### Anything else?\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 23,
+   "id": "keycloak/keycloak#32232",
+   "url": "https://github.com/keycloak/keycloak/issues/32232",
+   "title": "SMTP client certificate authentication",
+   "created": "2024-08-19",
+   "first_post": "### Description\n\nWe are using Office365 as our SMTP server. In order to authenticate to this server we are required to use client certificate.\n\n### Discussion\n\nhttps://keycloak.discourse.group/t/send-certificate-signed-email-from-keycloak-to-smtp-server/3910\n\n### Motivation\n\n- This is an issue while trying connect Keycloak to Office 365 mail server. Office 365 is very popular among smaller and larger companies\n- Such feature is already supported by other producs (eg. [Grafana](https://grafana.com/docs/grafana/next/setup-grafana/configure-grafana/#cert_file-1))\n\n### Details\n\nThe easier way to implement that would be to introduce some folder where user can upload certificate and letter allow them to choose it (similarly like with themes). Maybe there should be separate folder for each realm due to security concerns.\nAlternative solution would be to allow user upload it through UI or API.\nFor sure at some point certificate will expire so it make sense to take that under consideration.",
+   "first_post_cut": false
+  },
+  {
+   "order": 24,
+   "id": "keycloak/keycloak#30889",
+   "url": "https://github.com/keycloak/keycloak/issues/30889",
+   "title": "associate default roles/groups for new registration based on conditions ",
+   "created": "2024-06-27",
+   "first_post": "### Description\n\nCurrently default same roles/ groups are associated to new registration irrespective of client/organisation/condition if we can have a way to define it conditionally like from which organisation it will belong or what client it is coming from will give more granular control.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nWe have multiple clients are being authenticated on a realm and require different user access on registration \n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 25,
+   "id": "keycloak/keycloak#24298",
+   "url": "https://github.com/keycloak/keycloak/issues/24298",
+   "title": "Google's OAuth Verification Request for ID Provider Google",
+   "created": "2023-10-25",
+   "first_post": "### Description\n\nGoogle takes issue with the Google \"G\" button/icon displayed in the standard Keycloak login screen with Google as enabled ID provider.\nGoogle refuses to verify their OAuth usage for an app, unless ALL Google related branding concurs with their guidelines:\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nGoogle will not verify leveraging their OAuth authentication mechanism, unless their branding guidelines are being followed perfectly.\n\n\n### Details\n\nHere's Google response for the OAuth App Verification process:\n\n----------------------\nYour app uses[ Profile and Email](https://developers.google.com/identity/protocols/oauth2/scopes#oauth2) scopes for Google user account sign-in, but the sign-in button does not follow the[ Google Sign-in Branding Guidelines](https://developers.google.com/identity/branding-guidelines). \nNext Steps\nPlease ensure that the sign-in button and any in-app branding (including in any buttons used to launch the Google Product OAuth integration) follow the[ Google APIs Branding Guidelines](https://about.google/brand-resource-center/guidance/apis/) and any product-specific branding guidelines, where applicable.\n--------------------\n\nSee screenshot\n<img width=\"437\" alt=\"image\" src=\"https://github.com/keycloak/keycloak/assets/78376287/333691d5-67df-4657-81a9-83e9f4ecc46a\">\n\n\nUnfortunately, it seems like the Google \"G\" icon cannot be changed within the login theme. \nWould it be possible to change the \"G\" icon to the Google approved version:\n\n[Approved \"G\" Icon](https://lh3.googleusercontent.com/COxitqgJr1sJnIDe8-jiKhxDx1FrYbtRHKJ9z_hELisAlapwE9LUPh6fcXIfb5vwpbMl4xl9H9TRFPc5NOO8Sb3VSgIBrfRYvW6cUA)\n\n(See [Google's Logo List](https://about.google/brand-resource-center/logos-list/))",
+   "first_post_cut": false
+  },
+  {
+   "order": 26,
+   "id": "keycloak/keycloak#38819",
+   "url": "https://github.com/keycloak/keycloak/issues/38819",
+   "title": "Make sure that there is single audience allowed by default in JWT tokens sent to client authentication",
+   "created": "2025-04-10",
+   "first_post": "### Description\n\nThere are changes in the OIDC specification, which try to make sure that validation of the `audience` is more strict during the client authentication with JWT tokens. More context about this is in this issue: https://github.com/keycloak/keycloak/issues/38751 .\n\nAs a first for Keycloak 26.2 we would do:\n- Make sure that JWT client authentication allows only single audience being in the JWT token by default.\n- There would be single option at the server level, which will allow to have this check to be less strict and allow multiple audiences in the JWT token. But this option would be disabled by default\n- We will document that in the Keycloak 26.2 release notes and upgrading guide. With the note that option would be probably removed in Keycloak 27\n\n### Discussion\n\nhttps://github.com/keycloak/keycloak/pull/38754 (It is the PR, but contains some discussion)\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 27,
+   "id": "keycloak/keycloak#28862",
+   "url": "https://github.com/keycloak/keycloak/issues/28862",
+   "title": "Improve persistent sessions DB throughput for logins/logouts by batching",
+   "created": "2024-04-18",
+   "first_post": "### Description\n\nAs a follow-up to #28501, use batching for also logins/logouts. As an enhancement to the previous ticket, instead of firing off the tasks and don't wait for their completion, for logins/logouts we wait for their completion to ensure their data reaches both the database, and all caches before returning to the user. \n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nCurrently we have one DB transaction per login and logout, leading to a lot of IOPS on the database. When the load increases, the IOPS increase linearly.\n\nWith the batching, the number of IOPS will after an initial increase stay constant as the number of commits reaches its maximum and the size of the batches increases to the current maximum of 100. \n\nWhile this is the way it works for the database, it will not work as ideally for writing to Infinispan (especially the other site's infinispan), as those writes do not benefit from the bundling.\n\nExample (ideal world): With the time to complete a batch in 100 ms, and 200 logins per second, there will be up to 10 batches processed per second, with 20 items in each batch. \n\nWhile this optimizes the throughput especially in high load environments, we will see the average and tail latencies increase in the order of the time it needs to write a batch. With small systems with a small number of logins/logouts/refreshes per second, the added latency and tail latency will be minimal, and it will increase with the load. \n\n\n### Details\n\nI'll prepare a PR.",
+   "first_post_cut": false
+  },
+  {
+   "order": 28,
+   "id": "keycloak/keycloak#38336",
+   "url": "https://github.com/keycloak/keycloak/issues/38336",
+   "title": "Subject impersonation token exchange",
+   "created": "2025-03-21",
+   "first_post": "### Description\n\nEpic created as a follow-up to https://github.com/keycloak/keycloak/issues/31546 to collect tasks related to Impersonation token exchange.\n\nEpic contains the tasks related to [impersonation](https://www.keycloak.org/securing-apps/token-exchange#_impersonation) or [direct-naked](https://www.keycloak.org/securing-apps/token-exchange#_direct_naked_impersonation) impersonation. Those are scenarios where the subject of the token is changed. So it is NOT the [impersonation mentioned in the token-exchange specification](https://datatracker.ietf.org/doc/html/rfc8693#name-delegation-vs-impersonation) (That one is considered standard token exchange as it is specification compliant).\n\n### Note\n\nRelated use-case to subject impersonation is the [delegation](https://github.com/keycloak/keycloak/issues/38279) , which is also supported in the token exchange specification.\n\n### Other issue related to Subject-impersonation token exchange\n- [ ] #38279\n- [x] #28440\n- [ ] #17668\n- [ ] #16294\n- [ ] #35902\n- [ ] #25367",
+   "first_post_cut": false
+  },
+  {
+   "order": 29,
+   "id": "keycloak/keycloak#41162",
+   "url": "https://github.com/keycloak/keycloak/issues/41162",
+   "title": "Request for Continued Support of Legacy Token Exchange V1 Feature",
+   "created": "2025-07-15",
+   "first_post": "### Description\n\nDear Keycloak Development Team,\n\nI hope this message finds you well.\n\nI am writing on behalf of my company, as well as representing the interests of many Japanese enterprises that are currently using Keycloak in their systems.\n\nWe have been relying on the Legacy Token Exchange: Version 1 (V1) feature, which we understand is currently marked as a \"preview\" feature. There is some concern within our organization and among our peers in Japan regarding its future, as it is an important part of our infrastructure.\n\nIf possible, we would be grateful if you could consider making this feature officially supported in future releases. Alternatively, if it must remain as a preview, we sincerely hope that you might consider maintaining it for the foreseeable future, or at least notifying us well in advance if there are any plans to deprecate or remove it. This would allow us and many other businesses in Japan to prepare and adapt accordingly.\n\nWe truly appreciate the great work your team has been doing on Keycloak and hope that you will consider our request. Thank you very much for your attention and understanding.\n\nBest regards",
+   "first_post_cut": false
+  },
+  {
+   "order": 30,
+   "id": "keycloak/keycloak#17869",
+   "url": "https://github.com/keycloak/keycloak/issues/17869",
+   "title": "Update tooltips for \"Signature algorithm\" for SAML client and SAML Identity provider",
+   "created": "2023-01-10",
+   "first_post": "### Description\n\nDuring the work on https://github.com/keycloak/keycloak/issues/16240, there was deprecation of the algorithms `RSA_SHA1` and `DSA_SHA1` as signature algorithms for the options:\n- Option \"Signature algorithm\" of SAML client\n- Option \"Signature algorithm\" of SAML Identity provider\n\nThe corresponding codebase PR is here and it contains update of the tooltip with the note about deprecated algorithms https://github.com/keycloak/keycloak/pull/16273/files .\n\nThis tooltip needs to be changed also in the new admin console and this task is for the new admin console update.\n\nNote that https://github.com/keycloak/keycloak/pull/16273 changes single tooltip `signature-algorithm.tooltip`  because old admin console maps both the \"Signature algorithm\" option of SAML client and SAML identity provider to the same label and tooltip. In case that new admin console uses different tooltip keys for both, it will be good to update both.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 31,
+   "id": "keycloak/keycloak#35888",
+   "url": "https://github.com/keycloak/keycloak/issues/35888",
+   "title": "Organization mapping on LDAP users",
+   "created": "2024-12-13",
+   "first_post": "### Description\n\nI have spent the past week learning about Keycloak and about how to integrate it as my employer's auth provider. I've been really positively impressed by the organizations feature. But in the end I ran into a possible blocker. \nIf I have an enterprise customer who demands to connect their user directory via LDAP, the users would be automatically merged into the realm, while I would need them to go directly into an organization. \nI tried exploring the mapper options but I didn't find anything that would suggest this is possible.\nIs this something that is possibly mentioned in the organizations roadmap and that I failed to see? Or if i plan to use the organizations I better build an automation on my own?\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nI want to use the organizations feature but I am afraid that I will find myself constrained when onboarding customers requiring authentication via user federation \n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 32,
+   "id": "keycloak/keycloak#25057",
+   "url": "https://github.com/keycloak/keycloak/issues/25057",
+   "title": "Inconsistent behaviour on getting user permissions using authorization",
+   "created": "2023-11-27",
+   "first_post": "### Before reporting an issue\n\n- [X] I have read and understood the above terms for submitting issues, and I understand that my issue may be closed without action if I do not follow them.\n\n### Area\n\nauthorization-services\n\n### Describe the bug\n\nOn a confidential client using Authorization, create one resource with 2 scopes and User-Managed Access Enabled:\n\n![image](https://github.com/keycloak/keycloak/assets/28605810/de4a3830-480f-4aec-a85c-a673628dfdbd)\n\n\nAssign the user to the permission and just one of the scopes(in my case i have assigned the scope1):\n\n```\n#!/bin/bash\nexport REALM=\"permissions-test\"\nexport CLIENT_ID=\"permission-client-default\"\nexport CLIENT_SECRET=\"HumjZDHltnIixH3kLvrrfKDvPw2Q59td\"export ACCESS_TOKEN=$( \n  curl \\\n    -d \"client_id=${CLIENT_ID}\" \\\n    -d \"client_secret=${CLIENT_SECRET}\" \\\n    -d \"grant_type=client_credentials\" \\\n    \"http://localhost:8080/auth/realms/${REALM}/protocol/openid-connect/token\" \\\n  | jq -r '.access_token'\n)\n\ncurl -X POST \"http://localhost:8080/auth/realms/${REALM}/authz/protection/permission/ticket\" \\\n     -H \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n     -H \"Content-Type: application/json\" \\\n     -d '{ \"resource\": \"8f6ccd63-8399-4266-aae4-a919c9d8776d\", \"requester\": \"084db0fc-4331-4241-9c22-89f84b8e522d\", \"granted\": true, \"scopeName\": \"scope1\" }' | jq   \n\n{\n  \"id\": \"47c4e482-e01d-4ef4-8dd6-277a47d634a8\",\n  \"owner\": \"4a6cc3bb-9b19-4107-8a64-f36fcfbd5505\",\n  \"resource\": \"8f6ccd63-8399-4266-aae4-a919c9d8776d\",\n  \"scope\": \"bf5981fd-84c2-4e5e-b75c-9b993063d1cb\",\n  \"granted\": true,\n  \"requester\": \"084db0fc-4331-4241-9c22-89f84b8e522d\"\n}\n```\n\nAfter that, query the permission by Id and by Name:\n```\n\nexport REALM=\"permissions-test\"\nexport CLIENT_ID=\"permission-client-default\"\nexport CLIENT_SECRET=\"HumjZDHltnIixH3kLvrrfKDvPw2Q59td\"\nexport TEST_USER=\"testuser\"\nexport TEST_USER_PASSWORD=\"abc123\"\nexport RESOURCE_ID=\"8f6ccd63-8399-4266-aae4-a919c9d8776d\"                 \nexport RESOURCE_NAME=\"test\"\n\nexport ACCESS_TOKEN=$(                                                       curl \\\n    -d \"client_id=${CLIENT_ID}\" \\\n    -d \"client_secret=${CLIENT_SECRET}\" \\\n    -d \"grant_type=password\" \\\n    -d \"username=${TEST_USER}\" \\\n    -d \"password=${TEST_USER_PASSWORD}\" \\\n    \"http://localhost:8080/auth/realms/${REALM}/protocol/openid-connect/token\" \\\n  | jq -r '.access_token' \\\n)\n\ncurl -X POST http://localhost:8080/auth/realms/${REALM}/protocol/openid-connect/token \\\n  -H \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --data \"grant_type=urn:ietf:params:oauth:grant-type:uma-ticket\" \\\n  --data \"audience=${CLIENT_ID}\" \\\n  --data \"permission=${RESOURCE_ID}\" \\\n  --data \"response_mode=permissions\" \\\n| jq\n\n# Result by resourceID:\n[\n  {\n    \"scopes\": [\n      \"scope1\"\n    ],\n    \"rsid\": \"8f6ccd63-8399-4266-aae4-a919c9d8776d\",\n    \"rsname\": \"test\"\n  }\n]\n\n\n\ncurl -X POST http://localhost:8080/auth/realms/${REALM}/protocol/openid-connect/token \\\n  -H \"Authorization: Bearer ${ACCESS_TOKEN}\" \\\n  --data \"grant_type=urn:ietf:params:oauth:grant-type:uma-ticket\" \\\n  --data \"audience=${CLIENT_ID}\" \\\n  --data \"permission=${RESOURCE_NAME}\" \\\n  --data \"response_mode=permissions\" \\\n| jq    \n\n# Result by resourceName:\n[\n  {\n    \"scopes\": [\n      \"scope1\",\n      \"scope2\"\n    ],\n    \"rsid\": \"8f6ccd63-8399-4266-aae4-a919c9d8776d\",\n    \"rsname\": \"test\"\n  }\n]\n```\n\nEven that i have assigned just `scope1` to the `test` resource. When calling the permissions endpoint using the resourceName, both scopes are retrieved.\n\n\n\n### Version\n\n23.0.0\n\n### Expected behavior\n\nOnly the scope assigned to the user should be retrieved by resource name or resource id.\n\n### Actual behavior\n\nBoth scopes are retrieved when using resource name.\n\n### How to Reproduce?\n\nCreate a confidential client with authorization enabled. Create one resource and 2 scopes. Assigned both scopes to the resource.\nGive a permission ticket to the user using the resource and one of the scopes.\n\n### Anything else?\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 33,
+   "id": "keycloak/keycloak#20036",
+   "url": "https://github.com/keycloak/keycloak/issues/20036",
+   "title": "upgrade OIDC/SAML/SPI filter adapter to jakarta.servlet 5.0.0",
+   "created": "2023-04-28",
+   "first_post": "### Description\n\nIt would be great if we could upgrade all the adapters  servlet filters for OIDC, saml  to run with servlet 5.0 (jakarta.servlet) \n\n### Discussion\n\n_No response_\n\n### Motivation\n\nI need to upgrade  my servlet application on new version of tomcat 10 jdk 17 \n\n### Details\n\nUse the migration tool https://github.com/apache/tomcat-jakartaee-migration",
+   "first_post_cut": false
+  },
+  {
+   "order": 34,
+   "id": "keycloak/keycloak#24139",
+   "url": "https://github.com/keycloak/keycloak/issues/24139",
+   "title": "LDAP: Do not import users when searching",
+   "created": "2023-10-19",
+   "first_post": "### Description\n\nI have a LDAP User federation configured, using Kerberos.\n\nAs far as I understand the plethora of LDAP settings and the corresponding keycloak behaviour, I cannot have all three of the following conditions:\n\n* Ability to add groups to the user on the keycloak-side (i. e. Edit-mode=UNSYNCED)\n* Import the LDAP user into the keycloak DB on login (Import users = on ?)\n* Do not auto import users from LDAP when searching for users in the keycloak admin backend(?)\n\n\nHow disable the latter?\n\n\nThanks for your advice or your enhancement regarding this request.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nI simply do not want to import personal data from the LDAP that I clearly do not want and need, also having in mind the GRPR.\n\n\n### Details\n\nSuggestion\n* Clearly state in the manual \n  * what the \"import users\" setting does,\n  * that even a search triggers user importing,\n* Offer a setting to turn the latter off(?)",
+   "first_post_cut": false
+  },
+  {
+   "order": 35,
+   "id": "keycloak/keycloak#31985",
+   "url": "https://github.com/keycloak/keycloak/issues/31985",
+   "title": "Allow to map e-mail (as username) with \"Username Template Importer\" for SAML IDP",
+   "created": "2024-08-07",
+   "first_post": "### Description\n\nWe have \"Email as username\" enabled.\nNow we have configured a SAML-IDP (Azure) that sends an E-Mail-Address as subject-NameID. \nNow we would like to map the e-mail to the username and the email-attribute of the user. This is currently not possible with the \"Username Template Importer\"-mapper, as it does only allow \"LOCAL, BROKER_ID, and BROKER_USERNAME\" as a target. \nSo the first-login-flow fails with error \"Email is null\".\n\nSo it would be great, if \"EMAIL\" could get added as Target in the mapper. \n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nThis will allow to use the subject-NameID for SAML IDP to get a username that is an email.\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 36,
+   "id": "keycloak/keycloak#19650",
+   "url": "https://github.com/keycloak/keycloak/issues/19650",
+   "title": "Supporting reference access/refresh tokens",
+   "created": "2023-04-11",
+   "first_post": "### Description\n\nCurrently, Keycloak only supports a self-contained token. How about supporting also reference token?\n\nDiscussion: https://github.com/keycloak/keycloak/discussions/19649\n\nI have already implemented PoC codes for it the by following the specifications and confirmed that they work well as I expected.\n\n### How to manage the cache holding relationship between a self-contained token and a reference token\n  - Keycloak does not hold such the cache by itself. A user of Keycloak who wants to use a reference token needs to prepare the cache. Keycloak only defines I/F with the cache.\n\n### Target tokens\n  - an access token and a refresh token returned from Token endpoint (excluding an access token returned in an authorization response by OIDC Hybrid flow).\n\n### Keycloak -> a client - converting a self-contained token to a reference token:\n  1. Generating and returning an access/refresh token:\n   - Endpoint: Token endpoint\n   - Protocol flow: Authorization code flow, Device authorization flow, OIDC Backchannel authentication flow (CIBA)\n  2. Re-generating and returning an access/refresh token:\n   - Endpoint: Token endpoint\n   - Protocol flow: Token refresh\n\n###  A client/resource server -> Keycloak - converting a reference token to a self-contained token:\n  1. Receiving a token refresh request:\n   - Endpoint: Token endpoint\n   - Token: a refresh token\n   - Protocol flow: Token refresh\n  2. Receiving a token introspect request:\n   - Endpoint: Token Introspection endpoint\n   - Token: an access token, a refresh token\n   - Protocol flow: Token introspection\n  3. Receiving a UserInfo request:\n   - Endpoint: UserInfo endpoint\n   - Token: an access token\n   - Protocol flow: UserInfo request\n  4. Receiving a token revoke request:\n   - Endpoint: Token revocation endpoint\n   - Token: an access token, a refresh token\n   - Protocol flow: Token revoke request\n  5. Receiving a backchannel logout (legacy) request:\n   - Endpoint: Logout endpoint\n   - Token: a refresh token\n   - Protocol flow: Backchannel logout (legacy, not OIDC for logout compliant)\n\n ### How to convert a self-contained token to a reference token and vise versa:\n  - Abstract class of client policies' executor (SPI provider)\n\n ### How to generate a reference token\n  - Concrete class of client policies' executor (SPI provider), so a user of Keycloak can customize it.\n\n ### How to define and implement I/F an external cache holding relationship between a self-contained token and a reference token:\n  - Concrete class of client policies' executor (SPI provider), so a user of Keycloak can customize it.\n\n### Actual reference implementation of such the I/F with the cache:\n  - I/F: REST API\n    - bind and store the relationship between a self-contained token and a reference token\n      - Request (application/json): a reference token, a self-contained token\n      - Method: POST\n      - Response\n        - 204 No Content\n        - 400 Bad Request\n        - 500 Internal Server Error\n    - get the self-contained token bound with the reference token\n      - Request: the reference token\n      - Method: GET\n      - Response (application/json)\n        - 200 OK: the self-contained token\n        - 400 Bad Request\n        - 500 Internal Server Error\n\n### Actual reference implementation of a reference token\n - Format: \"jti\" claim value of a self-contained token\n\n### Discussion\n\nhttps://github.com/keycloak/keycloak/discussions/19649\n\n### Motivation\n\n  - Privacy: Some use cases require not including sensitive data like Personal Identifiable Information (PII) in an access token.\n  - Confidentiality: Not disclosing information which a resource server only need to know to 3rd party entities like clients.\n  - Security requirement: Some use cases requires a reference token as their requirement.\n\n### Details\n\n - Cache: Keycloak does not implement such the cache by itself. Instead of it, Keycloak defines I/F with the cache and a user of Keycloak prepares it implementing the I/F, which burdens a user of Keycloak who want to use a reference token. However, Keycloak itself and other user who uses a self-contained token as usual are not affected by supporting a reference token.\n - Non-invasive way: a reference token is realized by client policies, which means that Keycloak's body codes and other user who uses a self-contained token as usual are not affected by supporting a reference token.\n - Flexibility: by using client policies, it is easy to specify which clients use a reference token. Namely, we can select using a reference token or a self-contained token per client.\n - Flexibility: a user of Keycloak can implement their own I/F with the cache as a SPI provider.",
+   "first_post_cut": false
+  },
+  {
+   "order": 37,
+   "id": "keycloak/keycloak#22962",
+   "url": "https://github.com/keycloak/keycloak/issues/22962",
+   "title": "SAML Responses with Invalid Signatures",
+   "created": "2023-09-05",
+   "first_post": "### Before reporting an issue\n\n- [X] I have searched existing issues\n- [X] I have reproduced the issue with the [latest nightly release](https://github.com/keycloak/keycloak/releases/tag/nightly)\n\n### Area\n\nsaml\n\n### Describe the bug\n\nKeycloak generates SAML responses with invalid signatures.\n\n### Version\n\n22.0.1\n\n### Expected behavior\n\nKeycloak should generate SAML responses with valid signatures.\n\n### Actual behavior\n\nKeycloak generates SAML responses with invalid signatures.\n\n### How to Reproduce?\n\n1. Start Keycloak\n\n   ```console\n   $ docker run -p 8080:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin quay.io/keycloak/keycloak:nightly start-dev\n   ```\n\n2. Visit <http://127.0.0.1:8080/>\n\n3. Sign into the **Administration Console** with `admin`/`admin`.\n\n4. **Create Realm**: `myrealm`.\n\n5. Create user & credentials: **Users > Add user** / **Credentials > Set password** (Set **Temporary** to **off**).\n\n6. Create SAML client: **Clients > Create client**\n\n   - Client type: SAML\n   - Client ID: https://samltool.io/\n   - Valid redirect URIs: https://samltool.io/\n   - IDP-Initiated SSO URL name: samltool\n   \n   **Advanced > Assertion Consumer Service Redirect Binding URL:** https://samltool.io/\n\n7. Initiate a IdP-Initiated SSO: <http://127.0.0.1:8080/realms/myrealm/protocol/saml/clients/samltool>\n\nsamltool.io will report the following error:\n\n```\nSAML Response\nInvalid Signature\nXMLJS0013: Cryptographic error: Invalid digest for uri '#ID_371be8ae-4f47-4bee-855d-698acbce2360'. Calculated digest is vDpFMzOVbR8zPAJ6a6gVCDe6/LV0JsyCAuLHfvmrBRg= but the xml to validate supplies digest RVVGraOd1sLbKqICJqcGkviV+k8n73u/Bo4me3a21u0=\n```\n\n### Anything else?\n\nIt isn’t only samltool.io that finds the signatures invalid. https://github.com/node-saml/node-saml runs into the same issue. Oddly enough, https://www.samltool.com/validate_response.php considers the signature valid 🤷‍♂️",
+   "first_post_cut": false
+  },
+  {
+   "order": 38,
+   "id": "keycloak/keycloak#31548",
+   "url": "https://github.com/keycloak/keycloak/issues/31548",
+   "title": "Add issued_token_type to token-exchange response",
+   "created": "2024-07-23",
+   "first_post": "### Description\n\nWe must  add the `issued_token_type` to the `access_token_response` for token_exchange.\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nThe [RFC8693](https://datatracker.ietf.org/doc/html/rfc8693#section-2.2.1) requires that a successful token-exchange response cotains the `issued_token_type` field.\n\nHowever, in the current Keycloak implementation the required `issued_token_type` field is not part of the response for internal-to-internal token exchange.\n\n\n### Details\n\nExample access_token_response after token exchange: \nhttps://gist.github.com/thomasdarimont/e2082fa7076f27dae42efd8f5d16785f \n\nAn example for how this should look like can be found in authlete. Authlete lists the `issued_token_type` field in their token-exchange documentation: https://www.authlete.com/developers/token_exchange/",
+   "first_post_cut": false
+  },
+  {
+   "order": 39,
+   "id": "keycloak/keycloak#30863",
+   "url": "https://github.com/keycloak/keycloak/issues/30863",
+   "title": "Keycloak only displaying KeyDescriptor use=\"signing\" and no use=\"encryption\"",
+   "created": "2024-06-27",
+   "first_post": "### Description\n\nWe are currently experiencing an issue with our SAML integration where the Identity Provider (IDP) is unable to decrypt messages. Our SAML metadata only includes a KeyDescriptor for signing, and it is essential to also include a KeyDescriptor for encryption to ensure proper decryption of messages.\n\nHere the encryption key is missing: https://keycloak.sharing-codeability.uibk.ac.at/auth/realms/gitsearch/protocol/saml/descriptor\n\nWhich results in the following exception:\n\n```\n2024-06-27 10:17:47,825 WARN  [org.keycloak.broker.saml.SAMLEndpoint] (executor-thread-13) Not possible to decrypt SAML assertion. Please check realm keys of usage ENC in the realm 'gitsearch' and make sure there is a key able to decrypt the assertion encrypted by identity provider 'idp_uibk_ac_at_idp_shibboleth': org.keycloak.saml.common.exceptions.ProcessingException: PL00102: Processing Exception:\n        at org.keycloak.saml.common.DefaultPicketLinkLogger.processingError(DefaultPicketLinkLogger.java:165)\n        at org.keycloak.saml.processing.core.util.XMLEncryptionUtil.decryptElementInDocument(XMLEncryptionUtil.java:308)\n        at org.keycloak.saml.processing.core.saml.v2.util.AssertionUtil.decryptAssertion(AssertionUtil.java:612)\n        at org.keycloak.broker.saml.SAMLEndpoint$Binding.handleLoginResponse(SAMLEndpoint.java:475)\n        at org.keycloak.broker.saml.SAMLEndpoint$Binding.handleSamlResponse(SAMLEndpoint.java:697)\n        at org.keycloak.broker.saml.SAMLEndpoint$Binding.execute(SAMLEndpoint.java:288)\n        at org.keycloak.broker.saml.SAMLEndpoint.postBinding(SAMLEndpoint.java:193)\n        at org.keycloak.broker.saml.SAMLEndpoint$quarkusrestinvoker$postBinding_e2ae3e4e98121b36952f2279cd4bb60100612099.invoke(Unknown Source)\n        at org.jboss.resteasy.reactive.server.handlers.InvocationHandler.handle(InvocationHandler.java:29)\n        at io.quarkus.resteasy.reactive.server.runtime.QuarkusResteasyReactiveRequestContext.invokeHandler(QuarkusResteasyReactiveRequestContext.java:141)\n        at org.jboss.resteasy.reactive.common.core.AbstractResteasyReactiveContext.run(AbstractResteasyReactiveContext.java:147)\n        at io.quarkus.vertx.core.runtime.VertxCoreRecorder$14.runWith(VertxCoreRecorder.java:582)\n        at org.jboss.threads.EnhancedQueueExecutor$Task.run(EnhancedQueueExecutor.java:2513)\n        at org.jboss.threads.EnhancedQueueExecutor$ThreadBody.run(EnhancedQueueExecutor.java:1538)\n        at org.jboss.threads.DelegatingRunnable.run(DelegatingRunnable.java:29)\n        at org.jboss.threads.ThreadLocalResettingRunnable.run(ThreadLocalResettingRunnable.java:29)\n        at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)\n        at java.base/java.lang.Thread.run(Thread.java:1583)\nCaused by: java.lang.RuntimeException: Cannot decrypt element in document\n```\n\n\n### Discussion\n\n_No response_\n\n### Motivation\n\n_No response_\n\n### Details\n\n_No response_",
+   "first_post_cut": false
+  },
+  {
+   "order": 40,
+   "id": "keycloak/keycloak#25626",
+   "url": "https://github.com/keycloak/keycloak/issues/25626",
+   "title": "[Admin UI] In authentication flow details, sub-flow addition modal should display the flowType even if there is only one available",
+   "created": "2023-12-15",
+   "first_post": "### Description\n\nCurrently, by default, the only `org.keycloak.authentication.FormAuthenticatorFactory` is `org.keycloak.authentication.forms.RegistrationPage` (having provider id `registration-page-form`).\n\nWhen we want to add a sub-flow of type `Form`, the following modal is displayed:\n\n![image](https://github.com/keycloak/keycloak/assets/2890843/886038c9-692a-4487-98ad-92d908eb150d)\n\nValidating the modal will implicitely lead to the addition of flow having `registration-page-form` as a `form provider`. Here is the http request payload sent by the browser when the modal is validated:\n\n```json\n{\"alias\":\"foo\",\"description\":\"\",\"provider\":\"registration-page-form\",\"type\":\"form-flow\"}\n```\n\nIMO, this is a bad UX.\n\n### Discussion\n\n_No response_\n\n### Motivation\n\nAs an admin, I want to easily understand what form provider will be bound to the sub-flow I am creating .\n\n### Details\n\nThe issue seems to be caused by the condition at https://github.com/keycloak/keycloak/blob/14fd61bacc5d94e5a4f59f023d8e5dbfef8dd8f7/js/apps/admin-ui/src/authentication/components/modals/AddSubFlowModal.tsx#L167-L177\n\nIMO, an `else if (formProviders.length === 1)` that will display the single `form provider` label should be added.",
+   "first_post_cut": false
+  }
+ ]
+}

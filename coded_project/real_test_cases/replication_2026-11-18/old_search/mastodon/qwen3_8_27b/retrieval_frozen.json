@@ -1,0 +1,52 @@
+{
+ "MT-RP-001": {
+  "query_text": "Granular permissions for trends administration",
+  "n_chunks": 5,
+  "n_code_chunks_guess": 0,
+  "above_threshold": 5,
+  "retrieval_ms": 164614.0,
+  "context_chars": 1239,
+  "context_sha256": "c77ae4ac4d1aef50b63bb47a876ae80f35edbe7eab8f53113c56cecb35e181da",
+  "context": "### [1] Trends.jsx:25 > Trends.jsx:25 (Relevance: 0.55)\n### code search hit (pattern: 'admin/trends')\nFile: app/javascript/mastodon/components/admin/Trends.jsx:25\n```\napi(false).get('/api/v1/admin/trends/tags', { params: { limit } }).then(res => {\n```\n\n\n---\n\n### [2] navigation.rb:48 > navigation.rb:48 (Relevance: 0.55)\n### code search hit (pattern: 'admin/trends')\nFile: config/navigation.rb:48\n```\ns.item :statuses, safe_join([material_symbol('chat_bubble'), t('admin.trends.statuses.title')]), admin_trends_statuses_path, highlights_on: %r{/admin/trends/statuses}\n```\n\n\n---\n\n### [3] navigation.rb:49 > navigation.rb:49 (Relevance: 0.55)\n### code search hit (pattern: 'admin/trends')\nFile: config/navigation.rb:49\n```\ns.item :tags, safe_join([material_symbol('tag'), t('admin.trends.tags.title')]), admin_trends_tags_path, highlights_on: %r{/admin/trends/tags}\n```\n\n\n---\n\n### [4] account.rb:180 > account.rb:180 (Relevance: 0.55)\n### code search hit (pattern: 'role|permission|grant|authorize')\nFile: app/models/account.rb:180\n```\n:role,\n```\n\n\n---\n\n### [5] account_filter.rb:7 > account_filter.rb:7 (Relevance: 0.55)\n### code search hit (pattern: 'role|permission|grant|authorize')\nFile: app/models/account_filter.rb:7\n```\nrole_ids\n```\n"
+ },
+ "MT-RP-002": {
+  "query_text": "Webhooks for media attachments",
+  "n_chunks": 3,
+  "n_code_chunks_guess": 0,
+  "above_threshold": 3,
+  "retrieval_ms": 3649.5,
+  "context_chars": 510,
+  "context_sha256": "789a62ff0119628cb7cc537f313c553715bb76e4ca1cfd3a5297bd51235652f3",
+  "context": "### [1] user_posting.md > Attachments {#attachments} (Relevance: 0.44)\nSection: Attachments {#attachments}\n\nYou can attach either files or a poll to your status.\n\n---\n\n### [2] user.rb:124 > user.rb:124 (Relevance: 0.55)\n### code search hit (pattern: 'trigger_webhook')\nFile: app/models/user.rb:124\n```\nafter_create_commit :trigger_webhooks\n```\n\n\n---\n\n### [3] user.rb:529 > user.rb:529 (Relevance: 0.55)\n### code search hit (pattern: 'trigger_webhook')\nFile: app/models/user.rb:529\n```\ndef trigger_webhooks\n```\n"
+ },
+ "MT-RP-003": {
+  "query_text": "Audit log entry when report statuses change",
+  "n_chunks": 1,
+  "n_code_chunks_guess": 0,
+  "above_threshold": 1,
+  "retrieval_ms": 3924.6,
+  "context_chars": 773,
+  "context_sha256": "78d69a6fd133b930fe645d48d6fdbdc0a3619da3d0c37497e79d30faf1cd33be",
+  "context": "### [1] spec_activitypub.md > Status federation {#status} > Supported activities for statuses (Relevance: 0.41)\nSection: Status federation {#status} > Supported activities for statuses\n\nCreate\n: Transformed into a status and saved into database\n\nDelete\n: Removes a status from the database\n\nLike\n: Transformed into a favourite on a status\n\nAnnounce\n: Transformed into a boost on a status\n\nUpdate\n: Refresh vote count on polls. As of Mastodon 3.5.0: edit statuses when the `updated` timestamp is present.\n\nUndo\n: Undo a previous Like or Announce.\n\nFlag\n: Transformed into a report to the moderation team. See the [Reports](#Flag) extension for more information.\n\nQuoteRequest\n: Request approval for a quote post. See the [Quote posts](#Quote) extension for more information."
+ },
+ "MT-RP-004": {
+  "query_text": "Split Manage Federation into granular permissions",
+  "n_chunks": 8,
+  "n_code_chunks_guess": 0,
+  "above_threshold": 8,
+  "retrieval_ms": 2951.0,
+  "context_chars": 5537,
+  "context_sha256": "99563705ef0a1834fadcdb4c122e01f796f6e082d3f929ab9264eb4bb5d0c06e",
+  "context": "### [1] spec_activitypub.md > Profile federation {#profile} > Supported activities for profiles (Relevance: 0.42)\nSection: Profile federation {#profile} > Supported activities for profiles\n\nFollow\n: Indicate interest in receiving status updates from a profile.\n\nAccept/Reject\n: Used to approve or deny Follow activities. Unlocked accounts will automatically reply with an Accept, while locked accounts can manually choose whether to approve or deny a follow request.\n\nAdd/Remove\n: Manage pinned posts and featured collections.\n\nUpdate\n: Refresh account details\n\nDelete\n: Remove an account from the database, as well as all of their statuses.\n\nUndo\n: Undo a previous Follow, Accept Follow, or Block.\n\nBlock\n: Signal to a remote server that they should hide your profile from that user. Not guaranteed. See [Remote blocking](#Block) for more information.\n\nFlag\n: Report a user to their moderation team. See the [Reports](#Flag) extension for more information.\n\nMove\n: Migrate followers from one account to another. Requires `alsoKnownAs` to be set on the new account pointing to the old account.\n\n---\n\n### [2] account.rb:180 > account.rb:180 (Relevance: 0.55)\n### code search hit (pattern: 'permission|grant|role|access_control')\nFile: app/models/account.rb:180\n```\n:role,\n```\n\n\n---\n\n### [3] admin_config.md > Basic {#basic} > Federation and display {#federation} (Relevance: 0.42)\nSection: Basic {#basic} > Federation and display {#federation}\n\nsome useful functionality even with up-to-date servers since linked-data signatures are used to make public conversation threads more complete; and because an authentication mechanism on public content means no caching is possible, it comes with an increased computational cost. {{</ hint >}}\n\n{{< hint style=\"warning\" >}}\nSecure mode does not hide HTML representations of public posts and profiles. HTML is a more lossy format compared to first-class ActivityPub representations or the REST API but it is still a potential vector for scraping content.\n{{</ hint >}}\n\n#### `LIMITED_FEDERATION_MODE`\n\nWhen set to `true`, Mastodon will restrict federation to servers you have manually approved only, as well as disable all public pages and some REST APIs. Limited federation mode is based on secure mode (`AUTHORIZED_FETCH`).\n\nConsider the impact of this feature on other features:\n\n- When limited federation mode is enabled, domain blocks are ignored and domain allows are enabled. When switching an existing instance to limited federation mode, the following command should be used to remove any already existent data on non-allowed domains:\n\n```bash\n    tootctl domain purge --limited-federation-mode\n    ```\n\n- When limited federation mode is disabled, domain allows are ignored and domain blocks are enabled. When disabling this mode (thus placing the server in a wider network) you may want to first import a domain blocklist to reduce the possibility of accidentally exposing your community to bad actors.\n\n{{< hint style=\"warning\" >}}\nThis mode is intended for private use only, such as in academic institutions or internal company networks, as it effectively creates a data silo, which is contrary to Mastodon's mission of decentralization.\n{{</ hint >}}\n\n{{< hint style=\"info\" >}}\nThis setting was known as `WHITELIST_MODE` prior to 3.1.5.\n{{</ hint >}}\n\n#### `DISALLOW_UNAUTHENTICATED_API_ACCESS`\n\n---\n\n### [4] account_filter.rb:7 > account_filter.rb:7 (Relevance: 0.55)\n### code search hit (pattern: 'permission|grant|role|access_control')\nFile: app/models/account_filter.rb:7\n```\nrole_ids\n```\n\n\n---\n\n### [5] admin_moderation.md > Moderating individual users {#individual-moderation} > Limit {#limit-user} (Relevance: 0.61)\nSection: Moderating individual users {#individual-moderation} > Limit {#limit-user}\n\nPreviously known as \"silencing\". A limited account is hidden from all other users on that instance, except for its followers. All of the content is still there, and it can still be found via search, mentions, and following, but the content is invisible publicly. Notifications about activities from limited accounts will be handled according to account-level notification preferences (which default to \"filter\" for limited accounts).\n\nIf a limited account attempts to follow a user on that instance, the follow is converted into a follow request.\n\nAt this moment, limit does not affect federation. A locally limited account is *not* limited automatically on other servers. Account limitations are reversible.\n\n---\n\n### [6] account_filter.rb:51 > account_filter.rb:51 (Relevance: 0.55)\n### code search hit (pattern: 'permission|grant|role|access_control')\nFile: app/models/account_filter.rb:51\n```\nwhen 'role_ids'\n```\n\n\n---\n\n### [7] admin_moderation.md > Moderating entire websites {#server-wide-moderation} (Relevance: 0.46)\nSection: Moderating entire websites {#server-wide-moderation}\n\nBecause individually moderating a large volume of users from a misbehaving server can be exhausting, it is possible to pre-emptively moderate against all users from that particular server using a so-called **domain block**, which comes with several different levels of severity. Go to **Preferences** &gt; **Moderation** &gt; **Federation**, then click \"Add new domain block\" to block a server.\n\n---\n\n### [8] notification_mailer.rb:90 > notification_mailer.rb:90 (Relevance: 0.55)\n### code search hit (pattern: 'federation|domain|server|remote_server')\nFile: app/mailers/notification_mailer.rb:90\n```\n'List-ID' => \"<#{@type}.#{@me.username}.#{Rails.configuration.x.local_domain}>\",\n```\n"
+ },
+ "MT-RP-005": {
+  "query_text": "Show authentication lockout duration",
+  "n_chunks": 2,
+  "n_code_chunks_guess": 0,
+  "above_threshold": 2,
+  "retrieval_ms": 2626.5,
+  "context_chars": 669,
+  "context_sha256": "bb269414681b246ee3f316b38c3e89297352c8415833a35bc28fa4469475f917",
+  "context": "### [1] admin_config.md > External authentication {#external-authentication} > PAM {#pam} (Relevance: 0.41)\nSection: External authentication {#external-authentication} > PAM {#pam}\n\n#### `PAM_ENABLED`\n\n#### `PAM_EMAIL_DOMAIN`\n\n#### `PAM_DEFAULT_SERVICE`\n\n#### `PAM_CONTROLLED_SERVICE`\n\n---\n\n### [2] admin_config.md > Limits {#limits} > Sessions (Relevance: 0.43)\nSection: Limits {#limits} > Sessions\n\n#### `MAX_SESSION_ACTIVATIONS`\n\nDefines the maximum number of browser sessions allowed per user, which defaults to 10. If a new browser session is created and the limit is exceeded, the oldest session is deleted, resulting in the user being logged out of that session."
+ }
+}

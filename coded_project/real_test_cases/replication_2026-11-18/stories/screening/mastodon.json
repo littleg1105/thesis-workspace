@@ -1,0 +1,129 @@
+{
+ "product": "mastodon",
+ "decisions": [
+  {
+   "order": 1,
+   "id": "mastodon/mastodon#27681",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Asks for separate read and write permissions for trends administration; clear enough."
+  },
+  {
+   "order": 2,
+   "id": "mastodon/mastodon#34224",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Asks for webhooks on media attachments so abuse scanning can happen before publishing."
+  },
+  {
+   "order": 3,
+   "id": "mastodon/mastodon#23747",
+   "decision": "reject",
+   "point": "E3",
+   "reason": "Dashboard shortcut for convenience; no security aspect."
+  },
+  {
+   "order": 4,
+   "id": "mastodon/mastodon#31503",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Asks for audit log entry when report statuses change."
+  },
+  {
+   "order": 5,
+   "id": "mastodon/mastodon#31793",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Asks to split the Manage Federation permission into narrower permissions."
+  },
+  {
+   "order": 6,
+   "id": "mastodon/mastodon#33112",
+   "decision": "reject",
+   "point": "E3",
+   "reason": "API access to follower data for client apps; no security aspect asked."
+  },
+  {
+   "order": 7,
+   "id": "mastodon/mastodon#32763",
+   "decision": "accept",
+   "point": "ok",
+   "reason": "Asks that the authentication lockout message states the wait time."
+  }
+ ],
+ "stories": [
+  {
+   "id": "MT-RP-001",
+   "title": "Granular permissions for trends administration",
+   "story": "As an instance administrator, I want separate read and write permissions for trends so that I can limit what staff can do with trends.",
+   "acceptance_criteria": [
+    "A permission exists for reading trends in the admin area.",
+    "A permission exists for changing trends in the admin area.",
+    "Both permissions are enforced on the /admin/trends pages and actions.",
+    "Role flags and admin permissions give the same result for trends."
+   ],
+   "source_id": "mastodon/mastodon#27681",
+   "source_url": "https://github.com/mastodon/mastodon/issues/27681",
+   "source_title": "DRAFT - Add granular permissions for /admin/trends",
+   "source_created": "2023-11-03"
+  },
+  {
+   "id": "MT-RP-002",
+   "title": "Webhooks for media attachments",
+   "story": "As an instance administrator, I want webhooks for media attachments so that a scanning tool can check media before a post is published.",
+   "acceptance_criteria": [
+    "A webhook event is sent when a media attachment is created.",
+    "The event is sent before the related status is published.",
+    "An external scanning tool can receive the event.",
+    "Status webhooks keep working as before."
+   ],
+   "source_id": "mastodon/mastodon#34224",
+   "source_url": "https://github.com/mastodon/mastodon/issues/34224",
+   "source_title": "Add Webhooks for Media Attachments",
+   "source_created": "2025-03-20"
+  },
+  {
+   "id": "MT-RP-003",
+   "title": "Audit log entry when report statuses change",
+   "story": "As a moderator, I want changes to the statuses of a report to be recorded in the audit log so that others can see the report was modified.",
+   "acceptance_criteria": [
+    "Adding a status to a report creates an audit log entry.",
+    "Removing a status from a report creates an audit log entry.",
+    "Other moderators can see these entries in the audit log."
+   ],
+   "source_id": "mastodon/mastodon#31503",
+   "source_url": "https://github.com/mastodon/mastodon/issues/31503",
+   "source_title": "Modifying the statuses in a report doesn't update the Audit Log",
+   "source_created": "2024-08-19"
+  },
+  {
+   "id": "MT-RP-004",
+   "title": "Split Manage Federation into granular permissions",
+   "story": "As an instance administrator, I want the Manage Federation permission split into smaller permissions so that moderators can limit servers without suspending them.",
+   "acceptance_criteria": [
+    "A moderator can be given the right to limit a remote server only.",
+    "Destroying all known data of a domain needs a separate permission.",
+    "Halting delivery for a domain needs a separate permission.",
+    "Suspending an account needs a separate permission."
+   ],
+   "source_id": "mastodon/mastodon#31793",
+   "source_url": "https://github.com/mastodon/mastodon/issues/31793",
+   "source_title": "Split \u201cManage Federation\u201d permission into more granular permissions",
+   "source_created": "2024-09-06"
+  },
+  {
+   "id": "MT-RP-005",
+   "title": "Show authentication lockout duration",
+   "story": "As a user, I want the lockout message to say how long I must wait so that I know when I can try again.",
+   "acceptance_criteria": [
+    "The message after too many authentication attempts states the wait time.",
+    "The stated time matches the real lockout length.",
+    "The message is shown on the login form."
+   ],
+   "source_id": "mastodon/mastodon#32763",
+   "source_url": "https://github.com/mastodon/mastodon/issues/32763",
+   "source_title": "Say how long the authentication lockout is",
+   "source_created": "2024-11-04"
+  }
+ ]
+}

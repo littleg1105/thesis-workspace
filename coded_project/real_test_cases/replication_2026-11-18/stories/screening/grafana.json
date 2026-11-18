@@ -1,0 +1,53 @@
+{
+  "product": "grafana",
+  "decisions": [
+    {"order": 1, "id": "grafana/grafana#82488", "decision": "accept", "point": "ok", "reason": "Asks that sessions of instances on different ports do not disturb each other; session aspect; clear enough."},
+    {"order": 2, "id": "grafana/grafana#82815", "decision": "accept", "point": "ok", "reason": "Asks for OAuth2 authentication on the webhook alert channel; authentication aspect; clear."},
+    {"order": 3, "id": "grafana/grafana#93722", "decision": "reject", "point": "E4", "reason": "Wants login count and dashboard usage as metrics; too vague to write criteria; weak security aspect."},
+    {"order": 4, "id": "grafana/grafana#96303", "decision": "accept", "point": "ok", "reason": "Asks to limit login to allowed IP addresses or ranges; authentication aspect; clear."},
+    {"order": 5, "id": "grafana/grafana#111702", "decision": "accept", "point": "ok", "reason": "Asks for an expression in auth.proxy settings to map the user role; authorization aspect; clear."},
+    {"order": 6, "id": "grafana/grafana#98887", "decision": "accept", "point": "ok", "reason": "Asks for a setting to leave the id token out of the OAuth logout redirect; exposure of data."}
+  ],
+  "stories": [
+    {"id": "GR-RP-001", "title": "Keep sessions apart for instances on different ports",
+     "story": "As a user who runs several Grafana instances on one host, I want each instance to keep its own session information so that using one instance does not break my session in another.",
+     "acceptance_criteria": [
+       "Two instances on the same host with different port numbers are open in two browser tabs.",
+       "Opening the second instance does not cause authentication errors in the first tab.",
+       "Both tabs stay usable at the same time.",
+       "Instances on different host names keep working as before."],
+     "source_id": "grafana/grafana#82488", "source_url": "https://github.com/grafana/grafana/issues/82488", "source_title": "Grafana session information by port number", "source_created": "2024-02-14"},
+    {"id": "GR-RP-002", "title": "OAuth2 authentication for the webhook alert channel",
+     "story": "As an alerting administrator, I want the webhook contact point to support OAuth2 so that Grafana can send alerts to endpoints that need OAuth2.",
+     "acceptance_criteria": [
+       "The webhook channel has OAuth2 configuration fields.",
+       "The field names match the names used by the Prometheus alertmanager OAuth2 configuration.",
+       "Grafana Alerting sends webhook notifications using the configured OAuth2 settings.",
+       "A webhook channel without OAuth2 settings works as before."],
+     "source_id": "grafana/grafana#82815", "source_url": "https://github.com/grafana/grafana/issues/82815", "source_title": "Feature Request: Support oauth2 for webhook channel", "source_created": "2024-02-15"},
+    {"id": "GR-RP-003", "title": "Limit login to authorized IP addresses",
+     "story": "As an administrator, I want to set which IP addresses can log in so that only users from those addresses can access Grafana.",
+     "acceptance_criteria": [
+       "An administrator can enter one IP address or a range of IP addresses for each user.",
+       "Alternatively, an administrator can register allowed IP addresses once for all users of the organization.",
+       "A user who connects from an address that is not allowed cannot log in.",
+       "A user who connects from an allowed address can log in."],
+     "source_id": "grafana/grafana#96303", "source_url": "https://github.com/grafana/grafana/issues/96303", "source_title": "login limitation by authorized IPs", "source_created": "2024-11-12"},
+    {"id": "GR-RP-004", "title": "Role mapping expression for auth proxy",
+     "story": "As an administrator who uses auth.proxy, I want to set an expression that works out the user role from user fields so that roles are assigned automatically.",
+     "acceptance_criteria": [
+       "The auth.proxy configuration accepts a role expression setting.",
+       "The expression can use a user field such as the email address from the proxy header.",
+       "A user whose field matches the expression gets the Admin role.",
+       "Other users get the Viewer role."],
+     "source_id": "grafana/grafana#111702", "source_url": "https://github.com/grafana/grafana/issues/111702", "source_title": "Feature Request: Add an expression in the auth.proxy config for mapping the role from the user fields", "source_created": "2025-09-27"},
+    {"id": "GR-RP-005", "title": "Option to omit id token on OAuth logout",
+     "story": "As an administrator, I want a setting that controls whether the id token is added to the OAuth logout redirect so that identity information is not passed in the URL.",
+     "acceptance_criteria": [
+       "A configuration setting chooses whether the id token is included in the logout redirect.",
+       "With the setting off, the logout redirect URL has no id token in its query parameters.",
+       "A redirect URL can be used without the id token being added.",
+       "The setting can instead make Grafana send the client id in the logout request."],
+     "source_id": "grafana/grafana#98887", "source_url": "https://github.com/grafana/grafana/issues/98887", "source_title": "OAuth Logout - id_token_hint should not be added automatically", "source_created": "2025-01-13"}
+  ]
+}

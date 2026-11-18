@@ -1,0 +1,66 @@
+{
+  "product": "keycloak",
+  "decisions": [
+    {"order": 1, "id": "keycloak/keycloak#24892", "decision": "reject", "point": "E3", "reason": "Pure query efficiency request; the post names no security aspect."},
+    {"order": 2, "id": "keycloak/keycloak#39012", "decision": "accept", "point": "ok", "reason": "Token exchange change so the exchanged token can be refreshed by the target client."},
+    {"order": 3, "id": "keycloak/keycloak#40031", "decision": "accept", "point": "ok", "reason": "Asks for a configurable token issuer or issuer validation."},
+    {"order": 4, "id": "keycloak/keycloak#43802", "decision": "reject", "point": "E3", "reason": "Keyboard focus usability change on a login button; no security aspect."},
+    {"order": 5, "id": "keycloak/keycloak#20646", "decision": "reject", "point": "E3", "reason": "Prevents double submit to avoid session expired pages; a usability issue, not security."},
+    {"order": 6, "id": "keycloak/keycloak#33426", "decision": "reject", "point": "E1", "reason": "Documentation fixes only."},
+    {"order": 7, "id": "keycloak/keycloak#16991", "decision": "accept", "point": "ok", "reason": "Remember me flag in reset password and register flows affects refresh token lifetime."},
+    {"order": 8, "id": "keycloak/keycloak#42939", "decision": "reject", "point": "E3", "reason": "Show step aliases in flow preview; display request with no security aspect."},
+    {"order": 9, "id": "keycloak/keycloak#26810", "decision": "reject", "point": "E4", "reason": "First post only links to a discussion; it states no wanted behaviour."},
+    {"order": 10, "id": "keycloak/keycloak#28493", "decision": "accept", "point": "ok", "reason": "Limit how long external IdP tokens stay stored, for privacy reasons."},
+    {"order": 11, "id": "keycloak/keycloak#31786", "decision": "reject", "point": "E3", "reason": "Slow console with LDAP group members; a performance question, no security aspect."},
+    {"order": 12, "id": "keycloak/keycloak#25300", "decision": "reject", "point": "E1", "reason": "Deprecate old code path for offline session preloading; code maintenance task."},
+    {"order": 13, "id": "keycloak/keycloak#26250", "decision": "reject", "point": "E1", "reason": "New SPI to restructure grant type code; a code structure task."},
+    {"order": 14, "id": "keycloak/keycloak#21194", "decision": "reject", "point": "E3", "reason": "Generate uidNumber for LDAP users; an attribute convenience with no security aspect."},
+    {"order": 15, "id": "keycloak/keycloak#16692", "decision": "accept", "point": "ok", "reason": "Asks for admin events that identify users changed by LDAP sync; an audit record request."}
+  ],
+  "stories": [
+    {"id": "KC-RP-001", "title": "Re-authenticate with exchanged token as target client",
+     "story": "As a frontend application developer, I want a public client to restart its session with a token from standard token exchange so that the Keycloak JS adapter can use the exchanged refresh and access token.",
+     "acceptance_criteria": [
+       "A client exchanges a token for a target client using standard token exchange.",
+       "The exchanged token has the target client as its AZP.",
+       "The Keycloak JS adapter restarts with the exchanged refresh token and access token.",
+       "A refresh request with the exchanged token does not fail with a client mismatch error."
+     ],
+     "source_id": "keycloak/keycloak#39012", "source_url": "https://github.com/keycloak/keycloak/issues/39012", "source_title": "Standard token exchange: allow public client to re authenticate using exchanged token", "source_created": "2025-04-16"},
+    {"id": "KC-RP-002", "title": "Configurable token issuer or issuer validation",
+     "story": "As a platform operator, I want to set the token issuer value, or control its validation, so that users can use one refresh token across several subdomains.",
+     "acceptance_criteria": [
+       "An administrator can explicitly set the issuer value, for example to a URN.",
+       "When no issuer is set, Keycloak keeps its current behaviour.",
+       "A user who signed in on one subdomain can refresh the token through another subdomain.",
+       "A single page application can reach Keycloak by a relative path on the current subdomain."
+     ],
+     "source_id": "keycloak/keycloak#40031", "source_url": "https://github.com/keycloak/keycloak/issues/40031", "source_title": "Configurable token issuer (or the validation of it)", "source_created": "2025-05-28"},
+    {"id": "KC-RP-003", "title": "Remember Me in reset password and register flows",
+     "story": "As a mobile app user, I want to set the remember me flag in the reset password and register flows so that my refresh token lifetime follows my choice.",
+     "acceptance_criteria": [
+       "The reset password flow lets the user set the remember me flag.",
+       "The register flow lets the user set the remember me flag.",
+       "Events for these flows show the remember_me value the user chose.",
+       "Refresh tokens issued after these flows follow the remember me choice."
+     ],
+     "source_id": "keycloak/keycloak#16991", "source_url": "https://github.com/keycloak/keycloak/issues/16991", "source_title": "Not Possible to set Remember Me Flag during Reset Password and Register Flows", "source_created": "2023-02-10"},
+    {"id": "KC-RP-004", "title": "Limit storage time of external IdP tokens",
+     "story": "As an operator under regulatory and privacy rules, I want stored external IdP tokens removed after first retrieval or after a set time so that Keycloak does not keep them forever.",
+     "acceptance_criteria": [
+       "An option removes the stored external IdP token after its first retrieval.",
+       "An option removes stored external IdP tokens after a set amount of time.",
+       "An option keeps the token only for the current session in cache, not in the database.",
+       "The destination application can still retrieve the external IdP token."
+     ],
+     "source_id": "keycloak/keycloak#28493", "source_url": "https://github.com/keycloak/keycloak/issues/28493", "source_title": "Store external idp token: only once or delete after specific amount of time", "source_created": "2024-04-07"},
+    {"id": "KC-RP-005", "title": "Events for each user changed by LDAP sync",
+     "story": "As an administrator, I want admin events with details of the users added or updated by an LDAP synchronization so that I can notify third-party applications of user changes.",
+     "acceptance_criteria": [
+       "An LDAP synchronization produces events that identify each user added or updated.",
+       "The event details show which users changed, not only the counts.",
+       "An event provider, such as RabbitMQ, receives these details."
+     ],
+     "source_id": "keycloak/keycloak#16692", "source_url": "https://github.com/keycloak/keycloak/issues/16692", "source_title": "Add event on Ldap synchronization during user creation/update", "source_created": "2023-01-30"}
+  ]
+}
