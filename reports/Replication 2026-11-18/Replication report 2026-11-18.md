@@ -90,7 +90,7 @@ The evidence does not support:
 ## 6. Open points
 
 - **Human review.** `review_sheet/` has 100 items (10 for each product, 5 for each method), with the method and the AI label hidden. The labels are empty.
-- **Push and merge.** The records are committed on the branch `claude/secreqgen-replication-ten-repos-9b33c0` (18 November 2026, 21:57). The branch is not pushed and not merged into `main`.
+- **Merge.** The records are committed on the branch `claude/secreqgen-replication-ten-repos-9b33c0` (18 November 2026, 21:57), and the branch is on GitHub (22:00). It is not merged into `main`.
 
 ## 7. Records and commands
 
